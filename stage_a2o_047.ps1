@@ -8,15 +8,15 @@
 #      K:\Assets\apple2e\common\Commands\
 #   5. SHA256-verify every copied file, print the bitstream hash
 #
-# Prereq: you compiled in the RIGHT tree - apple2e-pocket (branch
+# Prereq: you compiled in the RIGHT tree - apple2e-pocket-a2o (branch
 # feature/a2o-command-overlay), NOT the apple2e-pocket-hdvsnd sibling:
-#   cd /d E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket\src\fpga
+#   cd /d E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket-a2o\src\fpga
 #   quartus_sh --flow compile apf_apple2
 #
 # Run (card in reader):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File stage_a2o_047.ps1
 $ErrorActionPreference = "Stop"
-$repo  = "E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket"
+$repo  = "E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket-a2o"
 $src   = "$repo\sd_root\Cores\Newsdee.Apple2e"
 $dst   = "K:\Cores\Newsdee.Apple2e"
 $py    = "C:\msys64\ucrt64\bin\python.exe"
