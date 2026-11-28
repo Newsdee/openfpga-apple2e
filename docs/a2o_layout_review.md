@@ -158,6 +158,27 @@ What I've found so far:
    `apple2e-pocket-a2o/src/fpga` (`quartus_sh --flow compile apf_apple2`)
    and `stage_a2o_047.ps1` (now points at the new folder).
 
+## Right-column chrome fix (2026-11-28, added)
+
+The game page originally bypassed the keyboard's right column, so the
+CMD / running-man / lozange / dark-key / Apple-logo chrome (x[446,539))
+was missing, and the game's CMD cell was relocated to the bottom row.
+Fixed:
+
+- Grids shrunk to the main area x[14,444): 2-col cells 208 px
+  ([15,223) [235,443)), 3-col cells 138 px ([15,153) [160,298) [305,443)).
+- Right column rendered on the game page at the keyboard positions:
+  CMD y[7,21)×x[499,539) = the game's CMD cell (game_cell 8, shows "CMD",
+  SELECT when focused); running-man y[24,55)×x[446,484) stepped, lozange
+  y[24,38)×x[499,539), dark key y[41,55)×x[499,539) = panel chrome.
+- Apple-logo badge `!game_page` gate removed (shown on all pages).
+- Bottom row now PREV + NEXT only (relocated CMD removed).
+
+`[UX]` **Q11:** the chrome keys (running-man / lozange / dark key) render
+as plain dark keys on the game page — the keyboard page's ⌧ / ◇ symbols
+are not drawn. Add them for parity? (They are special glyphs, not
+single-char labels.)
+
 ## Reproduce
 
 ```bat

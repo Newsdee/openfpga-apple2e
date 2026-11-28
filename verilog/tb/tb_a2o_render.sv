@@ -77,13 +77,14 @@ module tb_a2o_render;
 		sample(4+14+2, 94+11, c); chk(c == TXT, "header name glyph = TXT");
 		// T6: command label text region (cell0 label slot0) -> TXT
 		sample(4+14+4+2, 94+22+6, c); chk(c == TXT, "cell0 label glyph = TXT");
-		// T7: key badge region (cell0 key char) -> TXT
-		sample(4+14+210+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
-		// T8: bottom CMD cell focused -> SELECT. Sample at x=466 (col2 is
-		// [430,484)); x=450 lands on the "CMD" label glyphs ([438,462)) and
-		// the text colour would override SELECT.
+		// T7: key badge region (cell0 key char) -> TXT. 2-col cell0 body
+		// [15,223), badge at key_left+190 = 205.
+		sample(4+15+190+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
+		// T8: top-right CMD key (game_cell 8) focused -> SELECT. CMD key is
+		// [499,539) x y[7,21); its "CMD" label is [503,527), so sample at
+		// x=530 (right of the label) to hit the SELECT body, not the text.
 		game_cell = 8;
-		sample(4+466, 94+80, c); chk(c == SEL, "CMD focused = SELECT");
+		sample(4+530, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
 		// T9: bottom PREV label -> TXT
 		game_cell = 0;
 		sample(4+14+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");

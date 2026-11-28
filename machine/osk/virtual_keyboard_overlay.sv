@@ -464,9 +464,9 @@ always @(*) begin
 			video_y >= panel_y + 6 && video_y < panel_y + 90;
 		separator_pixel = well_pixel && (video_y == panel_y + 22 || video_y == panel_y + 39 ||
 			video_y == panel_y + 56 || video_y == panel_y + 73);
-		// ON-light box (with the Apple logo): keyboard/system pages only -
-		// it is meaningless clutter on the Game page.
-		if(!game_page && video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+		// ON-light box (with the Apple logo): right-column chrome, shown on
+		// all pages (keyboard, commands, and game) at its normal position.
+		if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
 			video_y >= panel_y + 71 && video_y < panel_y + 91) begin
 			badge_x = 5'((video_x - PANEL_X - 499) >> 1);
 			badge_y = 5'(video_y - panel_y - 71);
@@ -502,17 +502,16 @@ always @(*) begin
 				pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
 			end else if(video_y >= panel_y + 9'd76 && video_y < panel_y + 9'd88) begin
 				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
+				// PREV + NEXT only: the CMD cell (8) lives on the top-right CMD
+				// key (right column), not relocated here.
 				if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd70) begin
 					pixel_col = 4'd0; key_left = PANEL_X + 10'd14; key_width = 8'd56; key_pixel = 1;
 				end else if(video_x >= PANEL_X + 10'd80 && video_x < PANEL_X + 10'd140) begin
 					pixel_col = 4'd1; key_left = PANEL_X + 10'd80; key_width = 8'd60; key_pixel = 1;
-				end else if(video_x >= PANEL_X + 10'd430 && video_x < PANEL_X + 10'd484) begin
-					pixel_col = 4'd2; key_left = PANEL_X + 10'd430; key_width = 8'd54; key_pixel = 1;
 				end
 				selected_pixel = key_pixel &&
 					((game_cell == 4'd6 && pixel_col == 4'd0) ||
-					 (game_cell == 4'd7 && pixel_col == 4'd1) ||
-					 (game_cell == 4'd8 && pixel_col == 4'd2));
+					 (game_cell == 4'd7 && pixel_col == 4'd1));
 			end
 			// Command rows 0-2. Gated on the Y range (not on pixel_row < 3):
 			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
@@ -531,10 +530,12 @@ always @(*) begin
 					end else begin
 						pixel_row = 3'd2; key_top = panel_y + 9'd59;
 					end
-					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd239) begin
-						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd224;
-					end else if(video_x >= PANEL_X + 10'd251 && video_x < PANEL_X + 10'd475) begin
-						pixel_col = 4'd1; key_left = PANEL_X + 10'd251; key_width = 8'd224;
+					// 2-col grid in the main area x[14,444) so the right column
+					// (running-man x[446,484), CMD/lozange/logo x[499,539)) stays clear.
+					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd223) begin
+						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd208;
+					end else if(video_x >= PANEL_X + 10'd235 && video_x < PANEL_X + 10'd443) begin
+						pixel_col = 4'd1; key_left = PANEL_X + 10'd235; key_width = 8'd208;
 					end
 					key_height = 6'd15;
 					key_pixel = (pixel_col < 4'd2) && (video_x >= key_left) &&
@@ -552,12 +553,13 @@ always @(*) begin
 					end else begin
 						pixel_row = 3'd1; key_top = panel_y + 9'd41;
 					end
-					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd161) begin
-						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd146;
-					end else if(video_x >= PANEL_X + 10'd171 && video_x < PANEL_X + 10'd317) begin
-						pixel_col = 4'd1; key_left = PANEL_X + 10'd171; key_width = 8'd146;
-					end else if(video_x >= PANEL_X + 10'd327 && video_x < PANEL_X + 10'd473) begin
-						pixel_col = 4'd2; key_left = PANEL_X + 10'd327; key_width = 8'd146;
+					// 3-col grid in the main area x[14,444).
+					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd153) begin
+						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd138;
+					end else if(video_x >= PANEL_X + 10'd160 && video_x < PANEL_X + 10'd298) begin
+						pixel_col = 4'd1; key_left = PANEL_X + 10'd160; key_width = 8'd138;
+					end else if(video_x >= PANEL_X + 10'd305 && video_x < PANEL_X + 10'd443) begin
+						pixel_col = 4'd2; key_left = PANEL_X + 10'd305; key_width = 8'd138;
 					end
 					key_height = 6'd15;
 					key_pixel = (pixel_col < 4'd3) && (video_y < panel_y + 9'd58) &&
@@ -567,6 +569,33 @@ always @(*) begin
 					selected_pixel = key_pixel && (game_cell < 4'd6) &&
 						(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[2:0]);
 				end
+			end
+			// Right-column chrome at the keyboard page's positions. The
+			// top-right CMD key is the game's CMD cell (game_cell 8); the
+			// running-man, lozange, and dark key are panel chrome (the Apple
+			// logo badge is drawn by the badge logic below).
+			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd21 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd3; pixel_col = 4'd14;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
+				selected_pixel = (game_cell == 4'd8);
+			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd55 &&
+				((video_y < panel_y + 9'd38 && video_x >= PANEL_X + 10'd446 && video_x < PANEL_X + 10'd484) ||
+				 (video_y >= panel_y + 9'd38 && video_x >= PANEL_X + 10'd460 && video_x < PANEL_X + 10'd484))) begin
+				pixel_row = 3'd3; pixel_col = 4'd13;
+				key_left = PANEL_X + 10'd446; key_top = panel_y + 9'd24;
+				key_width = 8'd38; key_height = 6'd31; key_pixel = 1;
+			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd38 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd3; pixel_col = 4'd13;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd24;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
+			end else if(video_y >= panel_y + 9'd41 && video_y < panel_y + 9'd55 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd3; pixel_col = 4'd13;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd41;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
 			end
 		end else if(commands_page) begin
 			if(video_y >= panel_y + 24 && video_y < panel_y + 55 &&
@@ -740,7 +769,7 @@ always @(*) begin
 					gcell = game_3col ? (3*{1'b0, pixel_row[1:0]} + pixel_col[1:0])
 					                   : {pixel_row[1:0], pixel_col[0]};
 					label_right = game_3col ? (key_left + 10'd116) : (key_left + 10'd132);
-					badge_left = game_3col ? (key_left + 10'd130) : (key_left + 10'd210);
+					badge_left = game_3col ? (key_left + 10'd120) : (key_left + 10'd190);
 					if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid) begin
 						text_slot = 4'((video_x - key_left - 10'd4) >> 3);
 						if(text_slot < game_cmd_len_b[5*gcell +: 5]) begin
@@ -757,15 +786,19 @@ always @(*) begin
 						label_pixel = (glyph_y < 4'd8);
 					end
 				end else begin
-					// PREV=4 NEXT=4 CMD=3
-					text_length = (pixel_col == 4'd2) ? 3'd3 : 3'd4;
+					// Bottom row: PREV (col0), NEXT (col1). Top-right CMD key
+					// (col14) shows "CMD". col13 (running-man/lozange/dark key)
+					// is chrome with no text.
+					text_length = (pixel_col == 4'd14) ? 3'd3 :
+						(pixel_col == 4'd13) ? 3'd0 : 3'd4;
 					text_left = key_left + 10'd4;
-					if(video_x >= text_left && video_x < text_left + 10'd32) begin
+					if(text_length > 0 && video_x >= text_left && video_x < text_left + 10'd32) begin
 						text_slot = 4'((video_x - text_left) >> 3);
 						if(text_slot < text_length) begin
 							// PREV / NEXT / CMD
 							requested_character = (pixel_col == 4'd0) ?
-								((text_slot == 4'd0) ? 8'h50 : (text_slot == 4'd1) ? 8'h52 : (text_slot == 4'd2) ? 8'h45 : 8'h56) :
+								((text_slot == 4'd0) ? 8'h50 : (text_slot == 4'd1) ? 8'h52 :
+								 (text_slot == 4'd2) ? 8'h45 : 8'h56) :
 								(pixel_col == 4'd1) ?
 									((text_slot == 4'd0) ? 8'h4E : (text_slot == 4'd1) ? 8'h45 :
 									 (text_slot == 4'd2) ? 8'h58 : 8'h54) :
