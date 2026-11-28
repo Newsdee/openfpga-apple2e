@@ -7,18 +7,26 @@ at-a-glance index.
 
 ## Releases
 
-### 0.4.7 — 2026-11-28
-**Procedural HDV seek sound (new "HDV Sound" option, default Off).**
+### 0.4.7 — 2026-11-29
+**HDV load indicator + procedural HDV seek sound ("Hard disk sound" option, default Off).**
 
-0.4.6 plus a fully synthesized hard-drive seek voice (no samples, no ROM,
-no card assets): a flat 3040 Hz soft grind with slow swells, triggered by
-ACCEPTED guest sector commands — block distance 2..63 plays a 52 ms short
-seek, >=64 a 134 ms long seek, sequential reads stay silent. Independent
-persist option (Interact: HDV Sound, id 15 @0x01F00030); with the option
-Off the I2S mix is bit-identical to 0.4.6 (proven by tb_speaker_i2s).
-Voice tuned by ear against a real Seagate ST-225 recording through a
-browser parameter lab (`verilog/hdv_snd/tone_lab.html`, an exact integer
-mirror of the RTL). 11,771 ALM / 64 %, TNS 0. HW-verified 2026-11-27/28.
+0.4.6 plus two HDV features. (1) **Load indicator**: a black "LOADING HD"
+overlay (with T/R/F/M diagnostics) while the host serves a freshly
+selected HDV: 1 s power-on suppression, size-stability-gated mount
+detection, 0x008A (re)mount watch so SAME-SIZE swaps (the Total Replay
+family: identical 33,553,920-byte images) re-arm it, a ~2.03 s settle
+reboot, bounded recovery (1 s no-activity retry, 10 s session cap, total
+reboot budget 5 — a broken HDV can never loop), and beeper/Mockingboard
+muted during the window (floppy sound stays live). (2) **Seek sound**:
+the fully synthesized ST-225-class grind (no samples/ROM/assets), flat
+3040 Hz with slow swells on ACCEPTED guest sector commands (distance
+2..63 = 52 ms, >=64 = 134 ms, sequential silent); option "Hard disk
+sound" (Interact, id 15 @0x01F00030, default Off); Off is bit-identical
+to 0.4.6 audio (tb_speaker_i2s). Voice tuned by ear against a real
+Seagate ST-225 recording via the integer-exact tone lab.
+Shipped as re-rolls v1-v6 of the 0.4.7 line (build_id date stamp
+distinguishes; v6 = final). HW-verified by owner 2026-11-28/29 (all
+scenario rounds accepted, incl. same-size Total Replay switching).
 See [`RELEASE_NOTES_0.4.7.md`](RELEASE_NOTES_0.4.7.md).
 
 ### 0.4.6 — 2026-11-26

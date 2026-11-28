@@ -313,7 +313,7 @@ set_global_assignment -name PHYSICAL_SYNTHESIS_COMBO_LOGIC ON
 set_global_assignment -name PHYSICAL_SYNTHESIS_REGISTER_DUPLICATION ON
 set_global_assignment -name PHYSICAL_SYNTHESIS_REGISTER_RETIMING ON
 set_global_assignment -name PHYSICAL_SYNTHESIS_ASYNCHRONOUS_SIGNAL_PIPELINING ON
-set_global_assignment -name FITTER_EFFORT "Standard Fit"
+set_global_assignment -name FITTER_EFFORT "STANDARD FIT"
 # 2026-11-19 re-roll (11:27 floppy-sound build FAILED the hardware floppy
 # test - and savestate load; machine-domain sound engine re-flowed the
 # host->machine transport placement; EXPERT_BRIEF_WOZ_FLOPPY_HW_REGRESSION
