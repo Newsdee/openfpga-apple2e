@@ -2611,6 +2611,38 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     end
 end
 
+// ---- HDV boot retry (2026-11-28 hardware fix #3) ----
+// Hardware: selecting an HDV showed LOADING HD, then after the ~4 s
+// no-activity timeout the machine sat on the ORIGINAL disk; a manual
+// OSK Reset made the HDV boot (owner 2026-11-28). The settle cold
+// reboot fires 203 ms after the 0x008A notice - but the OS-side
+// deferload file-prep can take SECONDS (no bridge traffic in that
+// window, so the core cannot observe it): the first reboot can land
+// before the host can serve the HD ROM, the 6502's slot-scan reads
+// zeros, the HD is rejected and the machine falls back to the other
+// disk. Rebooting a few seconds later (manual OSK Reset) works.
+//
+// Fix: when the (c) timeout fires with the HDV still mounted, issue
+// ONE forced cold reboot through reboot_ctl's ungated path
+// (force_cold_req, same path as osk_cold_req - deliberately NOT
+// gated by reboot_opt: selecting an HDV is an explicit request, and
+// this mirrors the user's manual recovery). Budget: one retry per
+// mount event (hdv_retry_used resets on the next hdv_mnt_evt_c); a
+// second timeout just clears and leaves the manual reboot to the
+// user (a truly broken HDV must not loop reboots).
+reg  hdv_retry_used;
+wire hdv_timeout_c = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
+                     (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) && hdv_mounted_m;
+always @(posedge clk_core_14318 or posedge machine_reset_base) begin
+    if (machine_reset_base)
+        hdv_retry_used <= 1'b0;
+    else if (hdv_mnt_evt_c)
+        hdv_retry_used <= 1'b0;   // new mount event: restore the retry budget
+    else if (hdv_timeout_c)
+        hdv_retry_used <= 1'b1;   // consumed
+end
+wire hdv_retry_cold = hdv_timeout_c && !hdv_retry_used;   // 1-cycle pulse
+
 // SIM_TAP top-level report (harness builds): heartbeat every ~200 ms +
 // MOUNT_RISE / ACT edges. Complements the overlay tap (which sees only
 // hdv_load_act): here we can also see hdv_mounted_m and blank_done, so a
@@ -2631,6 +2663,8 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
             $display("[SIMTAP] t_ms=%0.3f TOP_MOUNT_RISE blankdone=%b", $time/1e6, blank_done);
         if (hdv_mnt_evt_c)
             $display("[SIMTAP] t_ms=%0.3f TOP_SIZE_EVT size=%h b74=%b", $time/1e6, hdv_size_c, hdv_b74_done_c);
+        if (hdv_retry_cold)
+            $display("[SIMTAP] t_ms=%0.3f TOP_RETRY_COLD size=%h", $time/1e6, hdv_size_c);
         if (hdv_load_act && !st_top_act_q)
             $display("[SIMTAP] t_ms=%0.3f TOP_ACT_RISE", $time/1e6);
         if (!hdv_load_act && st_top_act_q)
@@ -2648,6 +2682,7 @@ reboot_ctl woz_reboot (
     .mount_rise  ( mount_rise_any ),   // WOZ immediate, HDV deferred, post-blanking
     .clr_done    ( swp_done ),
     .osk_cold_req( osk_cold_req ),
+    .force_cold_req( hdv_retry_cold ),
     .cold_reset  ( cold_reset_m ),
     .ram_clear   ( ram_clear_m )
 );

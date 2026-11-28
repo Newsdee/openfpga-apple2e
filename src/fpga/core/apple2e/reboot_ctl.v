@@ -25,6 +25,13 @@
 //       HOLD phase: `cold_reset` (the machine-reset contribution) stays
 //                  high for HOLD_CYCLES more clocks, then falls - the
 //                  6502 comes out of reset onto clean RAM.
+//   * `force_cold_req` (HDV boot retry, 2026-11-28): a recovery pulse from
+//     the top's HDV load-indicator timeout - the machine never fetched the
+//     new HDV (host deferload file-prep was still running, or the
+//     option-gated settle reboot never fired), and a cold boot is the only
+//     recovery (the user's manual OSK Reset does exactly this). Like
+//     osk_cold_req it is NOT gated by reboot_opt; the one-retry-per-mount
+//     budget is tracked in the top.
 //
 // Reset discipline: the FSM is async-reset by `rst` = the BASE machine
 // reset (~rst_sync | ~lock_sync | osk_cmd_reset), NEVER by its own
@@ -49,6 +56,11 @@ module reboot_ctl #(
                               //   Reset was a warm reset (RAM retained) and the ROM
                               //   took the $E000 floppy path, never running the HD
                               //   slot-scan (expert review 2026-10-30).
+    input  wire force_cold_req, // HDV boot retry (top indicator timeout, 2026-11-28):
+                                //   one forced cold reboot per mount event when the
+                                //   machine never fetched the new HDV - like
+                                //   osk_cold_req, NOT gated by reboot_opt (recovery
+                                //   path, not a media-change convenience).
     output wire cold_reset,   // 1 = must be ORed into machine_reset
     output wire ram_clear     // 1 = RAM sweep in progress
 );
@@ -83,7 +95,7 @@ module reboot_ctl #(
             if (mount_rise)
                 ever <= 1'b1;
 
-            if (!active && (osk_cold_req || (mount_rise && !first_rise && reboot_opt))) begin
+            if (!active && (osk_cold_req || force_cold_req || (mount_rise && !first_rise && reboot_opt))) begin
                 // a later mount with the option ON, OR an OSK Reset release:
                 // start the cold reboot
                 active <= 1'b1;
