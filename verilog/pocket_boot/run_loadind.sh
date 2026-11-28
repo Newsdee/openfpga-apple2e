@@ -4,11 +4,17 @@
 #
 #   li1 pwrwin    default mount (inside the power-on MOUNT_BLANK_MAX window)
 #                 -> hdv_load_act must NEVER rise (no blank flash at boot)
-#   li2 latemount --mount-ms 300 (after blank_done) -> act must RISE after
-#                 the 0x008A and CLEAR on the first bridge fetch activity
-#   li3 eject     --mount-ms 300 +HDV_EJECT_MS=900 -> host re-sends 0x008A
+#   li2 latemount --mount-ms 1500 (after the 74a 1 s power-on window) -> act
+#                 must RISE after the 0x008A and CLEAR on the first bridge
+#                 fetch activity
+#   li3 eject     --mount-ms 1500 +HDV_EJECT_MS=2400 -> host re-sends 0x008A
 #                 size=0 mid-window -> act must CLEAR on the mounted-fall
 #                 (pre-fetch)
+#   li4 retry     --mount-ms 1500 +HDV_BOOT_FLOPPY -> HD card off the bus
+#                 (sim shape of "first reboot misses the HDV"): the machine
+#                 never fetches the HDV -> the 4 s timeout must fire exactly
+#                 ONE forced cold reboot (TOP_RETRY_COLD ~5.7 s), no second
+#                 (2026-11-28 hardware fix #3)
 #
 # OFFICIAL VERDICT = the [SIMTAP] lines printed from INSIDE the DUT
 # (sdram_status_overlay SIM_TAP, enabled by the TB's #(.SIM_TAP(1'b1))).
@@ -47,7 +53,7 @@ judge() { # $1=scenario $2=log
             ;;
         li3_eject)
             if [ -n "$rise" ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && \
-               awk -v r="$rise" -v f="$fall" 'BEGIN { exit !(r > 250 && r < 800 && f > 850 && f < 1400) }'; then
+               awk -v r="$rise" -v f="$fall" 'BEGIN { exit !(r > 1400 && r < 2000 && f > 1750 && f < 2600) }'; then
                 echo "LOADIND-VERDICT: OK (rise=${rise} ms fall=${fall} ms txt_px=$txt - cleared on eject, pre-fetch)"
             else
                 echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} txt_px=$txt; want rise~1507 fall 1750-2600 (eject or fast fetch) txt_px>0)"
@@ -55,10 +61,20 @@ judge() { # $1=scenario $2=log
             ;;
         li2_late)
             if [ -n "$rise" ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && \
-               awk -v r="$rise" -v f="$fall" 'BEGIN { exit !(r > 250 && r < 800 && f > 1000 && f < 4500) }'; then
+               awk -v r="$rise" -v f="$fall" 'BEGIN { exit !(r > 1400 && r < 2000 && f > 2500 && f < 7000) }'; then
                 echo "LOADIND-VERDICT: OK (rise=${rise} ms fall=${fall} ms txt_px=$txt - cleared on first fetch activity)"
             else
                 echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} txt_px=$txt; want rise~1507 fall 2500-7000 txt_px>0)"
+            fi
+            ;;
+        li4_retry)
+            local retry retry_n
+            retry=$(tms "$log" "TOP_RETRY_COLD")
+            retry_n=$(grep -c "SIMTAP.*TOP_RETRY_COLD" "$log")
+            if [ -n "$rise" ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && [ "$retry_n" -eq 1 ] &&                awk -v r="$rise" -v f="$fall" -v y="$retry" 'BEGIN { exit !(r > 1400 && r < 2000 && y > 5000 && y < 7000 && f > 5200 && f < 6800) }'; then
+                echo "LOADIND-VERDICT: OK (rise=${rise} ms fall=${fall} ms retry=${retry} ms retry_n=${retry_n} txt_px=$txt - one auto-retry on 4 s timeout, no second)"
+            else
+                echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} retry=${retry:-none} retry_n=${retry_n:-0} txt_px=$txt; want rise~1507, exactly ONE TOP_RETRY_COLD ~5700, fall~5700)"
             fi
             ;;
     esac
@@ -94,6 +110,7 @@ case "${1:-all}" in
         run_one li1_pwrwin   1500 +HDV_LOAD_CHK +NO_EDGEPROBE
         run_one li2_late     8000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500
         run_one li3_eject   3000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_EJECT_MS=2400
+        run_one li4_retry   8000 +HDV_LOAD_CHK +NO_EDGEPROBE +HDV_BOOT_FLOPPY --mount-ms 1500
         ;;
     *)
         for v in "$@"; do
@@ -101,6 +118,7 @@ case "${1:-all}" in
                 li1_pwrwin) run_one li1_pwrwin   1500 +HDV_LOAD_CHK +NO_EDGEPROBE ;;
                 li2_late)   run_one li2_late     8000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 ;;
                 li3_eject)  run_one li3_eject   3000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_EJECT_MS=2400 ;;
+                li4_retry)  run_one li4_retry   8000 +HDV_LOAD_CHK +NO_EDGEPROBE +HDV_BOOT_FLOPPY --mount-ms 1500 ;;
                 *) echo "unknown variant: $v" ;;
             esac
         done

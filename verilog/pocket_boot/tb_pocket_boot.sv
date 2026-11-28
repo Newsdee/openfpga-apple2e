@@ -903,6 +903,7 @@ module tb_pocket_boot;
     reg  [31:0] hdv_stall_at;
     reg  [31:0] hdv_stall_ms;
     reg  [31:0] hdv_gap;
+    reg         hdv_boot_floppy;
     reg  [15:0] hdv_fetch_cnt    /* verilator public */;
     reg  [15:0] hdv_err_cnt      /* verilator public */;
     reg        hdv_mile_launcher /* verilator public */;  // block 41904 fetched
@@ -920,6 +921,7 @@ module tb_pocket_boot;
         hdv_stall_at    = 32'd0;
         hdv_stall_ms    = 32'd200;
         hdv_gap         = 32'd0;
+        hdv_boot_floppy = 1'b0;
         hdv_fetch_cnt   = 16'd0;
         hdv_err_cnt     = 16'd0;
         hdv_mile_launcher = 1'b0;
@@ -932,6 +934,7 @@ module tb_pocket_boot;
             if ($test$plusargs("HDV_NO008A")) hdv_008a = 1'b0;
             if ($test$plusargs("HDV_NOMOUNT")) hdv_nomount = 1'b1;
             if ($test$plusargs("HDV_DT"))     hdv_dt     = 1'b1;
+            if ($test$plusargs("HDV_BOOT_FLOPPY")) hdv_boot_floppy = 1'b1;
             if (!$value$plusargs("HDV_MOUNT_MS=%d", hdv_mount_ms))
                 hdv_mount_ms = 32'd0;
             if (!$value$plusargs("HDV_FAIL_AT=%d", hdv_fail_at))
@@ -977,6 +980,20 @@ module tb_pocket_boot;
             $display("DBG: HDV mount at release: dut.machine_reset=%b d_machine_reset=%b reset_n=%b pll=%b t_ms=%0.3f",
                      dut.machine_reset, d_machine_reset, d_reset_n, d_pll_lock, $time/1e6);
             #50_000;                            // 50 us settle after release
+            if (hdv_boot_floppy) begin
+                // +HDV_BOOT_FLOPPY (2026-11-28 retry scenario): the "HDD"
+                // combined option (0x01F00010) value 2 = Boot Media Floppy
+                // -> media 01 -> hd_off_m=1: the HD card is OFF THE BUS, so
+                // the 6502's ROM slot-scan can never see it and the machine
+                // boots the floppy. Sim shape of the hardware failure
+                // (first reboot before the host can serve the HD ROM):
+                // the HDV is mounted but the machine never fetches it ->
+                // the load-indicator 4 s timeout must fire exactly ONE
+                // forced cold reboot (TOP_RETRY_COLD), like a manual OSK
+                // Reset.
+                hb_wr(32'h01F00010, 32'd2);
+                $display("TB: HDV_BOOT_FLOPPY: cfg_hdd_word=2 (HD off bus) t_ms=%0.3f", $time/1e6);
+            end
             if (hdv_mount_ms != 32'd0)          // +HDV_MOUNT_MS -> ms delay
                 #(hdv_mount_ms * 32'd1_000_000);
             if (hdv_008a) begin
