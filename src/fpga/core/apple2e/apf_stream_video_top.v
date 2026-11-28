@@ -2068,13 +2068,13 @@ end
     );
     speaker_i2s u_spk_i2s (
         .clk_14m  ( clk_core_14318 ),
-        .spk_bit  ( m_spk ),
+        .spk_bit  ( m_spk_g ),
         .mb_in_m  ( mb_inslot_m ),
         .mb_gain_m( mb_gain_m ),
         .spk_gain_m( spk_gain_m ),
         .fs_boost_m( fs_boost_m ),
-        .mb_l     ( mb_audio_l ),
-        .mb_r     ( mb_audio_r ),
+        .mb_l     ( mb_l_g ),
+        .mb_r     ( mb_r_g ),
         .fs_l     ( fs_sample_l ),
         .fs_r     ( fs_sample_r ),
         .hdv_s    ( hdv_sample ),
@@ -2649,6 +2649,19 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
         hdv_retry_used <= 1'b1;   // consumed
 end
 wire hdv_retry_cold = hdv_timeout_c && !hdv_retry_used;   // 1-cycle pulse
+
+// ---- Beeper + Mockingboard muted while LOADING HD (2026-11-28) ----
+// While hdv_load_act is high the previous machine may still be running
+// (the ~203 ms settle before the cold reboot), and its beeper /
+// Mockingboard music would otherwise play under the "LOADING HD"
+// screen (owner request). Silence for the 10-bit sample sums is 0;
+// spk_bit is the raw beeper bit. Gating is at the mixer inputs only
+// (the machine itself is untouched). Floppy sound stays live (it only
+// plays on actual floppy activity) and the HDV seek sound cannot
+// coexist with the indicator (it clears on the first fetch).
+wire        m_spk_g = hdv_load_act ? 1'b0 : m_spk;
+wire [9:0]  mb_l_g  = hdv_load_act ? 10'd0 : mb_audio_l;
+wire [9:0]  mb_r_g  = hdv_load_act ? 10'd0 : mb_audio_r;
 
 // SIM_TAP top-level report (harness builds): heartbeat every ~200 ms +
 // MOUNT_RISE / ACT edges. Complements the overlay tap (which sees only
