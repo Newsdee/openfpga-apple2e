@@ -1087,7 +1087,9 @@ module sdram_status_overlay (
                     $display("[SIMTAP] t_ms=%0.3f DARKPIX rgb=%06h win=%b", $time/1e6, rgb_out, ld_win);
             end
             st_tap_act_q <= hdv_load_act;
-        end
+        end else
+            st_tap_act_q <= 1'b0;   // shipping (SIM_TAP=0): complete
+                                   // assignment - no inferred latch (10240)
     end
 
     // 2026-11-17: OVL_SS_ONLY=1 keeps just the SS liveness line (pxss);

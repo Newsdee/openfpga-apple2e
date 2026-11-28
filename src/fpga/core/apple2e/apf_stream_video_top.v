@@ -2604,6 +2604,7 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
         hdv_load_act <= 1'b0;
         hdv_load_cnt <= 30'd0;
         hdv_fcnt_d   <= 8'd0;
+        hdv_retry_cnt <= 2'd0;
     end else begin
         hdv_fcnt_d <= hd_dbg_m[7:0];
         if (hdv_load_act) begin
@@ -2627,9 +2628,21 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
                     hdv_load_act <= 1'b0;
             end else
                 hdv_load_cnt <= hdv_load_cnt + 30'd1;
-        end else if (hdv_mnt_evt_c && hdv_b74_done_c) begin
-            hdv_load_act <= 1'b1;
-            hdv_load_cnt <= 30'd0;
+        end else if (hdv_mnt_evt_c) begin
+            // New HDV mount/swap (fix #5): restore the retry budget,
+            // and (re)start the indicator once the 74a power-on window
+            // has passed. A swap during an active chain restarts the
+            // window + budget for the new HDV. This branch (plus the
+            // timeout branch and reset) is the ONLY writer of
+            // hdv_retry_cnt - one always block, per the Verilog
+            // single-driver rule: a second always block drove it too,
+            // passed Verilator (silent NBA merge) but failed Quartus
+            // A&S Error 10028 (2026-11-28).
+            if (hdv_b74_done_c) begin
+                hdv_load_act <= 1'b1;
+                hdv_load_cnt <= 30'd0;
+            end
+            hdv_retry_cnt <= 2'd0;
         end
     end
 end
@@ -2667,14 +2680,8 @@ reg  [1:0] hdv_retry_cnt;
 wire hdv_timeout_c = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
                      (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) && hdv_mounted_m;
 wire hdv_retry_cold = hdv_timeout_c && (hdv_retry_cnt < 2'd3);   // 1-cycle pulse
-// (hdv_retry_cnt itself is written by the FSM timeout branch above -
-// re-arm + consume; a new hdv_mnt_evt_c restores the budget.)
-always @(posedge clk_core_14318 or posedge machine_reset_base) begin
-    if (machine_reset_base)
-        hdv_retry_cnt <= 2'd0;
-    else if (hdv_mnt_evt_c)
-        hdv_retry_cnt <= 2'd0;   // new mount event: restore the retry budget
-end
+// (hdv_retry_cnt is written only by the indicator FSM: timeout branch
+// consumes, mnt_evt branch restores, reset clears - single driver.)
 
 // ---- Beeper + Mockingboard muted while LOADING HD (2026-11-28) ----
 // While hdv_load_act is high the previous machine may still be running
@@ -2703,6 +2710,7 @@ end
 always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         st_top_act_q <= 1'b0;
+        st_top_hb    <= 26'd0;
     end else if (SIM_TAP) begin
         st_top_hb <= st_top_hb + 26'd1;
         if (hdv_mount_rise)
@@ -2718,6 +2726,11 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
         if (st_top_hb == 26'd29000000)   // ~200 ms @ 143.18 MHz
             $display("[SIMTAP] t_ms=%0.3f TOP_HB act=%b mnt=%b size=%h b74=%b", $time/1e6, hdv_load_act, hdv_mounted_m, hdv_size_c, hdv_b74_done_c);
         st_top_act_q <= hdv_load_act;
+    end else begin
+        // shipping (SIM_TAP=0): complete assignment on every path -
+        // no inferred latch (Quartus 10240).
+        st_top_act_q <= 1'b0;
+        st_top_hb    <= 26'd0;
     end
 end
 
