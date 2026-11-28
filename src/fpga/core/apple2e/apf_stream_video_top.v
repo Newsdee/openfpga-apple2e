@@ -1677,6 +1677,29 @@ wire        hdv_mounted_m;
 synch_3 #(.WIDTH(1)) u_hdv_mounted_sync (
     .i(hdv_mounted_74), .o(hdv_mounted_m), .clk(clk_core_14318), .rise(), .fall()
 );
+// fix #7b (2026-11-29): 0x008A (re)mount watch. Same-size HDV swaps (the
+// Total Replay family: identical 33,553,920-byte images) produce NO size
+// change, so the stability gate (hdv_mount_evt_s) never fires and the
+// machine keeps running the old HDV. The framework reports every (re)mount
+// with an explicit 0x008A dataslot write - watch that and treat it as a
+// mount event even when the size is unchanged. The flag HOLDS ~2 s (a
+// 1-cycle 74a pulse could be missed by the 3FF sync); 0x008A writes within
+// the hold merge into one event. Separate always block: own registers, no
+// driver conflict with the poller block that owns hdv_size_q.
+localparam [27:0] HDV_82_HOLD_74A = 28'd148500000;   // ~2.0 s @ 74.25 MHz
+reg         hdv_82_seen_74;
+reg  [27:0] hdv_82_hold_74;
+always @(posedge clk_74a) begin
+    if (dataslot_update && (dataslot_update_id == 16'd2)) begin
+        hdv_82_seen_74 <= 1'b1;
+        hdv_82_hold_74 <= 28'd0;
+    end else if (hdv_82_seen_74) begin
+        if (hdv_82_hold_74 == (HDV_82_HOLD_74A - 28'd1))
+            hdv_82_seen_74 <= 1'b0;
+        else
+            hdv_82_hold_74 <= hdv_82_hold_74 + 28'd1;
+    end
+end
 
 // Cross bridge->machine like the video options (a transient mixed value is
 // harmless: worst case one extra 16-cycle idempotent reload).
@@ -2521,6 +2544,26 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
         end
     end
 end
+// fix #7b: explicit 0x008A (re)mount -> mount event even for an UNCHANGED
+// size (same-size swap). The !hdv_load_act gate: a framework 0x008A re-arm
+// landing mid-session (e.g. after one of our own retry reboots) must NOT
+// restart the session - that would loop the chain forever (reboot ->
+// re-arm -> new session -> reboot). A user selection made DURING an active
+// (stuck) session is ignored until it ends (worst case ~10.5 s); recovery
+// is a re-select or OSK Reset.
+wire        hdv_82_seen_m;
+synch_3 #(.WIDTH(1)) u_hdv_82_sync (
+    .i(hdv_82_seen_74), .o(hdv_82_seen_m), .clk(clk_core_14318), .rise(), .fall()
+);
+reg         hdv_82_seen_md;
+always @(posedge clk_core_14318)
+    hdv_82_seen_md <= hdv_82_seen_m;
+wire        hdv_82_evt_c = hdv_82_seen_m && !hdv_82_seen_md;   // 1-cycle
+// Combined mount event (consumed by the settle FSM, the indicator SET and
+// the SIM taps): stable size change OR explicit 0x008A while mounted and
+// no session is active.
+wire        hdv_mount_evt = hdv_mount_evt_s ||
+                           (hdv_82_evt_c && hdv_mounted_m && !hdv_load_act);
 
 // Settle: latch the CONFIRMED mount event (hdv_mount_evt_s), count
 // HDV_REBOOT_SETTLE, then emit one pulse. A new confirmed HDV (re)starts
@@ -2540,9 +2583,10 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         hdv_settle_cnt  <= 25'd0;
         hdv_settle_pend <= 1'b0;
-    end else if (hdv_mount_evt_s) begin
-        // new confirmed HDV: (re)start the settle for it (even if a stale
-        // one is pending - the old HDV's reboot is cancelled)
+    end else if (hdv_mount_evt) begin
+        // new HDV (size change OR 0x008A): (re)start the settle for it
+        // (even if a stale one is pending - the old HDV's reboot is
+        // cancelled)
         hdv_settle_pend <= 1'b1;
         hdv_settle_cnt  <= 25'd0;
     end else if (hdv_settle_pend) begin
@@ -2721,11 +2765,11 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
                 hdv_load_cnt <= hdv_load_cnt + 24'd1;
                 hdv_sess_cnt <= hdv_sess_cnt + 28'd1;
             end
-        end else if (hdv_mount_evt_s) begin
-            // New confirmed HDV: start a fresh session (deadline + budget
-            // both restart). SET itself waits for the 74a power-on window
-            // (hdv_b74_done_c); the counters arming early is harmless -
-            // they only run while hdv_load_act.
+        end else if (hdv_mount_evt) begin
+            // New HDV (size change OR explicit 0x008A): start a fresh
+            // session (deadline + budget both restart). SET itself waits
+            // for the 74a power-on window (hdv_b74_done_c); the counters
+            // arming early is harmless - they only run while hdv_load_act.
             if (hdv_b74_done_c)
                 hdv_load_act <= 1'b1;
             hdv_load_cnt <= 24'd0;
@@ -2793,6 +2837,8 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
             $display("[SIMTAP] t_ms=%0.3f TOP_MOUNT_RISE blankdone=%b", $time/1e6, blank_done);
         if (hdv_mount_evt_s)
             $display("[SIMTAP] t_ms=%0.3f TOP_SIZE_EVT size=%h b74=%b", $time/1e6, hdv_size_c, hdv_b74_done_c);
+        if (hdv_82_evt_c)
+            $display("[SIMTAP] t_ms=%0.3f TOP_008A size=%h mounted=%b act=%b", $time/1e6, hdv_size_c, hdv_mounted_m, hdv_load_act);
         if (hdv_reboot_req)
             $display("[SIMTAP] t_ms=%0.3f TOP_SETTLE", $time/1e6);
         if (hdv_retry_cold)

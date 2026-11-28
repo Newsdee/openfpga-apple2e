@@ -265,7 +265,7 @@
         }
       },
       {
-        "name": "HDV Sound",
+        "name": "Hard disk sound",
         "id": 15,
         "type": "check",
         "enabled": true,

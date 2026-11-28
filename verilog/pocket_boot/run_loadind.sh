@@ -20,6 +20,9 @@
 #                 100 ms) final-clears. fix #7 (2026-11-29): stability-
 #                 gated mount event, ONE reboot budget covering settle +
 #                 retries, hard session cap (no size movement can extend it).
+#                 fix #7b: same-size swaps (Total Replay family: identical
+#                 33,553,920-byte images) are caught by the 0x008A (re)mount
+#                 watch, since a size change never occurs.
 #
 # OFFICIAL VERDICT = the [SIMTAP] lines printed from INSIDE the DUT
 # (sdram_status_overlay SIM_TAP, enabled by the TB's #(.SIM_TAP(1'b1))).
@@ -91,6 +94,21 @@ judge() { # $1=scenario $2=log
                 echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} first_retry=${retry:-none} retry_n=${retry_n:-0} txt_px=$txt; want rise~1505, FOUR TOP_RETRY_COLD (first ~1515), fall~1605)"
             fi
             ;;
+        li5_swap)
+            local rise_n swap_rise
+            rise_n=$(grep -c "SIMTAP.*ACT_RISE" "$log")
+            swap_rise=$(awk '/SIMTAP.*ACT_RISE/ { for (i = 1; i <= NF; i++) if ($i ~ /^t_ms=/) { print substr($i, 6); exit } }' "$log" | tail -1)
+            # fix #7b: first session (mount 1500) clears on fetch; the
+            # same-size 0x008A at 8000 must produce a SECOND ACT_RISE
+            # (~8000) + settle reboot; the session then clears on the next
+            # fetch (8500-19000 window, real machine ROM-scan time).
+            if [ "$rise_n" -eq 2 ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && \
+               awk -v r="$swap_rise" -v f="$fall" 'BEGIN { exit !(r > 7800 && r < 8300 && f > 8500 && f < 19000) }'; then
+                echo "LOADIND-VERDICT: OK (rise_n=${rise_n} swap_rise=${swap_rise} ms fall=${fall} ms txt_px=$txt - same-size swap re-armed the indicator)"
+            else
+                echo "LOADIND-VERDICT: FAIL (rise_n=${rise_n:-0} swap_rise=${swap_rise:-none} fall=${fall:-none} txt_px=$txt; want TWO ACT_RISE, second~8000, fall 8500-19000)"
+            fi
+            ;;
     esac
 }
 
@@ -125,6 +143,7 @@ case "${1:-all}" in
         run_one li2_late     9000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500
         run_one li3_eject   4000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_EJECT_MS=2400
         run_one li4_retry   4000 +HDV_LOAD_CHK +NO_EDGEPROBE +HDV_BOOT_FLOPPY --mount-ms 1500
+        run_one li5_swap      20000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_SWAP_MS=8000
         ;;
     *)
         for v in "$@"; do
@@ -133,6 +152,7 @@ case "${1:-all}" in
                 li2_late)   run_one li2_late     9000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 ;;
                 li3_eject)  run_one li3_eject   4000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_EJECT_MS=2400 ;;
                 li4_retry)  run_one li4_retry   4000 +HDV_LOAD_CHK +NO_EDGEPROBE +HDV_BOOT_FLOPPY --mount-ms 1500 ;;
+                li5_swap)   run_one li5_swap      20000 +HDV_LOAD_CHK +NO_EDGEPROBE --mount-ms 1500 +HDV_SWAP_MS=8000 ;;
                 *) echo "unknown variant: $v" ;;
             esac
         done

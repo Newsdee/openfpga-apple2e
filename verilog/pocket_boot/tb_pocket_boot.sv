@@ -905,7 +905,8 @@ module tb_pocket_boot;
     reg  [31:0] hdv_stall_at;
     reg  [31:0] hdv_stall_ms;
     reg  [31:0] hdv_gap;
-    reg         hdv_boot_floppy;
+reg         hdv_boot_floppy;
+    reg  [31:0] hdv_swap_ms;       // +HDV_SWAP_MS: same-size 0x008A re-send (li5)
     reg  [15:0] hdv_fetch_cnt    /* verilator public */;
     reg  [15:0] hdv_err_cnt      /* verilator public */;
     reg        hdv_mile_launcher /* verilator public */;  // block 41904 fetched
@@ -923,7 +924,8 @@ module tb_pocket_boot;
         hdv_stall_at    = 32'd0;
         hdv_stall_ms    = 32'd200;
         hdv_gap         = 32'd0;
-        hdv_boot_floppy = 1'b0;
+hdv_boot_floppy = 1'b0;
+        hdv_swap_ms     = 32'd0;
         hdv_fetch_cnt   = 16'd0;
         hdv_err_cnt     = 16'd0;
         hdv_mile_launcher = 1'b0;
@@ -936,7 +938,9 @@ module tb_pocket_boot;
             if ($test$plusargs("HDV_NO008A")) hdv_008a = 1'b0;
             if ($test$plusargs("HDV_NOMOUNT")) hdv_nomount = 1'b1;
             if ($test$plusargs("HDV_DT"))     hdv_dt     = 1'b1;
-            if ($test$plusargs("HDV_BOOT_FLOPPY")) hdv_boot_floppy = 1'b1;
+if ($test$plusargs("HDV_BOOT_FLOPPY")) hdv_boot_floppy = 1'b1;
+            if (!$value$plusargs("HDV_SWAP_MS=%d", hdv_swap_ms))
+                hdv_swap_ms = 32'd0;
             if (!$value$plusargs("HDV_MOUNT_MS=%d", hdv_mount_ms))
                 hdv_mount_ms = 32'd0;
             if (!$value$plusargs("HDV_FAIL_AT=%d", hdv_fail_at))
@@ -1017,6 +1021,23 @@ module tb_pocket_boot;
         end
     end
 
+    // +HDV_SWAP_MS=<ms> (fix #7b scenario li5): at <ms> after reset release,
+    // re-send 0x008A with the SAME size - the sim shape of a same-size HDV
+    // swap in the launcher (Total Replay <-> Total Replay II: identical
+    // 33,553,920-byte images). The core's 0x008A watch must treat it as a
+    // mount event (new act rise + settle reboot) even though the size is
+    // unchanged.
+    initial begin
+        reg [15:0] mres;
+        if (hdv_en && hdv_008a && hdv_swap_ms != 32'd0) begin
+            while (!(d_reset_n && d_pll_lock)) @(negedge clk_74a);
+            #(hdv_swap_ms * 32'd1_000_000);
+            hb_wr(32'hF8000020, 32'h0002);
+            hb_wr(32'hF8000024, hdv_nbytes);
+            hb_cmd(16'h008A, mres);
+            $display("TB: HDV SAME-SIZE SWAP 0x008A id=2 size=%0d t_ms=%0.3f", hdv_nbytes, $time/1e6);
+        end
+    end
     // ---- HDV load-indicator checks (PLAN_HDV_LOAD_INDICATOR, opt-in) ----
     // +HDV_LOAD_CHK enables. Scenario follows HDV_MOUNT_MS:
     //   <200  : mount inside the power-on MOUNT_BLANK_MAX window ->
