@@ -81,10 +81,10 @@ module tb_a2o_render;
 		// [15,223), badge at key_left+190 = 205.
 		sample(4+15+190+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
 		// T8: top-right CMD key (game_cell 8) focused -> SELECT. CMD key is
-		// [499,539) x y[7,21); its "CMD" label is [503,527), so sample at
-		// x=530 (right of the label) to hit the SELECT body, not the text.
+		// [499,539) x y[7,21); its centred "CMD" label is [507,531), so
+		// sample at panel x=534 (right of the label) to hit the SELECT body.
 		game_cell = 8;
-		sample(4+530, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
+		sample(4+534, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
 		// T9: bottom PREV label -> TXT
 		game_cell = 0;
 		sample(4+14+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");

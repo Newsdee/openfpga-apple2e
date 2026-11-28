@@ -588,15 +588,14 @@ always @(*) begin
 				key_width = 8'd38; key_height = 6'd31; key_pixel = 1;
 			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd38 &&
 				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
-				pixel_row = 3'd3; pixel_col = 4'd13;
+				// lozange (diamond) key - col15 so the text block can render its
+				// glyph separately from the running-man (col13).
+				pixel_row = 3'd3; pixel_col = 4'd15;
 				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd24;
 				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
-			end else if(video_y >= panel_y + 9'd41 && video_y < panel_y + 9'd55 &&
-				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
-				pixel_row = 3'd3; pixel_col = 4'd13;
-				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd41;
-				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
 			end
+			// NOTE: the Enter key (row4 col8, y[41,55) x x[499,539)) is NOT
+			// rendered on the game page - it is not needed in this context.
 		end else if(commands_page) begin
 			if(video_y >= panel_y + 24 && video_y < panel_y + 55 &&
 				video_x >= PANEL_X + 14 && video_x < PANEL_X + 482) begin
@@ -791,7 +790,8 @@ always @(*) begin
 					// is chrome with no text.
 					text_length = (pixel_col == 4'd14) ? 3'd3 :
 						(pixel_col == 4'd13) ? 3'd0 : 3'd4;
-					text_left = key_left + 10'd4;
+					// CMD (col14) centred in its 40 px key: (40-24)/2 = 8 px left
+					text_left = (pixel_col == 4'd14) ? (key_left + 10'd8) : (key_left + 10'd4);
 					if(text_length > 0 && video_x >= text_left && video_x < text_left + 10'd32) begin
 						text_slot = 4'((video_x - text_left) >> 3);
 						if(text_slot < text_length) begin
@@ -805,6 +805,26 @@ always @(*) begin
 									((text_slot == 4'd0) ? 8'h43 : (text_slot == 4'd1) ? 8'h4D : 8'h44);
 							glyph_y = 4'(video_y - key_top - 9'd2);
 							glyph_column = 3'((video_x - text_left) & 7);
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end
+					// running-man (col13) and lozange (col15) symbols: a single
+					// alternate-font glyph centred in each key (parity with the
+					// keyboard page).
+					if(pixel_col == 4'd13) begin
+						font_alternate = 1;
+						if(video_x >= key_left + 10'd15 && video_x < key_left + 10'd23) begin
+							requested_character = 8'h4D;
+							glyph_y = 4'(video_y - key_top - 9'd11);
+							glyph_column = 3'(video_x - key_left - 10'd15);
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end else if(pixel_col == 4'd15) begin
+						font_alternate = 1;
+						if(video_x >= key_left + 10'd16 && video_x < key_left + 10'd24) begin
+							requested_character = 8'h46;
+							glyph_y = 4'(video_y - key_top - 9'd3);
+							glyph_column = 3'(video_x - key_left - 10'd16);
 							label_pixel = (glyph_y < 4'd8);
 						end
 					end
