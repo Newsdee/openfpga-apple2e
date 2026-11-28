@@ -124,6 +124,10 @@ module sdram_status_overlay (
     , input  wire        hdv_load_act   // HDV load indicator (shipping, see
                                         // the render block below; top FSM in
                                         // apf_stream_video_top.v)
+    , input  wire [3:0]   hdv_age_s      // LOADING HD diag: seconds since arm
+    , input  wire [2:0]   hdv_reb_tot    // auto reboots this session
+    , input  wire [7:0]   hdv_fetch_d    // HD fetch count (saturates 0xFF)
+    , input  wire [3:0]   hdv_sz_moves   // raw size-moves (flap meter)
     );
 
     // Show-window length in machine clocks (default = 5 s @ 14.318 MHz;
@@ -1060,6 +1064,37 @@ module sdram_status_overlay (
     wire        ld_txt = in_ld && in_xld && (ldc < 10'd10) && (ldi < 10'd5) &&
                          ldgr[3'd4 - ldi[2:0]];
     wire        ld_win = hdv_load_act && !hbl && !vbl;
+    // LOADING HD diagnostic line (fix #7, 2026-11-29): "T=05 R=02 F=01FF M=03"
+    // below the main text: T=age since arm (hex s), R=auto reboots this
+    // session, F=HD fetch count (hex, 0xFF = saturated), M=raw size-moves
+    // (high M = the size is flapping). 18 chars x 6 px = 108 px, rows
+    // 100..106, X0 = 226 (centred on the 560 grid).
+    wire [4:0] dg_g [0:17];
+    assign dg_g[0]  = GL_T;   assign dg_g[1]  = GL_EQ;
+    assign dg_g[2]  = hexg(4'd0);
+    assign dg_g[3]  = hexg(hdv_age_s);
+    assign dg_g[4]  = GL_SP;
+    assign dg_g[5]  = GL_R;   assign dg_g[6]  = GL_EQ;
+    assign dg_g[7]  = hexg(4'd0);
+    assign dg_g[8]  = hexg({1'b0, hdv_reb_tot});
+    assign dg_g[9]  = GL_SP;
+    assign dg_g[10] = hexg(4'hF);   // the 'F' label is hex glyph 15
+    assign dg_g[11] = GL_EQ;
+    assign dg_g[12] = hexg(hdv_fetch_d[7:4]);
+    assign dg_g[13] = hexg(hdv_fetch_d[3:0]);
+    assign dg_g[14] = GL_SP;
+    assign dg_g[15] = GL_M;   assign dg_g[16] = GL_EQ;
+    assign dg_g[17] = hexg(hdv_sz_moves);
+    wire        in_dg   = (row >= 8'd100) && (row < 8'd107);
+    wire        in_xdg  = (col >= 10'd226) && (col < 10'd334);
+    wire [9:0]  dgp     = in_xdg ? (col - 10'd226) : 10'd0;
+    wire [9:0]  dgc     = dgp / 10'd6;
+    wire [9:0]  dgi     = dgp % 10'd6;
+    wire [7:0]  dgr     = in_dg ? (row - 8'd100) : 8'd0;
+    wire [34:0] dgg     = gf(dg_g[dgc[4:0]]);
+    wire [4:0]  dgg_r   = dgg[34 - {2'b00, dgr[2:0]} * 5'd5 -: 5];
+    wire        ld2_txt = in_dg && in_xdg && (dgc < 10'd18) && (dgi < 10'd5) &&
+                          dgg_r[3'd4 - dgi[2:0]];
 
     // ---- SIM_TAP report (harness builds only, see parameter note above) ----
     // Reports: ACT_RISE / ACT_FALL (with $time) and, once per visible
@@ -1100,7 +1135,7 @@ module sdram_status_overlay (
     // J11 (2026-10-25): drawing is additionally gated by debug_en - clean
     // screen during gameplay, diagnostics visible at boot and while the
     // on-screen keyboard is up. J9: the drive LEDs always override in.
-    assign rgb_out = ld_win ? (ld_txt ? 24'hFFFFFF : 24'h000000) :
+    assign rgb_out = ld_win ? ((ld_txt || ld2_txt) ? 24'hFFFFFF : 24'h000000) :
                      (OVL_DBG && debug_en && ovl_px) ? 24'hFFFFFF :
                      led_act ? 24'h00FF00 :
                      led_mot_red  ? 24'hFF0000 :   // bright red = floppy read

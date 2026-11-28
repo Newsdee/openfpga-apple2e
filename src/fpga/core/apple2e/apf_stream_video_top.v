@@ -2225,6 +2225,12 @@ parameter OVL_DEBUG = 1'b0;   // SHIPPING (0.3.5): debug text/lines off; drive l
 // clears (not "always on"). Widen for a diagnostic build, shorten for a
 // tighter boot screen.
 parameter [27:0] OVL_DBG_WIN_CYCLES = 28'd143_180_000;
+// fix #7 (2026-11-29): time-scale for the pocket_boot harness ONLY - 100
+// runs the whole HDV-indicator constant set 100x faster (the full-machine
+// sim is ~2000x slower than realtime, so production-timed scenarios would
+// take hours). Shipping/Quartus builds use the default 1 (production
+// values: 500 ms stable / 2.03 s settle / 1 s no-act / 10 s session).
+parameter integer HDV_TSCALE = 1;
 
 sdram_storage #(.FP_EN(FP_DIAG)) stor (
     .clk_74a         ( clk_74a ),
@@ -2466,44 +2472,83 @@ always @(posedge clk_core_14318)
     hdv_mounted_d <= hdv_mounted_m;
 wire hdv_mount_rise = hdv_mounted_m && !hdv_mounted_d;
 
-// 2026-11-28 fix #4: size-change mount event - any HDV size change to
-// NON-ZERO, i.e. a FIRST mount (0->N) and a SWAP to a different .hdv
-// (N->M, no 0 crossing). The old settle key (hdv_mount_rise, the 0->N
-// edge of the 1-bit mounted level) missed swaps entirely: a swap
-// waited out the indicator's ~4 s timeout before the fix #3 retry
-// rebooted - the owner saw swaps as "very long to load". Keying the
-// settle on the same event as the indicator SET gives a swap the same
-// ~203 ms settle-reboot as a first mount; the 4 s retry stays only as
-// a backstop. The 32-bit size is a level, so a plain 3FF sync is
-// robust; the 1-cycle edge is detected in the core domain. (Moved
-// here from the indicator section below so both consumers - settle
-// and indicator - share one definition.)
+// 2026-11-28 fix #4 replaced the 0->N-only key with any 32-bit size
+// change to non-zero (first mount 0->N and swap N->M). Fix #7 (2026-11-29,
+// expert review) replaced that RAW edge with a STABLE event: a size that
+// flaps (host supersede / re-assert of the same slot, half-written slot,
+// poller vs 0x008A disagreement) used to reset the reboot budget and
+// re-arm the indicator on every hop - "the 4th/5th HDV never ends".
+// A size now counts only once the NEW value has held unchanged for
+// HDV_STABLE_CYCLES (~500 ms): a real mount confirms well under a second,
+// a flapping size never confirms, so it can neither re-arm the indicator
+// nor restart the settle nor reset the reboot budget. The event is
+// guarded, not just the confirmation: confirming zero, or re-confirming
+// the same size, must not pulse (an eject clears hdv_conf_size so a
+// re-mount of the SAME .hdv still fires).
 wire        [31:0] hdv_size_c;
 synch_3 #(.WIDTH(32)) u_hdv_size_sync (
     .i(hdv_size_q), .o(hdv_size_c), .clk(clk_core_14318), .rise(), .fall()
 );
-reg         [31:0] hdv_size_cd;
-always @(posedge clk_core_14318)
-    hdv_size_cd <= hdv_size_c;
-wire        hdv_mnt_evt_c = (hdv_size_c != hdv_size_cd) && (hdv_size_c != 32'd0);
+reg         [31:0] hdv_stab_size;   // value currently being tracked
+reg         [31:0] hdv_conf_size;   // last CONFIRMED non-zero size (0 after eject)
+reg          [23:0] hdv_stab_cnt;
+reg                   hdv_stab_conf; // tracked value has held HDV_STABLE_CYCLES
+localparam [23:0] HDV_STABLE_CYCLES = 24'd7155953 / HDV_TSCALE;   // ~500 ms @ 14.312 MHz (TSCALE=1)
+reg         hdv_mount_evt_s;        // 1-cycle: a NEW non-zero size just confirmed
+always @(posedge clk_core_14318 or posedge machine_reset_base) begin
+    if (machine_reset_base) begin
+        hdv_stab_size <= 32'd0;
+        hdv_stab_cnt  <= 24'd0;
+        hdv_stab_conf <= 1'b0;
+        hdv_conf_size <= 32'd0;
+    end else begin
+        hdv_mount_evt_s <= 1'b0;
+        if (hdv_size_c != hdv_stab_size) begin      // value moved: restart
+            hdv_stab_size <= hdv_size_c;
+            hdv_stab_cnt  <= 24'd0;
+            hdv_stab_conf <= 1'b0;
+        end else if (!hdv_stab_conf) begin
+            if (hdv_stab_cnt == (HDV_STABLE_CYCLES - 24'd1)) begin
+                hdv_stab_conf <= 1'b1;
+                if (hdv_stab_size == 32'd0)
+                    hdv_conf_size <= 32'd0;  // stable eject: forget the HDV
+                else if (hdv_stab_size != hdv_conf_size) begin
+                    hdv_mount_evt_s <= 1'b1; // new HDV confirmed
+                    hdv_conf_size <= hdv_stab_size;
+                end
+            end else
+                hdv_stab_cnt <= hdv_stab_cnt + 24'd1;
+        end
+    end
+end
 
-// Settle: latch the mount event (fix #4: hdv_mnt_evt_c - any size change
-// to non-zero: first mount OR swap), count HDV_REBOOT_SETTLE, then emit
-// one pulse.
-// 25 bits: 29,000,000 (~203 ms @ 143.18 MHz) needs 25 bits - the old 24-bit
-// literal silently truncated to ~12.2M (~112 ms).
-localparam [24:0] HDV_REBOOT_SETTLE = 25'd29000000;   // ~203 ms @ 143.18 MHz
+// Settle: latch the CONFIRMED mount event (hdv_mount_evt_s), count
+// HDV_REBOOT_SETTLE, then emit one pulse. A new confirmed HDV (re)starts
+// the settle; the pending settle is CANCELLED if the HDV is ejected or
+// the bridge starts serving (a stale settle must not cold-reset a machine
+// already booting the new HDV - expert review 2026-11-29).
+// 25 bits: 29,000,000. CLOCK CORRECTION (expert review 2026-11-29, verified
+// against apf_stream_proto_pll.v): clk_core_14318 = 14.311905 MHz, NOT
+// 143.18 MHz - this is the ~2.03 s the old "~203 ms" comment claimed.
+// The value is kept as-is: it is the empirically working settle (the host
+// has 2 s to finish deferload prep; every build since 2026-11-02 booted
+// with it).
+localparam [24:0] HDV_REBOOT_SETTLE = 25'd29000000 / HDV_TSCALE;   // ~2.03 s @ 14.312 MHz (TSCALE=1)
 reg  [24:0] hdv_settle_cnt;
 reg         hdv_settle_pend;
 always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         hdv_settle_cnt  <= 25'd0;
         hdv_settle_pend <= 1'b0;
-    end else if (hdv_mnt_evt_c && !hdv_settle_pend) begin
+    end else if (hdv_mount_evt_s) begin
+        // new confirmed HDV: (re)start the settle for it (even if a stale
+        // one is pending - the old HDV's reboot is cancelled)
         hdv_settle_pend <= 1'b1;
         hdv_settle_cnt  <= 25'd0;
     end else if (hdv_settle_pend) begin
-        if (hdv_settle_cnt == (HDV_REBOOT_SETTLE - 25'd1))
+        if (!hdv_mounted_m || hdv_state_act)
+            hdv_settle_pend <= 1'b0;   // gone, or already serving
+        else if (hdv_settle_cnt == (HDV_REBOOT_SETTLE - 25'd1))
             hdv_settle_pend <= 1'b0;   // -> next cycle hdv_reboot_req pulses
         else
             hdv_settle_cnt <= hdv_settle_cnt + 25'd1;
@@ -2534,42 +2579,63 @@ wire        blank_arm     = !blank_done && (blank_cnt == 25'd0);
 wire        mount_rise_any = blank_arm |
                              (((mc_mount_rise | hdv_reboot_req) & blank_done));
 
-// ---- HDV load indicator (PLAN_HDV_LOAD_INDICATOR, 2026-11-26) ----
+// ---- HDV load indicator (PLAN_HDV_LOAD_INDICATOR, 2026-11-26;
+//      fix #7 rework 2026-11-29 per expert review) ----
 // Between the host's HDV mount notice (0x008A -> hdv_mounted_m rise) and the
 // first real HD bridge activity after the cold reboot (ROM slot-scan ->
 // first 0x0180 fetch), the screen is a black raster with centred "LOADING
-// HD" (drawn in sdram_status_overlay). Without it, selecting an HDV shows
-// a frozen old frame for ~0.2-4 s and looks like a hung game.
+// HD" plus a small diagnostic line (age / reboots / fetches / size-moves,
+// drawn in sdram_status_overlay).
 //
-// SET   hdv_mnt_evt_c (any HDV size change to non-zero), gated by
-//       hdv_b74_done_c (1 s 74a-domain window): re-arms on first mount,
-//       a swap to a different .hdv, and a post-reboot reload. The
-//       framework's initial WOZ+HDV load lands within the first second of
-//       host time and must NOT flash the indicator; a real user menu-select
-//       arrives seconds later (see the 74a counter note below the FSM for
-//       why the core-domain blank_done is the wrong clock for this gate).
-// CLEAR first of:
+// SET    hdv_mount_evt_s (a NEW non-zero size confirmed stable ~500 ms),
+//        gated by hdv_b74_done_c (1 s 74a-domain power-on window).
+// CLEAR  first of:
 //   (a) hdv_mounted_m falling (eject/deselect -> size 0),
-//   (b) HD bridge activity: hd_dbg_m state in {FETCH,WALK_IN} or a change of
-//       its fetch counter (edge-detect, the overlay's hd_io idiom) - all
-//       machine-domain: hd_dbg_m is 3FF-synced, so the raw 74a-domain
-//       hdv_fetch_cnt must NOT be used here,
-//   (c) ~4 s timeout - a failed/aborted mount can never strand a black
-//       screen. 30 bits: 572,720,000 cycles @ 143.18 MHz (the plan's
-//       "26-bit/4 s" does not fit: 2^26 spans only ~0.47 s).
-//
+//   (b) HD bridge activity: hd_dbg_m[29:27] (the bridge command state)
+//       non-idle, or a change of its fetch counter. FIX #7 CORRECTED THE
+//       STATE SLICE: the old test read hd_dbg_m[21:19], which is the LOW
+//       BITS OF THE OUT-OF-WINDOW COUNTER (hdv_oobcnt_74 [23:16]) - the
+//       real packing of hd_dbg_74 (see below): [31] mounted, [30] fault,
+//       [29:27] state, [26:24] slot-err, [23:16] oobcnt, [15:8] wrcnt,
+//       [7:0] fetch-cnt. The fetch counter also saturates at 0xFF, so a
+//       long session (255+ fetches) could make (b) silently dead - the
+//       correct state slice is the primary test now,
+//   (c) 1 s no-activity: a bounded cold-reboot retry (up to
+//       HDV_REBOOT_BUDGET total automatic reboots per session, settle
+//       included), then
+//   (d) the 10 s SESSION deadline - a failed/aborted mount can never
+//       strand a black screen, and no size movement (flap) can extend it.
+// All machine-domain constants computed at the REAL clk_core_14318 rate of
+// 14.311905 MHz (expert review correction - see the clock note above).
 // The OS-side deferload file-prep phase (seconds, no bridge traffic) is not
 // covered - the indicator starts at the first signal the core can see.
-localparam [29:0] HDV_LOAD_TIMEOUT = 30'd143180000;  // ~1.0 s @ 143.18 MHz
-// (fix #5: was ~4 s - the whole swap wait was this counter idling; 1 s is
-// safe: any real bridge activity (state FETCH/WALK_IN or fetch-counter
-// change) suppresses the timeout, so only a genuinely idle machine -
-// ROM rejected, machine on the fallback disk - reaches it)
-reg  [29:0] hdv_load_cnt;
+// fix #7: the old single "timeout" counter carried three jobs with
+// one width; now split - a 1 s no-activity retry timer, a 10 s session
+// deadline, and a total automatic-reboot budget (settle + retries).
+localparam [23:0] HDV_NOACT_CYCLES  = 24'd14311905 / HDV_TSCALE;   // ~1.0 s @ 14.312 MHz (TSCALE=1)
+localparam [27:0] HDV_SESSION_MAX   = 28'd143119050 / HDV_TSCALE;  // ~10 s @ 14.312 MHz (TSCALE=1)
+localparam [23:0] HDV_SEC_TICK      = 24'd14311905 / HDV_TSCALE;   // diagnostic age tick
+localparam [2:0]  HDV_REBOOT_BUDGET = 3'd5;           // per session, settle incl.
+reg  [23:0] hdv_load_cnt;    // no-activity retry timer (1 s)
+reg  [27:0] hdv_sess_cnt;    // session deadline timer (10 s)
 reg         hdv_load_act;
 reg  [7:0]  hdv_fcnt_d;
-wire        hdv_fcnt_edge = (hd_dbg_m[7:0] != hdv_fcnt_d);
-wire        hdv_state_act = (hd_dbg_m[21:19] == 3'd1) || (hd_dbg_m[21:19] == 3'd2);
+reg  [2:0]  hdv_reb_tot;     // automatic reboots issued this session (0..BUDGET)
+reg  [3:0]  hdv_age_s;       // diagnostic: seconds since arm (saturates 15)
+reg  [23:0] hdv_tick;        // diagnostic: seconds tick
+reg  [3:0]  hdv_sz_moves;    // diagnostic: raw size-moves while armed (flap meter)
+reg  [31:0] hdv_size_cd2;
+always @(posedge clk_core_14318)
+    hdv_size_cd2 <= hdv_size_c;
+wire        hdv_sz_mv = (hdv_size_c != hdv_size_cd2);
+// Bridge command state - FIX #7: correct slice [29:27] (was [21:19],
+// the low bits of the out-of-window counter). ST_IDLE=0, ST_FETCH=1,
+// ST_WALK_IN=2, ST_WALK_OUT=3, 4..5 = write (hdv_bridge.sv).
+wire [2:0]  hdv_state_m = hd_dbg_m[29:27];
+wire        hdv_state_act = (hdv_state_m != 3'd0);   // any non-idle = in flight
+wire        hdv_fcnt_edge = (hd_dbg_m[7:0] != hdv_fcnt_d);   // belt-and-braces;
+                                                  // saturates at 0xFF - the state
+                                                  // test is the primary now
 // Power-on blank window measured in the 74a HOST domain (2026-11-28 fix):
 // the core-domain blank_done (175 ms from clk_core_14318 start) is the
 // wrong clock - the core clock may be gated until PLL lock, so at a LATE
@@ -2580,15 +2646,22 @@ wire        hdv_state_act = (hd_dbg_m[21:19] == 3'd1) || (hd_dbg_m[21:19] == 3'd
 // first second of host time, while a real user menu-select arrives
 // seconds later (the launcher menu cannot be navigated inside 1 s).
 // So: suppress indicator SET for the first ~1 s of 74a time.
-localparam [25:0] HDV_BLANK_74A_MAX = 26'd74250000;   // ~1.0 s @ 74.25 MHz
-reg  [25:0] hdv_b74_cnt;
+// WIDTH FIX (expert review 2026-11-29): 74,250,000 does not fit in
+// 26 bits (2^26 = 67,108,864) - the old 26-bit literal silently truncated
+// to 7,141,136, so the power-on suppression window was ~96 ms, NOT the
+// intended 1.0 s. Now 27 bits.
+// (NOT TSCALE-scaled: the harness' default power-on mount lands ~7 ms into
+// host time and the scenarios mount at 1500 ms - both must sit on the right
+// side of the SAME 1 s boundary, so the window keeps its production width.)
+localparam [26:0] HDV_BLANK_74A_MAX = 27'd74250000;   // ~1.0 s @ 74.25 MHz
+reg  [26:0] hdv_b74_cnt;
 reg         hdv_b74_done;
 always @(posedge clk_74a) begin
     if (!hdv_b74_done) begin
-        if (hdv_b74_cnt == (HDV_BLANK_74A_MAX - 26'd1))
+        if (hdv_b74_cnt == (HDV_BLANK_74A_MAX - 27'd1))
             hdv_b74_done <= 1'b1;
         else
-            hdv_b74_cnt <= hdv_b74_cnt + 26'd1;
+            hdv_b74_cnt <= hdv_b74_cnt + 27'd1;
     end
 end
 reg  [1:0] hdv_b74_sync;
@@ -2596,92 +2669,95 @@ always @(posedge clk_core_14318)
     hdv_b74_sync <= {hdv_b74_sync[0], hdv_b74_done};
 wire        hdv_b74_done_c = hdv_b74_sync[1];
 
-// (hdv_mnt_evt_c / u_hdv_size_sync moved above the settle FSM, 2026-11-28
-// fix #4: the settle reboot and the indicator SET key on the SAME
-// size-change event - see the definition with its first consumer.)
+// (hdv_mount_evt_s / u_hdv_size_sync defined above the settle FSM: the
+// settle reboot and the indicator SET key on the SAME stable mount event
+// - see the stability-gate definition with its first consumer.)
 always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         hdv_load_act <= 1'b0;
-        hdv_load_cnt <= 30'd0;
+        hdv_load_cnt <= 24'd0;
+        hdv_sess_cnt <= 28'd0;
         hdv_fcnt_d   <= 8'd0;
-        hdv_retry_cnt <= 2'd0;
+        hdv_reb_tot  <= 3'd0;
+        hdv_age_s    <= 4'd0;
+        hdv_tick     <= 24'd0;
+        hdv_sz_moves <= 4'd0;
     end else begin
         hdv_fcnt_d <= hd_dbg_m[7:0];
         if (hdv_load_act) begin
-            if (hdv_state_act || hdv_fcnt_edge)
-                hdv_load_act <= 1'b0;   // (b) first bridge activity
-            else if (!hdv_mounted_m)
-                hdv_load_act <= 1'b0;   // (a) eject / deselect
-            else if (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) begin
-                // (c) timeout (fix #5): if retry budget remains, RE-ARM
-                // (the indicator stays up through the whole retry chain
-                // - the machine is being rebooted and re-scanned) and
-                // let hdv_retry_cold pulse the forced cold reboot;
-                // when the budget is exhausted, final clear (the
-                // machine stays on the fallback disk; manual OSK Reset
-                // remains the recovery).
-                if (hdv_retry_cnt < 2'd3) begin
-                    hdv_load_act <= 1'b1;
-                    hdv_load_cnt <= 30'd0;
-                    hdv_retry_cnt <= hdv_retry_cnt + 2'd1;
-                end else
-                    hdv_load_act <= 1'b0;
+            // diagnostic ticks (same block = single driver for every
+            // diagnostic register)
+            if (hdv_tick == (HDV_SEC_TICK - 24'd1)) begin
+                hdv_tick  <= 24'd0;
+                hdv_age_s <= (hdv_age_s < 4'd15) ? (hdv_age_s + 4'd1) : hdv_age_s;
             end else
-                hdv_load_cnt <= hdv_load_cnt + 30'd1;
-        end else if (hdv_mnt_evt_c) begin
-            // New HDV mount/swap (fix #5): restore the retry budget,
-            // and (re)start the indicator once the 74a power-on window
-            // has passed. A swap during an active chain restarts the
-            // window + budget for the new HDV. This branch (plus the
-            // timeout branch and reset) is the ONLY writer of
-            // hdv_retry_cnt - one always block, per the Verilog
-            // single-driver rule: a second always block drove it too,
-            // passed Verilator (silent NBA merge) but failed Quartus
-            // A&S Error 10028 (2026-11-28).
-            if (hdv_b74_done_c) begin
-                hdv_load_act <= 1'b1;
-                hdv_load_cnt <= 30'd0;
+                hdv_tick <= hdv_tick + 24'd1;
+            hdv_sz_moves <= (hdv_sz_moves < 4'd15 && hdv_sz_mv) ? (hdv_sz_moves + 4'd1) : hdv_sz_moves;
+            if (hdv_state_act || hdv_fcnt_edge) begin
+                // (b) first real bridge activity - the HDV is serving
+                hdv_load_act <= 1'b0;
+                hdv_reb_tot  <= 3'd0;
+            end else if (!hdv_mounted_m) begin
+                // (a) eject / deselect
+                hdv_load_act <= 1'b0;
+                hdv_reb_tot  <= 3'd0;
+            end else if (hdv_reboot_req) begin
+                // the settle pulse (this cycle) consumes one reboot of
+                // the shared session budget (expert review: ONE budget
+                // covering settle + retries, not two independent ones)
+                hdv_reb_tot <= (hdv_reb_tot < HDV_REBOOT_BUDGET) ? (hdv_reb_tot + 3'd1) : hdv_reb_tot;
+            end else if (hdv_sess_cnt == (HDV_SESSION_MAX - 28'd1)) begin
+                // (d) session deadline: final clear, no further reboots
+                hdv_load_act <= 1'b0;
+            end else if (hdv_load_cnt == (HDV_NOACT_CYCLES - 24'd1) &&
+                         (hdv_reb_tot < HDV_REBOOT_BUDGET)) begin
+                // (c) 1 s no-activity: budget remains -> issue one more
+                // forced cold reboot (hdv_retry_cold) and keep the
+                // indicator up (the machine is being rebooted and
+                // re-scanned). Budget exhausted here: fall through to (d).
+                hdv_load_cnt <= 24'd0;
+                hdv_reb_tot  <= hdv_reb_tot + 3'd1;
+            end else begin
+                hdv_load_cnt <= hdv_load_cnt + 24'd1;
+                hdv_sess_cnt <= hdv_sess_cnt + 28'd1;
             end
-            hdv_retry_cnt <= 2'd0;
+        end else if (hdv_mount_evt_s) begin
+            // New confirmed HDV: start a fresh session (deadline + budget
+            // both restart). SET itself waits for the 74a power-on window
+            // (hdv_b74_done_c); the counters arming early is harmless -
+            // they only run while hdv_load_act.
+            if (hdv_b74_done_c)
+                hdv_load_act <= 1'b1;
+            hdv_load_cnt <= 24'd0;
+            hdv_sess_cnt <= 28'd0;
+            hdv_reb_tot  <= 3'd0;
+            hdv_age_s    <= 4'd0;
+            hdv_tick     <= 24'd0;
+            hdv_sz_moves <= 4'd0;
         end
     end
 end
+// The settle pulse is the FIRST automatic reboot of a session - count it
+// in the same single-driver block via the wire below (no second always
+// block may write hdv_reb_tot: Quartus 10028, learned 2026-11-28).
 
 // ---- HDV boot retry (2026-11-28 hardware fix #3) ----
 // Hardware: selecting an HDV showed LOADING HD, then after the ~4 s
 // no-activity timeout the machine sat on the ORIGINAL disk; a manual
-// OSK Reset made the HDV boot (owner 2026-11-28). The settle cold
-// reboot fires 203 ms after the 0x008A notice - but the OS-side
-// deferload file-prep can take SECONDS (no bridge traffic in that
-// window, so the core cannot observe it): the first reboot can land
-// before the host can serve the HD ROM, the 6502's slot-scan reads
-// zeros, the HD is rejected and the machine falls back to the other
-// disk. Rebooting a few seconds later (manual OSK Reset) works.
-//
-// Fix: when the (c) timeout fires with the HDV still mounted, issue a
-// forced cold reboot through reboot_ctl's ungated path (force_cold_req,
-// same path as osk_cold_req - deliberately NOT gated by reboot_opt:
-// selecting an HDV is an explicit request, and this mirrors the user's
-// manual recovery).
-//
-// fix #5 (2026-11-28, owner: "still quite slow to load... previously I
-// could reboot immediately and the new disk loaded"): the host's
-// deferload prep has the HDV ready within ~1 s in practice, but the
-// old flow only tried TWICE - the 203 ms settle (too early) and the
-// ~4 s timeout (one retry; after it the indicator cleared and could
-// never re-arm, since a same-size re-0x008A produces no new size
-// change). So the common case burned the full ~4 s. Now: 1 s timeout
-// + UP TO 3 chained retries (reboots ~1.2 s / ~2.2 s / ~3.2 s after the
-// mount, final clear ~4.2 s) - the common case loads in ~1.2 s (like
-// a manual reset), a slow host is still caught, and a truly broken
-// HDV stops after ~4.2 s instead of looping (budget per mount event:
-// hdv_retry_cnt resets on the next hdv_mnt_evt_c).
-reg  [1:0] hdv_retry_cnt;
-wire hdv_timeout_c = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
-                     (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) && hdv_mounted_m;
-wire hdv_retry_cold = hdv_timeout_c && (hdv_retry_cnt < 2'd3);   // 1-cycle pulse
-// (hdv_retry_cnt is written only by the indicator FSM: timeout branch
-// consumes, mnt_evt branch restores, reset clears - single driver.)
+// fix #7 timing (clock-corrected): the settle reboot lands ~2.53 s
+// after the mount (500 ms confirm + 2.03 s settle); if no fetch follows,
+// the 1 s no-activity timer issues further cold reboots every 1 s, up
+// to HDV_REBOOT_BUDGET (5) automatic reboots per session INCLUDING the
+// settle, then the indicator holds until the 10 s session deadline.
+// Common case (host ready ~1 s): the settle reboot at ~2.5 s boots the
+// HDV; broken/superseded HDV: hard stop at ~10.5 s - and a flapping
+// size can no longer extend it (stability gate + session deadline).
+wire hdv_retry_cold = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
+                     (hdv_load_cnt == (HDV_NOACT_CYCLES - 24'd1)) &&
+                     (hdv_reb_tot < HDV_REBOOT_BUDGET);   // 1-cycle pulse
+// hdv_reb_tot is written only by the indicator FSM above: the (c) branch
+// consumes one per retry, the hdv_reboot_req branch consumes one for the
+// settle, the SET branch resets it - single driver (Quartus 10028 rule).
 
 // ---- Beeper + Mockingboard muted while LOADING HD (2026-11-28) ----
 // While hdv_load_act is high the previous machine may still be running
@@ -2715,15 +2791,17 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
         st_top_hb <= st_top_hb + 26'd1;
         if (hdv_mount_rise)
             $display("[SIMTAP] t_ms=%0.3f TOP_MOUNT_RISE blankdone=%b", $time/1e6, blank_done);
-        if (hdv_mnt_evt_c)
+        if (hdv_mount_evt_s)
             $display("[SIMTAP] t_ms=%0.3f TOP_SIZE_EVT size=%h b74=%b", $time/1e6, hdv_size_c, hdv_b74_done_c);
+        if (hdv_reboot_req)
+            $display("[SIMTAP] t_ms=%0.3f TOP_SETTLE", $time/1e6);
         if (hdv_retry_cold)
             $display("[SIMTAP] t_ms=%0.3f TOP_RETRY_COLD size=%h", $time/1e6, hdv_size_c);
         if (hdv_load_act && !st_top_act_q)
             $display("[SIMTAP] t_ms=%0.3f TOP_ACT_RISE", $time/1e6);
         if (!hdv_load_act && st_top_act_q)
             $display("[SIMTAP] t_ms=%0.3f TOP_ACT_FALL", $time/1e6);
-        if (st_top_hb == 26'd29000000)   // ~200 ms @ 143.18 MHz
+        if (st_top_hb == 26'd29000000)   // ~2.03 s @ 14.312 MHz
             $display("[SIMTAP] t_ms=%0.3f TOP_HB act=%b mnt=%b size=%h b74=%b", $time/1e6, hdv_load_act, hdv_mounted_m, hdv_size_c, hdv_b74_done_c);
         st_top_act_q <= hdv_load_act;
     end else begin
@@ -3093,6 +3171,11 @@ sdram_status_overlay #(.SHOW_FP(FP_DIAG), .OVL_DBG(OVL_DEBUG || OVL_SS_DIAG),
     .drv_rdreq(woz_sd_rd),
     .hd_dbg_m(hd_dbg_m),
     .hdv_load_act(hdv_load_act),
+    // LOADING HD diagnostic line (fix #7): age / reboots / fetches / size-moves
+    .hdv_age_s(hdv_age_s),
+    .hdv_reb_tot(hdv_reb_tot),
+    .hdv_fetch_d(hd_dbg_m[7:0]),
+    .hdv_sz_moves(hdv_sz_moves),
     .pc_dbg(pc_snap_m),
     .da_dbg(da_snap_m),
     // Step 0 stick-liveness probe: raw synced left-stick bytes + ever-moved latch

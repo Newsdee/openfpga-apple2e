@@ -108,7 +108,9 @@ module tb_pocket_boot;
     // ------------------------------------------------------------------
     // DUT
     // ------------------------------------------------------------------
-    stream_video_core_top #(.SIM_TAP(1'b1)) dut (
+    // HDV_TSCALE=100: the load-indicator scenario windows below assume the
+    // 100x-scaled constants (run_loadind.sh judge windows are written for it).
+    stream_video_core_top #(.SIM_TAP(1'b1), .HDV_TSCALE(100)) dut (
         .clk_74a(clk_74a),
         .clk_74b(clk_74b),
 
