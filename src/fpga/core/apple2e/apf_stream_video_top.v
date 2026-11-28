@@ -2202,6 +2202,10 @@ parameter OVL_DEBUG = 1'b0;   // SHIPPING (0.3.5): debug text/lines off; drive l
     // copy through; shipping default 0.
     parameter OVL_SS_ONLY = 1'b0;
 
+    // 2026-11-27: harness bring-up tap for the HDV load indicator (see
+    // sdram_status_overlay.v SIM_TAP note). Shipping default 0.
+    parameter SIM_TAP = 1'b0;
+
     // 2026-11-18: shipping gate for the dev-key serial console. 1 =
     // instantiate devkey_uart (115200 tracer + SSD/SSX/SS HD savestate
     // event lines) plus the ~10 Hz ssd_snap CDC path; 0 = shipping: no
@@ -2506,6 +2510,136 @@ end
 wire        blank_arm     = !blank_done && (blank_cnt == 25'd0);
 wire        mount_rise_any = blank_arm |
                              (((mc_mount_rise | hdv_reboot_req) & blank_done));
+
+// ---- HDV load indicator (PLAN_HDV_LOAD_INDICATOR, 2026-11-26) ----
+// Between the host's HDV mount notice (0x008A -> hdv_mounted_m rise) and the
+// first real HD bridge activity after the cold reboot (ROM slot-scan ->
+// first 0x0180 fetch), the screen is a black raster with centred "LOADING
+// HD" (drawn in sdram_status_overlay). Without it, selecting an HDV shows
+// a frozen old frame for ~0.2-4 s and looks like a hung game.
+//
+// SET   hdv_mnt_evt_c (any HDV size change to non-zero), gated by
+//       hdv_b74_done_c (1 s 74a-domain window): re-arms on first mount,
+//       a swap to a different .hdv, and a post-reboot reload. The
+//       framework's initial WOZ+HDV load lands within the first second of
+//       host time and must NOT flash the indicator; a real user menu-select
+//       arrives seconds later (see the 74a counter note below the FSM for
+//       why the core-domain blank_done is the wrong clock for this gate).
+// CLEAR first of:
+//   (a) hdv_mounted_m falling (eject/deselect -> size 0),
+//   (b) HD bridge activity: hd_dbg_m state in {FETCH,WALK_IN} or a change of
+//       its fetch counter (edge-detect, the overlay's hd_io idiom) - all
+//       machine-domain: hd_dbg_m is 3FF-synced, so the raw 74a-domain
+//       hdv_fetch_cnt must NOT be used here,
+//   (c) ~4 s timeout - a failed/aborted mount can never strand a black
+//       screen. 30 bits: 572,720,000 cycles @ 143.18 MHz (the plan's
+//       "26-bit/4 s" does not fit: 2^26 spans only ~0.47 s).
+//
+// The OS-side deferload file-prep phase (seconds, no bridge traffic) is not
+// covered - the indicator starts at the first signal the core can see.
+localparam [29:0] HDV_LOAD_TIMEOUT = 30'd572720000;   // ~4.0 s @ 143.18 MHz
+reg  [29:0] hdv_load_cnt;
+reg         hdv_load_act;
+reg  [7:0]  hdv_fcnt_d;
+wire        hdv_fcnt_edge = (hd_dbg_m[7:0] != hdv_fcnt_d);
+wire        hdv_state_act = (hd_dbg_m[21:19] == 3'd1) || (hd_dbg_m[21:19] == 3'd2);
+// Power-on blank window measured in the 74a HOST domain (2026-11-28 fix):
+// the core-domain blank_done (175 ms from clk_core_14318 start) is the
+// wrong clock - the core clock may be gated until PLL lock, so at a LATE
+// user mount the core-domain window can still be counting (sim: mount at
+// 307 ms with blank_done still 0 -> SET suppressed -> indicator dead).
+// The 74a host clock runs from power-on, and the framework's power-on
+// double-mount (initial 0x008A + post-reboot re-arm) all lands within the
+// first second of host time, while a real user menu-select arrives
+// seconds later (the launcher menu cannot be navigated inside 1 s).
+// So: suppress indicator SET for the first ~1 s of 74a time.
+localparam [25:0] HDV_BLANK_74A_MAX = 26'd74250000;   // ~1.0 s @ 74.25 MHz
+reg  [25:0] hdv_b74_cnt;
+reg         hdv_b74_done;
+always @(posedge clk_74a) begin
+    if (!hdv_b74_done) begin
+        if (hdv_b74_cnt == (HDV_BLANK_74A_MAX - 26'd1))
+            hdv_b74_done <= 1'b1;
+        else
+            hdv_b74_cnt <= hdv_b74_cnt + 26'd1;
+    end
+end
+reg  [1:0] hdv_b74_sync;
+always @(posedge clk_core_14318)
+    hdv_b74_sync <= {hdv_b74_sync[0], hdv_b74_done};
+wire        hdv_b74_done_c = hdv_b74_sync[1];
+
+// ---- HDV (re)mount event for the load indicator (2026-11-28 hardware fix) ----
+// The SET must re-arm on EVERY HDV (re)mount: first mount (size 0->N), a
+// swap to a DIFFERENT .hdv (N->M, both non-zero), and a post-reboot reload.
+// The old trigger (hdv_mount_rise, the 0->N edge of the 1-bit mounted level)
+// only fired on the FIRST mount - a swap is a non-zero->non-zero size change
+// with no 0 crossing, so the indicator never re-armed and only a CMD reboot
+// (which clears the slot to 0 first, producing a 0->N edge) restored it.
+// Detecting the SIZE change to any non-zero value covers first mount + swap
+// + reload, whether the change arrives via a 0x008A dataslot update or the
+// ~884us datatable poller. The 32-bit size is a level, so a plain 3FF sync
+// is robust; the 1-cycle edge is detected in the core domain.
+wire        [31:0] hdv_size_c;
+synch_3 #(.WIDTH(32)) u_hdv_size_sync (
+    .i(hdv_size_q), .o(hdv_size_c), .clk(clk_core_14318), .rise(), .fall()
+);
+reg         [31:0] hdv_size_cd;
+always @(posedge clk_core_14318)
+    hdv_size_cd <= hdv_size_c;
+wire        hdv_mnt_evt_c = (hdv_size_c != hdv_size_cd) && (hdv_size_c != 32'd0);
+always @(posedge clk_core_14318 or posedge machine_reset_base) begin
+    if (machine_reset_base) begin
+        hdv_load_act <= 1'b0;
+        hdv_load_cnt <= 30'd0;
+        hdv_fcnt_d   <= 8'd0;
+    end else begin
+        hdv_fcnt_d <= hd_dbg_m[7:0];
+        if (hdv_load_act) begin
+            if (hdv_state_act || hdv_fcnt_edge)
+                hdv_load_act <= 1'b0;   // (b) first bridge activity
+            else if (!hdv_mounted_m)
+                hdv_load_act <= 1'b0;   // (a) eject / deselect
+            else if (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1))
+                hdv_load_act <= 1'b0;   // (c) timeout
+            else
+                hdv_load_cnt <= hdv_load_cnt + 30'd1;
+        end else if (hdv_mnt_evt_c && hdv_b74_done_c) begin
+            hdv_load_act <= 1'b1;
+            hdv_load_cnt <= 30'd0;
+        end
+    end
+end
+
+// SIM_TAP top-level report (harness builds): heartbeat every ~200 ms +
+// MOUNT_RISE / ACT edges. Complements the overlay tap (which sees only
+// hdv_load_act): here we can also see hdv_mounted_m and blank_done, so a
+// missing ACT_RISE can be attributed (mount never rose / blank_done not
+// ready / FSM reset). ~8 HB lines per 1.5 s run.
+reg  [25:0] st_top_hb;
+reg         st_top_act_q;
+initial begin
+    st_top_hb = 26'd0;
+    st_top_act_q = 1'b0;
+end
+always @(posedge clk_core_14318 or posedge machine_reset_base) begin
+    if (machine_reset_base) begin
+        st_top_act_q <= 1'b0;
+    end else if (SIM_TAP) begin
+        st_top_hb <= st_top_hb + 26'd1;
+        if (hdv_mount_rise)
+            $display("[SIMTAP] t_ms=%0.3f TOP_MOUNT_RISE blankdone=%b", $time/1e6, blank_done);
+        if (hdv_mnt_evt_c)
+            $display("[SIMTAP] t_ms=%0.3f TOP_SIZE_EVT size=%h b74=%b", $time/1e6, hdv_size_c, hdv_b74_done_c);
+        if (hdv_load_act && !st_top_act_q)
+            $display("[SIMTAP] t_ms=%0.3f TOP_ACT_RISE", $time/1e6);
+        if (!hdv_load_act && st_top_act_q)
+            $display("[SIMTAP] t_ms=%0.3f TOP_ACT_FALL", $time/1e6);
+        if (st_top_hb == 26'd29000000)   // ~200 ms @ 143.18 MHz
+            $display("[SIMTAP] t_ms=%0.3f TOP_HB act=%b mnt=%b size=%h b74=%b", $time/1e6, hdv_load_act, hdv_mounted_m, hdv_size_c, hdv_b74_done_c);
+        st_top_act_q <= hdv_load_act;
+    end
+end
 
 reboot_ctl woz_reboot (
     .clk         ( clk_core_14318 ),
@@ -2836,7 +2970,7 @@ wire        ovl_debug_en = (dbg_win_cnt != OVL_DBG_WIN_CYCLES) || ovl_ss_en;   /
                                    // always-on HDV diagnostic was reverted for the shipping build.
 
 sdram_status_overlay #(.SHOW_FP(FP_DIAG), .OVL_DBG(OVL_DEBUG || OVL_SS_DIAG),
-                       .OVL_SS_ONLY(OVL_SS_ONLY)) ovl (
+                       .OVL_SS_ONLY(OVL_SS_ONLY), .SIM_TAP(SIM_TAP)) ovl (
     .clk(clk_core_14318), .reset(machine_reset),
     // sel_* (NTSC): RGB and its own blanking travel together - the overlay must
     // be positioned by the same blanking that produced the pixels.
@@ -2864,6 +2998,7 @@ sdram_status_overlay #(.SHOW_FP(FP_DIAG), .OVL_DBG(OVL_DEBUG || OVL_SS_DIAG),
     .drv_tfault(woz_transport_fault),
     .drv_rdreq(woz_sd_rd),
     .hd_dbg_m(hd_dbg_m),
+    .hdv_load_act(hdv_load_act),
     .pc_dbg(pc_snap_m),
     .da_dbg(da_snap_m),
     // Step 0 stick-liveness probe: raw synced left-stick bytes + ever-moved latch

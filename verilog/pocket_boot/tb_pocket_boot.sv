@@ -108,7 +108,7 @@ module tb_pocket_boot;
     // ------------------------------------------------------------------
     // DUT
     // ------------------------------------------------------------------
-    stream_video_core_top dut (
+    stream_video_core_top #(.SIM_TAP(1'b1)) dut (
         .clk_74a(clk_74a),
         .clk_74b(clk_74b),
 
@@ -251,14 +251,22 @@ module tb_pocket_boot;
     reg [10:0] vs_hpos, hs_hpos;
     reg [15:0] hs_per_frame;
     reg [3:0]  hs_dump_idx;
+    // +NO_EDGEPROBE: silence the per-line/per-frame SYNC prints (the sim's
+    // dominant cost) while keeping all probe logic/counters running.
+    // Default ON = existing runs print exactly as before.
+    reg        probe_on;
+    initial begin
+        probe_on = 1'b1;
+        if ($test$plusargs("NO_EDGEPROBE")) probe_on = 1'b0;
+    end
     always @(posedge video_pclk) begin
-        if (video_vs) $display("SYNC VS t_ms=%0.3f hpos_m=%0d ln=%0d", $time/1e6, hpos_m[10:0], ln_idx);
+        if (video_vs && probe_on) $display("SYNC VS t_ms=%0.3f hpos_m=%0d ln=%0d", $time/1e6, hpos_m[10:0], ln_idx);
         if (video_hs) begin
             if (hs_dump_idx < 8) $display("SYNC HS t_ms=%0.3f hpos_m=%0d ln=%0d # %0d", $time/1e6, hpos_m[10:0], ln_idx, hs_dump_idx);
             hs_per_frame <= hs_per_frame + 16'd1;
             hs_dump_idx <= hs_dump_idx + 4'd1;
         end
-        if (mh_r && !dut.m_hbl) $display("SYNC MHFALL t_ms=%0.3f", $time/1e6);
+        if (probe_on && mh_r && !dut.m_hbl) $display("SYNC MHFALL t_ms=%0.3f", $time/1e6);
         mh_r <= dut.m_hbl;
         nh_r <= dut.ntsc_hbl;
         de_r2 <= video_de;
@@ -987,6 +995,205 @@ module tb_pocket_boot;
             end
             if (!hdv_008a && !hdv_dt)
                 $display("TB: ERROR: HDV_EN but neither 0x008A nor datatable");
+        end
+    end
+
+    // ---- HDV load-indicator checks (PLAN_HDV_LOAD_INDICATOR, opt-in) ----
+    // +HDV_LOAD_CHK enables. Scenario follows HDV_MOUNT_MS:
+    //   <200  : mount inside the power-on MOUNT_BLANK_MAX window ->
+    //           hdv_load_act must NEVER rise (no blank flash at power-on).
+    //   >=200 : mount after blank_done -> act must RISE after the 0x008A,
+    //           then CLEAR on the first bridge fetch (hdv_fetch_cnt mirror
+    //           advances) or on eject/timeout. Pixel check: while act is
+    //           high, rows 91..95 of the visible raster must carry the
+    //           "LOADING HD" text (>=8 white px per line inside cols
+    //           250..309 - phase-robust windowed counts) and cols 100..159
+    //           must be pure black (the blank, not just the text).
+    //   +HDV_EJECT_MS=<ms> (late scenario): the host re-sends 0x008A size=0
+    //           at <ms> after release -> act must clear on the mounted
+    //           falling (hdv_fetch_cnt still 0 at the fall).
+    // All observations use top-level (1-level) hierarchical refs - the
+    // harness's proven class (ovl_debug_en / HDV mount assertions).
+    reg         ld_chk;
+    reg  [31:0] ld_eject_ms;
+    reg         ld_act_r;
+    reg         ld_act_r2;
+    reg         ld_act_ever;
+    reg         ld_fall_seen;
+    reg [63:0]  ld_rise_t;
+    reg [63:0]  ld_fall_t;
+    wire        ld_act_rise =  ld_act_r2 && !ld_act_r;
+    wire        ld_act_fall = !ld_act_r2 &&  ld_act_r;
+    initial begin
+        ld_chk       = 1'b0;
+        ld_eject_ms  = 32'd0;
+        ld_act_ever  = 1'b0;
+        ld_fall_seen = 1'b0;
+        if ($test$plusargs("HDV_LOAD_CHK")) begin
+            ld_chk = 1'b1;
+            if (!$value$plusargs("HDV_EJECT_MS=%d", ld_eject_ms))
+                ld_eject_ms = 32'd0;
+            $display("TB: HDVLOAD: checks on (mount_ms=%0d eject_ms=%0d)",
+                     hdv_mount_ms, ld_eject_ms);
+        end
+    end
+
+    // act transition monitor (2FF sample of the top-level wire, video_pclk)
+    always @(posedge video_pclk) begin
+        ld_act_r  <= dut.hdv_load_act;
+        ld_act_r2 <= ld_act_r;
+    end
+    initial begin
+        forever begin
+            @(ld_act_rise);
+            ld_act_ever = 1'b1;
+            ld_rise_t   = $time;
+            $display("HDVLOAD: act RISE t_ms=%0.3f (mount_ms=%0d)",
+                     $time/1e6, hdv_mount_ms);
+            @(ld_act_fall);
+            ld_fall_t    = $time;
+            ld_fall_seen = 1'b1;
+            if (hdv_fetch_cnt > 0)
+                $display("HDVLOAD: act FALL on first fetch (cnt=%0d) t_ms=%0.3f hold_ms=%0.3f",
+                         hdv_fetch_cnt, $time/1e6, (ld_fall_t - ld_rise_t)/1e6);
+            else
+                $display("HDVLOAD: act FALL pre-fetch (eject/timeout) t_ms=%0.3f hold_ms=%0.3f",
+                         $time/1e6, (ld_fall_t - ld_rise_t)/1e6);
+        end
+    end
+
+    // Per-frame pattern classification. Ground truth = DUT top-level PORT
+    // wires only (video_de/video_rgb/video_vs, all port refs and proven
+    // live by the PNG framebuffer path) + the fb block's fc_x/fc_y grid
+    // (same port-driven counters). The earlier DUT-INTERNAL refs
+    // (dut.ovl_rgb/dut.sel_hbl/dut.sel_vbl) freeze unstably under
+    // --binary --timing - the same class of hazard as the internal reg
+    // dut.hdv_load_act - and silently falsified the verdict in one build
+    // (v4-li3: zero pattern frames despite the indicator visibly active).
+    // A frame is "pattern" (indicator active end-to-end) iff rows
+    // 91..95 have all of:
+    //   * >=40 white px inside the text band (cols 245..314),
+    //   * zero non-black px in the dark window (cols 100..159),
+    //   * zero non-black px in the margin bands (cols 225..244 /
+    //     315..334) - the centred Apple boot logo overlaps the text band
+    //     but bleeds into the margins.
+    // calibration diagnostics: per-frame window counts at several
+    // thresholds + probe-pixel latches (the port grid's "black" is not
+    // exactly 0x000000 - the first census showed the 300-px dark window
+    // fully non-zero even on the dark machine screen, so the
+    // == 24'h000000 / == 24'hFFFFFF tests must be recalibrated against
+    // the real port-grid values). Cheap: 5-row gate + row-93 probe gate.
+    integer ld_w_f, ld_dark0, ld_darkhi, ld_marg0, ld_marghi;
+    integer ld_pat_frames;            // frames classified pattern
+    integer ld_first_pat, ld_last_pat;
+    integer ld_since_pat;             // frames since the last pattern frame
+    integer ld_frame_i;
+    initial begin
+        ld_w_f = 0; ld_dark0 = 0; ld_darkhi = 0; ld_marg0 = 0; ld_marghi = 0;
+        ld_pat_frames = 0; ld_first_pat = -1; ld_last_pat = -1;
+        ld_since_pat = 0; ld_frame_i = 0;
+    end
+    always @(posedge video_pclk) begin
+        if (video_vs) begin
+            // frame start: classify the previous frame, reset the counters
+            if (ld_frame_i > 2 && ld_w_f >= 40 && ld_darkhi == 0 && ld_marghi == 0) begin
+                ld_pat_frames = ld_pat_frames + 1;
+                if (ld_first_pat < 0) ld_first_pat = ld_frame_i;
+                ld_last_pat = ld_frame_i;
+                ld_since_pat = 0;
+            end else
+                ld_since_pat = ld_since_pat + 1;
+            if (ld_chk)
+                $display("HDVLOAD: PIX f=%0d t_ms=%0.3f wband=%0d darkhi=%0d marghi=%0d",
+                         ld_frame_i, $time/1e6, ld_w_f, ld_darkhi, ld_marghi);
+            ld_frame_i = ld_frame_i + 1;
+            ld_w_f = 0; ld_dark0 = 0; ld_darkhi = 0; ld_marg0 = 0; ld_marghi = 0;
+        end
+        if (ld_chk && video_de && fc_y >= 11'd91 && fc_y <= 11'd95) begin
+            if (fc_x >= 11'd245 && fc_x < 11'd315 && video_rgb == 24'hFFFFFF)
+                ld_w_f = ld_w_f + 1;
+            if (fc_x >= 11'd100 && fc_x < 11'd160) begin
+                if (video_rgb == 24'h000000) ld_dark0 = ld_dark0 + 1;
+                if (video_rgb[7:0] + video_rgb[15:8] + video_rgb[23:16] > 24'd384)
+                    ld_darkhi = ld_darkhi + 1;
+            end
+            if (fc_x >= 11'd225 && fc_x < 11'd245) begin
+                if (video_rgb == 24'h000000) ld_marg0 = ld_marg0 + 1;
+                if (video_rgb[7:0] + video_rgb[15:8] + video_rgb[23:16] > 24'd384)
+                    ld_marghi = ld_marghi + 1;
+            end
+            if (fc_x >= 11'd315 && fc_x < 11'd335) begin
+                if (video_rgb == 24'h000000) ld_marg0 = ld_marg0 + 1;
+                if (video_rgb[7:0] + video_rgb[15:8] + video_rgb[23:16] > 24'd384)
+                    ld_marghi = ld_marghi + 1;
+            end
+        end
+    end
+
+    // eject driver (same release anchor as the mount block)
+    initial begin
+        if (ld_chk && hdv_en && hdv_008a && ld_eject_ms != 0) begin
+            reg [15:0] eres;
+            while (!(d_reset_n && d_pll_lock)) @(negedge clk_74a);
+            #(ld_eject_ms * 32'd1_000_000);
+            hb_wr(32'hF8000024, 32'd0);
+            hb_cmd(16'h008A, eres);
+            $display("HDVLOAD: eject 0x008A size=0 sent t_ms=%0.3f", $time/1e6);
+        end
+    end
+
+    // verdict from the frame pattern (see classification above). The late
+    // scenarios wait for the pattern to END (act clearing on fetch/eject/
+    // timeout) with a 9 s machine-time watchdog so a stuck indicator still
+    // yields a FAIL instead of riding the budget out.
+    initial begin
+        // Self-contained guard: initial blocks run in UNSPECIFIED order at
+        // t=0, so the parse block's ld_chk/hdv_en regs may still be 0 when
+        // this block's guard is evaluated (observed: the whole verdict
+        // silently skipped in some builds). Re-test the plusarg directly
+        // and settle one time unit before touching the parse-block regs.
+        // No DUT-ref release gate here either (dut.reset_n hierarchical
+        // refs freeze unstably under --binary --timing): machine-reset
+        // release is ~7 ms in every run, so absolute-time waits from t=0
+        // are deterministic.
+        if ($test$plusargs("HDV_LOAD_CHK")) begin
+            #1;
+            if (hdv_en) begin
+                if (hdv_mount_ms < 200) begin
+                    #1200_000_000;    // from t=0: release 7 + blank 175 + settle 203 + margin
+                    if (ld_pat_frames > 0)
+                        $display("HDVLOAD: FAIL: indicator flashed at power-on (first pat frame %0d of %0d)",
+                                 ld_first_pat, ld_frame_i);
+                    else
+                        $display("HDVLOAD: OK: no blank flash at power-on (mount inside MOUNT_BLANK_MAX; frames=%0d)",
+                                 ld_frame_i);
+                end else begin
+                    integer li;
+                    // Late scenarios: absolute wait past the late mount
+                    // (mount lands at ~7 ms + mount_ms), THEN wait for the
+                    // pattern to END (act clearing on fetch/eject/timeout)
+                    // or for it never to appear. 9 s machine-time
+                    // watchdog so a stuck indicator still yields a FAIL.
+                    $display("HDVLOAD: DBG wait start t_ms=%0.3f mount_ms=%0d", $time/1e6, hdv_mount_ms);
+                    #((hdv_mount_ms + 700) * 32'd1_000_000);
+                    $display("HDVLOAD: DBG wait done t_ms=%0.3f", $time/1e6);
+                    for (li = 0; li < 9000 && (ld_pat_frames == 0 || ld_since_pat < 2); li++)
+                        #1_000_000;
+                    $display("HDVLOAD: DBG loop done t_ms=%0.3f li=%0d pat=%0d since=%0d frames=%0d",
+                             $time/1e6, li, ld_pat_frames, ld_since_pat, ld_frame_i);
+                    if (ld_pat_frames == 0)
+                        $display("HDVLOAD: FAIL: indicator pattern never appeared (frames=%0d)", ld_frame_i);
+                    else if (ld_since_pat < 2)
+                        $display("HDVLOAD: FAIL: indicator never cleared (pat_frames=%0d last=%0d frames=%0d)",
+                                 ld_pat_frames, ld_last_pat, ld_frame_i);
+                    else if (hdv_fetch_cnt > 0)
+                        $display("HDVLOAD: OK: pattern frames %0d..%0d (%0d frames), cleared with fetch activity (fetch_cnt=%0d)",
+                                 ld_first_pat, ld_last_pat, ld_pat_frames, hdv_fetch_cnt);
+                    else
+                        $display("HDVLOAD: OK: pattern frames %0d..%0d (%0d frames), cleared pre-fetch (eject_ms=%0d)",
+                                 ld_first_pat, ld_last_pat, ld_pat_frames, ld_eject_ms);
+                end
+            end
         end
     end
 

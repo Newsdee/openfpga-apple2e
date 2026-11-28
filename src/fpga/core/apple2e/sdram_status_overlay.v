@@ -121,6 +121,9 @@ module sdram_status_overlay (
     , input  wire        ss_busy
     , input  wire        ss_done
     , input  wire        ss_stall
+    , input  wire        hdv_load_act   // HDV load indicator (shipping, see
+                                        // the render block below; top FSM in
+                                        // apf_stream_video_top.v)
     );
 
     // Show-window length in machine clocks (default = 5 s @ 14.318 MHz;
@@ -155,6 +158,19 @@ module sdram_status_overlay (
     // trims all text, so this only shrinks diagnostic builds.
     parameter OVL_SS_ONLY = 1'b0;
 
+    // 2026-11-27: SIM_TAP - harness bring-up observation of the HDV load
+    // indicator, reported from INSIDE the DUT via $display. Motivation:
+    // in the Verilator --binary --timing harness, reads of this module's
+    // outputs freeze unstably per build - observed on DUT-internal refs
+    // (ovl_rgb/sel_hbl/sel_vbl) AND on the top-level video port
+    // (video_rgb frozen at 0x191919 across the whole indicator window
+    // while syncs kept running). A $display inside the DUT is immune to
+    // every harness-side reference: it reports the state at the source.
+    // Shipping default 0: Quartus ignores $display and the block
+    // constant-gates to nothing; the TB overrides to 1 for sim builds.
+    parameter SIM_TAP = 1'b0;
+    // (tap logic lives next to the indicator render, below)
+
     // ---- glyph codes ----
     // 0-9 -> 0-9, A=11 B=12 C=13 D=14 E=15 F=16, O=17 K=18 R=19 I=20
     // L=21 V=22 T=23 S=24 '='=25 ' '=26 N=27, M=28
@@ -162,6 +178,10 @@ module sdram_status_overlay (
     localparam GL_L = 5'd21, GL_V = 5'd22, GL_T = 5'd23, GL_S = 5'd24;
     localparam GL_N = 5'd27, GL_M = 5'd28, GL_W = 5'd29;
     localparam GL_H = 5'd30;
+    localparam GL_G = 5'd10;          // 'G' (code 10 was unused; added 2026-11-26
+                                      // for the "LOADING HD" indicator)
+    localparam GL_A = 5'd11;          // 'A' (no localparam existed; same date)
+    localparam GL_D = 5'd14;          // 'D' (no localparam existed; same date)
     localparam GL_P = 5'd31;         // 'P' (added 2026-11-02 for the PC readout)
     localparam GL_C5 = 5'd13;         // 'C' (glyph code 13)
     localparam GL_EQ = 5'd25, GL_SP = 5'd26;
@@ -184,6 +204,7 @@ module sdram_status_overlay (
                 5'd7  : gf = 35'b11111_00001_00010_00100_01000_01000_01000; // 7
                 5'd8  : gf = 35'b01110_10001_10001_01110_10001_10001_01110; // 8
                 5'd9  : gf = 35'b01110_10001_10001_01111_00001_00010_01100; // 9
+                5'd10 : gf = 35'b01110_10000_10001_10011_10010_10001_01110; // G
                 5'd11 : gf = 35'b01110_10001_10001_01110_10001_10001_10001; // A
                 5'd12 : gf = 35'b11100_10010_10010_11100_10010_10010_11100; // B
                 5'd13 : gf = 35'b01110_10001_10000_10000_10000_10001_01110; // C
@@ -1013,6 +1034,62 @@ module sdram_status_overlay (
     wire led_mot_dark = st_mot && act_fls;   // dark   red = floppy SPIN (active/motor)
     wire led_io  = st_io  && act_io;   // white = HD block completed
 
+    // ---- HDV load indicator (PLAN_HDV_LOAD_INDICATOR, 2026-11-26, shipping) ----
+    // While hdv_load_act (top FSM: HDV mount notice 0x008A -> first HD bridge
+    // activity or ~4 s timeout): the whole visible raster goes BLACK and
+    // "LOADING HD" is drawn centred. Shipping feature like the drive lamps:
+    // NOT gated by OVL_DBG/debug_en - and since this block sits AFTER the OSK
+    // compositor, it also covers the OSK during the window (acceptable: the
+    // machine is being cold-reset, the window is seconds at most).
+    // Geometry: "LOADING HD" = 10 chars x 6-px pitch = 60 px, X0 = 250
+    // (centred on the 560-wide grid); rows 90..96 (7-row glyphs, mid-raster
+    // of the 192 visible rows). Glyph select follows the f11 pattern.
+    wire [4:0] ld_g [0:9];
+    assign ld_g[0] = GL_L;    assign ld_g[1] = GL_O;    assign ld_g[2] = GL_A;
+    assign ld_g[3] = GL_D;    assign ld_g[4] = GL_I;    assign ld_g[5] = GL_N;
+    assign ld_g[6] = GL_G;    assign ld_g[7] = GL_SP;   assign ld_g[8] = GL_H;
+    assign ld_g[9] = GL_D;
+    wire        in_ld  = (row >= 8'd90) && (row < 8'd97);
+    wire        in_xld = (col >= 10'd250) && (col < 10'd310);
+    wire [9:0]  ldp    = in_xld ? (col - 10'd250) : 10'd0;
+    wire [9:0]  ldc    = ldp / 10'd6;
+    wire [9:0]  ldi    = ldp % 10'd6;
+    wire [7:0]  ldr    = in_ld ? (row - 8'd90) : 8'd0;
+    wire [34:0] ldg    = gf(ld_g[ldc[4:0]]);
+    wire [4:0]  ldgr   = ldg[34 - {2'b00, ldr[2:0]} * 5'd5 -: 5];
+    wire        ld_txt = in_ld && in_xld && (ldc < 10'd10) && (ldi < 10'd5) &&
+                         ldgr[3'd4 - ldi[2:0]];
+    wire        ld_win = hdv_load_act && !hbl && !vbl;
+
+    // ---- SIM_TAP report (harness builds only, see parameter note above) ----
+    // Reports: ACT_RISE / ACT_FALL (with $time) and, once per visible
+    // line while active, the actual rgb_out at a text pixel (row 93,
+    // col 279 - inside "LOADING HD") and a dark pixel (row 93, col 129 -
+    // must be black while the raster is blanked). ~120 lines/s max,
+    // active-window only. TAP_LIVE proves the tap itself is wired.
+    reg st_tap_act_q;
+    initial begin
+        st_tap_act_q = 1'b0;
+        if (SIM_TAP) $display("[SIMTAP] t_ms=0.000 TAP_LIVE overlay");
+    end
+    always @(posedge clk or posedge reset) begin
+        if (reset)
+            st_tap_act_q <= 1'b0;
+        else if (SIM_TAP) begin
+            if (hdv_load_act && !st_tap_act_q)
+                $display("[SIMTAP] t_ms=%0.3f OVL_ACT_RISE", $time/1e6);
+            if (!hdv_load_act && st_tap_act_q)
+                $display("[SIMTAP] t_ms=%0.3f OVL_ACT_FALL", $time/1e6);
+            if (hdv_load_act && (row == 8'd93)) begin
+                if (col == 10'd279)
+                    $display("[SIMTAP] t_ms=%0.3f TXTPIX rgb=%06h win=%b", $time/1e6, rgb_out, ld_win);
+                if (col == 10'd129)
+                    $display("[SIMTAP] t_ms=%0.3f DARKPIX rgb=%06h win=%b", $time/1e6, rgb_out, ld_win);
+            end
+            st_tap_act_q <= hdv_load_act;
+        end
+    end
+
     // 2026-11-17: OVL_SS_ONLY=1 keeps just the SS liveness line (pxss);
     // the other pipelines constant-gate to 0 and are fitter-elided.
     wire ovl_px_full = mpx || px1 || px2 || px3 || px4 || px5 || px6 || px7 ||
@@ -1021,7 +1098,8 @@ module sdram_status_overlay (
     // J11 (2026-10-25): drawing is additionally gated by debug_en - clean
     // screen during gameplay, diagnostics visible at boot and while the
     // on-screen keyboard is up. J9: the drive LEDs always override in.
-    assign rgb_out = (OVL_DBG && debug_en && ovl_px) ? 24'hFFFFFF :
+    assign rgb_out = ld_win ? (ld_txt ? 24'hFFFFFF : 24'h000000) :
+                     (OVL_DBG && debug_en && ovl_px) ? 24'hFFFFFF :
                      led_act ? 24'h00FF00 :
                      led_mot_red  ? 24'hFF0000 :   // bright red = floppy read
                      led_mot_dark ? 24'h800000 :   // dark   red = floppy spin
