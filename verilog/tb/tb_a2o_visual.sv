@@ -14,6 +14,7 @@
 //   game4   Game page, cell 4 focused (bottom-left, PREV/CMD row visible)
 //   kbd     Keyboard page, no game mode (parity reference)
 //   game_t2 Game page, cell 0, transparency = 2 (50%)
+//   game3c  Game page, cell 0, 3-column x 2-row layout preview (game_3col=1)
 `timescale 1ns/1ps
 module tb_a2o_visual;
 	reg clk = 0; always #34.922 clk = ~clk;
@@ -87,14 +88,15 @@ module tb_a2o_visual;
 
 	// string literals go straight to $fopen (a 256-bit task argument mangles
 	// the path through Verilator's vector<->string conversion)
-	task automatic dump(input [1:0] idx);
+	task automatic dump(input [2:0] idx);
 		integer f;
 		begin
 			case (idx)
-				2'd0: f = $fopen("obj_tb_a2o_visual/out_game0.txt");
-				2'd1: f = $fopen("obj_tb_a2o_visual/out_game4.txt");
-				2'd2: f = $fopen("obj_tb_a2o_visual/out_kbd.txt");
-				2'd3: f = $fopen("obj_tb_a2o_visual/out_game_t2.txt");
+				3'd0: f = $fopen("obj_tb_a2o_visual/out_game0.txt");
+				3'd1: f = $fopen("obj_tb_a2o_visual/out_game4.txt");
+				3'd2: f = $fopen("obj_tb_a2o_visual/out_kbd.txt");
+				3'd3: f = $fopen("obj_tb_a2o_visual/out_game_t2.txt");
+				3'd4: f = $fopen("obj_tb_a2o_visual/out_game3c.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open scenario %0d", idx);
 			for (y = 0; y < 192; y++)
@@ -171,6 +173,13 @@ module tb_a2o_visual;
 		game_page = 1; game_cell = 0; transparency = 2;
 		drive_frame();
 		dump(2'd3);
+
+		// s5: game page, cell 0, 3-column x 2-row preview layout
+		transparency = 0;
+		force dut.game_3col = 1'b1;
+		drive_frame();
+		dump(3'd4);
+		release dut.game_3col;
 
 		$display("TB: A2O-VISUAL DONE");
 		$finish;

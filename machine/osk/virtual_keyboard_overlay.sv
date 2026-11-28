@@ -78,6 +78,14 @@ reg [5:0] key_height;
 reg [2:0] text_length;
 reg [9:0] text_left;
 reg [3:0] text_slot;
+// 3-column x 2-row game layout preview. Internal (not a port): the visual TB
+// forces it; in synthesis it is a constant 0 so the 3-col path is optimized
+// out. If the layout is adopted, wire a real input/parameter and delete the
+// other path (see docs/a2o_layout_review.md Q5).
+reg game_3col = 1'b0;
+reg [3:0] gcell;
+reg [10:0] label_right;
+reg [10:0] badge_left;
 reg [2:0] glyph_column;
 reg [3:0] glyph_y;
 reg [8:0] panel_y;
@@ -510,23 +518,55 @@ always @(*) begin
 			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
 			// through here and draw row-0 cell body + label in the top/bottom
 			// bands of the panel.
+			// Key-style cells: body inset 1 px inside the 18 px row slot
+			// (gap above/below, corner notches + bottom-right shadow come from
+			// the shared cutout/shadow logic below, which now sees the body
+			// rect via key_top/key_height/key_left/key_width).
 			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd76) begin
-				if(video_y < panel_y + 9'd40) begin
-					pixel_row = 3'd0; key_top = panel_y + 9'd22;
-				end else if(video_y < panel_y + 9'd58) begin
-					pixel_row = 3'd1; key_top = panel_y + 9'd40;
+				if(!game_3col) begin
+					if(video_y < panel_y + 9'd40) begin
+						pixel_row = 3'd0; key_top = panel_y + 9'd23;
+					end else if(video_y < panel_y + 9'd58) begin
+						pixel_row = 3'd1; key_top = panel_y + 9'd41;
+					end else begin
+						pixel_row = 3'd2; key_top = panel_y + 9'd59;
+					end
+					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd239) begin
+						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd224;
+					end else if(video_x >= PANEL_X + 10'd251 && video_x < PANEL_X + 10'd475) begin
+						pixel_col = 4'd1; key_left = PANEL_X + 10'd251; key_width = 8'd224;
+					end
+					key_height = 6'd15;
+					key_pixel = (pixel_col < 4'd2) && (video_x >= key_left) &&
+						(video_x < key_left + key_width) && (video_y >= key_top) &&
+						(video_y < key_top + key_height) &&
+						({pixel_row[1:0], pixel_col[0]} < game_cmd_count);
+					selected_pixel = key_pixel && (game_cell < 4'd6) &&
+						({pixel_row[1:0], pixel_col[0]} == game_cell[2:0]);
 				end else begin
-					pixel_row = 3'd2; key_top = panel_y + 9'd58;
+					// 3-col x 2-row preview: slots [14,162) [170,318) [326,474),
+					// rows [22,40) [40,58); body inset 1 px (146 x 15). Cell
+					// index = row*3+col (cache fields are per-cell).
+					if(video_y < panel_y + 9'd40) begin
+						pixel_row = 3'd0; key_top = panel_y + 9'd23;
+					end else begin
+						pixel_row = 3'd1; key_top = panel_y + 9'd41;
+					end
+					if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd161) begin
+						pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd146;
+					end else if(video_x >= PANEL_X + 10'd171 && video_x < PANEL_X + 10'd317) begin
+						pixel_col = 4'd1; key_left = PANEL_X + 10'd171; key_width = 8'd146;
+					end else if(video_x >= PANEL_X + 10'd327 && video_x < PANEL_X + 10'd473) begin
+						pixel_col = 4'd2; key_left = PANEL_X + 10'd327; key_width = 8'd146;
+					end
+					key_height = 6'd15;
+					key_pixel = (pixel_col < 4'd3) && (video_y < panel_y + 9'd58) &&
+						(video_x >= key_left) && (video_x < key_left + key_width) &&
+						(video_y >= key_top) && (video_y < key_top + key_height) &&
+						(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] < game_cmd_count);
+					selected_pixel = key_pixel && (game_cell < 4'd6) &&
+						(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[2:0]);
 				end
-				if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd240) begin
-					pixel_col = 4'd0; key_left = PANEL_X + 10'd14; key_width = 8'd226;
-				end else if(video_x >= PANEL_X + 10'd250 && video_x < PANEL_X + 10'd476) begin
-					pixel_col = 4'd1; key_left = PANEL_X + 10'd250; key_width = 8'd226;
-				end
-				key_pixel = (pixel_col < 4'd2) && (video_x < key_left + key_width) &&
-					({pixel_row[1:0], pixel_col[0]} < game_cmd_count);
-				selected_pixel = key_pixel && (game_cell < 4'd6) &&
-					({pixel_row[1:0], pixel_col[0]} == game_cell[2:0]);
 			end
 		end else if(commands_page) begin
 			if(video_y >= panel_y + 24 && video_y < panel_y + 55 &&
@@ -693,21 +733,27 @@ always @(*) begin
 			if(game_page) begin
 				font_alternate = 0;
 				if(pixel_row < 3'd3) begin
-					// 16 slots max (128 px): text_slot is 4 bits, so a wider region
-					// wraps and redraws the label prefix (the "Climb la" ghost).
-					if(video_x >= key_left + 10'd4 && video_x < key_left + 10'd132 && game_cache_valid) begin
+					// Per-layout label/badge geometry. 2-col: label 16 slots
+					// (128 px - text_slot is 4 bits, so a wider region wraps and
+					// redraws the label prefix: the "Climb la" ghost), badge at
+					// +210. 3-col: label 14 slots (112 px), badge at +130.
+					gcell = game_3col ? (3*{1'b0, pixel_row[1:0]} + pixel_col[1:0])
+					                   : {pixel_row[1:0], pixel_col[0]};
+					label_right = game_3col ? (key_left + 10'd116) : (key_left + 10'd132);
+					badge_left = game_3col ? (key_left + 10'd130) : (key_left + 10'd210);
+					if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid) begin
 						text_slot = 4'((video_x - key_left - 10'd4) >> 3);
-						if(text_slot < game_cmd_len_b[5*{pixel_row[1:0], pixel_col[0]} +: 5]) begin
-							requested_character = game_cmd_lbl_b[128*{pixel_row[1:0], pixel_col[0]} + 8*text_slot +: 8];
+						if(text_slot < game_cmd_len_b[5*gcell +: 5]) begin
+							requested_character = game_cmd_lbl_b[128*gcell + 8*text_slot +: 8];
 							glyph_y = 4'(video_y - key_top - 9'd4);
 							glyph_column = 3'((video_x - key_left - 10'd4) & 7);
 							label_pixel = (glyph_y < 4'd8);
 						end
-					end else if(video_x >= key_left + 10'd210 && video_x < key_left + 10'd218 && game_cache_valid) begin
-						game_key_sel = game_cmd_key_b[8*{pixel_row[1:0], pixel_col[0]} +: 8];
+					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 && game_cache_valid) begin
+						game_key_sel = game_cmd_key_b[8*gcell +: 8];
 						requested_character = {1'b0, game_key_sel[6:0]};
 						glyph_y = 4'(video_y - key_top - 9'd4);
-						glyph_column = 3'(video_x - key_left - 10'd210);
+						glyph_column = 3'(video_x - badge_left);
 						label_pixel = (glyph_y < 4'd8);
 					end
 				end else begin
