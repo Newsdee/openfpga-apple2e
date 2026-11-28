@@ -171,3 +171,6 @@ output_files_apple2e_staged/
 
 # --- DSK->WOZ import: generated oracle goldens (node tools/dsk2woz/gen_marker.cjs tools/dsk2woz/out) ---
 tools/dsk2woz/out/
+# local TB build artifacts
+verilog/de_window/obj_dir/
+verilog/probe_delay/obj_dir/

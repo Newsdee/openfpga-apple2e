@@ -43,12 +43,16 @@ fi
 verilator_bin --binary --timing -j 4 \
     --top $TB \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
+    +define+JOY_TO_KEY \
     --Mdir $OBJ \
     $ROOT/machine/keyboard.v \
     $ROOT/machine/apple2_font_rom.v \
     $ROOT/machine/rom.v \
     $ROOT/machine/osk/virtual_keyboard_controller.sv \
     $ROOT/machine/osk/virtual_keyboard_overlay.sv \
+    $ROOT/src/fpga/core/hid_to_ps2.sv \
+    $ROOT/src/fpga/core/apple2e/a2o_game_ctrl.v \
+    $ROOT/src/fpga/core/apple2e/a2o_text_cache.v \
     $ROOT/src/fpga/core/apple2e/apple2e_osk.v \
     tb/$TB.sv \
     > osk_transparency_build.log 2>&1

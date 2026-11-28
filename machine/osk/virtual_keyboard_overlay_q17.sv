@@ -1,8 +1,8 @@
 module virtual_keyboard_overlay #(
-	parameter [9:0] PANEL_X = 10'd4,
-	parameter [8:0] PANEL_Y = 9'd94,
-	parameter [9:0] PANEL_WIDTH = 10'd552,
-	parameter [8:0] PANEL_HEIGHT = 9'd98
+	parameter integer PANEL_X = 4,
+	parameter integer PANEL_Y = 94,
+	parameter integer PANEL_WIDTH = 552,
+	parameter integer PANEL_HEIGHT = 98
 ) (
 	input  wire        clk,
 	input  wire        reset,
@@ -26,6 +26,17 @@ module virtual_keyboard_overlay #(
 	output reg  [6:0]  font_character,
 	output reg  [2:0]  font_row,
 	input  wire [7:0]  font_data,
+	input  wire        game_page,
+	input  wire [3:0]  game_cell,
+	input  wire [2:0]  game_page_idx,
+	input  wire [3:0]  game_page_count,
+	input  wire        game_cache_valid,
+	input  wire [4:0]  game_name_len,
+	input  wire [127:0] game_name_b,    // 16 name bytes, byte i at [8i +: 8]
+	input  wire [2:0]  game_cmd_count,
+	input  wire [47:0]  game_cmd_key_b,  // 6 x 8-bit keys, cmd c at [8c +: 8]
+	input  wire [29:0]  game_cmd_len_b,  // 6 x 5-bit lengths, [5c +: 5]
+	input  wire [767:0] game_cmd_lbl_b,  // 6 cmds x 16 label bytes, [128c + 8j +: 8]
 	output reg  [23:0] rgb_out
 );
 
@@ -92,6 +103,9 @@ reg on_light_pixel;
 reg on_light_border_pixel;
 reg on_light_lit_pixel;
 reg [7:0] requested_character;
+reg [7:0] game_key_sel;   // selected game command's key byte (split from the
+                          // part-select: Quartus 17 rejects a range applied
+                          // directly to a variable part-select, Error 10768)
 
 function automatic [7:0] key_character(input [2:0] row, input [3:0] col);
 	begin
@@ -410,6 +424,7 @@ always @(*) begin
 	font_alternate = 0;
 	font_lowercase = 0;
 	requested_character = 0;
+	game_key_sel = 0;
 	pixel_row = 0;
 	pixel_col = 0;
 	key_left = 0;
@@ -441,7 +456,9 @@ always @(*) begin
 			video_y >= panel_y + 6 && video_y < panel_y + 90;
 		separator_pixel = well_pixel && (video_y == panel_y + 22 || video_y == panel_y + 39 ||
 			video_y == panel_y + 56 || video_y == panel_y + 73);
-		if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+		// ON-light box (with the Apple logo): keyboard/system pages only -
+		// it is meaningless clutter on the Game page.
+		if(!game_page && video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
 			video_y >= panel_y + 71 && video_y < panel_y + 91) begin
 			badge_x = (video_x - PANEL_X - 499) >> 1;
 			badge_y = video_y - panel_y - 71;
@@ -469,7 +486,49 @@ always @(*) begin
 				(badge_y == 5 && badge_x == 11))
 				badge_color = BADGE_GREEN;
 		end
-		if(commands_page) begin
+		if(game_page) begin
+			key_height = 6'd16;
+			// Header + bottom row here; command rows 0-2 are derived in the
+			// Y-gated block below (their old chain branches were the fall-through bug).
+			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd19) begin
+				pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
+			end else if(video_y >= panel_y + 9'd76 && video_y < panel_y + 9'd88) begin
+				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
+				if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd70) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd14; key_width = 8'd56; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd80 && video_x < PANEL_X + 10'd140) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd80; key_width = 8'd60; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd430 && video_x < PANEL_X + 10'd484) begin
+					pixel_col = 4'd2; key_left = PANEL_X + 10'd430; key_width = 8'd54; key_pixel = 1;
+				end
+				selected_pixel = key_pixel &&
+					((game_cell == 4'd6 && pixel_col == 4'd0) ||
+					 (game_cell == 4'd7 && pixel_col == 4'd1) ||
+					 (game_cell == 4'd8 && pixel_col == 4'd2));
+			end
+			// Command rows 0-2. Gated on the Y range (not on pixel_row < 3):
+			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
+			// through here and draw row-0 cell body + label in the top/bottom
+			// bands of the panel.
+			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd76) begin
+				if(video_y < panel_y + 9'd40) begin
+					pixel_row = 3'd0; key_top = panel_y + 9'd22;
+				end else if(video_y < panel_y + 9'd58) begin
+					pixel_row = 3'd1; key_top = panel_y + 9'd40;
+				end else begin
+					pixel_row = 3'd2; key_top = panel_y + 9'd58;
+				end
+				if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd240) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd14; key_width = 8'd226;
+				end else if(video_x >= PANEL_X + 10'd250 && video_x < PANEL_X + 10'd476) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd250; key_width = 8'd226;
+				end
+				key_pixel = (pixel_col < 4'd2) && (video_x < key_left + key_width) &&
+					({pixel_row[1:0], pixel_col[0]} < game_cmd_count);
+				selected_pixel = key_pixel && (game_cell < 4'd6) &&
+					({pixel_row[1:0], pixel_col[0]} == game_cell[2:0]);
+			end
+		end else if(commands_page) begin
 			if(video_y >= panel_y + 24 && video_y < panel_y + 55 &&
 				video_x >= PANEL_X + 14 && video_x < PANEL_X + 482) begin
 				pixel_row = 0;
@@ -591,7 +650,7 @@ always @(*) begin
 				(pixel_row == 4 && pixel_col == 8 && transparency > 1);
 		end
 
-		if(key_pixel && (commands_page || pixel_row != 1 || pixel_col != 13) &&
+		if(key_pixel && (game_page || commands_page || pixel_row != 1 || pixel_col != 13) &&
 			((video_y == key_top &&
 				(horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
 			 (video_y == key_top + key_height - 1 && horizontal_edge(key_left))))
@@ -604,8 +663,80 @@ always @(*) begin
 		key_shadow_pixel = key_pixel && horizontal_edge(key_left + key_width - 1) &&
 			video_y == key_top + key_height - 1;
 
-		if(key_pixel) begin
-			if(!commands_page && has_symbol_pair(pixel_row, pixel_col)) begin
+		if(game_page && pixel_row == 3'd3 && pixel_col == 4'd3) begin
+			// Game header row: page name + n/N over the well (no key box -
+			// key_pixel stays 0, so this text is not gated on key_pixel).
+			font_alternate = 0;
+			if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+				text_slot = (video_x - PANEL_X - 10'd14) >> 3;
+				if(text_slot < game_name_len) begin
+					requested_character = game_name_b[8*text_slot +: 8];
+					glyph_y = video_y - panel_y - 9'd9;
+					glyph_column = (video_x - PANEL_X - 10'd14) & 7;
+					label_pixel = (glyph_y < 4'd8);
+				end
+			end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+				text_slot = (video_x - PANEL_X - 10'd440) >> 3;
+				requested_character = (text_slot == 4'd0) ? (8'h30 + {5'd0, game_page_idx}) :
+					(text_slot == 4'd1) ? 8'h2F : (8'h30 + {5'd0, game_page_count});
+				glyph_y = video_y - panel_y - 9'd9;
+				glyph_column = (video_x - PANEL_X - 10'd440) & 7;
+				label_pixel = (glyph_y < 4'd8);
+			end
+			if(label_pixel && requested_character != 0) begin
+				font_character = requested_character[6:0];
+				font_row = glyph_y[2:0];
+				font_lowercase = requested_character >= 8'h60;
+				glyph_pixel = rendered_font_pixel(font_data, glyph_column, 1'b0);
+			end
+		end else if(key_pixel) begin
+			if(game_page) begin
+				font_alternate = 0;
+				if(pixel_row < 3'd3) begin
+					// 16 slots max (128 px): text_slot is 4 bits, so a wider region
+					// wraps and redraws the label prefix (the "Climb la" ghost).
+					if(video_x >= key_left + 10'd4 && video_x < key_left + 10'd132 && game_cache_valid) begin
+						text_slot = (video_x - key_left - 10'd4) >> 3;
+						if(text_slot < game_cmd_len_b[5*{pixel_row[1:0], pixel_col[0]} +: 5]) begin
+							requested_character = game_cmd_lbl_b[128*{pixel_row[1:0], pixel_col[0]} + 8*text_slot +: 8];
+							glyph_y = video_y - key_top - 9'd4;
+							glyph_column = (video_x - key_left - 10'd4) & 7;
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end else if(video_x >= key_left + 10'd210 && video_x < key_left + 10'd218 && game_cache_valid) begin
+						game_key_sel = game_cmd_key_b[8*{pixel_row[1:0], pixel_col[0]} +: 8];
+						requested_character = {1'b0, game_key_sel[6:0]};
+						glyph_y = video_y - key_top - 9'd4;
+						glyph_column = video_x - key_left - 10'd210;
+						label_pixel = (glyph_y < 4'd8);
+					end
+				end else begin
+					// PREV=4 NEXT=4 CMD=3
+					text_length = (pixel_col == 4'd2) ? 3'd3 : 3'd4;
+					text_left = key_left + 10'd4;
+					if(video_x >= text_left && video_x < text_left + 10'd32) begin
+						text_slot = (video_x - text_left) >> 3;
+						if(text_slot < text_length) begin
+							// PREV / NEXT / CMD
+							requested_character = (pixel_col == 4'd0) ?
+								((text_slot == 4'd0) ? 8'h50 : (text_slot == 4'd1) ? 8'h52 : (text_slot == 4'd2) ? 8'h45 : 8'h56) :
+								(pixel_col == 4'd1) ?
+									((text_slot == 4'd0) ? 8'h4E : (text_slot == 4'd1) ? 8'h45 :
+									 (text_slot == 4'd2) ? 8'h58 : 8'h54) :
+									((text_slot == 4'd0) ? 8'h43 : (text_slot == 4'd1) ? 8'h4D : 8'h44);
+							glyph_y = video_y - key_top - 9'd2;
+							glyph_column = (video_x - text_left) & 7;
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end
+				end
+				if(label_pixel && requested_character != 0) begin
+					font_character = requested_character[6:0];
+					font_row = glyph_y[2:0];
+					font_lowercase = requested_character >= 8'h60;
+					glyph_pixel = rendered_font_pixel(font_data, glyph_column, 1'b0);
+				end
+			end else if(!commands_page && has_symbol_pair(pixel_row, pixel_col)) begin
 				if(video_y < key_top + 6 ||
 					((video_y == key_top + 6 || video_y == key_top + 7) && video_x < key_left + 16)) begin
 					glyph_y = video_y - key_top;

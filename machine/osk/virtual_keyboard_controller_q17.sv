@@ -38,7 +38,20 @@ module virtual_keyboard_controller #(
 	output reg         virtual_event = 0,
 	output reg         virtual_pressed = 0,
 	output reg  [6:0]  virtual_code = 0,
-	output reg         command_reset = 0
+	output reg         command_reset = 0,
+	// .a2o command-overlay hook (default-off: a2o_valid=0 keeps donor behaviour)
+	input  wire        a2o_valid,
+	input  wire [6:0]  a2o_key,
+	input  wire        a2o_press,
+	input  wire        a2o_release,
+	input  wire        game_on_cmd,
+	output wire        game_active,
+	output wire        game_nav_left,
+	output wire        game_nav_right,
+	output wire        game_nav_up,
+	output wire        game_nav_down,
+	output wire        game_confirm_pressed,
+	output wire        game_confirm_released
 );
 
 localparam [7:0] SC_F10   = 8'h09;
@@ -86,6 +99,8 @@ reg virtual_key_down = 0;
 reg [RESET_BITS-1:0] reset_counter = 0;
 reg [HOLD_BITS-1:0] hold_counter = 0;
 reg [2:0] command = CMD_NONE;
+reg game_page = 0;
+reg saved_game = 0;
 reg [6:0] joystick_buttons_d = 0;
 reg [2:0] virtual_key_source = SOURCE_NONE;
 reg enabled_d = 0;
@@ -197,6 +212,19 @@ wire back_step = back_pressed || back_first_repeat_due || back_repeat_due;
 
 assign shift_active = shift_latched | physical_left_shift | physical_right_shift;
 assign control_active = control_latched | physical_control;
+
+// .a2o game mode: the Pocket-local a2o_game_ctrl owns the focus graph and
+// confirm; these are the debounced pulses it consumes. The controller stays
+// the single virtual_event owner (dispatch via a2o_press/a2o_release below).
+wire ps2_enter_pressed = new_event && key_down && !extended && scan_code == SC_ENTER;
+wire ps2_enter_released = new_event && !key_down && !extended && scan_code == SC_ENTER;
+assign game_active = active && game_page;
+assign game_nav_left = game_active && navigation_left;
+assign game_nav_right = game_active && navigation_right;
+assign game_nav_up = game_active && navigation_up;
+assign game_nav_down = game_active && navigation_down;
+assign game_confirm_pressed = game_active && (joystick_fire_pressed || ps2_enter_pressed);
+assign game_confirm_released = game_active && (joystick_fire_released || ps2_enter_released);
 
 function automatic [3:0] row_last_col(input [2:0] row);
 	case(row)
@@ -358,6 +386,8 @@ task automatic close_overlay;
 		end
 		active <= 0;
 		commands_page <= 0;
+		saved_game <= game_page;   // Option A: Start preserves the Game panel
+		game_page <= 0;
 		shift_latched <= 0;
 		control_latched <= 0;
 		open_apple <= 0;
@@ -369,6 +399,8 @@ task automatic open_overlay;
 	begin
 		active <= 1;
 		commands_page <= 0;
+		game_page <= a2o_valid ? saved_game : 1'b0;
+		saved_game <= 0;
 		selected_row <= saved_row;
 		selected_col <= saved_col;
 		shift_latched <= 0;
@@ -435,6 +467,8 @@ always @(posedge clk) begin
 		filtered_ps2_key <= 0;
 		active <= 0;
 		commands_page <= 0;
+		game_page <= 0;
+		saved_game <= 0;
 		selected_row <= 1;
 		selected_col <= 1;
 		saved_row  <= 1;
@@ -476,6 +510,13 @@ always @(posedge clk) begin
 		enabled_d <= enabled;
 		if(millisecond_tick) ms_divider <= 0;
 		else ms_divider <= ms_divider + 1'd1;
+
+		// .a2o single-owner dispatch: the game controller requests one press /
+		// one release; reuse the donor event toggle (no second owner).
+		if(game_active && a2o_press && !virtual_key_down)
+			press_virtual_key(a2o_key, SOURCE_SELECT);
+		else if(game_active && a2o_release)
+			release_virtual_key();
 
 		if(direction_press) begin
 			direction <= next_direction;
@@ -578,6 +619,14 @@ always @(posedge clk) begin
 			press_virtual_key(7'h08, SOURCE_BACK);
 		end else if(active && back_released && virtual_key_source == SOURCE_BACK) begin
 			release_virtual_key();
+		end else if(game_active) begin
+			// game mode: navigation + confirm owned by a2o_game_ctrl (dispatch
+			// above). Confirm on the CMD cell cycles back to the keyboard page.
+			if(game_confirm_pressed && game_on_cmd && !virtual_key_down) begin
+				game_page <= 0;
+				selected_row <= 0;
+				selected_col <= 14;
+			end
 		end else if(active && commands_page && navigation_snap_due && navigation_left) begin
 			selected_col <= 0;
 		end else if(active && commands_page && navigation_snap_due && navigation_right) begin
@@ -669,9 +718,14 @@ always @(posedge clk) begin
 		end else if(active && joystick_fire_pressed && !virtual_key_down) begin
 			if(commands_page) begin
 				if(selected_col == 0) begin
-					commands_page <= 0;
-					selected_row <= 0;
-					selected_col <= 14;
+					if(a2o_valid) begin
+						commands_page <= 0;
+						game_page <= 1;
+					end else begin
+						commands_page <= 0;
+						selected_row <= 0;
+						selected_col <= 14;
+					end
 				end else start_selected_command();
 			end else begin
 				activate_selected_key();
@@ -699,9 +753,14 @@ always @(posedge clk) begin
 					selected_col <= selected_col + 1'd1;
 				else if(key_down && !extended && scan_code == SC_ENTER) begin
 					if(selected_col == 0) begin
-						commands_page <= 0;
-						selected_row <= 0;
-						selected_col <= 14;
+						if(a2o_valid) begin
+							commands_page <= 0;
+							game_page <= 1;
+						end else begin
+							commands_page <= 0;
+							selected_row <= 0;
+							selected_col <= 14;
+						end
 					end else start_selected_command();
 				end
 			end else begin

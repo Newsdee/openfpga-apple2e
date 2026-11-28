@@ -1,0 +1,7 @@
+[Dungeon]
+Climb ladder = K
+Open coffin = O
+Search = I
+Attack = A
+Unlock chest = U
+Cast spell = C

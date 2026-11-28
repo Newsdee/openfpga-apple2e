@@ -1,0 +1,102 @@
+// tb_a2o_render.sv - Milestone D Game-panel rendering gate.
+// Positions the overlay's internal raster (source_x/video_y) and samples
+// rgb_out to check the Game panel geometry: present-cell grid, SELECT highlight,
+// header/label/key text regions, and the Prev/Next/CMD row. font_data is held
+// all-ones so requested glyphs render solid (geometry, not font content).
+`timescale 1ns/1ps
+module tb_a2o_render;
+	reg clk = 0; always #34.922 clk = ~clk;
+	reg reset = 1;
+	reg active = 1, commands_page = 0;
+	reg [2:0] selected_row = 0; reg [3:0] selected_col = 0;
+	reg shift_latched = 0, control_latched = 0, caps_latched = 0;
+	reg open_apple = 0, closed_apple = 0;
+	reg [1:0] transparency = 0;
+	reg overlay_top = 0, pixel_clock_double = 1;
+	reg hblank = 1, vblank = 0;
+	reg [23:0] rgb_in = 24'h000000;
+	reg [7:0] font_data = 8'hFF;
+	wire font_alternate, font_lowercase;
+	wire [6:0] font_character; wire [2:0] font_row;
+	wire [23:0] rgb_out;
+	reg game_page = 1;
+	reg [3:0] game_cell = 0;
+	reg [2:0] game_page_idx = 0;
+	reg [3:0] game_page_count = 4;
+	reg game_cache_valid = 1;
+	reg [4:0] game_name_len = 7;
+	reg [127:0] game_name_b;
+	reg [2:0] game_cmd_count = 6;
+	reg [47:0]  game_cmd_key_b;
+	reg [29:0]  game_cmd_len_b;
+	reg [767:0] game_cmd_lbl_b;
+	virtual_keyboard_overlay dut (.*);
+	int nfail = 0, ncheck = 0;
+	task automatic chk(input bit cond, input string what);
+		ncheck++;
+		if (!cond) begin nfail++; $display("TB: FAIL %s (t=%0t)", what, $time); end
+	endtask
+	localparam [23:0] WELL = 24'h686A65, KEY = 24'h343633, SEL = 24'h506D61, TXT = 24'hF2EEE2;
+	// force the raster position and sample the combinational rgb_out
+	task automatic sample(input int x, input int y, output [23:0] c);
+		force dut.source_x = x[9:0];
+		force dut.video_y = y[8:0];
+		#1; c = rgb_out;
+		release dut.source_x; release dut.video_y;
+	endtask
+	reg [23:0] c;
+	integer i;
+	initial begin
+		game_name_b = 0; game_cmd_key_b = 0; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
+		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n"; game_name_b[24 +: 8]="g";
+		game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
+		for (i = 0; i < 6; i++) begin
+			game_cmd_key_b[i*8 +: 8] = {1'b0, 7'h4B + i[6:0]};   // K,L,M,N,O,P
+			game_cmd_len_b[i*5 +: 5] = 5'd4;
+			game_cmd_lbl_b[i*128 + 0 +: 8] = 8'h41 + i[7:0];
+			game_cmd_lbl_b[i*128 + 8 +: 8] = 8'h42;
+			game_cmd_lbl_b[i*128 + 16 +: 8] = 8'h43;
+			game_cmd_lbl_b[i*128 + 24 +: 8] = 8'h44;
+		end
+		hblank = 0; vblank = 0; reset = 0;
+		repeat (4) @(negedge clk);
+		// panel_y = 94 (overlay_top=0). Well x 11..487 rel PANEL_X=4 -> abs 15..491.
+		// T1: focused cell 0 (row0 col0) body -> SELECT
+		game_cell = 0;
+		sample(4+100, 94+30, c); chk(c == SEL, "cell0 focused = SELECT");
+		// T2: cell 1 (row0 col1) body -> KEY (not focused)
+		sample(4+300, 94+30, c); chk(c == KEY, "cell1 unfocused = KEY");
+		// T3: row2 col1 = cell5 present -> KEY
+		game_cell = 0;
+		sample(4+300, 94+66, c); chk(c == KEY, "cell5 present = KEY");
+		// T4: only 3 commands -> cell3 (row1 col1) absent -> WELL
+		game_cmd_count = 3;
+		sample(4+300, 94+48, c); chk(c == WELL, "cell3 absent = WELL");
+		game_cmd_count = 6;
+		// T5: header name text region -> TXT (font all-ones)
+		sample(4+14+2, 94+11, c); chk(c == TXT, "header name glyph = TXT");
+		// T6: command label text region (cell0 label slot0) -> TXT
+		sample(4+14+4+2, 94+22+6, c); chk(c == TXT, "cell0 label glyph = TXT");
+		// T7: key badge region (cell0 key char) -> TXT
+		sample(4+14+210+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
+		// T8: bottom CMD cell focused -> SELECT. Sample at x=466 (col2 is
+		// [430,484)); x=450 lands on the "CMD" label glyphs ([438,462)) and
+		// the text colour would override SELECT.
+		game_cell = 8;
+		sample(4+466, 94+80, c); chk(c == SEL, "CMD focused = SELECT");
+		// T9: bottom PREV label -> TXT
+		game_cell = 0;
+		sample(4+14+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
+		// T10: focus cell5 -> SELECT at row2 col1
+		game_cell = 5;
+		sample(4+300, 94+66, c); chk(c == SEL, "cell5 focused = SELECT");
+		// T11: game_page=0 -> keyboard page (no game grid); cell0 area is keyboard well/key
+		game_page = 0;
+		sample(4+100, 94+30, c); chk(c != SEL, "game off: no game SELECT");
+		game_page = 1;
+		if (nfail == 0) $display("TB: A2O-RENDER PASS (nfail=%0d checks=%0d)", nfail, ncheck);
+		else $display("TB: A2O-RENDER FAIL (nfail=%0d checks=%0d)", nfail, ncheck);
+		$finish;
+	end
+	initial begin #5_000_000; $display("TB: A2O-RENDER FAIL (watchdog)"); $finish; end
+endmodule
