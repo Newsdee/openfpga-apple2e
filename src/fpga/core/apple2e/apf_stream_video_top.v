@@ -2466,7 +2466,30 @@ always @(posedge clk_core_14318)
     hdv_mounted_d <= hdv_mounted_m;
 wire hdv_mount_rise = hdv_mounted_m && !hdv_mounted_d;
 
-// Settle: latch the mount edge, count HDV_REBOOT_SETTLE, then emit one pulse.
+// 2026-11-28 fix #4: size-change mount event - any HDV size change to
+// NON-ZERO, i.e. a FIRST mount (0->N) and a SWAP to a different .hdv
+// (N->M, no 0 crossing). The old settle key (hdv_mount_rise, the 0->N
+// edge of the 1-bit mounted level) missed swaps entirely: a swap
+// waited out the indicator's ~4 s timeout before the fix #3 retry
+// rebooted - the owner saw swaps as "very long to load". Keying the
+// settle on the same event as the indicator SET gives a swap the same
+// ~203 ms settle-reboot as a first mount; the 4 s retry stays only as
+// a backstop. The 32-bit size is a level, so a plain 3FF sync is
+// robust; the 1-cycle edge is detected in the core domain. (Moved
+// here from the indicator section below so both consumers - settle
+// and indicator - share one definition.)
+wire        [31:0] hdv_size_c;
+synch_3 #(.WIDTH(32)) u_hdv_size_sync (
+    .i(hdv_size_q), .o(hdv_size_c), .clk(clk_core_14318), .rise(), .fall()
+);
+reg         [31:0] hdv_size_cd;
+always @(posedge clk_core_14318)
+    hdv_size_cd <= hdv_size_c;
+wire        hdv_mnt_evt_c = (hdv_size_c != hdv_size_cd) && (hdv_size_c != 32'd0);
+
+// Settle: latch the mount event (fix #4: hdv_mnt_evt_c - any size change
+// to non-zero: first mount OR swap), count HDV_REBOOT_SETTLE, then emit
+// one pulse.
 // 25 bits: 29,000,000 (~203 ms @ 143.18 MHz) needs 25 bits - the old 24-bit
 // literal silently truncated to ~12.2M (~112 ms).
 localparam [24:0] HDV_REBOOT_SETTLE = 25'd29000000;   // ~203 ms @ 143.18 MHz
@@ -2476,7 +2499,7 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         hdv_settle_cnt  <= 25'd0;
         hdv_settle_pend <= 1'b0;
-    end else if (hdv_mount_rise && !hdv_settle_pend) begin
+    end else if (hdv_mnt_evt_c && !hdv_settle_pend) begin
         hdv_settle_pend <= 1'b1;
         hdv_settle_cnt  <= 25'd0;
     end else if (hdv_settle_pend) begin
@@ -2569,25 +2592,9 @@ always @(posedge clk_core_14318)
     hdv_b74_sync <= {hdv_b74_sync[0], hdv_b74_done};
 wire        hdv_b74_done_c = hdv_b74_sync[1];
 
-// ---- HDV (re)mount event for the load indicator (2026-11-28 hardware fix) ----
-// The SET must re-arm on EVERY HDV (re)mount: first mount (size 0->N), a
-// swap to a DIFFERENT .hdv (N->M, both non-zero), and a post-reboot reload.
-// The old trigger (hdv_mount_rise, the 0->N edge of the 1-bit mounted level)
-// only fired on the FIRST mount - a swap is a non-zero->non-zero size change
-// with no 0 crossing, so the indicator never re-armed and only a CMD reboot
-// (which clears the slot to 0 first, producing a 0->N edge) restored it.
-// Detecting the SIZE change to any non-zero value covers first mount + swap
-// + reload, whether the change arrives via a 0x008A dataslot update or the
-// ~884us datatable poller. The 32-bit size is a level, so a plain 3FF sync
-// is robust; the 1-cycle edge is detected in the core domain.
-wire        [31:0] hdv_size_c;
-synch_3 #(.WIDTH(32)) u_hdv_size_sync (
-    .i(hdv_size_q), .o(hdv_size_c), .clk(clk_core_14318), .rise(), .fall()
-);
-reg         [31:0] hdv_size_cd;
-always @(posedge clk_core_14318)
-    hdv_size_cd <= hdv_size_c;
-wire        hdv_mnt_evt_c = (hdv_size_c != hdv_size_cd) && (hdv_size_c != 32'd0);
+// (hdv_mnt_evt_c / u_hdv_size_sync moved above the settle FSM, 2026-11-28
+// fix #4: the settle reboot and the indicator SET key on the SAME
+// size-change event - see the definition with its first consumer.)
 always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base) begin
         hdv_load_act <= 1'b0;
