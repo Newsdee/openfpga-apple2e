@@ -2560,7 +2560,11 @@ wire        mount_rise_any = blank_arm |
 //
 // The OS-side deferload file-prep phase (seconds, no bridge traffic) is not
 // covered - the indicator starts at the first signal the core can see.
-localparam [29:0] HDV_LOAD_TIMEOUT = 30'd572720000;   // ~4.0 s @ 143.18 MHz
+localparam [29:0] HDV_LOAD_TIMEOUT = 30'd143180000;  // ~1.0 s @ 143.18 MHz
+// (fix #5: was ~4 s - the whole swap wait was this counter idling; 1 s is
+// safe: any real bridge activity (state FETCH/WALK_IN or fetch-counter
+// change) suppresses the timeout, so only a genuinely idle machine -
+// ROM rejected, machine on the fallback disk - reaches it)
 reg  [29:0] hdv_load_cnt;
 reg         hdv_load_act;
 reg  [7:0]  hdv_fcnt_d;
@@ -2607,9 +2611,21 @@ always @(posedge clk_core_14318 or posedge machine_reset_base) begin
                 hdv_load_act <= 1'b0;   // (b) first bridge activity
             else if (!hdv_mounted_m)
                 hdv_load_act <= 1'b0;   // (a) eject / deselect
-            else if (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1))
-                hdv_load_act <= 1'b0;   // (c) timeout
-            else
+            else if (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) begin
+                // (c) timeout (fix #5): if retry budget remains, RE-ARM
+                // (the indicator stays up through the whole retry chain
+                // - the machine is being rebooted and re-scanned) and
+                // let hdv_retry_cold pulse the forced cold reboot;
+                // when the budget is exhausted, final clear (the
+                // machine stays on the fallback disk; manual OSK Reset
+                // remains the recovery).
+                if (hdv_retry_cnt < 2'd3) begin
+                    hdv_load_act <= 1'b1;
+                    hdv_load_cnt <= 30'd0;
+                    hdv_retry_cnt <= hdv_retry_cnt + 2'd1;
+                end else
+                    hdv_load_act <= 1'b0;
+            end else
                 hdv_load_cnt <= hdv_load_cnt + 30'd1;
         end else if (hdv_mnt_evt_c && hdv_b74_done_c) begin
             hdv_load_act <= 1'b1;
@@ -2629,26 +2645,36 @@ end
 // zeros, the HD is rejected and the machine falls back to the other
 // disk. Rebooting a few seconds later (manual OSK Reset) works.
 //
-// Fix: when the (c) timeout fires with the HDV still mounted, issue
-// ONE forced cold reboot through reboot_ctl's ungated path
-// (force_cold_req, same path as osk_cold_req - deliberately NOT
-// gated by reboot_opt: selecting an HDV is an explicit request, and
-// this mirrors the user's manual recovery). Budget: one retry per
-// mount event (hdv_retry_used resets on the next hdv_mnt_evt_c); a
-// second timeout just clears and leaves the manual reboot to the
-// user (a truly broken HDV must not loop reboots).
-reg  hdv_retry_used;
+// Fix: when the (c) timeout fires with the HDV still mounted, issue a
+// forced cold reboot through reboot_ctl's ungated path (force_cold_req,
+// same path as osk_cold_req - deliberately NOT gated by reboot_opt:
+// selecting an HDV is an explicit request, and this mirrors the user's
+// manual recovery).
+//
+// fix #5 (2026-11-28, owner: "still quite slow to load... previously I
+// could reboot immediately and the new disk loaded"): the host's
+// deferload prep has the HDV ready within ~1 s in practice, but the
+// old flow only tried TWICE - the 203 ms settle (too early) and the
+// ~4 s timeout (one retry; after it the indicator cleared and could
+// never re-arm, since a same-size re-0x008A produces no new size
+// change). So the common case burned the full ~4 s. Now: 1 s timeout
+// + UP TO 3 chained retries (reboots ~1.2 s / ~2.2 s / ~3.2 s after the
+// mount, final clear ~4.2 s) - the common case loads in ~1.2 s (like
+// a manual reset), a slow host is still caught, and a truly broken
+// HDV stops after ~4.2 s instead of looping (budget per mount event:
+// hdv_retry_cnt resets on the next hdv_mnt_evt_c).
+reg  [1:0] hdv_retry_cnt;
 wire hdv_timeout_c = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
                      (hdv_load_cnt == (HDV_LOAD_TIMEOUT - 30'd1)) && hdv_mounted_m;
+wire hdv_retry_cold = hdv_timeout_c && (hdv_retry_cnt < 2'd3);   // 1-cycle pulse
+// (hdv_retry_cnt itself is written by the FSM timeout branch above -
+// re-arm + consume; a new hdv_mnt_evt_c restores the budget.)
 always @(posedge clk_core_14318 or posedge machine_reset_base) begin
     if (machine_reset_base)
-        hdv_retry_used <= 1'b0;
+        hdv_retry_cnt <= 2'd0;
     else if (hdv_mnt_evt_c)
-        hdv_retry_used <= 1'b0;   // new mount event: restore the retry budget
-    else if (hdv_timeout_c)
-        hdv_retry_used <= 1'b1;   // consumed
+        hdv_retry_cnt <= 2'd0;   // new mount event: restore the retry budget
 end
-wire hdv_retry_cold = hdv_timeout_c && !hdv_retry_used;   // 1-cycle pulse
 
 // ---- Beeper + Mockingboard muted while LOADING HD (2026-11-28) ----
 // While hdv_load_act is high the previous machine may still be running

@@ -71,10 +71,13 @@ judge() { # $1=scenario $2=log
             local retry retry_n
             retry=$(tms "$log" "TOP_RETRY_COLD")
             retry_n=$(grep -c "SIMTAP.*TOP_RETRY_COLD" "$log")
-            if [ -n "$rise" ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && [ "$retry_n" -eq 1 ] &&                awk -v r="$rise" -v f="$fall" -v y="$retry" 'BEGIN { exit !(r > 1400 && r < 2000 && y > 5000 && y < 7000 && f > 5200 && f < 6800) }'; then
-                echo "LOADIND-VERDICT: OK (rise=${rise} ms fall=${fall} ms retry=${retry} ms retry_n=${retry_n} txt_px=$txt - one auto-retry on 4 s timeout, no second)"
+            # fix #5: 1 s timeout, 3 chained retries -> TOP_RETRY_COLD at
+            # ~2500/3500/4500 ms (mount 1500), final ACT_FALL ~5500 (budget
+            # exhausted), indicator re-arms between retries (no mid-fall).
+            if [ -n "$rise" ] && [ -n "$fall" ] && [ "$txt" -gt 0 ] && [ "$retry_n" -eq 3 ] &&                awk -v r="$rise" -v f="$fall" -v y="$retry" 'BEGIN { exit !(r > 1400 && r < 2000 && y > 2200 && y < 2800 && f > 5200 && f < 5800) }'; then
+                echo "LOADIND-VERDICT: OK (rise=${rise} ms fall=${fall} ms first_retry=${retry} ms retry_n=${retry_n} txt_px=$txt - three chained 1 s retries, final clear)"
             else
-                echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} retry=${retry:-none} retry_n=${retry_n:-0} txt_px=$txt; want rise~1507, exactly ONE TOP_RETRY_COLD ~5700, fall~5700)"
+                echo "LOADIND-VERDICT: FAIL (rise=${rise:-none} fall=${fall:-none} first_retry=${retry:-none} retry_n=${retry_n:-0} txt_px=$txt; want rise~1507, THREE TOP_RETRY_COLD (first ~2500), fall~5500)"
             fi
             ;;
     esac
