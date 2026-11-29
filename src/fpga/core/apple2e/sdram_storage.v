@@ -155,7 +155,7 @@ module sdram_storage (
     //   w0 [31:0]: [2:0] co_st [3] raw_gen [4] prodos_gen [6:5] res_code
     //              [8:7] res_fail [9] res_valid [13:10] stg[3:0]
     //              [17:14] {cv_to,cv_fault,cv_done,cv_started}_g
-    //              [20:18] raw_id_g (0 none 1 WOZ 5 DOS 6 PRO 7 other)
+    //              [20:18] raw_id_g (0 none 1 WOZ 5 raw 6 raw-legacy 7 other)
     //              [27:21] declared size[22:16] (0x23 = 0x23000 = 143,360 B)
     //              [28] off_drop_g (a FIFO-full write was dropped)
     //              [29] out_range_g (accepted write outside scratch words
@@ -662,16 +662,19 @@ module sdram_storage (
     // transfers are REJECTED (FAIL) - never reported as success.
     // ==================================================================
     localparam [15:0] DISK_SLOT_ID = 16'd1;        // data.json "disk" slot (native WOZ)
-    // DSK->WOZ import (PLAN_DSK_WOZ_IMPORT_2026-11-27): two optional raw
-    // floppy load slots. The selected slot identifies the sector order even
-    // for ambiguous .dsk files. Slot ID 4 is deliberately NOT used (the
-    // command-overlay branch owns it).
-    localparam [15:0] DSK_DOS_SLOT_ID    = 16'd5;  // merged raw slot (.dsk/.do/.po,
-                                                    // order auto-detected)
-    localparam [15:0] DSK_PRODOS_SLOT_ID = 16'd6;  // LEGACY (removed from
-                                                    // data.json 2026-11-28; still
-                                                    // decoded so a remembered
-                                                    // slot-6 replay forces ProDOS)
+    // DSK->WOZ import (PLAN_DSK_WOZ_IMPORT_2026-11-27): raw floppy load
+    // slot(s). Sector order is decided by CONTENT DETECTION only (word-0
+    // ProDOS boot signature > PO VDH > DO VDH > DOS default) - owner
+    // decision 0.4.8-r2, PLAN_RAW_SLOT_UNIFY_2026-11-29: one picker slot.
+    // Slot ID 4 is deliberately NOT used (the command-overlay branch owns
+    // it).
+    localparam [15:0] DSK_DOS_SLOT_ID    = 16'd5;  // THE raw slot (.dsk/.do/.po,
+                                                    // detection-driven order)
+    localparam [15:0] DSK_PRODOS_SLOT_ID = 16'd6;  // LEGACY alias (removed from
+                                                    // data.json 0.4.8-r2; still
+                                                    // decoded so remembered
+                                                    // slot-6 replays behave
+                                                    // exactly like slot 5)
     localparam [31:0] RAW_DSK_SIZE  = 32'd143360;  // enforced EXACTLY
     localparam [31:0] CONV_OUT_SIZE = 32'd234496;  // generated WOZ2 bytes
     localparam [31:0] SDRAM_CAP    = 32'h0400_0000; // 64 MiB
@@ -713,7 +716,9 @@ module sdram_storage (
     always @(posedge clk_74a)
         if (ds0082) begin
             raw_gen_74      <= ds0082_raw && (ds_requestwrite_size == RAW_DSK_SIZE);
-            prodos_gen_74   <= ds0082_pro;
+            // 0.4.8-r2: order is content-detection only (DOS default); the
+            // slot id no longer selects it (single merged raw slot).
+            prodos_gen_74   <= 1'b0;
         end
 
     // Result latch (host domain; synced to machine domain below)
@@ -1052,7 +1057,7 @@ co_st      <= CO_RES;
     reg         acc_first_set;
     reg         off_drop_g;     // an offered write hit fifo_full this gen
     reg         out_range_g;    // an accepted write left scratch words[65536,131072)
-    reg  [2:0]  raw_id_g;       // 0 none / 1 WOZ / 5 DOS / 6 PRO / 7 other id
+    reg  [2:0]  raw_id_g;       // 0 none / 1 WOZ / 5 raw / 6 raw-legacy / 7 other id
     reg  [6:0]  size_top;      // declared size[22:16] (0x23 for 143,360 bytes)
     reg         cv_started_g, cv_done_g, cv_fault_g, cv_to_g;
     reg  [1:0]  cv_term;       // 0 none, 1 done, 2 fault, 3 timeout (frozen)

@@ -13,19 +13,10 @@
                 "parameters": 9
             },
             {
-                "name": "disk (dsk)",
+                "name": "disk (dsk,do,po)",
                 "id": 5,
                 "required": false,
-                "extensions": [ "dsk", "do" ],
-                "address": "0x00040000",
-                "size_maximum": 143360,
-                "parameters": 9
-            },
-            {
-                "name": "disk (po)",
-                "id": 6,
-                "required": false,
-                "extensions": [ "po", "dsk" ],
+                "extensions": [ "dsk", "do", "po" ],
                 "address": "0x00040000",
                 "size_maximum": 143360,
                 "parameters": 9
