@@ -189,7 +189,8 @@ module tb_sector_fetch;
         .fc_done    ( fc_done_w ),
         .fc_data    ( fc_data_w ),
         .fc_done_len( fc_done_len_w ),
-        .fc_done_gen( fc_done_gen_w )
+        .fc_done_gen( fc_done_gen_w ),
+        .port_rd_q   ( isr0.dbg_rd_q )
     );
 
     sdram_sector_fetch fetch0 (

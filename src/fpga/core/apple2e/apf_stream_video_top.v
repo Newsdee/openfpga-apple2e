@@ -632,6 +632,15 @@ end
         end
     end
 
+    // 2026-11-28 DSK serial diagnostic (REVERT for shipping): raw-load
+    // pipeline snapshot from sdram_storage, consumed by devkey_uart below
+    // (74a domain). Declared here (before the generate) because the UART
+    // instance precedes the stor instance in file order. 2026-11-29:
+    // widened to 96 bits - [63:0] is the storage module's per-generation
+    // words, [95:64] is assembled here from machine-domain mount events
+    // (dsk_snap_w, in the DEVKEY_DIAG scope).
+    wire [95:0] stor_dbg_dsk;
+
     // 2026-11-18: DEVKEY_DIAG-gated (shipping = gone). The ~10 Hz ssd_snap
     // CDC path and the devkey_uart console form ONE unit (the console is
     // the only consumer of the snapshot) and live in ONE generate scope -
@@ -702,6 +711,59 @@ end
         if (ssd_tog_s2 && !ssd_tog_s2_d)
             ssd_snap_74 <= ssd_snap_r;
     end
+
+    // 2026-11-29 DSK word 2 (expert review #3, REVERT for shipping): the
+    // zero-size EJECT rise (mount_ctl ST_EJ2) and the nonzero MOUNT rise
+    // BOTH fire mc_mount_rise -> mount_rise_any -> reboot, so "the machine
+    // rebooted" is NOT proof the converted image mounted. Record the two
+    // edges separately, plus the first LBA-0 fetch (the engine actually
+    // reading the mounted image). Machine domain; quasi-static latches
+    // crossed to ctrl with a 2FF (they change once per mount event). No
+    // reboot-policy change here - record first, decide later.
+    wire dsk_rise_zero    = mc_mount_rise && (mc_img_size == 64'd0);
+    wire dsk_rise_nonzero = mc_mount_rise && (mc_img_size != 64'd0);
+    wire dsk_lba0_fetch   = stor_fetch_req && (stor_fetch_lba == 16'd0);
+    reg         dsk_ej_seen, dsk_mnt_seen, dsk_lba0_seen, dsk_lba0_mounted;
+    reg  [2:0]  dsk_ej_cnt, dsk_mnt_cnt, dsk_lba0_cnt;   // saturate at 7
+    reg  [1:0]  dsk_last_cls;      // 00 none, 01 zero-size, 10 nonzero
+    reg  [6:0]  dsk_last_size;     // last nonzero-rise size[22:16]
+    always @(posedge clk_core_14318) begin
+        if (sdram_path_rst) begin
+            dsk_ej_seen <= 1'b0; dsk_mnt_seen <= 1'b0;
+            dsk_lba0_seen <= 1'b0; dsk_lba0_mounted <= 1'b0;
+            dsk_ej_cnt <= 3'd0; dsk_mnt_cnt <= 3'd0; dsk_lba0_cnt <= 3'd0;
+            dsk_last_cls <= 2'd0; dsk_last_size <= 7'd0;
+        end else begin
+            if (dsk_rise_zero) begin
+                dsk_ej_seen <= 1'b1;
+                dsk_ej_cnt  <= (dsk_ej_cnt == 3'd7) ? 3'd7 : dsk_ej_cnt + 3'd1;
+                dsk_last_cls <= 2'd1;
+            end
+            if (dsk_rise_nonzero) begin
+                dsk_mnt_seen <= 1'b1;
+                dsk_mnt_cnt  <= (dsk_mnt_cnt == 3'd7) ? 3'd7 : dsk_mnt_cnt + 3'd1;
+                dsk_last_cls <= 2'd2;
+                dsk_last_size <= mc_img_size[22:16];
+            end
+            if (dsk_lba0_fetch) begin
+                dsk_lba0_seen <= 1'b1;
+                dsk_lba0_cnt  <= (dsk_lba0_cnt == 3'd7) ? 3'd7 : dsk_lba0_cnt + 3'd1;
+                if (mc_img_mounted && mc_img_size != 64'd0)
+                    dsk_lba0_mounted <= 1'b1;
+            end
+        end
+    end
+    // machine -> ctrl (2FF): quasi-static, one settle per mount event
+    wire [25:0] dsk_evt_src = { dsk_last_size, dsk_last_cls, dsk_lba0_cnt,
+                                dsk_mnt_cnt, dsk_ej_cnt, dsk_lba0_mounted,
+                                dsk_lba0_seen, dsk_mnt_seen, dsk_ej_seen, mc_state };
+    reg  [25:0] dsk_evt_s1, dsk_evt_c;
+    always @(posedge sdram_ctrl_clk) begin
+        dsk_evt_s1 <= dsk_evt_src;
+        dsk_evt_c  <= dsk_evt_s1;
+    end
+    // The 96-bit DSK line snapshot: w2 (machine events) + w0/w1 (storage).
+    wire [95:0] dsk_snap_w = { 6'd0, dsk_evt_c, stor_dbg_dsk[63:0] };
 
     // 2026-11-19 SSY: WOZ floppy feed taps (EXPERT_BRIEF_WOZ_FLOPPY_HW_
     // REGRESSION_2026-11-19.md, action C). Every source is machine-domain
@@ -783,6 +845,7 @@ end
         .ssd_snap   ( ssd_snap_74 ),         // 2026-11-16 SSD/SSX (REVERT)
         .ssy_snap   ( ssy_snap_74 ),         // 2026-11-19 SSY WOZ taps (REVERT)
         .ssh_snap   ( ssh_snap_src ),        // 2026-11-19 SSH HDV transport taps (REVERT)
+        .dsk_snap   ( dsk_snap_w ),         // 2026-11-28 DSK taps (REVERT; 96b: w2+w0+w1)
         .ss_hd0     ( ss_dbg_hdr0 ),         // 2026-11-17 SS HD (REVERT)
         .ss_hd1     ( ss_dbg_hdr1 ),         // 2026-11-17 SS HD (REVERT)
         .ss_hd_err  ( ss_dbg_errcode )       // 2026-11-17 SS HD (REVERT)
@@ -2345,7 +2408,8 @@ sdram_storage #(.FP_EN(FP_DIAG)) stor (
     .hwr_busy        ( br_hwr_busy ),
     .port_wr_idle    ( ss_port_wr_idle ),
     .dbg_ss_state    ( ss_dbg_storage_state ),   // 2026-11-16 SSD/SSX (REVERT)
-    .dbg_so_state    ( so_state_c )              // 2026-11-19 SO (REVERT for shipping)
+    .dbg_so_state    ( so_state_c ),             // 2026-11-19 SO (REVERT for shipping)
+    .dbg_dsk         ( stor_dbg_dsk )            // 2026-11-28 DSK (REVERT for shipping)
 );
 
 // ---- Floppy M1: WOZ floppy machine (engine + transport + mount ctl) ----

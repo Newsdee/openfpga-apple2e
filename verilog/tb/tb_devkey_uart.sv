@@ -24,6 +24,9 @@ module tb_devkey_uart;
     // {5 spare, 1 protect, 1 mounted, 8 wrcnt, 8 fetch_cnt, 3 ds_err,
     //  1 ds_done, 1 bridge_err, 1 fault, 3 state}.
     reg [31:0] ssh_snap = 32'h0;
+    // 2026-11-28 DSK tap (raw-load pipeline snapshot; 96b rework 2026-11-29:
+    // w2 machine events + w0 coordinator + w1 progress)
+    reg [95:0] dsk_snap = 96'h0;
     // 2026-11-17 SS HD: source of the load-header dump snapshot
     reg [63:0] ss_hd0 = 0;
     reg [63:0] ss_hd1 = 0;
@@ -52,6 +55,7 @@ module tb_devkey_uart;
         .ssd_snap(ssd_snap),
         .ssy_snap(ssy_snap),
         .ssh_snap(ssh_snap),
+        .dsk_snap(dsk_snap),
         .ss_hd0(ss_hd0), .ss_hd1(ss_hd1), .ss_hd_err(ss_hd_err),
         .button(key_button), .uart_rx(uart_rx), .uart_tx(uart_tx), .led(led)
     );
@@ -64,6 +68,7 @@ module tb_devkey_uart;
         .ssd_snap(ssd_snap),
         .ssy_snap(ssy_snap),
         .ssh_snap(ssh_snap),
+        .dsk_snap(dsk_snap),
         .ss_hd0(ss_hd0), .ss_hd1(ss_hd1), .ss_hd_err(ss_hd_err),
         .button(key_button), .uart_rx(uart_rx), .uart_tx(mirror_tx),
         .led(mirror_led)
@@ -278,6 +283,25 @@ module tb_devkey_uart;
         ss_status = 32'h12345678;
         ss_busy = 1;
         pulse_command(1);
+        // 2026-11-29 expert review: the UART test must decode a NONZERO DSK
+        // line - previously dsk_snap sat at 0 forever, so a DSK-print
+        // regression (or a width/format change) would have gone unnoticed.
+        begin : dsk_check
+            bit found;
+            // w2=55.., w1={acc_last=19, acc_first=08, acc_words=8C00},
+            // w0=0D (co_st=5 CO_CONV, raw_gen=1)
+            dsk_snap = {32'h00000055, 32'h19088C00, 32'h0000000D};
+            found = 0;
+            for (integer c = 0; c < 24_000_000 && !found; c++) begin
+                @(negedge clk);
+                for (integer i = 0; i < line_count; i++)
+                    if (lines[i] == "DSK 0000000D 19088C00 00000055") found = 1;
+            end
+            dsk_snap = 96'h0;
+            if (!found) $fatal(1, "DSK tap line missing or misdecoded");
+            $display("PASS DSK raw-load tap line (nonzero decode, 3 words)");
+        end
+
         expect_line("SS ST", mark);
         // 2026-11-19: the 20 Hz busy poll emits SSP on only 2 of its 4
         // phase ticks, and the SSY scan above shifted the phase alignment -

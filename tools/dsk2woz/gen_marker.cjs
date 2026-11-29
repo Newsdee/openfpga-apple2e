@@ -1,0 +1,108 @@
+// gen_marker.cjs - redistributable marker-disk generator for the DSK->WOZ
+// RTL converter tests (PLAN_DSK_WOZ_IMPORT_2026-11-27 section 1).
+//
+// Every track/physical-sector/byte-offset has distinct content, so a wrong
+// sector-order table or a wrong source address shows up as a bit mismatch.
+// Derives BOTH input orders (DOS .dsk and ProDOS .po) from the same logical
+// sector content, so the two encoded WOZ images must be byte-identical.
+//
+// Usage: node gen_marker.cjs <outdir>
+//   writes marker_dos.dsk, marker_prodos.po, marker_expected.woz,
+//          marker_src.hex (35840 32-bit words), marker_woz.hex (58624 words)
+// Word hex format matches the SDRAM store order: [31:24] = first file byte.
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const encode = require('./dsk-to-woz.cjs');
+
+const ORDER = {
+  dos: [0, 7, 14, 6, 13, 5, 12, 4, 11, 3, 10, 2, 9, 1, 8, 15],
+  prodos: [0, 8, 1, 9, 2, 10, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15],
+};
+
+// Logical content of physical sector `phys` on track `t` (256 bytes).
+// Distinct for every (t, phys, i); exercises all byte values.
+function sectorContent(t, phys) {
+  const b = Buffer.alloc(256);
+  for (let i = 0; i < 256; i++)
+    b[i] = (t * 7 + phys * 31 + i * 13 + ((i * 29) >> 3) + ((t ^ phys) << 1)) & 0xff;
+  return b;
+}
+
+function buildFile(layout) {
+  const buf = Buffer.alloc(143360);
+  for (let t = 0; t < 35; t++)
+    for (let phys = 0; phys < 16; phys++) {
+      const fileIdx = ORDER[layout][phys];   // encoder: source index for physical id
+      sectorContent(t, phys).copy(buf, t * 4096 + fileIdx * 256);
+    }
+  return buf;
+}
+
+function wordsHex(buf) {
+  const lines = [];
+  for (let i = 0; i < buf.length; i += 4) {
+    const w = (((buf[i] << 24) | (buf[i + 1] << 16) | (buf[i + 2] << 8) | buf[i + 3]) >>> 0);
+    lines.push(w.toString(16).padStart(8, '0'));
+  }
+  return lines.join('\n') + '\n';
+}
+
+const outdir = process.argv[2];
+if (!outdir) throw Error('Usage: node gen_marker.cjs <outdir>');
+fs.mkdirSync(outdir, { recursive: true });
+
+const dos = buildFile('dos');
+const po = buildFile('prodos');
+const wozDos = encode(dos, 'dos');
+const wozPo = encode(po, 'prodos');
+if (!wozDos.equals(wozPo)) throw Error('marker: DOS-order and ProDOS-order WOZ differ');
+
+// Detection-override fixture: a DOS-layout source whose word 0 carries the
+// standard ProDOS boot signature (01 38 B0 03). The RTL detect pre-pass
+// must FORCE ProDOS order for it, so the expected WOZ is the ProDOS-order
+// encoding of the patched source (differs from its DOS-order encoding).
+const forced = Buffer.from(dos);
+Buffer.from([0x01, 0x38, 0xb0, 0x03]).copy(forced, 0);
+const wozForced = encode(forced, 'prodos');
+const wozForcedDos = encode(forced, 'dos');
+if (wozForced.equals(wozForcedDos)) throw Error('forced fixture does not discriminate orders');
+
+fs.writeFileSync(path.join(outdir, 'marker_dos.dsk'), dos);
+fs.writeFileSync(path.join(outdir, 'marker_prodos.po'), po);
+fs.writeFileSync(path.join(outdir, 'marker_expected.woz'), wozDos);
+fs.writeFileSync(path.join(outdir, 'marker_src.hex'), wordsHex(dos));
+fs.writeFileSync(path.join(outdir, 'marker_src_prodos.hex'), wordsHex(po));
+fs.writeFileSync(path.join(outdir, 'marker_woz.hex'), wordsHex(wozDos));
+fs.writeFileSync(path.join(outdir, 'marker_src_forced.hex'), wordsHex(forced));
+fs.writeFileSync(path.join(outdir, 'marker_woz_forced.hex'), wordsHex(wozForced));
+
+// VDH-detect fixtures (no boot signature; synthetic volume directory header,
+// standard ProDOS layout: storage/namelen at block+4, entry length at +0x23):
+//  vdhpo: valid VDH at the ProDOS-order block-2 location (0x400) -> the RTL
+//         detector must decide ProDOS (dbg_detect 3).
+//  vdhdo: valid VDH at the DOS-order permutation - ProDOS block 2 first half
+//         = logical sector 4 = physical sector 8 -> DOS file sector DOS[8]=11
+//         = 0xB00 (storage at 0xB04, entry length at 0xB23) -> the detector
+//         must decide DOS (dbg_detect 4).
+function makeVdh(buf, base) {
+  buf[base + 4] = 0xfc;                    // storage type F, name length 12
+  buf.write('MYVOLUME', base + 5, 'latin1');
+  buf[base + 0x23] = 0x27;                 // entry length
+  buf[base + 0x25] = 0x00; buf[base + 0x26] = 0x02;  // block size 512
+  return buf;
+}
+const vdhpo = makeVdh(Buffer.from(dos), 0x400);
+const vdhdo = makeVdh(Buffer.from(dos), 0xb00);
+const wozVdhPo = encode(vdhpo, 'prodos');
+const wozVdhDo = encode(vdhdo, 'dos');
+if (encode(vdhpo, 'dos').equals(wozVdhPo)) throw Error('vdhpo fixture does not discriminate orders');
+if (encode(vdhdo, 'prodos').equals(wozVdhDo)) throw Error('vdhdo fixture does not discriminate orders');
+fs.writeFileSync(path.join(outdir, 'marker_src_vdhpo.hex'), wordsHex(vdhpo));
+fs.writeFileSync(path.join(outdir, 'marker_woz_vdhpo.hex'), wordsHex(wozVdhPo));
+fs.writeFileSync(path.join(outdir, 'marker_src_vdhdo.hex'), wordsHex(vdhdo));
+fs.writeFileSync(path.join(outdir, 'marker_woz_vdhdo.hex'), wordsHex(wozVdhDo));
+console.log(`marker: ${wozDos.length} bytes, CRC ${wozDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} -> ${outdir}`);
+console.log(`forced: CRC ${wozForced.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (ProDOS-order encoding of the patched DOS source)`);
+console.log(`vdhpo:  CRC ${wozVdhPo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect ProDOS-order encode, dbg_detect 3)`);
+console.log(`vdhdo:  CRC ${wozVdhDo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect DOS-order encode, dbg_detect 4)`);

@@ -68,7 +68,7 @@ module apf_top_apple2
         // SSY/SSH/SO tap + delta-print console code stays in the tree
         // gated on this parameter (reusable; see EXPERT_BRIEF_WOZ_FLOPPY_
         // HW_REGRESSION_2026-11-19.md action C).
-        parameter DEVKEY_DIAG = 1'b0
+        parameter DEVKEY_DIAG = 1'b0   // 2026-11-29 RC 0.4.8: reverted to shipping (was 1'b1 for the DSK serial-debug round)
     ) (
 
 ///////////////////////////////////////////////////

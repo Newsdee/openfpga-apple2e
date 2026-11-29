@@ -7,6 +7,23 @@ at-a-glance index.
 
 ## Releases
 
+### 0.4.8 (RC) — 2026-11-29
+**Raw floppy import: load original `.dsk` (and `.po`) disk images — converted
+to WOZ on-the-fly in SDRAM and booted by the native WOZ engine.**
+
+0.4.7 plus the DSK→WOZ import path: the host picker gains `disk (dsk)`
+(dataslot 5) and `disk (po)` (dataslot 6); a 143,360-byte image upload
+(`0x0082` size-gated, exact) is converted in-flight (track encode →
+pulsed WOZ stream, 35 tracks, DOS or ProDOS track order — both
+golden-verified against the Python reference) while the machine keeps
+running, then published to the WOZ engine, which mounts/boots it exactly
+like a native `.woz`. Conversion runs at the lowest bus priority (a
+mounted drive's fetches always win); the output publishes only after a
+full verified drain with oracle-identical CRC32. HW-verified by owner
+2026-11-29 on the 0.4.7-base build: **native WOZ and raw DSK both load**;
+`.po` slot pending test. RC state: serial debug instrumentation reverted
+(`DEVKEY_DIAG=0`). See [`RELEASE_NOTES_0.4.8.md`](RELEASE_NOTES_0.4.8.md).
+
 ### 0.4.7 — 2026-11-29
 **HDV load indicator + procedural HDV seek sound ("Hard disk sound" option, default Off).**
 

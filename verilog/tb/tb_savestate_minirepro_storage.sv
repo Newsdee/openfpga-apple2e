@@ -204,7 +204,8 @@ module tb_savestate_minirepro;
     .sswr_done(sswr_done), .sswr_busy(sswr_busy),
     .hwr_req(hwr_req), .hwr_addr(hwr_addr), .hwr_data(hwr_data),
     .hwr_done(hwr_done), .hwr_busy(hwr_busy),
-    .port_wr_idle(port_wr_idle)
+    .port_wr_idle(port_wr_idle),
+    .port_rd_q(u_port.dbg_rd_q)
   );
 
   // owner<->port word nets (named _n to keep the ledger port names clean)

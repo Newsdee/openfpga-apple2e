@@ -100,6 +100,8 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/src/fpga/core/apple2e/apf_stream_proto_pll.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_sdram_pll.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_storage.v" \
+    "$ROOT/src/fpga/core/apple2e/dsk_woz_conv.v" \
+    "$ROOT/src/fpga/core/apple2e/dsk_track_encode.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_word_owner.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_sector_fetch.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_woz_transport.v" \

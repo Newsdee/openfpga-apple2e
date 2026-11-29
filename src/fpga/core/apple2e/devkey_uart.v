@@ -105,6 +105,16 @@ module devkey_uart #(
     // the bridge already runs on clk_74a). One SSH line per 20 Hz idle
     // phase tick. REVERT for shipping (port elided with g_devkey_diag).
     input  wire [31:0] ssh_snap,
+
+    // 2026-11-28 DSK tap (REVERT for shipping): raw-load pipeline snapshot
+    // from sdram_storage.dbg_dsk (74a domain, no CDC needed).
+    //   w0: [2:0] co_st [6:3] conv ps [9:7] fault_code [10] conv busy
+    //       [13:11] detect [19:14] track [20] raw_gen [21] prodos_gen
+    //       [23:22] res_code [25:24] res_fail [26] res_valid
+    //       [27] 0082-DOS seen [28] 0082-PO seen [29] 0082-WOZ seen
+    //       [30] 008F seen [31] spare
+    //   w1: [55:32] res_nbytes [63:56] gen_words[23:16]
+    input  wire [95:0] dsk_snap,   // 2026-11-29: 96 bits (w2 machine events + w0/w1 storage)
     // ---- dev key (debug_key.v outputs; uart_rx already 3FF-synced) ----
     input  wire        button,
     input  wire        uart_rx,
@@ -369,10 +379,10 @@ module devkey_uart #(
     // 2026-11-16: 4-phase round-robin on the 20 Hz busy tick: phases 0/3 ->
     // SSP (20 Hz), phase 1 -> SSD, phase 2 -> SSX (10 Hz each). Total busy
     // line volume stays 20 lines/sec.
-    reg [1:0] t20hz_phase;
+    reg [2:0] t20hz_phase;   // 2026-11-28: widened 2->3 (5 phases: DSK added)
     always @(posedge clk) begin
-        if (rst)            t20hz_phase <= 2'd0;
-        else if (t20hz) t20hz_phase <= t20hz_phase + 2'd1;
+        if (rst)            t20hz_phase <= 3'd0;
+        else if (t20hz) t20hz_phase <= (t20hz_phase == 3'd4) ? 3'd0 : t20hz_phase + 3'd1;
     end
 
     // 2026-11-20: delta printing for the idle tap lines. Each line emits
@@ -390,6 +400,7 @@ module devkey_uart #(
     end
     reg [31:0] last_ssy, last_ssh;
     reg [ 7:0] last_so;
+    reg [95:0] last_dsk;   // 2026-11-28 DSK delta latch (REVERT; 96b 2026-11-29)
     reg        tap_inited;
     // NOTE: last_*/tap_inited are reset in the generator-FSM block below -
     // they must NOT have their own always block (two clocked writers for
@@ -566,7 +577,8 @@ module devkey_uart #(
                EV_SSHD = 4'd14,   // 2026-11-17: load header dump (REVERT)
                EV_SSY  = 4'd15,   // 2026-11-19: WOZ feed tap line (REVERT)
                EV_SSH  = 5'd16,   // 2026-11-19: HDV transport tap line (REVERT)
-               EV_SO   = 5'd17;   // 2026-11-19: word-owner client levels (REVERT)
+               EV_SO   = 5'd17,   // 2026-11-19: word-owner client levels (REVERT)
+               EV_DSK  = 5'd18;   // 2026-11-28: raw-load pipeline tap (REVERT)
 
     reg [7:0]  line [0:47];   // 2026-11-17: widened 36->48 for SS HD headroom
     reg [4:0]  ev_r;   // 2026-11-19: widened 4->5 bits for EV_SSH/EV_SO (all 16 4-bit codes in use)
@@ -967,6 +979,48 @@ module devkey_uart #(
                     default: char_for = 8'h0A;
                 endcase
             end
+            EV_DSK: begin
+                // "DSK " + hex8(w0) + " " + hex8(w1) + " " + hex8(w2)
+                // + CRLF (32 chars). w0 = per-generation coordinator state,
+                // w1 = accepted words + first/last scratch addresses, w2 =
+                // machine-domain mount events (eject vs mount vs LBA-0).
+                // Field map in the port comment and sdram_storage.v dbg_dsk.
+                case (i)
+                    6'd0:  char_for = 8'h44;   // D
+                    6'd1:  char_for = 8'h53;   // S
+                    6'd2:  char_for = 8'h4B;   // K
+                    6'd3:  char_for = 8'h20;   // sp
+                    6'd4:  char_for = hexc(dsk_snap[31:28]);
+                    6'd5:  char_for = hexc(dsk_snap[27:24]);
+                    6'd6:  char_for = hexc(dsk_snap[23:20]);
+                    6'd7:  char_for = hexc(dsk_snap[19:16]);
+                    6'd8:  char_for = hexc(dsk_snap[15:12]);
+                    6'd9:  char_for = hexc(dsk_snap[11:8]);
+                    6'd10: char_for = hexc(dsk_snap[7:4]);
+                    6'd11: char_for = hexc(dsk_snap[3:0]);
+                    6'd12: char_for = 8'h20;   // sp
+                    6'd13: char_for = hexc(dsk_snap[63:60]);
+                    6'd14: char_for = hexc(dsk_snap[59:56]);
+                    6'd15: char_for = hexc(dsk_snap[55:52]);
+                    6'd16: char_for = hexc(dsk_snap[51:48]);
+                    6'd17: char_for = hexc(dsk_snap[47:44]);
+                    6'd18: char_for = hexc(dsk_snap[43:40]);
+                    6'd19: char_for = hexc(dsk_snap[39:36]);
+                    6'd20: char_for = hexc(dsk_snap[35:32]);
+                    6'd21: char_for = 8'h20;   // sp
+                    6'd22: char_for = hexc(dsk_snap[95:92]);
+                    6'd23: char_for = hexc(dsk_snap[91:88]);
+                    6'd24: char_for = hexc(dsk_snap[87:84]);
+                    6'd25: char_for = hexc(dsk_snap[83:80]);
+                    6'd26: char_for = hexc(dsk_snap[79:76]);
+                    6'd27: char_for = hexc(dsk_snap[75:72]);
+                    6'd28: char_for = hexc(dsk_snap[71:68]);
+                    6'd29: char_for = hexc(dsk_snap[67:64]);
+                    6'd30: char_for = 8'h0D;
+                    6'd31: char_for = 8'h0A;
+                    default: char_for = 8'h0A;
+                endcase
+            end
             EV_ID: begin
                 // "ID " + hex8(ss_status) + " d" + hex2(tx_drop) + CRLF
                 case (i)
@@ -1046,6 +1100,7 @@ module devkey_uart #(
             last_ssy    <= 32'd0;   // 2026-11-20 delta-print latches
             last_ssh    <= 32'd0;
             last_so     <= 8'd0;
+            last_dsk    <= 64'd0;   // 2026-11-28 (REVERT)
             tap_inited  <= 1'b0;
         end else case (gen_state)
         2'b00: begin
@@ -1093,6 +1148,11 @@ module devkey_uart #(
                     gen_state <= 2'b01; ev_r <= EV_SO;
                     len_r <= 6'd7; idx_r <= 6'd0;
                     last_so <= ssd_snap[127:120]; tap_inited <= 1'b1;
+                end else if (t20hz_phase == 3'd4 &&
+                             (dsk_snap != last_dsk || hb_due || !tap_inited)) begin
+                    gen_state <= 2'b01; ev_r <= EV_DSK;
+                    len_r <= 6'd32; idx_r <= 6'd0;
+                    last_dsk <= dsk_snap; tap_inited <= 1'b1;
                 end else if ((t20hz_phase == 2'd0 || t20hz_phase == 2'd3) &&
                              (ssy_snap != last_ssy || hb_due || !tap_inited)) begin
                     gen_state <= 2'b01; ev_r <= EV_SSY;

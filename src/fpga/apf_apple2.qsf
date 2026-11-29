@@ -756,6 +756,8 @@ set_global_assignment -name VERILOG_FILE core/apple2e/ram_sweep_ctl.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_status_overlay.v
 set_global_assignment -name VERILOG_FILE core/apple2e/speaker_i2s.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_word_owner.v
+set_global_assignment -name VERILOG_FILE core/apple2e/dsk_track_encode.v
+set_global_assignment -name VERILOG_FILE core/apple2e/dsk_woz_conv.v
 set_global_assignment -name VERILOG_FILE core/apple2e/savestate_manager.sv
 set_global_assignment -name VERILOG_FILE core/apple2e/savestate_slot.v
 set_global_assignment -name VERILOG_FILE core/apple2e/savestate_bridge.v

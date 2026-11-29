@@ -1,0 +1,652 @@
+file                                                 ext myW0 vtoc@11000 chain VDH@400(po) VDH-do-reinterp
+Apple II Trek - Later version.dsk                    .dsk .   DOS33 DOS-chain  .   .  
+Breakout_ORIGINAL_version_by_Steve_Wozniak.dsk       .dsk .   DOS33 DOS-chain  .   .  
+Beneath Apple Manor (1978 version, converted to 16   .dsk .   DOS33 DOS-chain  .   .  
+Best of MUSE, The (1980)(MUSE Software)(II)[f late   .do  .   DOS33 DOS-chain  .   .  
+Dynasty (1978).dsk                                   .dsk .   DOS33 DOS-chain  .   .  
+Eliza 3.0.dsk                                        .dsk .   DOS33 DOS-chain  .   .  
+Escape (1978).dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+Intercept (1978).dsk                                 .dsk .   DOS33 DOS-chain  .   .  
+Oregon (1980) MECC-A725 Elementary Vol. 6 v1.3 (4a   .dsk .   DOS33 DOS-chain  .   .  
+Oregon (2015)(adapted from 1975 mainframe original   .dsk .   DOS33 DOS-chain  .   .  
+Tank War (1978).dsk                                  .dsk .   DOS33 DOS-chain  .   .  
+AdventureLand - IIe port.dsk                         .dsk .   DOS33 DOS-chain  .   .  
+Apple Trek (1979)(Apple).do                          .do  .   DOS33 DOS-chain  .   .  
+AppleElementary_Darts_LemonadeStand_.SuperMath_Don   .dsk .   DOS33 DOS-chain  .   .  
+Blitzkrieg_LostDutchman_Sneakers.dsk                 .dsk .   DOS33 DOS-chain  .   .  
+Lemonade Stand (1979)(Apple).do                      .do  .   DOS33 DOS-chain  .   .  
+Little Brickout (1979).dsk                           .dsk .   DOS33 DOS-chain  .   .  
+Lost Dutchman's Gold (1979) (V2.1 update).dsk        .dsk PO  .     -          PO  .  
+Othelo (1979).dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+Penny Arcade (1979).dsk                              .dsk .   DOS33 DOS-chain  .   .  
+Scott Adams Adventures #1-5 - Adventureland, Pirat   .do  .   DOS33 DOS-chain  .   .  
+Solar Shootout (1979).dsk                            .dsk .   DOS33 DOS-chain  .   .  
+Three Mile Island (1979)(Compilation) - Ballblazer   .dsk .   DOS33 ?(216,219) .   .  
+Three Mile Island Special Version (1980)(Richard O   .do  .   DOS33 DOS-chain  .   .  
+Tranquilty Base - Lunar Lander (1979).dsk            .dsk .   DOS33 DOS-chain  .   .  
+ABM (1980)(Muse).do                                  .do  .   DOS33 DOS-chain  .   .  
+Akalabeth.dsk                                        .dsk .   DOS33 DOS-chain  .   .  
+Castles of Darkness.dsk                              .dsk .   DOS33 DOS-chain  .   .  
+Dogfight II (1981)(Micro Lab)(US) & Dogfight (1980   .do  .   DOS33 DOS-chain  .   .  
+Dunjonquest - Temple of Apshai (Automated Simulati   .dsk .   DOS33 DOS-chain  .   .  
+Hi-Res Adventure 1 - Mystery House (1980)(On-Line    .do  .   DOS33 DOS-chain  .   .  
+Mystery House (4am crack).dsk                        .dsk .   .     -          .   .  
+Night Driver (19xx)(Budge, Bill).do                  .do  .   DOS33 DOS-chain  .   .  
+Oldorf's Revenge (1980)(Highlands Computer Service   .do  .   DOS33 DOS-chain  .   .  
+Temple of Apshai (4am crack).dsk                     .dsk .   DOS33 DOS-chain  .   .  
+Ultracheckers (1980).dsk                             .dsk .   DOS33 DOS-chain  .   .  
+Zork I - The Great Underground Empire r75 (1983-09   .dsk .   .     -          .   .  
+Apple Panic (1981)(Broderbund)[cr Cracker-Jack].do   .do  .   DOS33 DOS-chain  .   .  
+Autobahn f(1981)(Sirius Software)[48K].do            .do  .   DOS33 DOS-chain  .   .  
+Bug Attack (1981)(Cavalier Computer).do              .do  .   DOS33 DOS-chain  .   .  
+A2-FS1 Flight Simulator (SubLogic )(cassette versi   .dsk .   DOS33 DOS-chain  .   .  
+A2-FS1 Flight Simulator I (1980)(subLOGIC)[32K].do   .do  .   DOS33 DOS-chain  .   .  
+Flight Simulator I (1980)(subLOGIC)[32K][AKA A2-FS   .do  .   DOS33 DOS-chain  .   .  
+Gorgon (1981)(Sirius Software)[cr Chief Surgeon].d   .do  .   DOS33 DOS-chain  .   .  
+Horizon V (1981)(Gebelli Software)[cr Sowbug].do     .do  .   DOS33 DOS-chain  .   .  
+International Grand Prix (1981)(Riverbank).do        .do  .   DOS33 DOS-chain  .   .  
+Lazer-Blaster (1981) & Laser Wars (1981)(Crystal C   .do  .   DOS33 DOS-chain  .   .  
+Norad (1981)(Southwestern Data Systems)[cr].do       .do  .   DOS33 DOS-chain  .   .  
+Outpost (4am crack).dsk                              .dsk .   DOS33 DOS-chain  .   .  
+Raster Blaster (1981)(BudgeCo).do                    .do  .   DOS33 DOS-chain  .   .  
+Rings of Saturn (4am crack).dsk                      .dsk .   DOS33 DOS-chain  .   .  
+Sabotage (1981)(On-Line Systems)[48K].do             .do  .   DOS33 DOS-chain  .   .  
+Snake Byte (1981).dsk                                .dsk .   .     -          .   .  
+Sneakers (1981)(Sirius Software)[cr 4am].dsk         .dsk .   DOS33 DOS-chain  .   .  
+Softporn Adventure (1981)(Blue Sky).do               .do  .   DOS33 DOS-chain  .   .  
+space eggs 10k file PRODOS (san inc crack).dsk       .dsk PO  .     -          .   .  
+Star Clones (1981)(Creative Copying Crack) & Cyclo   .do  .   DOS33 DOS-chain  .   .  
+star thief 9k file PRODOS (san inc crack).dsk        .dsk PO  .     -          .   .  
+Starblaster (aka Star Blaster)(1981)(Piccadilly So   .dsk .   .     -          .   .  
+twerps 14k file PRODOS (san inc crack).dsk           .dsk PO  .     -          .   .  
+[6502 CPU only] Ultima I (1981)(California Pacific   .do  .   DOS33 DOS-chain  .   .  
+[6502 CPU only] Ultima I (1981)(California Pacific   .do  .   DOS33 DOS-chain  .   .  
+[6502 CPU only] Ultima I (1981)(Origin)[Single Sid   .po  .   .     -          .   .  
+Wizardry - Proving Grounds of the Mad Overlord v2.   .dsk .   .     -          .   .  
+Wizardry - Proving Grounds of the Mad Overlord v2.   .dsk .   .     -          .   .  
+Wizardry-Proving-Grounds-Boot-(patched) 40column.d   .dsk .   .     -          .   .  
+Wizardry-Proving-Grounds-Original-Scenario (patche   .dsk .   .     -          .   .  
+Adventure to Atlantis (1982)(Synergistic).dsk        .dsk .   DOS33 ?(45,69)   .   .  
+Aztec (1982)(Datamost)[48K].dsk                      .dsk .   DOS33 DOS-chain  .   .  
+blank.DSK                                            .dsk .   DOS33 DOS-chain  .   .  
+Bolo (1982)(Synergistic Software).do                 .do  .   DOS33 DOS-chain  .   .  
+BOLO UNTOUCHED 2012CRACK.dsk                         .dsk .   DOS33 DOS-chain  .   .  
+Canyon Climber (4am crack).dsk                       .dsk .   DOS33 DOS-chain  .   .  
+Choplifter (1982)(Brøderbund)(II-II+)[48K].do        .do  .   DOS33 DOS-chain  .   .  
+David's Midnight Magic (1982).do                     .do  .   DOS33 DOS-chain  .   .  
+Gold Rush (1982).dsk                                 .dsk .   DOS33 DOS-chain  .   .  
+Labyrinth (1982)(Broderbund)(4am and san inc crack   .dsk .   .     -          .   .  
+LEMMINGS.do                                          .do  .   DOS33 DOS-chain  .   .  
+Millionwaire v3.0 (1982)(Brainbank).do               .do  .   DOS33 DOS-chain  .   .  
+Miner 2049er (1982)(Micro Fun)[48K].dsk              .dsk .   .     -          .   .  
+Mission Escape! (1982)(Micro-Sparc).dsk              .dsk .   .     -          .   .  
+Night Mission Pinball (1982)(subLOGIC)[48K].do       .do  .   DOS33 DOS-chain  .   .  
+Pest Patrol (1982)(Sierra On-Line)(II-II+)[cr Nibb   .do  .   DOS33 DOS-chain  .   .  
+Pinball Construction Set (1982)(Electronic Arts)[c   .dsk .   DOS33 DOS-chain  .   .  
+PINBALL.DSK                                          .dsk .   DOS33 DOS-chain  .   .  
+pinball1.dsk                                         .dsk .   DOS33 PO-chain   .   .  
+pinball2.dsk                                         .dsk .   DOS33 PO-chain   .   .  
+PINBALLDATA.DSK                                      .dsk .   DOS33 DOS-chain  .   .  
+pinball_tables.dsk                                   .dsk .   DOS33 DOS-chain  .   .  
+Rocky's Boots 1982 (4am and san inc crack).dsk       .dsk .   .     -          .   .  
+Rocky's Boots 4.0 (4am crack).dsk                    .dsk .   .     -          .   .  
+Sky Blazer (4am and san inc crack).dsk               .dsk .   .     -          .   .  
+Spectre (1982)(Datamost)[cr].dsk                     .dsk .   .     -          .   .  
+Star Blazer (1981)(Star Craft).do                    .do  .   DOS33 DOS-chain  .   .  
+Strip Poker - Marlena & Candi (1982)(Artworx).do     .do  .   DOS33 DOS-chain  .   .  
+Strip Poker - Melissa & Suzi (1982)(Artworx).do      .do  .   DOS33 DOS-chain  .   .  
+Swashbuckler (1981)(Datamost)(II+)[48K].do           .do  .   DOS33 DOS-chain  .   .  
+Swashbuckler (4am crack).dsk                         .dsk .   DOS33 DOS-chain  .   .  
+Swashbuckler (clean rip from original disk).dsk      .dsk .   DOS33 DOS-chain  .   .  
+swashbuckler PRODOS (san inc pack).dsk               .dsk PO  .     -          .   .  
+SWASHBUCKLER SOURCE PANASONIC.DSK                    .dsk .   DOS33 DOS-chain  .   .  
+swashbuckler+.dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+Taipan (1982)(Avalanche).do                          .do  .   DOS33 DOS-chain  .   .  
+taipan PRODOS (san inc crack).dsk                    .dsk PO  .     -          .   .  
+Ultima II (4am crack) disk 1 - program.dsk           .dsk PO  .     -          .   .  
+Ultima II (4am crack) disk 2 - player master.dsk     .dsk PO  .     -          .   .  
+Ultima II (4am crack) disk 3 - scenario disk copy    .dsk PO  .     -          .   .  
+Wavy Navy (1982)(Sirius Software)[cr 4am][48K].dsk   .dsk .   .     -          .   .  
+Adventures In Flesh.dsk                              .dsk .   DOS33 DOS-chain  .   .  
+Apple Cider Spider (1983)(Sierra On-Line)[cr 4am][   .dsk .   DOS33 DOS-chain  .   .  
+Caverns of Callisto (1983)(Origin Systems)[cr Clea   .dsk .   .     -          .   .  
+Dark Crystal, The (1982)(Sierra On-Line)(Disk 1 of   .dsk .   DOS33 DOS-chain  .   .  
+Dark Crystal, The (1982)(Sierra On-Line)(Disk 1 of   .dsk PO  .     -          .   .  
+Dark Crystal, The (1982)(Sierra On-Line)(Disk 2 of   .dsk PO  .     -          .   .  
+Dark Crystal, The (1982)(Sierra On-Line)(Disk 2 of   .dsk PO  .     -          .   .  
+Dark Crystal, The (1982)(Sierra On-Line)(Disk 3 of   .dsk PO  .     -          .   .  
+Dino Eggs (1983)(Micro Fun)[cr 4am][48K].dsk         .dsk .   .     -          .   .  
+Drol (1983)(Brøderbund)[48K].dsk                     .dsk .   .     -          .   .  
+Handy Dandy (1983)(Gentry Software)[cr 4am].dsk      .dsk .   DOS33 DOS-chain  .   .  
+hard hat mack 19k file PRODOS (san inc crack).dsk    .dsk PO  .     -          .   .  
+Lode Runner (1983)(Brøderbund)[cr Surgeon][48K].do   .do  .   DOS33 PO-chain   .   .  
+Lode Runner (1983)(Brøderbund)[h mod-keyset Nut Cr   .do  .   DOS33 DOS-chain  .   .  
+Minit Man (1983)(Penguin Software)(II+)[cr 4am][48   .dsk .   .     -          .   .  
+One On One (1983)(Electronic Arts)[cr L.S.D.][48K]   .do  .   DOS33 DOS-chain  .   .  
+Plasmania (1983)(Sirius Software)[cr 4am][48K].dsk   .dsk .   .     -          .   .  
+Sammy Lightfoot (1983)(Sierra On-Line)[cr 4am].dsk   .dsk .   .     -          .   .  
+Shamus (1983)(Synapse Software) & Montezuma's Reve   .do  .   DOS33 DOS-chain  .   .  
+shamus 11k file DOS (san inc crack).dsk              .dsk .   DOS33 DOS-chain  .   .  
+shamus 11k file PRODOS (san inc crack).dsk           .dsk PO  .     -          .   .  
+Shamus (1983)(Synapse Software) & Montezuma's Reve   .do  .   DOS33 DOS-chain  .   .  
+shamus 11k file DOS (san inc crack).dsk              .dsk .   DOS33 DOS-chain  .   .  
+shamus 11k file PRODOS (san inc crack).dsk           .dsk PO  .     -          .   .  
+Star Trek (1983)(Sega)[cr Dr. Micro - Freeze][t +4   .do  .   DOS33 DOS-chain  .   .  
+Stellar 7 (1983)(Penguin Software)[cr 4am][48K].ds   .dsk .   DOS33 ?(255,0)   .   .  
+Strip Blackjack (1983)(Sansoft Plus)[cr Mr. Krac-M   .dsk .   .     -          .   .  
+Super Bunny (1983)(Datamost)(II+)[cr 4am][48K].dsk   .dsk .   DOS33 DOS-chain  .   .  
+The Hobbit - A.dsk                                   .dsk .   .     -          .   .  
+The Hobbit - B.dsk                                   .dsk .   .     -          .   .  
+Ultima III - Exodus (1983)(Origin Systems)(Disk 1    .do  .   DOS33 DOS-chain  .   .  
+Ultima III - Exodus (1983)(Origin Systems)(Disk 2    .do  .   .     -          .   .  
+Wizardry III - The Legacy of Llylgamyn v4 (1983-05   .dsk .   .     -          .   .  
+Wizardry III - The Legacy of Llylgamyn v4 (1983-05   .dsk .   .     -          .   .  
+Adventure Creator (1984)(Spinnaker).dsk              .dsk .   DOS33 DOS-chain  .   .  
+Ancient Art of War, The (1989)(Brøderbund)(Side A)   .po  .   .     -          .   .  
+Ancient Art of War, The (1989)(Brøderbund)(Side B)   .po  .   .     -          .   .  
+The Ancient Art of War (4am crack) side A.dsk        .dsk .   .     -          .   .  
+The Ancient Art of War (4am crack) side B.dsk        .dsk .   .     -          .   .  
+Archon - The Light and the Dark (1984)(Electronic    .dsk .   .     -          .   .  
+Below the Root (4am crack) side A.dsk                .dsk .   DOS33 DOS-chain  .   .  
+Below the Root (4am crack) side B.dsk                .dsk .   .     -          .   .  
+Bongo's Bash (1984)(Romero, John).do                 .do  .   DOS33 PO-chain   .   .  
+Boulder Dash (1984)(Electronic Arts)[cr 4am - san    .dsk .   DOS33 DOS-chain  .   .  
+Bruce Lee (1984)(Datasoft)[cr Black Bag][48K].dsk    .dsk .   .     -          .   .  
+Cave Girl Clair.dsk                                  .dsk .   DOS33 DOS-chain  .   .  
+Conan (1984)(Datasoft)(Side A)[48K].dsk              .dsk .   .     -          .   .  
+Conan (1984)(Datasoft)(Side B)[48K].dsk              .dsk .   .     -          .   .  
+Dragonfire.dsk                                       .dsk .   .     -          .   .  
+Ghostbusters (1984)(Activision)[48K].dsk             .dsk .   .     -          .   .  
+Gremlins (1984)(Atarisoft)[cr 4am][48K].dsk          .dsk .   .     -          .   .  
+Hitchhiker's Guide to the Galaxy, The r56 (1984-12   .dsk .   .     -          .   .  
+Jungle Hunt (1984)(Atarisoft)[cr 4am][48K].dsk       .dsk .   DOS33 DOS-chain  .   .  
+Karateka (1984)(Brøderbund)[48K].dsk                 .dsk .   .     -          .   .  
+Karateka (1984)(Brøderbund)[cr Association of Broa   .dsk .   .     -          .   .  
+Karateka (1984)(Brøderbund)[cr Racketeers][48K].ds   .dsk .   .     -          .   .  
+karateka two player PRODOS (option8 and san inc).d   .dsk PO  .     -          .   .  
+King's Quest (4am and san inc crack) disk A.dsk      .dsk .   DOS33 DOS-chain  .   .  
+King's Quest (4am and san inc crack) disk B.dsk      .dsk .   .     -          .   .  
+King's Quest (4am and san inc crack) disk C.dsk      .dsk .   .     -          .   .  
+Montezuma's Revenge (1984)(Parker Brothers)(II+)[c   .do  .   .     -          .   .  
+Mr. Robot and His Robot Factory (1984)(Datamost)[c   .dsk .   .     -          .   .  
+Rescue Raiders (1984)(Sir-Tech)(US)[cr Racketeers]   .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Disk    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Disk    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Disk    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Disk    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Disk    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Side    .dsk .   .     -          .   .  
+Seven Cities of Gold (1984)(Electronic Arts)(Side    .dsk .   .     -          .   .  
+The Seven Cities Of Gold - Side 1 - Program (Softs   .dsk .   .     -          .   .  
+The Seven Cities Of Gold - Side 2 - Create Worlds    .dsk .   .     -          .   .  
+Short Circuit (1984)(Micro Fun)[cr Black Market El   .dsk .   .     -          .   .  
+Skyfox (1984)(Electronic Arts)(II+)[cr 4am - san i   .dsk .   .     -          .   .  
+Spy Vs Spy (1984)(First Star Software).dsk           .dsk .   .     -          .   .  
+Summer Games (1984)(Epyx)(II+)(Side A)[cr 4am][64K   .dsk .   .     -          .   .  
+Summer Games (1984)(Epyx)(II+)(Side B)[cr 4am][64K   .dsk .   .     -          .   .  
+Sword of Kadash (1984)(Dynamix)(Disk 1 of 2)[no bo   .do  .   DOS33 DOS-chain  .   .  
+Sword of Kadash (1984)(Dynamix)(Disk 2 of 2).do      .do  .   .     -          .   .  
+Winnie The Pooh in the Hundred Acre Wood (Sierra v   .dsk .   DOS33 DOS-chain  .   .  
+Winnie The Pooh in the Hundred Acre Wood (Sierra v   .dsk .   DOS33 DOS-chain  .   .  
+Adventure Construction Set (1985)(Electronic Arts)   .dsk .   .     -          .   .  
+Adventure Construction Set (1985)(Electronic Arts)   .dsk .   .     -          .   .  
+Adventure Construction Set (1985)(Electronic Arts)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Autoduel (1985)(Origins)(Side A).do                  .do  .   DOS33 DOS-chain  .   .  
+Autoduel (1985)(Origins)(Side B).do                  .do  .   DOS33 DOS-chain  .   .  
+Autoduel (4am crack) side A.dsk                      .dsk .   DOS33 DOS-chain  .   .  
+Autoduel (4am crack) side B.dsk                      .dsk .   DOS33 DOS-chain  .   .  
+Bard's Tale, The - Tales of the Unknown, Vol.I (19   .dsk .   .     -          .   .  
+Bard's Tale, The - Tales of the Unknown, Vol.I (19   .dsk .   .     -          .   .  
+Bard's Tale, The - Tales of the Unknown, Vol.I (19   .dsk .   .     -          .   .  
+Captain Goodnight and the Islands of Fear (1985)(B   .po  .   .     -          .   .  
+Captain Goodnight and the Islands of Fear (1985)(B   .dsk .   .     -          .   .  
+Captain Goodnight and the Islands of Fear (1985)(B   .po  .   .     -          .   .  
+Captain Goodnight and the Islands of Fear (1985)(B   .dsk .   .     -          .   .  
+Elite (1985)(Firebird)(II+)[cr 4am][48K].dsk         .dsk .   DOS33 DOS-chain  .   .  
+G. I. Joe (1985)(Epyx)(II+)(Side A)[64K].dsk         .dsk .   .     -          .   .  
+G. I. Joe (1985)(Epyx)(II+)(Side A)[cr Blade][b][6   .dsk .   .     -          .   .  
+G. I. Joe (1985)(Epyx)(II+)(Side A)[cr Five Star][   .dsk .   .     -          .   .  
+G. I. Joe (1985)(Epyx)(II+)(Side B)[cr Five Star][   .dsk .   .     -          .   .  
+goonies (san inc crack).dsk                          .dsk .   .     -          .   .  
+Goonies, The (1985)(Datasoft)[cr Club X - First Cl   .dsk .   .     -          .   .  
+Hacker (1985)(Activision)(II+)[cr 4am][64K].dsk      .dsk .   DOS33 DOS-chain  .   .  
+Karate Champ (1985)(Data East)[cr Digital Gang][48   .do  .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .do  .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .do  .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .do  .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .dsk .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .dsk .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .dsk .   DOS33 DOS-chain  .   .  
+Moebius - The Orb of Celestial Harmony (1985)(Orig   .dsk .   DOS33 DOS-chain  .   .  
+Pitstop II (1985)(Epyx)[cr 4am][48K].dsk             .dsk .   DOS33 DOS-chain  .   .  
+Rescue on Fractalus (1985)(Lucasfilm Games)[cr Bla   .dsk .   .     -          .   .  
+Rescue on Fractalus (Micron crack).dsk               .dsk .   .     -          .   .  
+Rescue on Fractalus.dsk                              .dsk .   .     -          .   .  
+Sherlock Holmes in Another Bow (1985)(Bantam Softw   .dsk .   .     -          .   .  
+Sherlock Holmes in Another Bow (1985)(Bantam Softw   .dsk .   .     -          .   .  
+Sherlock Holmes in Another Bow (4am crack) side A.   .dsk .   .     -          .   .  
+Sherlock Holmes in Another Bow (4am crack) side B.   .dsk .   .     -          .   .  
+Summer Games II (1985)(Epyx)(Disk 1 of 2)[cr 4am].   .dsk .   .     -          .   .  
+Summer Games II (1985)(Epyx)(Disk 2 of 2)[cr 4am].   .dsk .   .     -          .   .  
+Titan Cronus (1985) PRODOS (san inc pack).dsk        .dsk PO  .     -          .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Ultima IV - Quest of the Avatar (1985)(Origin Syst   .do  .   DOS33 DOS-chain  .   .  
+Where in the World is Carmen Sandiego v2.0 (4am cr   .dsk PO  .     -          .   .  
+Where in the World is Carmen Sandiego v2.0 (4am cr   .dsk PO  .     -          .   .  
+Alter Ego - Male (1985)(Activision)(Disk 1 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego - Male (1985)(Activision)(Disk 1 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego - Male (1985)(Activision)(Disk 2 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego - Male (1985)(Activision)(Disk 2 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego - Male (1985)(Activision)(Disk 3 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego - Male (1985)(Activision)(Disk 3 of 3)(S   .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 1A.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 1B.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 2A.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 2B.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 3A.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Alter Ego (female) (4am crack) disk 3B.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Airheart (1986)(Brøderbund)(IIE)[cr Evil Sock][128   .dsk .   .     -          .   .  
+Amnesia (1986)(Electronic Arts)(Disk 1 of 4).dsk     .dsk .   .     -          .   .  
+Amnesia (1986)(Electronic Arts)(Disk 1 of 4)[cr Di   .dsk .   .     -          .   .  
+Amnesia (1986)(Electronic Arts)(Disk 2 of 4).dsk     .dsk .   .     -          .   .  
+Amnesia (1986)(Electronic Arts)(Disk 3 of 4).dsk     .dsk .   .     -          .   .  
+Amnesia (1986)(Electronic Arts)(Disk 4 of 4).dsk     .dsk .   .     -          .   .  
+Arcticfox (1986)(Electronic Arts)(II+)[cr 4am - sa   .dsk .   .     -          .   .  
+Black Cauldron, The (1985)(Sierra - Walt Disney)(D   .dsk .   DOS33 DOS-chain  .   .  
+Black Cauldron, The (1985)(Sierra - Walt Disney)(D   .dsk .   .     -          .   .  
+Black Cauldron, The (1985)(Sierra - Walt Disney)(D   .dsk .   .     -          .   .  
+Black Cauldron, The (1985)(Sierra - Walt Disney)(D   .dsk .   .     -          .   .  
+Black Cauldron, The (1985)(Sierra - Walt Disney)(D   .dsk .   .     -          .   .  
+Hacker II - The Doomsday Papers (1986)(Activision)   .dsk .   DOS33 DOS-chain  .   .  
+Leather Goddesses of Phobos (1986)(Infocom).dsk      .dsk .   .     -          .   .  
+Might and Magic (1986)(New World Computing)(Disk A   .dsk .   .     -          .   .  
+Might and Magic (1986)(New World Computing)(Disk B   .dsk .   DOS33 ?(100,22)  .   .  
+Might and Magic (1986)(New World Computing)(Disk B   .dsk .   DOS33 ?(100,22)  .   .  
+Might and Magic (1986)(New World Computing)(Disk C   .dsk .   DOS33 ?(8,40)    .   .  
+Might and Magic (1986)(New World Computing)(Disk C   .dsk .   DOS33 ?(8,40)    .   .  
+Might and Magic (1986)(New World Computing)(Disk D   .dsk .   DOS33 ?(149,149) .   .  
+Might and Magic (1986)(New World Computing)(Disk D   .dsk .   DOS33 ?(149,149) .   .  
+Robot Rascals (1986)(Electronic Arts)[cr 4am - san   .dsk .   DOS33 DOS-chain  .   .  
+Rocky Horror Show, The (1986)(Activision)(II+)[cr    .dsk .   DOS33 PO-chain   .   .  
+Space Quest I (4am and san inc crack) disk 1A.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 1B.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 2A.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 2B.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 3A.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 3B.dsk    .dsk .   DOS33 DOS-chain  .   .  
+Space Quest I (4am and san inc crack) disk 4A.dsk    .dsk .   .     -          .   .  
+Space Quest I (4am and san inc crack) disk 4B.dsk    .dsk .   .     -          .   .  
+newulti1.dsk                                         .dsk PO  .     -          .   .  
+newulti2.dsk                                         .dsk PO  .     -          .   .  
+ultima_i-enhanced.dsk                                .dsk .   .     -          .   .  
+ultima_i_new_single_sided.dsk                        .dsk .   .     -          .   .  
+Where in the USA is Carmen Sandiego v2.0 (4am crac   .dsk PO  .     -          .   .  
+Where in the USA is Carmen Sandiego v2.0 (4am crac   .dsk PO  .     -          .   .  
+Where in the USA is Carmen Sandiego v2.0 (4am crac   .dsk PO  .     -          .   .  
+California Games (1987)(Epyx)(Disk 1 of 2)[cr Digi   .dsk .   .     -          .   .  
+California Games (1987)(Epyx)(Disk 2 of 2)[cr Digi   .dsk .   .     -          .   .  
+Dream_Traveler_Part_1_The_Legend_of_Singeom_1987__   .do  .   DOS33 ?(233,192) .   .  
+Evil Eye & Zonkers (John Romero) - Uptime Compilat   .dsk .   DOS33 DOS-chain  .   .  
+Evil Eye & Zonkers (John Romero) - Uptime Compilat   .dsk .   DOS33 DOS-chain  .   .  
+Jumpster (John Romero) - UpTime 13 8 S1.dsk          .dsk .   DOS33 DOS-chain  .   .  
+Leisure Suit Larry in The Land of The Lounge Lizar   .dsk .   .     -          .   .  
+Leisure Suit Larry in The Land of The Lounge Lizar   .dsk .   .     -          .   .  
+Leisure Suit Larry in The Land of The Lounge Lizar   .dsk .   .     -          .   .  
+Leisure Suit Larry in The Land of The Lounge Lizar   .dsk .   .     -          .   .  
+Leisure Suit Larry in The Land of The Lounge Lizar   .dsk .   .     -          .   .  
+Maniac Mansion (1987)(LucasFilm Games)(IIE)(Side A   .dsk .   .     -          .   .  
+Maniac Mansion (1987)(LucasFilm Games)(IIE)(Side A   .dsk .   .     -          .   .  
+Maniac Mansion (1987)(LucasFilm Games)(IIE)(Side B   .dsk .   .     -          .   .  
+Maniac Mansion (Lucasfilm 1987) SIde 1 (Cracked wi   .dsk .   .     -          .   .  
+Maniac Mansion (Lucasfilm 1987) SIde 2 (Cracked wi   .dsk .   .     -          .   .  
+Maniac Mansion Side A (1987)(Lucasfilm Games)(Clea   .dsk .   .     -          .   .  
+Maniac Mansion Side B (1987)(Lucasfilm Games)(Clea   .dsk .   .     -          .   .  
+Mixed Up Mother Goose (1987)(Sierra On-Line)(Disk    .dsk .   .     -          .   .  
+Mixed Up Mother Goose (1987)(Sierra On-Line)(Disk    .dsk .   DOS33 DOS-chain  .   .  
+Mixed Up Mother Goose (1987)(Sierra On-Line)(Disk    .dsk .   .     -          .   .  
+Mixed Up Mother Goose (1987)(Sierra On-Line)(Disk    .dsk .   .     -          .   .  
+Mixed-Up Mother Goose (4am and san inc crack) disk   .dsk .   .     -          .   .  
+Mixed-Up Mother Goose (4am and san inc crack) disk   .dsk .   DOS33 DOS-chain  .   .  
+Mixed-Up Mother Goose (4am and san inc crack) disk   .dsk .   .     -          .   .  
+Mixed-Up Mother Goose (4am and san inc crack) disk   .dsk .   .     -          .   .  
+Pirates! (1987)(Microprose)(Disk 1 of 3 Side A)[a2   .po  .   .     -          .   .  
+Pirates! (1987)(Microprose)(Disk 1 of 3 Side A)[cr   .po  .   .     -          .   .  
+Pirates! (1987)(Microprose)(Disk 1 of 3 Side B)(Ga   .po  PO  .     -          .   .  
+Pirates! (1987)(Microprose)(Disk 2 of 3)(Docs)[cr    .po  PO  .     -          .   .  
+Pirates! (1987)(Microprose)(Disk 3 of 3)(Save)[cr    .po  PO  .     -          .   .  
+PIRATES1.DSK                                         .dsk .   .     -          .   .  
+PIRATES2.DSK                                         .dsk PO  .     -          .   .  
+Thexder (1987)(Synergistic Software)(Disk 1 of 2).   .do  .   DOS33 ?(141,85)  .   .  
+Thexder (1987)(Synergistic Software)(Disk 1 of 2)[   .do  .   DOS33 DOS-chain  .   .  
+Thexder (1987)(Synergistic Software)(Disk 2 of 2).   .do  .   DOS33 DOS-chain  .   .  
+Thexder (1987)(Synergistic Software)(Disk 2 of 2)[   .do  .   DOS33 DOS-chain  .   .  
+UpTime 13 4 s1.dsk                                   .dsk .   DOS33 DOS-chain  .   .  
+UpTime 13 4 s2.dsk                                   .dsk .   DOS33 DOS-chain  .   .  
+Wings of Fury (1987)(Brøderbund)(IIE)(Side A)[128K   .dsk .   .     -          .   .  
+Wings of Fury (1987)(Brøderbund)(IIE)(Side B)[128K   .dsk .   .     -          .   .  
+Ancient Art of War at Sea, The (1988)(Brøderbund)(   .dsk .   .     -          .   .  
+Ancient Art of War at Sea, The (1988)(Brøderbund)(   .dsk .   .     -          .   .  
+Battle Chess side A(1988-90)(Interplay)(Clean Crac   .dsk PO  .     -          .   .  
+Battle Chess side B (1988-90)(Interplay)(Clean Cra   .dsk PO  .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side A).dsk              .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side A)[cr 4am].dsk      .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side B).dsk              .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side B)[cr 4am].dsk      .dsk .   .     -          .   .  
+Impossible Mission II (1988)(Epyx)(IIE)(Side A)[cr   .dsk .   .     -          .   .  
+Impossible Mission II (1988)(Epyx)(IIE)(Side B)[cr   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 1 - Back.DSK                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 1 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 2 - Back.DSK                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 2 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 3 - Back.DSK                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 3 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 4 - Back.dsk                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 4 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 5 - Back.DSK                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 5 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 6 - Back.DSK                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 6 - Front.DSK                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 7 - Back.dsk                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 7 - Front.dsk                  .dsk .   .     -          .   .  
+King's Quest 4 - Disk 8 - Back.dsk                   .dsk .   .     -          .   .  
+King's Quest 4 - Disk 8 - Front.dsk                  .dsk .   .     -          .   .  
+Last Ninja (1988)(Activision)(Disk 1 of 3)[cr Coas   .dsk .   .     -          .   .  
+Last Ninja (1988)(Activision)(Disk 2 of 3)[cr Coas   .dsk .   .     -          .   .  
+Last Ninja (1988)(Activision)(Disk 3 of 3)[cr Coas   .dsk .   .     -          .   .  
+Neuromancer (1988)(Interplay)(Disk 1 of 4).po        .po  PO  .     -          .   .  
+Neuromancer (1988)(Interplay)(Disk 2 of 4).po        .po  PO  .     -          .   .  
+Neuromancer (1988)(Interplay)(Disk 3 of 4).po        .po  PO  .     -          .   .  
+Neuromancer (1988)(Interplay)(Disk 4 of 4).po        .po  PO  .     -          .   .  
+Pharaoh's Revenge (1988)(Publishing International)   .do  .   DOS33 ?(80,80)   .   .  
+Pharaoh's Revenge (1988)(Publishing International)   .do  .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side A)[cr Blade]   .dsk .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side A)[cr Highla   .dsk .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side A)[cr USAlli   .dsk .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side B)[cr Blade]   .dsk .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side B)[cr Highla   .dsk .   .     -          .   .  
+Test Drive (1988)(Accolade)(IIE)(Side B)[cr USAlli   .dsk .   .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  .   .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  .   .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+Ultima V - Warriors of Destiny (1988)(Origin)(Disk   .po  PO  .     -          .   .  
+wasteland master1 (san inc crack).dsk                .dsk .   .     -          .   .  
+wasteland master2 (san inc crack).dsk                .dsk .   .     -          .   .  
+wasteland master3 (san inc crack).dsk                .dsk .   .     -          .   .  
+wasteland master4 (san inc crack).dsk                .dsk .   .     -          .   .  
+wasteland scenario1 (san inc crack).dsk              .dsk .   .     -          .   .  
+wasteland scenario2 (san inc crack).dsk              .dsk .   .     -          .   .  
+wasteland scenario3 (san inc crack).dsk              .dsk .   .     -          .   .  
+wasteland scenario4 (san inc crack).dsk              .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 1 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 2 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 3 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 4 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 5 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 6 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 7 of 8)[   .dsk .   .     -          .   .  
+Curse of the Azure Bonds (1989)(SSI)(Disk 8 of 8)(   .dsk .   .     -          .   .  
+Dark Heart of Uukrul, The (1989)(Brøderbund)(Disk    .dsk .   .     -          .   .  
+Dark Heart of Uukrul, The (1989)(Brøderbund)(Disk    .dsk .   .     -          .   .  
+Dark Heart of Uukrul, The (1989)(Brøderbund)(Disk    .dsk .   .     -          .   .  
+Dark Heart of Uukrul, The (1989)(Brøderbund)(Disk    .dsk .   .     -          .   .  
+The Dark Heart of Uukrul archive disk master (san    .dsk .   .     -          .   .  
+The Dark Heart of Uukrul boot disk (san inc crack)   .dsk .   .     -          .   .  
+The Dark Heart of Uukrul scenario disk side A mast   .dsk .   .     -          .   .  
+The Dark Heart of Uukrul scenario disk side B mast   .dsk .   .     -          .   .  
+Heavy Barrel (1989)(Data East USA)(IIE)(Side A)[12   .dsk .   .     -          .   .  
+Heavy Barrel (1989)(Data East USA)(IIE)[cr 4am][12   .dsk .   DOS33 DOS-chain  .   .  
+Magic Candle, The v1.7 (1989)(Mindcraft)(Disk 1 of   .do  .   DOS33 DOS-chain  .   .  
+Magic Candle, The v1.7 (1989)(Mindcraft)(Disk 2 of   .do  .   DOS33 DOS-chain  .   .  
+Magic Candle, The v1.7 (1989)(Mindcraft)(Disk 3 of   .do  .   DOS33 DOS-chain  .   .  
+Magic Candle, The v1.7 (1989)(Mindcraft)(Disk 4 of   .do  .   DOS33 DOS-chain  .   .  
+Magic Candle, The v1.7 (1989)(Mindcraft)(Disk 5 of   .do  .   DOS33 DOS-chain  .   .  
+Mines of Titan (1989)(Infocom)(Disk 1 of 2)[RDOS].   .dsk .   .     -          .   .  
+Mines of Titan (1989)(Infocom)(Disk 2 of 2)[RDOS].   .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 1 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 1 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 2 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 3 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 4 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 5 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 6 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 7 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)(Disk 8 of 8)[cr    .dsk .   .     -          .   .  
+Pool of Radiance v1.1 (1989)(SSI)[Save].dsk          .dsk .   .     -          .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 1 of   .dsk .   .     -          .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 1 of   .dsk .   .     -          .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 2 of   .dsk .   .     -          .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 2 of   .dsk .   .     -          .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 3 of   .dsk .   DOS33 DOS-chain  .   .  
+Prince of Persia (1989)(Brøderbund)(IIE)(Disk 3 of   .dsk .   .     -          .   .  
+prince of persia side a (san inc crack).dsk          .dsk .   .     -          .   .  
+prince of persia side b (san inc crack).dsk          .dsk .   .     -          .   .  
+War of the Lance (1989)(SSI)(Disk 1 of 2 Side A)[c   .dsk .   .     -          .   .  
+War of the Lance (1989)(SSI)(Disk 1 of 2 Side B)[c   .dsk .   .     -          .   .  
+War of the Lance (1989)(SSI)(Disk 2 of 2)[cr USAll   .dsk .   .     -          .   .  
+Windwalker (1989)(Origin)(Disk 1 of 4).po            .po  PO  .     -          .   .  
+Windwalker (1989)(Origin)(Disk 1 of 4)[a2].po        .po  PO  .     -          .   .  
+Windwalker (1989)(Origin)(Disk 1 of 4)[a].po         .po  PO  .     -          .   .  
+Windwalker (1989)(Origin)(Disk 2 of 4).po            .po  PO  .     -          .   .  
+Windwalker (1989)(Origin)(Disk 3 of 4).po            .po  PO  .     -          .   .  
+Windwalker (1989)(Origin)(Disk 4 of 4).po            .po  PO  .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+Wizardry V - Heart of the Maelstrom (1988)(Sir-Tec   .dsk .   .     -          .   .  
+battle chess side a (1990)(interplay)(trex crack).   .dsk PO  .     -          .   .  
+battle chess side b (1990)(interplay)(trex crack)[   .dsk PO  .     -          .   .  
+Infiltrator, The (1990)(Lim Thye Chean).do           .do  .   DOS33 DOS-chain  .   .  
+Pipe Dream (1990)(Lucasfilm)(TRex crack).dsk         .dsk PO  .     -          .   .  
+Alien Typhoon (1981)(Starcraft).do                   .do  .   DOS33 DOS-chain  .   .  
+Apple Invader (1981)(Creative Computing).do          .do  .   DOS33 DOS-chain  .   .  
+Apple Panic (1981)(Broderbund)[cr Cracker-Jack].do   .do  .   DOS33 DOS-chain  .   .  
+Apple Puck Man (Star Craft) [4am_crack].dsk          .dsk .   DOS33 DOS-chain  .   .  
+Apple Puckman (1981)(Broderbund).dsk                 .dsk .   .     -          .   .  
+AppleInvaders_GalaxyWars_Invasion_StellarInv_Super   .dsk .   DOS33 DOS-chain  .   .  
+Arkanoid (1988)(Taito America)(II+)[cr 4am][64K].d   .dsk .   DOS33 DOS-chain  .   .  
+asteroid blaster 7k file PRODOS (san inc pack).dsk   .dsk PO  .     -          .   .  
+as_tetris (1990).dsk                                 .dsk PO  .     -          .   .  
+Bezman (1981)(comp) Gobbler, Puckman, Super Puckma   .do  .   DOS33 DOS-chain  .   .  
+Bubble Bobble (1988)(Taito)(Side A).dsk              .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side A)[cr 4am].dsk      .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side A)[cr Blade].dsk    .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side A)[cr Club 96].ds   .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side B).dsk              .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side B)[cr 4am].dsk      .dsk .   .     -          .   .  
+Bubble Bobble (1988)(Taito)(Side B)[cr Club 96].ds   .dsk .   .     -          .   .  
+bubble bobble disk 1 of 2 (1988)(taito america - n   .dsk .   .     -          .   .  
+Bubble Bobble Disk 1 of 2 (1988)(Taito America)(Cl   .dsk .   .     -          .   .  
+bubble bobble disk 2 of 2 (1988)(taito america - n   .dsk .   .     -          .   .  
+Bubble Bobble Disk 2 of 2 (1988)(Taito America)(Cl   .dsk .   .     -          .   .  
+Burger Time (1982)(Mattel)[cr 4am][48K].dsk          .dsk .   .     -          .   .  
+Centipede (1983)(Atarisoft)[cr 4am][48K].dsk         .dsk .   DOS33 DOS-chain  .   .  
+Choplifter (1982)(Brøderbund)(II-II+)[48K].do        .do  .   DOS33 DOS-chain  .   .  
+Columns IIe (1991).dsk                               .dsk PO  .     -          .   .  
+Congo Bongo (1983)(Sega)[cr 1200 Club - Midwest Pi   .dsk .   DOS33 DOS-chain  .   .  
+Crystal Castles (1983)(Atarisoft)[cr] & Pitfall II   .do  .   DOS33 DOS-chain  .   .  
+Defender (1983)(Atari)[cr 4am].dsk                   .dsk .   DOS33 DOS-chain  .   .  
+Dig Dug (1983)(Atarisoft)[cr 4am][48K].dsk           .dsk .   DOS33 DOS-chain  .   .  
+Dig Dug (1983)(Thunder Mountain)[cr 4am].dsk         .dsk .   DOS33 DOS-chain  .   .  
+Donkey Kong (1983)(Atarisoft)[cr 4am][48K].dsk       .dsk .   .     -          .   .  
+Eliminator (1981)(Adventure International)[cr Appl   .do  .   DOS33 DOS-chain  .   .  
+Frogger (4am crack).dsk                              .dsk .   DOS33 DOS-chain  .   .  
+Galaxian (1983)(Atari)[cr 4am].dsk                   .dsk .   .     -          .   .  
+Galaxian (1983)(Thunder Mountain)[cr 4am].dsk        .dsk .   DOS33 DOS-chain  .   .  
+Gauntlet (1986)(Mindscape)(Side A)[64K].dsk          .dsk .   .     -          .   .  
+Gauntlet (1986)(Mindscape)(Side B)[64K].dsk          .dsk .   .     -          .   .  
+Gobbler, Ms. Pac-Man, Snack Attack.dsk               .dsk .   .     -          .   .  
+Gold Rush, Alien Ambush, Congo, Ribbit.dsk           .dsk .   DOS33 DOS-chain  .   .  
+Ikari Warriors (1987)(Data East USA)(IIE)(Side A)[   .dsk .   DOS33 DOS-chain  .   .  
+Ikari Warriors (1987)(Data East USA)(IIE)(Side B)[   .dsk .   DOS33 DOS-chain  .   .  
+Joust 26k file DOS (san inc pack).dsk                .dsk .   DOS33 DOS-chain  .   .  
+Joust, Q-Bert, Q-Bert (Original), Star Blazer.dsk    .dsk .   DOS33 DOS-chain  .   .  
+Jungle Hunt (1984)(Atarisoft)[cr 4am][48K].dsk       .dsk .   DOS33 DOS-chain  .   .  
+Karate Champ.dsk                                     .dsk .   DOS33 DOS-chain  .   .  
+Kung Fu Master (1985)(Data East)[cr 4am][48K].dsk    .dsk .   DOS33 DOS-chain  .   .  
+Marble Madness (1986)(Electronic Arts)(IIE)(Side A   .dsk .   .     -          .   .  
+Marble Madness (1986)(Electronic Arts)(IIE)(Side B   .dsk .   .     -          .   .  
+Mario Bros.dsk                                       .dsk .   DOS33 DOS-chain  .   .  
+Missile Defense (4am and san inc crack).dsk          .dsk .   .     -          .   .  
+MoonPatrol.DSK                                       .dsk .   .     -          .   .  
+Mr. Do (1985)(Datasoft)[cr 4am][48K].dsk             .dsk .   DOS33 DOS-chain  .   .  
+Ms. Pac-Man (1983)(Atarisoft)[cr 4am][48K].dsk       .dsk .   .     -          .   .  
+Night Crawler.dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+Pac-Man (1983)(Atari)[cr 4am].dsk                    .dsk .   .     -          .   .  
+Pac-Man (Datasoft) (4am crack).dsk                   .dsk .   .     -          .   .  
+Pac-Man (Thunder Mountain) (4am crack).dsk           .dsk .   .     -          .   .  
+Paper Boy (1983).DSK                                 .dsk .   DOS33 DOS-chain  .   .  
+Paperboy (1988)(Mindscape)(IIE)[cr 4am][128K].dsk    .dsk PO  .     -          .   .  
+Pooyan (san inc crack).dsk                           .dsk .   .     -          .   .  
+Popeye (1984)(Software Computer).do                  .do  .   DOS33 DOS-chain  .   .  
+Qix (1989)(Taito America)(IIE)(US)[128K].dsk         .dsk .   .     -          .   .  
+Rampage (1988)(Activision)(IIE)[cr 4am][128K].dsk    .dsk .   .     -          .   .  
+Renegade (1989)(Taito America)(IIE)(US)(Disk 1 of    .po  PO  .     -          .   .  
+Renegade (1989)(Taito America)(IIE)(US)(Disk 1 of    .po  PO  .     -          .   .  
+Renegade (1989)(Taito America)(IIE)(US)(Disk 2 of    .po  PO  .     -          .   .  
+Renegade - Boot.DSK                                  .dsk PO  .     -          .   .  
+Renegade - Game.DSK                                  .dsk PO  .     -          .   .  
+Renegade Disk 1 of 2 (1989)(Taito)(Clean crack).ds   .dsk PO  .     -          .   .  
+Renegade Disk 2 of 2 (1989)(Taito)(Clean crack).ds   .dsk PO  .     -          .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side A)[128K].d   .do  .   .     -          .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side A)[cr 4am]   .dsk .   DOS33 DOS-chain  .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side A)[cr Blad   .do  .   DOS33 DOS-chain  .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side A)[t][128K   .do  .   .     -          .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side B)[128K].d   .do  .   .     -          .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side B)[cr 4am]   .dsk .   DOS33 DOS-chain  .   .  
+RoboCop (1988)(Data East USA)(IIE)(Side B)[cr Blad   .do  .   DOS33 DOS-chain  .   .  
+Robotron 2084 (1983)(Atarisoft)[cr 4am][48K].dsk     .dsk .   DOS33 DOS-chain  .   .  
+Spy Hunter (1983)(Bally Midway)[cr 4am][48K].dsk     .dsk .   .     -          .   .  
+star blaster 5k file PRODOS (san inc pack).dsk       .dsk PO  .     -          .   .  
+STAR WARS (1986)(Lucasfilm).DSK                      .dsk .   .     -          .   .  
+Super Zaxxon (1984)(Sega)(II+)[cr Mr. Krac-Man][64   .dsk .   .     -          .   .  
+Tapper.dsk                                           .dsk .   DOS33 DOS-chain  .   .  
+Taxman (1981)(H.A.L. Labs).do                        .do  .   DOS33 DOS-chain  .   .  
+TaxMan.dsk                                           .dsk .   DOS33 DOS-chain  .   .  
+tetris 128k PRODOS (san inc crack).dsk               .dsk PO  .     -          .   .  
+tetris 48k PRODOS (san inc crack).dsk                .dsk PO  .     -          .   .  
+tetris.dsk                                           .dsk .   DOS33 DOS-chain  .   .  
+Thunderbird GX (1980) (comp) return of the galaxia   .dsk .   DOS33 DOS-chain  .   .  
+Zaxxon (1983)(Datasoft)[48K].dsk                     .dsk .   .     -          .   .  
+blank.dsk                                            .dsk .   DOS33 DOS-chain  .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+ACS - Rivers of Light - player disk.dsk              .dsk .   .     -          .   .  
+ACS Program Disk Side 1 (Main Master).dsk            .dsk .   .     -          .   .  
+ACS Program Disk Side 2 (Main Master).DSK            .dsk .   .     -          .   .  
+ACS z Data Disk Side 1 (Main Master).DSK             .dsk .   .     -          .   .  
+ACS z Data Disk Side 2 (Main Master).DSK             .dsk .   .     -          .   .  
+ACS z Program Disk Side 3 - Let ACS Finish Master)   .dsk .   .     -          .   .  
+Adventure Construction Set (4am and san inc crack)   .dsk .   .     -          .   .  
+blank.dsk                                            .dsk .   .     -          .   .  
+Arcade Machine, The (1982)(Broderbund)(Disk 1 of 2   .dsk .   .     -          .   .  
+Arcade Machine, The (1982)(Broderbund)(Disk 2 of 2   .dsk .   .     -          .   .  
+blank.dsk                                            .dsk .   DOS33 DOS-chain  .   .  
+Pinball Construction Set (1982)(Electronic Arts)[c   .dsk .   DOS33 DOS-chain  .   .  
+PINBALL.DSK                                          .dsk .   DOS33 DOS-chain  .   .  
+pinball1.dsk                                         .dsk .   DOS33 PO-chain   .   .  
+pinball2.dsk                                         .dsk .   DOS33 PO-chain   .   .  
+PINBALLDATA.DSK                                      .dsk .   DOS33 DOS-chain  .   .  
+sample_tables.DSK                                    .dsk .   DOS33 DOS-chain  .   .  
+a2bejwld.dsk                                         .dsk PO  .     -          .   .  
+alien downpour 20k file PRODOS (san inc pack).dsk    .dsk PO  .     -          .   .  
+Ancient Legends (4am crack) disk 1.dsk               .dsk PO  .     -          .   .  
+Ancient Legends (4am crack) disk 2.dsk               .dsk PO  .     -          .   .  
+EscapeFromHomebrewComputerClub-1.2.dsk               .dsk .   DOS33 DOS-chain  .   .  
+HOTG.dsk                                             .dsk .   DOS33 DOS-chain  .   .  
+HOTG.dsk                                             .dsk .   DOS33 DOS-chain  .   .  
+leadlight_boot.dsk                                   .dsk PO  .     -          .   .  
+leadlight_game.dsk                                   .dsk PO  .     -          .   .  
+ProSBYTE.DSK                                         .dsk PO  .     -          .   .  
+SFX-BREAKOUT-2.dsk                                   .dsk .   DOS33 DOS-chain  .   .  
+wolves.dsk                                           .dsk PO  .     -          .   .  
+Locksmith_6.0.dsk                                    .dsk .   .     -          .   .  
+ls6lib1.dsk                                          .dsk .   .     -          .   .  
+ls6lib1d.dsk                                         .dsk .   .     -          .   .  
+ApplePresentsApple.dsk                               .dsk .   .     -          .   .  
+Apple II Plus Diagnostic Confidence Disk.dsk         .dsk .   DOS33 DOS-chain  .   .  
+Master_Diagnostics_IIe_v7.0_1990__.do                .do  .   DOS33 DOS-chain  .   .  
+Fantavision Examples Disk.dsk                        .dsk PO  .     -          .   .  
+Fantavision.dsk                                      .dsk .   .     -          .   .  
+ANIMATOR.DSK                                         .dsk .   DOS33 ?(0,255)   .   .  
+PICPAINT.DSK                                         .dsk .   DOS33 DOS-chain  .   .  
+MousePaint.dsk                                       .dsk PO  .     -          .   .  
+DotMatrixPrinter_DemoDiskette.dsk                    .dsk .   DOS33 DOS-chain  .   .  
+PrintMaster_A.dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+PrintMaster_B.dsk                                    .dsk .   DOS33 DOS-chain  .   .  
+newsclp1.dsk                                         .dsk .   .     -          .   .  
+newsclp2.dsk                                         .dsk .   .     -          .   .  
+CLP.ART2A.DSK                                        .dsk .   .     -          .   .  
+CLP.ART2B.DSK                                        .dsk .   .     -          .   .  
+CLP.ART3A.DSK                                        .dsk .   .     -          .   .  
+CLP.ART3B.DSK                                        .dsk .   .     -          .   .  
+CLP.ARTA.DSK                                         .dsk .   .     -          .   .  
+CLP.ARTB.DSK                                         .dsk .   .     -          .   .  
+NEWSROOM_GRAPHICS_EXP_S1.dsk                         .dsk .   DOS33 DOS-chain  .   .  
+NEWSROOM_GRAPHICS_EXP_S2.dsk                         .dsk .   .     -          .   .  
+The Newsroom - silent crack.DSK                      .dsk .   DOS33 DOS-chain  .   .  
+The Newsroom.dsk                                     .dsk .   DOS33 DOS-chain  .   .  
+Print Shop Data Disk.dsk                             .dsk .   DOS33 DOS-chain  .   .  
+Print Shop Graphics (Additional).dsk                 .dsk .   DOS33 DOS-chain  .   .  
+printshopcompanion1.dsk                              .dsk .   DOS33 ?(13,6)    .   .  
+printshopcompanion2.dsk                              .dsk .   DOS33 DOS-chain  .   .  
+PrintShopGraphics_Cartoons.dsk                       .dsk .   DOS33 DOS-chain  .   .  
+PrintShopGraphics_Shapes.dsk                         .dsk .   DOS33 DOS-chain  .   .  
+PrintShop.dsk                                        .dsk .   .     -          .   .  
+AppleLogoII.dsk                                      .dsk PO  .     -          .   .  
+Apple DOS 3.3 January 1983.dsk                       .dsk .   DOS33 DOS-chain  .   .  
+Prodos.dsk                                           .dsk PO  .     -          .   .  
+Proutil.dsk                                          .dsk PO  .     -          .   .  
+ACS Program Disk Side 1 (Main Master).dsk            .dsk .   .     -          .   .  
+ACS Program Disk Side 2 (Main Master).DSK            .dsk .   .     -          .   .  
+ACS z Data Disk Side 1 (Main Master).DSK             .dsk .   .     -          .   .  
+ACS z Data Disk Side 2 (Main Master).DSK             .dsk .   .     -          .   .  
+Birth_Of_The_Phoenix_1981_Phoenix_Software__Global   .do  .   DOS33 DOS-chain  .   .  
+Mini Replay v1.1.do                                  .do  .   .     -          .   .  
+Mini Replay v1.1.dsk                                 .dsk .   .     -          .   .  
+Mini Replay v1.1.po                                  .po  .   .     -          .   .  
+Wizardry-Proving-Grounds-v3.0-Boot-09-Apr-2023.dsk   .dsk .   .     -          .   .  
+Wizardry-Proving-Grounds-v3.0-Scenario-09-Apr-2023   .dsk .   .     -          .   .  
+
+total 649: boot-sig(PO)=86, valid-VTOC(DOS3.3)=247
