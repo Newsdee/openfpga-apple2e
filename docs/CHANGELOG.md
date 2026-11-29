@@ -26,6 +26,12 @@ no-signature case that exercises the detection-override path). Release
 state: serial debug instrumentation off (`DEVKEY_DIAG=0`). See
 [`RELEASE_NOTES_0.4.8.md`](RELEASE_NOTES_0.4.8.md).
 
+**Re-roll r2 (pending HW):** single raw-disk picker slot — `disk (po)`
+merged into `disk (dsk)` (extensions `dsk,do,po`); sector order decided
+by content detection only with a DOS default (1,293/1,296 library images
+convert identically; owner accepted the 3 no-evidence `.po` cost).
+`PLAN_RAW_SLOT_UNIFY_2026-11-29.md`.
+
 ### 0.4.7 — 2026-11-29
 **HDV load indicator + procedural HDV seek sound ("Hard disk sound" option, default Off).**
 

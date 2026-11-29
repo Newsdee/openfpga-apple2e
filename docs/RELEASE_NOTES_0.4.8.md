@@ -8,10 +8,14 @@ Base: 0.4.7-final (main `f376437`) + the DSK→WOZ import feature
 
 ## What's new
 
-- **Picker slots**: `disk (dsk)` (dataslot 5, 16-sector/track DOS order)
-  and `disk (po)` (dataslot 6, 1-sector/track ProDOS order) alongside the
-  native `disk (woz)`. Host upload contract: `0x0082` (slot + exact
-  143,360-byte size) → image data → `0x008F` (all-complete).
+- **Picker slot**: a single raw slot `disk (dsk)` (dataslot 5, extensions
+  `dsk,do,po`) alongside the native `disk (woz)`. Sector order is
+  auto-detected from content (ProDOS word-0 boot signature > PO VDH >
+  DO VDH), **DOS order is the default** when no evidence is found.
+  Re-roll r2: the earlier `disk (po)` dataslot 6 is retired; id 6 remains
+  a legacy RTL alias (remembered replays behave exactly like slot 5).
+  Host upload contract: `0x0082` (slot + exact 143,360-byte size) →
+  image data → `0x008F` (all-complete).
 - **In-flight conversion**: raw image lands in the scratch region
   (0x40000..), is converted track-by-track (DOS or ProDOS order) into a
   pulsed WOZ stream while the machine keeps running, and is published to
@@ -43,17 +47,25 @@ Base: 0.4.7-final (main `f376437`) + the DSK→WOZ import feature
 - Debug instrumentation off for shipping: `DEVKEY_DIAG=1'b0`
   (dev-key UART + DSK/SSD/SSX serial taps elided; the ~10-ALM storage-side
   debug registers remain, zero-cost, and can be re-exposed if needed).
-- **Shipped bitstream** (DEVKEY_DIAG=0 tree, commit 060c014, owner compile
-  2026-11-29 15:39, staged to K: 10/10 hash-verified):
+- **Shipped bitstream r1** (DEVKEY_DIAG=0 tree, commit 060c014, owner
+  compile 2026-11-29 15:39, staged to K: 10/10 hash-verified):
   raw rbf `f70bc2c1b50a12…`, rbf_r `699fa49cf6f581d9…`.
   Full detail: `builds/2026-11-29_dskwoz_048/NOTE.md`.
+- **Re-roll r2 (pending HW, 2026-11-29):** single raw-disk slot
+  (merges `disk (po)` into `disk (dsk)`; detection-only order, DOS
+  default; 1,293/1,296 library images convert identically, owner
+  accepted the 3 no-evidence `.po` cost). See
+  `PLAN_RAW_SLOT_UNIFY_2026-11-29.md` for the risk table and the HW
+  gate (Ultima I must still boot).
 - Known STA note: one endpoint at -0.014 ns (Slow 1100mV 85C setup,
   `mp2` PLL divclk, 133.12 MHz; +1.456 in 0.4.7 v6) — all other paths
   positive; full hardware verification passed on this bitstream.
 - Instrumented bring-up bitstream (DEVKEY_DIAG=1, superseded, reference
   only): raw rbf `b32beb58e4e1d9ff…`, rbf_r `44bb08457e1ca82d…`.
-- On-screen build ID is identical on both 2026-11-29 bitstreams
-  (build_id.mif not re-stamped between them) — distinguish by rbf_r sha256.
+- On-screen build ID was identical on the r1 and instrumented bitstreams
+  (build_id.mif not re-stamped between them) — distinguish r1 by rbf_r
+  sha256 (`699fa49c…`). **Resolved in r2**: build_id re-stamped, so the
+  r2 on-screen ID is unique.
 
 ## Validation (sim, 2026-11-29, this tree)
 

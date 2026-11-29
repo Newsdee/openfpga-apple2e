@@ -17,11 +17,16 @@
 //   D  bad size: 0082(id 6, size 143361) -> FAIL(IN) result, no conversion
 //   E  native WOZ slot (id 1) still verifies + publishes its own size
 //      (regression: the raw path never reduces the native limit)
-//   F  replacement: a second raw load (ProDOS source, slot 6) mid-life
-//      re-converts and republishes 234496; the drive result supersedes
+//   F  merged raw slot (id 5) + DETECTION override: a DOS-layout source
+//      carrying the ProDOS boot signature converts with the ProDOS table
+//      (golden = marker_woz_forced)
+//   G  legacy slot 6 (removed from data.json 0.4.8-r2): a no-evidence
+//      ProDOS-layout source converts with the DOS DEFAULT table, exactly
+//      like slot 5 (golden = marker_woz_poasdos)
 //
-// Golden files: tools/dsk2woz/out/marker_{src,src_prodos,woz}.hex
-// (host oracle). Run from the REPO ROOT (readmemh paths are CWD-relative).
+// Golden files: tools/dsk2woz/out/marker_{src,src_prodos,src_forced,woz,
+// woz_forced,woz_poasdos}.hex (host oracle). Run from the REPO ROOT
+// (readmemh paths are CWD-relative).
 `timescale 1ns/1ps
 module tb_dsk_storage;
 
@@ -520,8 +525,10 @@ module tb_dsk_storage;
         fetch_check(16'd457);
         $display("F: merged slot + boot-sig detection forced ProDOS (res_rises=%0d t=%0t)", res_rises, $time);
 
-        // ---- G: legacy slot 6 still forces ProDOS explicitly (a remembered
-        // slot-6 selection replayed by the host must keep working) ----
+        // ---- G: legacy slot 6 (removed from data.json 0.4.8-r2): a
+        // remembered slot-6 replay must behave EXACTLY like slot 5 -
+        // the no-evidence source converts with the DOS default table
+        // (golden = marker_woz_poasdos) ----
         ds_0082(16'd6, 32'd143360);
         for (i = 0; i < 35840; i = i + 1)
             bridge_write(32'h00040000 + (i * 4), src_po[i]);
@@ -536,10 +543,10 @@ module tb_dsk_storage;
                      r_code, r_fail, r_nbytes);
             $fatal(1);
         end
-        $readmemh("tools/dsk2woz/out/marker_woz.hex", golden);
+        $readmemh("tools/dsk2woz/out/marker_woz_poasdos.hex", golden);
         fetch_check(16'd0);
         fetch_check(16'd457);
-        $display("G: legacy slot 6 ProDOS path golden-exact (res_rises=%0d t=%0t)", res_rises, $time);
+        $display("G: legacy slot 6 behaves as slot 5 (DO default) golden-exact (res_rises=%0d t=%0t)", res_rises, $time);
 
         $display("DSK STORAGE INTEGRATION: ALL CHECKS PASSED");
         $finish;

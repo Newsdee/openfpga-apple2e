@@ -111,7 +111,7 @@ module devkey_uart #(
     //   w0: [2:0] co_st [6:3] conv ps [9:7] fault_code [10] conv busy
     //       [13:11] detect [19:14] track [20] raw_gen [21] prodos_gen
     //       [23:22] res_code [25:24] res_fail [26] res_valid
-    //       [27] 0082-DOS seen [28] 0082-PO seen [29] 0082-WOZ seen
+    //       [27] 0082-RAW(5) seen [28] 0082-RAW-LEGACY(6) seen [29] 0082-WOZ seen
     //       [30] 008F seen [31] spare
     //   w1: [55:32] res_nbytes [63:56] gen_words[23:16]
     input  wire [95:0] dsk_snap,   // 2026-11-29: 96 bits (w2 machine events + w0/w1 storage)

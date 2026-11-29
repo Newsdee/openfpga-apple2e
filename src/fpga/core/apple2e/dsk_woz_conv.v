@@ -81,8 +81,8 @@ module dsk_woz_conv #(
 
     // ---- control ----
     input  wire        start,          // 1-cycle pulse (idle only)
-    input  wire        order_prodos,   // FALLBACK order (slot choice); the
-                                       // detect pre-pass overrides it to
+    input  wire        order_prodos,   // FALLBACK order (DO since 0.4.8-r2);
+                                       // the detect pre-pass overrides it to
                                        // ProDOS when the loaded file starts
                                        // with the standard ProDOS boot
                                        // signature 01 38 B0 03 (a DOS-order
@@ -542,9 +542,10 @@ module dsk_woz_conv #(
             P_DETECT: begin
                 if (det_step == 3'd5) begin
                     // decide: priority boot-sig > VDH@PO > VDH@DO > default.
-                    // Default keeps ord_l = the order_prodos input (slot 6
-                    // removed: tied 0 = DOS, per owner decision 2026-11-28
-                    // accepting the custom-loader .po risk).
+                    // Default keeps ord_l = the order_prodos input (storage
+                    // now always drives DO: single merged raw slot, owner
+                    // accepted the no-evidence .po cost 2026-11-29; see
+                    // PLAN_RAW_SLOT_UNIFY_2026-11-29).
                     if (sig_po || vdh_po_ok) begin
                         ord_l      <= 1'b1;
                         dbg_detect <= sig_po ? 3'd2 : 3'd3;
