@@ -3,8 +3,9 @@
 **Tree:** `feature/rawslot-unify` @ `76c88f4` (worktree
 `apple2e-pocket-rawslot`, base main `efed5b9` = 0.4.8 r1 content).
 
-**Change:** `disk (po)` merged into `disk (dsk)` (slot 5, extensions
-`dsk,do,po`); slot 6 removed from data.json (legacy RTL alias retained).
+**Change:** `disk (po)` merged into the single raw slot
+`disk (dsk,do,po)` (slot 5, extensions `dsk,do,po`; renamed from
+`disk (dsk)` after HW pass, 2026-11-29). slot 6 removed from data.json (legacy RTL alias retained).
 Sector order = content detection only, DOS default
 (`prodos_gen_74 <= 1'b0` in `sdram_storage.v`). Owner-accepted cost: the
 3 no-evidence `.po` images (Mini Replay v1.1.po + 2x Captain Goodnight)
@@ -55,15 +56,13 @@ inside the roll-1 `Apple2e_Pocket_0.4.8.zip`).
   single-slot data.json + 8 other core files.
 - K:\Cores\Newsdee.Apple2e\ : **10/10 hash-verified** (2026-11-29 18:5x).
 
-## Pending (HW gate, then release re-cut)
+## HW gate (PASS 2026-11-29, owner)
 
-1. **Ultima I (1981) Origin [Single Sided].po — MUST still boot**
-   (no word-0 sig; DO-VHD override — the load-bearing regression).
-2. One signed `.po` (word-0 ProDOS sig) -> ProDOS order.
-3. One unsigned `.dsk` (DOS 3.3) -> DOS default.
-4. `Mini Replay v1.1.po` -> expected NOT to boot (accepted cost;
-   confirms the breakage is contained).
+All four disk paths load and boot on hardware: **woz, dsk, do, po**.
+Includes the load-bearing Ultima I (1981) Origin [Single Sided].po
+(no word-0 sig, DO-VHD override). Slot renamed `disk (dsk,do,po)`
+after the pass (display-only; bitstream unchanged).
 
-Pass -> re-cut `Apple2e_Pocket_0.4.8.zip` (same name, replaces roll 1)
--> owner replaces the GitHub 0.4.8 asset -> merge
+Remaining: re-cut `Apple2e_Pocket_0.4.8.zip` (same name, replaces roll
+1) -> owner replaces the GitHub 0.4.8 asset -> merge
 `feature/rawslot-unify` to main.

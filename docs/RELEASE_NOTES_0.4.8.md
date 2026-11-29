@@ -8,10 +8,10 @@ Base: 0.4.7-final (main `f376437`) + the DSK→WOZ import feature
 
 ## What's new
 
-- **Picker slot**: a single raw slot `disk (dsk)` (dataslot 5, extensions
-  `dsk,do,po`) alongside the native `disk (woz)`. Sector order is
-  auto-detected from content (ProDOS word-0 boot signature > PO VDH >
-  DO VDH), **DOS order is the default** when no evidence is found.
+- **Picker slot**: a single raw slot `disk (dsk,do,po)` (dataslot 5,
+  extensions `dsk,do,po`) alongside the native `disk (woz)`. Sector
+  order is auto-detected from content (ProDOS word-0 boot signature > PO
+  VDH > DO VDH), **DOS order is the default** when no evidence is found.
   Re-roll r2: the earlier `disk (po)` dataslot 6 is retired; id 6 remains
   a legacy RTL alias (remembered replays behave exactly like slot 5).
   Host upload contract: `0x0082` (slot + exact 143,360-byte size) →
@@ -58,12 +58,14 @@ cost; confirms the breakage is contained).
   compile 2026-11-29 15:39, staged to K: 10/10 hash-verified):
   raw rbf `f70bc2c1b50a12…`, rbf_r `699fa49cf6f581d9…`.
   Full detail: `builds/2026-11-29_dskwoz_048/NOTE.md`.
-- **Re-roll r2 (compiled 2026-11-29 18:51, pending HW):** single
-  raw-disk slot (merges `disk (po)` into `disk (dsk)`; detection-only
-  order, DOS default; 1,293/1,296 library images convert identically,
-  owner accepted the 3 no-evidence `.po` cost). See
+- **Re-roll r2 (compiled 2026-11-29 18:51, HW-verified):** single
+  raw-disk slot `disk (dsk,do,po)` (merges `disk (po)` into the raw
+  slot; detection-only order, DOS default; 1,293/1,296 library images
+  convert identically, owner accepted the 3 no-evidence `.po` cost).
+  HW 2026-11-29: woz/dsk/do/po all load and boot (incl. Ultima I).
+  See
   `PLAN_RAW_SLOT_UNIFY_2026-11-29.md` for the risk table and the HW
-  gate (Ultima I must still boot). Bitstream r2: raw rbf
+  gate. Bitstream r2: raw rbf
   `5df3237e548dfc9f…`, rbf_r `33c245c719abee3c…` (build ID
   `20261129/00183807/ebdc6bc4`). Quartus: full flow successful, no
   negative slack (r1's marginal mp2 divclk endpoint now +0.334 ns),

@@ -13,7 +13,7 @@
                 "parameters": 9
             },
             {
-                "name": "disk (dsk)",
+                "name": "disk (dsk,do,po)",
                 "id": 5,
                 "required": false,
                 "extensions": [ "dsk", "do", "po" ],
