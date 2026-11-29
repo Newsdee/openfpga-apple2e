@@ -13,15 +13,13 @@ reg en_r = 0;
 reg en_set = 0;
 wire enabled = en_r;
 
-// descriptor model
+// descriptor model (loader page_count + text cache: cache_valid, cmd_count,
+// cmd_key_b). The game controller dispatches the key from cmd_key_b.
 reg profile_valid = 0;
 reg [3:0] page_count = 0;
-wire [2:0] pg_idx;
-wire [5:0] cmd_idx;
-wire [2:0] pg_count;
-reg [2:0] pg_count_r = 3'd1;
-reg [6:0] cmd_key = 7'h4B;
-assign pg_count = pg_count_r;
+reg cache_valid = 0;
+reg [3:0] cmd_count_r = 4'd1;
+reg [71:0] cmd_key_b = 72'h0;
 
 wire game_active, game_nav_left, game_nav_right, game_nav_up, game_nav_down;
 wire game_confirm_pressed, game_confirm_released;
@@ -52,7 +50,7 @@ a2o_game_ctrl game (
 	.nav_up(game_nav_up), .nav_down(game_nav_down),
 	.confirm_pressed(game_confirm_pressed), .confirm_released(game_confirm_released),
 	.profile_valid(profile_valid), .page_count(page_count),
-	.pg_idx(pg_idx), .pg_count(pg_count), .cmd_idx(cmd_idx), .cmd_key(cmd_key),
+	.cache_valid(cache_valid), .cmd_count(cmd_count_r), .cmd_key_b(cmd_key_b),
 	.a2o_key(a2o_key), .a2o_press(a2o_press), .a2o_release(a2o_release),
 	.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd)
 );
@@ -97,11 +95,11 @@ task goto_cmd; int g; begin
 	end
 end endtask
 
-// adaptive game navigation to the CMD cell (8)
+// adaptive game navigation to the CMD cell (11)
 task game_goto_cmd; int g; begin
 	g = 0;
-	while (gcell != 4'd8 && g < 30) begin
-		dpad(3);   // up: bottom->grid, grid rows->row0->CMD
+	while (gcell != 4'd11 && g < 30) begin
+		dpad(3);   // up: grid rows->row0->CMD
 		g++;
 	end
 end endtask
@@ -121,12 +119,13 @@ initial begin
 	chk(selected_row == 0 && selected_col == 14, "T1 back at CMD");
 
 	// ---- T2: with profile: CMD -> System -> Game, enter at CMD ----
-	profile_valid = 1; page_count = 4'd1; pg_count_r = 3'd1; settle(10);
+	profile_valid = 1; page_count = 4'd1; cache_valid = 1;
+	cmd_count_r = 4'd1; cmd_key_b = 72'h4B; settle(10);
 	tap_fire(); settle(5);
 	chk(commands_page == 1, "T2 CMD->System");
 	tap_fire(); settle(5);
 	chk(game_active == 1 && commands_page == 0, "T2 System->Game");
-	chk(gcell == 4'd8 && on_cmd == 1, "T2 enter game at CMD");
+	chk(gcell == 4'd11 && on_cmd == 1, "T2 enter game at CMD");
 
 	// ---- T3: direction reaches first action; confirm = one press+release ----
 	dpad(3); settle(3);
@@ -140,20 +139,21 @@ initial begin
 
 	// ---- T4: confirm on CMD cycles back to Keyboard ----
 	game_goto_cmd();
-	chk(gcell == 4'd8, "T4 back to CMD cell");
+	chk(gcell == 4'd11, "T4 back to CMD cell");
 	tap_fire(); settle(5);
 	chk(game_active == 0 && commands_page == 0, "T4 Game->Keyboard");
 	chk(selected_row == 0 && selected_col == 14, "T4 land on CMD");
 
 	// ---- T5: multipage paging + last-page memory ----
-	page_count = 4'd3; pg_count_r = 3'd6; cmd_key = 7'h41; settle(10);
+	page_count = 4'd3; cmd_count_r = 4'd6; cmd_key_b = 72'h41;
+	cache_valid = 1; settle(10);
 	tap_fire(); settle(5); // CMD->System
 	tap_fire(); settle(5); // System->Game
 	chk(game_active == 1, "T5 in game");
 	chk(page_idx == 3'd0, "T5 replacement reset to page0");
-	// reach Next cell (7): from CMD up->cell0, down->2, down->4, down->7
-	dpad(3); dpad(0); dpad(2); dpad(2); dpad(2); settle(3);
-	chk(gcell == 4'd7, "T5 reached Next cell");
+	// reach Next cell (10): from CMD, left -> Next
+	dpad(1); settle(3);
+	chk(gcell == 4'd10, "T5 reached Next cell");
 	dpad(0); settle(3); chk(page_idx == 3'd1, "T5 Next -> page1");
 	dpad(0); settle(3); chk(page_idx == 3'd2, "T5 Next -> page2");
 	dpad(0); settle(3); chk(page_idx == 3'd2, "T5 Next clamps at last page");

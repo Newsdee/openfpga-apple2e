@@ -9,12 +9,40 @@
 //
 // CWD must be the apple2e-pocket repo root (font ROM $readmemh path).
 //
-// Scenarios (one PNG each):
-//   game0   Game page, Dungeon profile, cell 0 focused (top-left)
-//   game4   Game page, cell 4 focused (bottom-left, PREV/CMD row visible)
-//   kbd     Keyboard page, no game mode (parity reference)
-//   game_t2 Game page, cell 0, transparency = 2 (50%)
-//   game3c  Game page, cell 0, 3-column x 2-row layout preview (game_3col=1)
+// Capture offset: the DUT's source_x counts 1..560 over the active run, so
+// dump column x holds the pixel rendered at source_x = x+1 (a uniform 1-px
+// column shift of the whole raster; rows are exact). All rectangle
+// coordinates below are therefore DUMP coordinates:
+//   right-column keys (RTL abs x [503,543), panel_y=94):
+//     CMD       dump x[502,542) y[101,115)
+//     panel-mv  dump x[502,542) y[118,132)
+//     diamond   dump x[502,542) y[135,149)
+//     badge     dump x[502,542) y[165,185)
+//   former keyboard Return key (RTL abs x [450,488) y [118,149)):
+//     dump x[449,487) y[118,149) - must be plain game well + separator 133.
+//
+// Raw-pixel parity (the assertion core): the Game page's right column must
+// be pixel-identical to the keyboard page's, with matched focus, background,
+// panel position and transparency. The TB compares the rectangles above
+// (zero differing pixels required) and only prints A2O-VISUAL DONE when
+// every comparison passes. A 560x504 (10:9 display-aspect, nearest-neighbor)
+// preview is dumped per scenario for viewing; the 560x192 image is the
+// assertion image.
+//
+// Scenarios:
+//   game0    Game page, 6-cmd fixture, cell 0 focused, transparency 0
+//   game4    Game page, 6-cmd fixture, cell 4 focused, transparency 0
+//   kbd      Keyboard page, selection (0,0), transparency 0
+//   game_t2  Game page, 6-cmd fixture, cell 0, transparency 2
+//   game3c   Game page, 6-cmd fixture, cell 8 (absent), transparency 0
+//   game9    Game page, 9-cmd fixture, cell 8 focused, transparency 0
+//   game11   Game page, 9-cmd fixture, cell 11 (CMD key) focused, transparency 0
+//   kbd00    Keyboard page, selection (0,0), transparency 0      (pairs w/ game9)
+//   kbd014   Keyboard page, selection (0,14) = CMD, transparency 0 (pairs w/ game11)
+//   game9_t2   Game page, 9 cmds, cell 8, transparency 2
+//   game11_t2  Game page, 9 cmds, cell 11, transparency 2
+//   kbd00_t2   Keyboard, selection (0,0), transparency 2       (pairs w/ game9_t2)
+//   kbd014_t2  Keyboard, selection (0,14), transparency 2      (pairs w/ game11_t2)
 `timescale 1ns/1ps
 module tb_a2o_visual;
 	reg clk = 0; always #34.922 clk = ~clk;
@@ -38,10 +66,16 @@ module tb_a2o_visual;
 	reg game_cache_valid = 1;
 	reg [4:0] game_name_len = 7;
 	reg [127:0] game_name_b;
-	reg [2:0] game_cmd_count = 6;
-	reg [47:0]  game_cmd_key_b;
-	reg [29:0]  game_cmd_len_b;
-	reg [767:0] game_cmd_lbl_b;
+	reg [3:0] game_cmd_count = 6;
+	reg [71:0]  game_cmd_key_b;
+	reg [44:0]  game_cmd_len_b;
+	reg [1151:0] game_cmd_lbl_b;
+
+	localparam [23:0] WELL = 24'h686A65;
+	localparam [23:0] LINE = 24'h4F504C;
+	localparam [23:0] KEY  = 24'h343633;
+	localparam [23:0] SEL  = 24'h506D61;
+	localparam [23:0] TXT  = 24'hF2EEE2;
 
 	// real font ROM, shipping wiring (ROMSWITCH=0, glyph_data direct)
 	apple2_font_rom u_font (
@@ -58,8 +92,13 @@ module tb_a2o_visual;
 
 	// ---- frame capture ----------------------------------------------------
 	reg [23:0] frame [0:191][0:559];
+	reg [23:0] saved [0:191][0:559];   // previous frame, for rectangle compare
 	integer y, x, i;
-	initial for (y = 0; y < 192; y++) for (x = 0; x < 560; x++) frame[y][x] = 0;
+	int nfail = 0, ncheck = 0;
+	task automatic chk(input bit cond, input string what);
+		ncheck++;
+		if (!cond) begin nfail++; $display("TB: FAIL %s (t=%0t)", what, $time); end
+	endtask
 
 	// one frame: vblank pulse, then 192 lines of (2 blank + 560 active).
 	// The DUT's source_x counts 1..560 over the active run (it resets to 0
@@ -86,17 +125,33 @@ module tb_a2o_visual;
 		end
 	endtask
 
+	task automatic save_frame;
+		begin
+			for (y = 0; y < 192; y++)
+				for (x = 0; x < 560; x++)
+					saved[y][x] = frame[y][x];
+		end
+	endtask
+
 	// string literals go straight to $fopen (a 256-bit task argument mangles
 	// the path through Verilator's vector<->string conversion)
-	task automatic dump(input [2:0] idx);
+	task automatic dump(input [4:0] idx);
 		integer f;
 		begin
 			case (idx)
-				3'd0: f = $fopen("obj_tb_a2o_visual/out_game0.txt");
-				3'd1: f = $fopen("obj_tb_a2o_visual/out_game4.txt");
-				3'd2: f = $fopen("obj_tb_a2o_visual/out_kbd.txt");
-				3'd3: f = $fopen("obj_tb_a2o_visual/out_game_t2.txt");
-				3'd4: f = $fopen("obj_tb_a2o_visual/out_game3c.txt");
+				5'd0:  f = $fopen("obj_tb_a2o_visual/out_game0.txt");
+				5'd1:  f = $fopen("obj_tb_a2o_visual/out_game4.txt");
+				5'd2:  f = $fopen("obj_tb_a2o_visual/out_kbd.txt");
+				5'd3:  f = $fopen("obj_tb_a2o_visual/out_game_t2.txt");
+				5'd4:  f = $fopen("obj_tb_a2o_visual/out_game3c.txt");
+				5'd5:  f = $fopen("obj_tb_a2o_visual/out_game9.txt");
+				5'd6:  f = $fopen("obj_tb_a2o_visual/out_game11.txt");
+				5'd7:  f = $fopen("obj_tb_a2o_visual/out_kbd00.txt");
+				5'd8:  f = $fopen("obj_tb_a2o_visual/out_kbd014.txt");
+				5'd9:  f = $fopen("obj_tb_a2o_visual/out_game9_t2.txt");
+				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2.txt");
+				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2.txt");
+				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open scenario %0d", idx);
 			for (y = 0; y < 192; y++)
@@ -104,6 +159,63 @@ module tb_a2o_visual;
 					$fwrite(f, "%d %d %d ", frame[y][x][23:16], frame[y][x][15:8], frame[y][x][7:0]);
 			$fclose(f);
 			$display("TB: wrote scenario %0d (560x192)", idx);
+		end
+	endtask
+
+	// 560x504 display-aspect preview (video.json 10:9): nearest-neighbor
+	// vertical stretch of the raw 192-row frame. VIEWING PREVIEW ONLY - the
+	// assertion image stays 560x192.
+	task automatic dump_preview(input [4:0] idx);
+		integer f, p, sr;
+		begin
+			case (idx)
+				5'd0:  f = $fopen("obj_tb_a2o_visual/out_game0_prev.txt");
+				5'd1:  f = $fopen("obj_tb_a2o_visual/out_game4_prev.txt");
+				5'd2:  f = $fopen("obj_tb_a2o_visual/out_kbd_prev.txt");
+				5'd3:  f = $fopen("obj_tb_a2o_visual/out_game_t2_prev.txt");
+				5'd4:  f = $fopen("obj_tb_a2o_visual/out_game3c_prev.txt");
+				5'd5:  f = $fopen("obj_tb_a2o_visual/out_game9_prev.txt");
+				5'd6:  f = $fopen("obj_tb_a2o_visual/out_game11_prev.txt");
+				5'd7:  f = $fopen("obj_tb_a2o_visual/out_kbd00_prev.txt");
+				5'd8:  f = $fopen("obj_tb_a2o_visual/out_kbd014_prev.txt");
+				5'd9:  f = $fopen("obj_tb_a2o_visual/out_game9_t2_prev.txt");
+				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2_prev.txt");
+				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2_prev.txt");
+				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2_prev.txt");
+			endcase
+			if (f == 0) $display("TB: FAIL cannot open preview %0d", idx);
+			for (p = 0; p < 504; p++) begin
+				sr = (p * 192) / 504;
+				for (x = 0; x < 560; x++)
+					$fwrite(f, "%d %d %d ", frame[sr][x][23:16], frame[sr][x][15:8], frame[sr][x][7:0]);
+			end
+			$fclose(f);
+		end
+	endtask
+
+	// Raw-pixel parity: every pixel of the four right-column rectangles must
+	// equal the saved (keyboard-page) frame. Zero differing pixels required.
+	task automatic cmp_rcol(input string what);
+		int nd;
+		begin
+			nd = 0;
+			// CMD key y[101,115)
+			for (y = 101; y < 115; y++)
+				for (x = 502; x < 542; x++)
+					if (frame[y][x] != saved[y][x]) nd++;
+			// panel-move key y[118,132)
+			for (y = 118; y < 132; y++)
+				for (x = 502; x < 542; x++)
+					if (frame[y][x] != saved[y][x]) nd++;
+			// diamond key y[135,149)
+			for (y = 135; y < 149; y++)
+				for (x = 502; x < 542; x++)
+					if (frame[y][x] != saved[y][x]) nd++;
+			// Apple badge y[165,185)
+			for (y = 165; y < 185; y++)
+				for (x = 502; x < 542; x++)
+					if (frame[y][x] != saved[y][x]) nd++;
+			chk(nd == 0, {"right-column parity ", what, " (diffpx=", nd, ")"});
 		end
 	endtask
 
@@ -118,7 +230,7 @@ module tb_a2o_visual;
 		game_cmd_key_b[24 +: 8]="A"; game_cmd_key_b[32 +: 8]="U"; game_cmd_key_b[40 +: 8]="C";
 		game_cmd_len_b = 0;
 		game_cmd_len_b[0 +: 5]=12; game_cmd_len_b[5 +: 5]=11; game_cmd_len_b[10 +: 5]=6;
-		game_cmd_len_b[15 +: 5]=6;  game_cmd_len_b[20 +: 5]=12; game_cmd_len_b[25 +: 5]=10;
+		game_cmd_len_b[15 +: 5]=6;  game_cmd_len_b[20 +: 5]=10; game_cmd_len_b[25 +: 5]=9;
 		game_cmd_lbl_b = 0;
 		// "Climb ladder"
 		game_cmd_lbl_b[0 +: 8]="C"; game_cmd_lbl_b[8 +: 8]="l"; game_cmd_lbl_b[16 +: 8]="i";
@@ -154,37 +266,131 @@ module tb_a2o_visual;
 		reset = 0;
 		repeat (4) @(negedge clk);
 
+		// ---- baseline scenarios (6-cmd fixture) ----
 		// s1: game page, cell 0
 		game_page = 1; commands_page = 0; game_cell = 0; transparency = 0;
 		drive_frame();
-		dump(2'd0);
+		dump(5'd0); dump_preview(5'd0);
 
-		// s2: game page, cell 4 (bottom-left; PREV/CMD row visible)
+		// s2: game page, cell 4
 		game_cell = 4;
 		drive_frame();
-		dump(2'd1);
+		dump(5'd1); dump_preview(5'd1);
 
-		// s3: keyboard page parity
-		game_page = 0;
+		// s3: keyboard page parity (selection 0/0, transparency 0)
+		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();
-		dump(2'd2);
+		dump(5'd2); dump_preview(5'd2);
 
 		// s4: game page, cell 0, 50% transparency
 		game_page = 1; game_cell = 0; transparency = 2;
 		drive_frame();
-		dump(2'd3);
+		dump(5'd3); dump_preview(5'd3);
 
-		// s5: game page, cell 0, 3-column x 2-row preview layout
+		// s5: game page, cell 8 (absent in the 6-cmd fixture)
 		transparency = 0;
-		force dut.game_3col = 1'b1;
+		game_cell = 8;
 		drive_frame();
-		dump(3'd4);
-		release dut.game_3col;
+		dump(5'd4); dump_preview(5'd4);
 
-		$display("TB: A2O-VISUAL DONE");
+		// ---- 9-command fixture (cell 8 = "Zap troll", key badge Z) ----
+		game_cmd_count = 9;
+		game_cmd_key_b[48 +: 8]="D"; game_cmd_key_b[56 +: 8]="E"; game_cmd_key_b[64 +: 8]="Z";
+		game_cmd_len_b[30 +: 5]=11; game_cmd_len_b[35 +: 5]=8;  game_cmd_len_b[40 +: 5]=9;
+		// "Drink potion" (cmd 6, base 768)
+		game_cmd_lbl_b[768 +: 8]="D"; game_cmd_lbl_b[776 +: 8]="r"; game_cmd_lbl_b[784 +: 8]="i";
+		game_cmd_lbl_b[792 +: 8]="n"; game_cmd_lbl_b[800 +: 8]="k"; game_cmd_lbl_b[808 +: 8]=" ";
+		game_cmd_lbl_b[816 +: 8]="p"; game_cmd_lbl_b[824 +: 8]="o"; game_cmd_lbl_b[832 +: 8]="t";
+		game_cmd_lbl_b[840 +: 8]="i"; game_cmd_lbl_b[848 +: 8]="o"; game_cmd_lbl_b[856 +: 8]="n";
+		// "Eat food" (cmd 7, base 896)
+		game_cmd_lbl_b[896 +: 8]="E"; game_cmd_lbl_b[904 +: 8]="a"; game_cmd_lbl_b[912 +: 8]="t";
+		game_cmd_lbl_b[920 +: 8]=" "; game_cmd_lbl_b[928 +: 8]="f"; game_cmd_lbl_b[936 +: 8]="o";
+		game_cmd_lbl_b[944 +: 8]="o"; game_cmd_lbl_b[952 +: 8]="d";
+		// "Zap troll" (cmd 8, base 1024) - distinctive bottom-right command
+		game_cmd_lbl_b[1024 +: 8]="Z"; game_cmd_lbl_b[1032 +: 8]="a"; game_cmd_lbl_b[1040 +: 8]="p";
+		game_cmd_lbl_b[1048 +: 8]=" "; game_cmd_lbl_b[1056 +: 8]="t"; game_cmd_lbl_b[1064 +: 8]="r";
+		game_cmd_lbl_b[1072 +: 8]="o"; game_cmd_lbl_b[1080 +: 8]="l"; game_cmd_lbl_b[1088 +: 8]="l";
+
+		// ---- game9: cell 8 (9th command) focused, transparency 0 ----
+		game_page = 1; transparency = 0; game_cell = 8;
+		drive_frame();
+		save_frame();
+		dump(5'd5); dump_preview(5'd5);
+		// cell 8: focused body = SELECT, label + key badge inked
+		//   key body abs x[309,447) y[153,168) -> dump x[308,446) y[153,168)
+		//   body samples avoid the label (abs [313,385)) and badge (abs [429,437))
+		chk(frame[160][389] == SEL, "game9: cell8 focused body = SELECT");
+		// cell 0 (row0 col0, abs body x[19,157) y[117,132), label abs [23,119),
+		// badge abs [139,147)) unfocused = KEY
+		chk(frame[124][119] == KEY, "game9: cell0 unfocused body = KEY");
+		begin
+			int nink = 0, nbadge = 0;
+			// label region: key_left+4 abs 313 -> dump [312,424), glyph rows [157,165)
+			for (y = 157; y < 165; y++)
+				for (x = 312; x < 424; x++)
+					if (frame[y][x] == TXT) nink++;
+			// badge region: key_left+120 abs 429 -> dump [428,436), rows [157,165)
+			for (y = 157; y < 165; y++)
+				for (x = 428; x < 436; x++)
+					if (frame[y][x] == TXT) nbadge++;
+			chk(nink > 20, {"game9: cell8 label 'Zap troll' inked (inkpx=", nink, ")"});
+			chk(nbadge > 3, {"game9: cell8 key badge 'Z' inked (inkpx=", nbadge, ")"});
+		end
+		// former keyboard Return footprint: plain game well + separator 133
+		begin
+			int nbad = 0;
+			reg [23:0] c_exp;
+			for (y = 118; y < 149; y++)
+				for (x = 449; x < 487; x++) begin
+					c_exp = (y == 133) ? LINE : WELL;
+					if (frame[y][x] != c_exp) nbad++;
+				end
+			chk(nbad == 0, {"game9: former-Return footprint is game background (badpx=", nbad, ")"});
+		end
+
+		// ---- kbd00 (selection 0/0) vs game9: right-column parity ----
+		game_page = 0; selected_row = 0; selected_col = 0;
+		drive_frame();
+		dump(5'd7); dump_preview(5'd7);
+		cmp_rcol("game9 vs kbd00 (transp 0, CMD unselected)");
+
+		// ---- game11: CMD key (cell 11) focused, transparency 0 ----
+		game_page = 1; game_cell = 11;
+		drive_frame();
+		save_frame();
+		dump(5'd6); dump_preview(5'd6);
+
+		// ---- kbd014 (selection 0/14 = CMD) vs game11 ----
+		game_page = 0; selected_row = 0; selected_col = 14;
+		drive_frame();
+		dump(5'd8); dump_preview(5'd8);
+		cmp_rcol("game11 vs kbd014 (transp 0, CMD selected)");
+
+		// ---- transparency 2 pairs (diamond latched on both pages) ----
+		game_page = 1; transparency = 2; game_cell = 8;
+		drive_frame();
+		save_frame();
+		dump(5'd9); dump_preview(5'd9);
+		game_page = 0; selected_row = 0; selected_col = 0;
+		drive_frame();
+		dump(5'd11); dump_preview(5'd11);
+		cmp_rcol("game9_t2 vs kbd00_t2 (transp 2, CMD unselected, diamond latched)");
+
+		game_page = 1; game_cell = 11;
+		drive_frame();
+		save_frame();
+		dump(5'd10); dump_preview(5'd10);
+		game_page = 0; selected_row = 0; selected_col = 14;
+		drive_frame();
+		dump(5'd12); dump_preview(5'd12);
+		cmp_rcol("game11_t2 vs kbd014_t2 (transp 2, CMD selected, diamond latched)");
+
+		$display("TB: A2O-VISUAL %s (nfail=%0d checks=%0d)",
+		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);
+		if (nfail == 0) $display("TB: A2O-VISUAL DONE");
 		$finish;
 	end
 
-	// clock half-period is 34.922 ns (69.8 ns/cycle): 4 frames ~ 30.2 ms
-	initial begin #40_000_000; $display("TB: A2O-VISUAL FAIL (watchdog)"); $finish; end
+	// clock half-period is 34.922 ns (69.8 ns/cycle): 13 frames ~ 55 ms
+	initial begin #200_000_000; $display("TB: A2O-VISUAL FAIL (watchdog)"); $finish; end
 endmodule

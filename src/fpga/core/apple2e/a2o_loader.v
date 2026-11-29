@@ -14,11 +14,14 @@
 // offset-0 write anchors each transfer. Eject (size 0) invalidates.
 //
 // Validation (clk_m): a bounded FSM walks the frozen bank byte-exactly
-// per format v1 (tools/A2O_README.md): header "A2",1,pages(1..8); per
-// page name_len(1..16)+name+count(1..6); per command key+label_len
-// (1..16)+label. Printable 0x20..0x7E; keys also 0x0D/0x1B. Every read
-// is bounds-checked against the frozen length BEFORE indexing; the walk
-// must end exactly at the file length. Descriptors land in a shadow
+// per format v2 (tools/A2O_README.md): header "A2",2,pages(1..8); per
+// page name_len(1..16)+name+count(1..9); per command key_len(1..8)+
+// K key bytes+label_len(1..16)+label. Printable 0x20..0x7E; keys also
+// 0x0D/0x1B. This release executes exactly one key per command: key_len
+// 2..8 is rejected as UNSUPPORTED (not accepted with byte zero sent);
+// key_len 0 or >8 is malformed. Every read is bounds-checked against the
+// frozen length BEFORE indexing; the walk must end exactly at the file
+// length. Descriptors land in a shadow
 // cache and are copied to the live cache in one cycle only after full
 // validation (atomic publish together with the bank flip). Any failure
 // keeps the previous profile; reject_reason is diagnostic.
@@ -46,9 +49,15 @@ module a2o_loader (
     input  wire [2:0]  pg_idx,
     output reg  [9:0]  pg_start,       // byte offset of the page record
     output reg  [9:0]  pg_len,         // page record length in bytes
-    output reg  [2:0]  pg_count,       // commands on the page, 1..6
+    output reg  [3:0]  pg_count,       // commands on the page, 1..9
+    // Registered copy of pg_idx: the descriptor outputs above reflect
+    // pg_idx_r, i.e. they settle ONE machine cycle after pg_idx changes.
+    // A consumer that switched pages must gate its refetch on
+    // pg_idx_r == <its own page index> (a2o_text_cache's S_WAIT does),
+    // otherwise it can latch the PREVIOUS page's start address.
+    output reg [2:0]  pg_idx_r,
     // command descriptor read (synchronous, 1-cycle latency)
-    input  wire [5:0]  cmd_idx,        // 0..47 global command index
+    input  wire [6:0]  cmd_idx,        // 0..71 global command index
     output reg  [6:0]  cmd_key,
     output reg  [9:0]  cmd_off,        // byte offset of the label
     output reg  [4:0]  cmd_len,        // label length 1..16
@@ -61,13 +70,14 @@ module a2o_loader (
 );
 
 // reject reasons (diagnosable without a debug console)
-localparam [2:0] RJ_NONE    = 3'd0;
-localparam [2:0] RJ_MAGIC   = 3'd1;   // bad magic / version / page count
-localparam [2:0] RJ_BOUNDS  = 3'd2;   // length/count out of range
-localparam [2:0] RJ_PRINT   = 3'd3;   // non-printable name/label or illegal key
-localparam [2:0] RJ_TRUNC   = 3'd4;   // truncated record
-localparam [2:0] RJ_JUNK    = 3'd5;   // trailing bytes after the last page
-localparam [2:0] RJ_SIZE    = 3'd6;   // slot_size > 512
+localparam [2:0] RJ_NONE        = 3'd0;
+localparam [2:0] RJ_MAGIC       = 3'd1;   // bad magic / version / page count
+localparam [2:0] RJ_BOUNDS      = 3'd2;   // length/count/key_len out of range
+localparam [2:0] RJ_PRINT       = 3'd3;   // non-printable name/label or illegal key
+localparam [2:0] RJ_TRUNC       = 3'd4;   // truncated record
+localparam [2:0] RJ_JUNK        = 3'd5;   // trailing bytes after the last page
+localparam [2:0] RJ_SIZE        = 3'd6;   // slot_size > 512
+localparam [2:0] RJ_UNSUPPORTED = 3'd7;   // key_len 2..8 (multi-key, not this release)
 
 // ------------------------------------------------------------------
 // Capture (clk_74a)
@@ -213,17 +223,18 @@ end
 // Validator FSM (clk_m). One byte per two cycles (registered RAM read):
 // v_wait=1 presents the address, v_wait=0 consumes val_byte.
 // ------------------------------------------------------------------
-localparam [3:0] V_IDLE    = 4'd0,
-                 V_HDR     = 4'd1,
-                 V_PG_NLEN = 4'd2,
-                 V_PG_NAME = 4'd3,
-                 V_PG_CNT  = 4'd4,
-                 V_CMD_KEY = 4'd5,
-                 V_CMD_LEN = 4'd6,
-                 V_CMD_LBL = 4'd7,
-                 V_NEXT    = 4'd8,
-                 V_PUB     = 4'd9,
-                 V_REJ     = 4'd10;
+localparam [3:0] V_IDLE       = 4'd0,
+                 V_HDR        = 4'd1,
+                 V_PG_NLEN    = 4'd2,
+                 V_PG_NAME    = 4'd3,
+                 V_PG_CNT     = 4'd4,
+                 V_CMD_KEYLEN = 4'd5,
+                 V_CMD_KEY    = 4'd6,
+                 V_CMD_LEN    = 4'd7,
+                 V_CMD_LBL    = 4'd8,
+                 V_NEXT       = 4'd9,
+                 V_PUB        = 4'd10,
+                 V_REJ        = 4'd11;
 
 reg [3:0]  vstate = V_IDLE;
 assign val_active = (vstate != V_IDLE);
@@ -231,13 +242,13 @@ reg [9:0]  cursor = 10'd0;        // byte cursor, 0..512
 reg [9:0]  v_len = 10'd0;
 reg [3:0]  v_pages = 4'd0;
 reg [2:0]  v_pi = 3'd0;
-reg [2:0]  v_ci = 3'd0;
+reg [3:0]  v_ci = 4'd0;
 reg [4:0]  v_rem = 5'd0;
 reg [9:0]  v_rec_start = 10'd0;
 reg [9:0]  v_cmd_off = 10'd0;
 reg [6:0]  v_key = 7'd0;
 reg [2:0]  v_reason = RJ_NONE;
-reg [5:0]  v_cmd_total = 6'd0;
+reg [6:0]  v_cmd_total = 7'd0;
 reg        v_req = 1'b0;          // toggle value of the request being serviced
 reg        v_wait = 1'b0;
 
@@ -253,19 +264,20 @@ assign reject_reason = pub_reason;
 // the one-cycle copy at V_PUB is the atomic publish.
 reg [9:0]  sh_start [0:7];
 reg [9:0]  sh_len   [0:7];
-reg [2:0]  sh_count [0:7];
-reg [6:0]  sh_key [0:47];
-reg [9:0]  sh_off [0:47];
-reg [4:0]  sh_llen [0:47];
+reg [3:0]  sh_count [0:7];
+reg [6:0]  sh_key [0:71];
+reg [9:0]  sh_off [0:71];
+reg [4:0]  sh_llen [0:71];
 reg [9:0]  pt_start [0:7];
 reg [9:0]  pt_len   [0:7];
-reg [2:0]  pt_count [0:7];
-reg [6:0]  ct_key [0:47];
-reg [9:0]  ct_off [0:47];
-reg [4:0]  ct_len [0:47];
+reg [3:0]  pt_count [0:7];
+reg [6:0]  ct_key [0:71];
+reg [9:0]  ct_off [0:71];
+reg [4:0]  ct_len [0:71];
 
 integer pi_i, ci_i;
 always @(posedge clk_m) begin
+    pg_idx_r <= pg_idx;
     pg_start <= pt_start[pg_idx];
     pg_len   <= pt_len[pg_idx];
     pg_count <= pt_count[pg_idx];
@@ -318,7 +330,7 @@ always @(posedge clk_m) begin
                     v_bank   <= req_bank;
                     prot_bank_m <= req_bank;
                     v_req    <= req_s2;
-                    v_cmd_total <= 6'd0;
+                    v_cmd_total <= 7'd0;
                     cursor   <= 10'd0;
                     val_word <= 7'd0;
                     val_lane <= 2'd0;
@@ -335,7 +347,7 @@ always @(posedge clk_m) begin
                 case (cursor[1:0])
                 2'd0: if (val_byte != 8'h41) v_reject(RJ_MAGIC); else step_byte;
                 2'd1: if (val_byte != 8'h32) v_reject(RJ_MAGIC); else step_byte;
-                2'd2: if (val_byte != 8'h01) v_reject(RJ_MAGIC); else step_byte;
+                2'd2: if (val_byte != 8'h02) v_reject(RJ_MAGIC); else step_byte;
                 default: begin
                     if ((val_byte < 8'd1) || (val_byte > 8'd8)) v_reject(RJ_MAGIC);
                     else begin
@@ -372,13 +384,27 @@ always @(posedge clk_m) begin
         V_PG_CNT: begin
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
-            else if ((val_byte < 8'd1) || (val_byte > 8'd6)) v_reject(RJ_BOUNDS);
+            else if ((val_byte < 8'd1) || (val_byte > 8'd9)) v_reject(RJ_BOUNDS);
             else begin
                 sh_start[v_pi] <= v_rec_start;
-                sh_count[v_pi] <= val_byte[2:0];
-                v_ci           <= 3'd0;
+                sh_count[v_pi] <= val_byte[3:0];
+                v_ci           <= 4'd0;
                 step_byte;
-                vstate         <= V_CMD_KEY;
+                vstate         <= V_CMD_KEYLEN;
+            end
+        end
+        V_CMD_KEYLEN: begin
+            // v2: key_len byte. This release executes exactly one key per
+            // command: key_len 0 or >8 is malformed, 2..8 is unsupported
+            // (rejected - NOT accepted with byte zero silently sent).
+            if (v_wait) v_wait <= 1'b0;
+            else if (!have_byte) v_reject(RJ_TRUNC);
+            else if ((val_byte == 8'd0) || (val_byte > 8'd8)) v_reject(RJ_BOUNDS);
+            else if (val_byte > 8'd1) v_reject(RJ_UNSUPPORTED);
+            else begin
+                // key_len == 1: read the single key byte next
+                step_byte;
+                vstate <= V_CMD_KEY;
             end
         end
         V_CMD_KEY: begin
@@ -413,16 +439,16 @@ always @(posedge clk_m) begin
                 v_rem <= v_rem - 5'd1;
                 if (v_rem == 5'd1) begin
                     sh_off[v_cmd_total] <= v_cmd_off;
-                    v_cmd_total <= v_cmd_total + 6'd1;
+                    v_cmd_total <= v_cmd_total + 7'd1;
                     vstate <= V_NEXT;
                 end
             end
         end
         V_NEXT: begin
-            if (v_ci + 3'd1 < sh_count[v_pi]) begin
-                v_ci   <= v_ci + 3'd1;
+            if (v_ci + 4'd1 < sh_count[v_pi]) begin
+                v_ci   <= v_ci + 4'd1;
                 v_wait <= 1'b1;
-                vstate <= V_CMD_KEY;
+                vstate <= V_CMD_KEYLEN;
             end else begin
                 sh_len[v_pi] <= cursor - v_rec_start;
                 if ({1'b0, v_pi} + 4'd1 < v_pages) begin
@@ -449,7 +475,7 @@ always @(posedge clk_m) begin
                     pt_len[pi_i]   <= sh_len[pi_i];
                     pt_count[pi_i] <= sh_count[pi_i];
                 end
-                for (ci_i = 0; ci_i < 48; ci_i = ci_i + 1) begin
+                for (ci_i = 0; ci_i < 72; ci_i = ci_i + 1) begin
                     ct_key[ci_i] <= sh_key[ci_i];
                     ct_off[ci_i] <= sh_off[ci_i];
                     ct_len[ci_i] <= sh_llen[ci_i];

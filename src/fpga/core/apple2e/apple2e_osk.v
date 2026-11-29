@@ -80,19 +80,27 @@ module apple2e_osk #(
     // enable, so this is a straight pass-through.
     input  wire [6:0]  joy_key_code,
     input  wire        joy_key_press,
-    // .a2o command-overlay descriptor interface (from a2o_loader, machine domain)
+    // .a2o command-overlay interface (from a2o_loader, machine domain).
+    // The game controller dispatches the key from the text cache (not the
+    // loader's global descriptor read), so the pg_count/cmd_key/cmd_idx
+    // descriptor ports are no longer needed here.
     input  wire        a2o_valid,
     input  wire [3:0]  a2o_page_count,
-    input  wire [2:0]  a2o_pg_count,
-    input  wire [6:0]  a2o_cmd_key,
-    output wire [2:0]  a2o_pg_idx,
-    output wire [5:0]  a2o_cmd_idx,
     // .a2o text-cache byte-port interface (loader <-> cache, machine domain)
     input  wire        a2o_byte_busy,
     input  wire        a2o_pub_toggle,
     input  wire [9:0]  a2o_pg_start,
+    // Registered copy of the loader's pg_idx (the descriptors settle one
+    // machine cycle after pg_idx changes); the text cache gates its S_WAIT
+    // on pg_idx_r == page_idx so a page change cannot walk the previous
+    // page's start address. The top wires this from a2o_loader.pg_idx_r.
+    input  wire [2:0]  a2o_pg_idx_r,
     input  wire [7:0]  a2o_byte_q,
-    output wire [8:0]  a2o_byte_addr
+    output wire [8:0]  a2o_byte_addr,
+    // Selected game page (controller-owned). The top feeds this to
+    // a2o_loader.pg_idx so the loader's pg_start descriptor follows the
+    // page the text cache requests (page N must not read page 0's start).
+    output wire [2:0]  a2o_page_idx
 );
 
     // ------------------------------------------------------------------
@@ -295,6 +303,9 @@ module apple2e_osk #(
     wire [2:0]  game_page_idx;
     wire [3:0]  game_cell;
 
+    // loader page-descriptor index (see a2o_page_idx port)
+    assign a2o_page_idx = game_page_idx;
+
     virtual_keyboard_controller oskc (
         .clk(clk),
         .reset(reset),
@@ -337,6 +348,10 @@ module apple2e_osk #(
 
     // .a2o game-page focus graph + single-key dispatch (Pocket-local). The
     // canonical controller above stays the sole virtual_event owner.
+    // .a2o game controller: dispatches the key from the SAME current-page
+    // text cache that supplies the visible label (cache_valid / cmd_count /
+    // cmd_key_b), so the highlighted label and the delivered key cannot
+    // disagree after paging or replacing a profile.
     a2o_game_ctrl a2o_game (
         .clk(clk),
         .reset(reset),
@@ -349,10 +364,9 @@ module apple2e_osk #(
         .confirm_released(game_confirm_released),
         .profile_valid(a2o_valid),
         .page_count(a2o_page_count),
-        .pg_idx(a2o_pg_idx),
-        .pg_count(a2o_pg_count),
-        .cmd_idx(a2o_cmd_idx),
-        .cmd_key(a2o_cmd_key),
+        .cache_valid(a2o_cache_valid),
+        .cmd_count(a2o_cmd_count),
+        .cmd_key_b(a2o_cmd_key_b),
         .a2o_key(game_key),
         .a2o_press(game_press),
         .a2o_release(game_release),
@@ -465,10 +479,10 @@ module apple2e_osk #(
     wire        a2o_cache_valid;
     wire [4:0]  a2o_name_len;
     wire [127:0] a2o_name_b;      // 16 name bytes, byte i at [8i +: 8]
-    wire [2:0]  a2o_cmd_count;
-    wire [47:0]  a2o_cmd_key_b;    // 6 x 8-bit keys, cmd c at [8c +: 8]
-    wire [29:0]  a2o_cmd_len_b;    // 6 x 5-bit lengths, [5c +: 5]
-    wire [767:0] a2o_cmd_lbl_b;    // 6 cmds x 16 label bytes, [128c + 8j +: 8]
+    wire [3:0]  a2o_cmd_count;    // commands on the page, 1..9
+    wire [71:0]  a2o_cmd_key_b;    // 9 x 8-bit keys, cmd c at [8c +: 8]
+    wire [44:0]  a2o_cmd_len_b;    // 9 x 5-bit lengths, [5c +: 5]
+    wire [1151:0] a2o_cmd_lbl_b;   // 9 cmds x 16 label bytes, [128c + 8j +: 8]
     a2o_text_cache a2o_text (
         .clk(clk),
         .reset(reset),
@@ -476,6 +490,7 @@ module apple2e_osk #(
         .byte_busy(a2o_byte_busy),
         .pub_toggle(a2o_pub_toggle),
         .page_idx(game_page_idx),
+        .pg_idx_r(a2o_pg_idx_r),
         .pg_start(a2o_pg_start),
         .byte_q(a2o_byte_q),
         .byte_addr(a2o_byte_addr),

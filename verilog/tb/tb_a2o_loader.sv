@@ -34,8 +34,9 @@ module tb_a2o_loader;
     wire [2:0]  reject_reason;
     reg  [2:0]  pg_idx = 3'd0;
     wire [9:0]  pg_start, pg_len;
-    wire [2:0]  pg_count;
-    reg  [5:0]  cmd_idx = 6'd0;
+    wire [3:0]  pg_count;
+    wire [2:0]  pg_idx_r;   // loader's registered descriptor index (port sweep)
+    reg  [6:0]  cmd_idx = 7'd0;
     wire [6:0]  cmd_key;
     wire [9:0]  cmd_off;
     wire [4:0]  cmd_len;
@@ -115,7 +116,7 @@ module tb_a2o_loader;
     task automatic check_desc(
         input int np, nc,
         input logic [9:0] egs[], egl[],
-        input logic [2:0] egc[],
+        input logic [3:0] egc[],
         input logic [6:0] ek[],
         input logic [9:0] eo[],
         input logic [4:0] el[]
@@ -129,7 +130,7 @@ module tb_a2o_loader;
             chk(pg_count == egc[p], $sformatf("pg%0d count=%0d exp %0d", p, pg_count, egc[p]));
         end
         for (int c = 0; c < nc; c++) begin
-            @(negedge clk_m); cmd_idx = 6'(c);
+            @(negedge clk_m); cmd_idx = 7'(c);
             @(posedge clk_m); #1;
             chk(cmd_key == ek[c], $sformatf("cmd%0d key=%02x exp %02x", c, cmd_key, ek[c]));
             chk(cmd_off == eo[c], $sformatf("cmd%0d off=%0d exp %0d", c, cmd_off, eo[c]));
@@ -162,48 +163,58 @@ module tb_a2o_loader;
         reset_m = 1'b0;
         repeat (5) @(posedge clk_m);
 
-        // T1 golden 11-byte file
-        load_hex("verilog/tb/a2o_vec/golden.hex", 11);
-        set_size(11);
-        dma(11);
+        // T1 golden 12-byte file (v2)
+        load_hex("verilog/tb/a2o_vec/golden.hex", 12);
+        set_size(12);
+        dma(12);
         wait_valid(1'b1, 500);
         settle();
         chk(page_count == 4'd1, "golden page_count");
         @(negedge clk_m); pg_idx = 3'd0;
         @(posedge clk_m); #1;
-        chk(pg_start == 10'd4 && pg_len == 10'd7 && pg_count == 3'd1,
+        chk(pg_start == 10'd4 && pg_len == 10'd8 && pg_count == 4'd1,
             "golden page descriptor");
-        @(negedge clk_m); cmd_idx = 6'd0;
+        @(negedge clk_m); cmd_idx = 7'd0;
         @(posedge clk_m); #1;
-        chk(cmd_key == 7'h4B && cmd_off == 10'd9 && cmd_len == 5'd2,
+        chk(cmd_key == 7'h4B && cmd_off == 10'd10 && cmd_len == 5'd2,
             "golden command descriptor");
-        readback(11);
+        readback(12);
         $display("TB: T1 golden done");
 
         // T2/T3 fixtures with full descriptor expectations
-        load_ok("verilog/tb/a2o_vec/dungeon.hex", 82);
+        load_ok("verilog/tb/a2o_vec/dungeon.hex", 88);
         check_desc(DUNGEON_NP, DUNGEON_NC, DUNGEON_PGS, DUNGEON_PGL, DUNGEON_PGC,
                    DUNGEON_KEY, DUNGEON_OFF, DUNGEON_LEN);
-        readback(82);
+        readback(88);
         $display("TB: T2 dungeon done");
 
-        load_ok("verilog/tb/a2o_vec/ultima1.hex", 218);
+        load_ok("verilog/tb/a2o_vec/ultima1.hex", 239);
         check_desc(ULTIMA1_NP, ULTIMA1_NC, ULTIMA1_PGS, ULTIMA1_PGL, ULTIMA1_PGC,
                    ULTIMA1_KEY, ULTIMA1_OFF, ULTIMA1_LEN);
-        readback(218);
+        readback(239);
         $display("TB: T3 ultima1 done");
 
+        // T3b regression: page1 = 2 commands, page2 = 9 distinct commands.
+        // Verifies the consecutive-descriptor layout (page2 starts at the
+        // offset AFTER page1's 2 commands, not at a fixed stride) and the
+        // per-page command count (2 then 9).
+        load_ok("verilog/tb/a2o_vec/regr.hex", 109);
+        check_desc(REGR_NP, REGR_NC, REGR_PGS, REGR_PGL, REGR_PGC,
+                   REGR_KEY, REGR_OFF, REGR_LEN);
+        readback(109);
+        $display("TB: T3b regr (2+9 cmds) done");
+
         // T4 max counts / T5 max strings / T6 exactly 512
-        load_ok("verilog/tb/a2o_vec/maxcnt.hex", 172);
+        load_ok("verilog/tb/a2o_vec/maxcnt.hex", 316);
         check_desc(MAXCNT_NP, MAXCNT_NC, MAXCNT_PGS, MAXCNT_PGL, MAXCNT_PGC,
                    MAXCNT_KEY, MAXCNT_OFF, MAXCNT_LEN);
-        readback(172);
+        readback(316);
         $display("TB: T4 maxcnt done");
 
-        load_ok("verilog/tb/a2o_vec/maxstr.hex", 508);
+        load_ok("verilog/tb/a2o_vec/maxstr.hex", 456);
         check_desc(MAXSTR_NP, MAXSTR_NC, MAXSTR_PGS, MAXSTR_PGL, MAXSTR_PGC,
                    MAXSTR_KEY, MAXSTR_OFF, MAXSTR_LEN);
-        readback(508);
+        readback(456);
         $display("TB: T5 maxstr done");
 
         load_ok("verilog/tb/a2o_vec/exact512.hex", 512);
@@ -218,65 +229,69 @@ module tb_a2o_loader;
         dma(513);
         settle();
         chk(profile_valid == 1'b1, "513 kept previous profile");
-        chk(page_count == 4'd5, "513 previous page count intact");
+        chk(page_count == 4'd3, "513 previous page count intact");
         $display("TB: T6b exact513 done");
 
         // T7..T12 malformed files: previous profile (exact512) must survive
         set_size(512); dma(512); wait_valid(1'b1, 500); settle();
-        load_reject("verilog/tb/a2o_vec/badmagic.hex", 11, 3'd1);
-        load_reject("verilog/tb/a2o_vec/badver.hex",   11, 3'd1);
-        load_reject("verilog/tb/a2o_vec/pages0.hex",   11, 3'd1);
-        load_reject("verilog/tb/a2o_vec/pages9.hex",   11, 3'd1);
-        load_reject("verilog/tb/a2o_vec/nlen0.hex",    11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/nlen17.hex",   11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/cnt0.hex",     11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/cnt7.hex",     11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/llen0.hex",    11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/llen17.hex",   11, 3'd2);
-        load_reject("verilog/tb/a2o_vec/badname.hex",  11, 3'd3);
-        load_reject("verilog/tb/a2o_vec/badlabel.hex", 11, 3'd3);
-        load_reject("verilog/tb/a2o_vec/keyhigh.hex",  11, 3'd3);
-        load_reject("verilog/tb/a2o_vec/keyctrl.hex",  11, 3'd3);
+        load_reject("verilog/tb/a2o_vec/badmagic.hex", 12, 3'd1);
+        load_reject("verilog/tb/a2o_vec/badver.hex",   12, 3'd1);
+        load_reject("verilog/tb/a2o_vec/pages0.hex",   12, 3'd1);
+        load_reject("verilog/tb/a2o_vec/pages9.hex",   12, 3'd1);
+        load_reject("verilog/tb/a2o_vec/nlen0.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/nlen17.hex",   12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/cnt0.hex",     12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/cnt10.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/klen0.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/klen9.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/klen2.hex",    12, 3'd7);
+        load_reject("verilog/tb/a2o_vec/klen8.hex",    12, 3'd7);
+        load_reject("verilog/tb/a2o_vec/llen0.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/llen17.hex",   12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/badname.hex",  12, 3'd3);
+        load_reject("verilog/tb/a2o_vec/badlabel.hex", 12, 3'd3);
+        load_reject("verilog/tb/a2o_vec/keyhigh.hex",  12, 3'd3);
+        load_reject("verilog/tb/a2o_vec/keyctrl.hex",  12, 3'd3);
         load_reject("verilog/tb/a2o_vec/trunc10.hex",  10, 3'd4);
         load_reject("verilog/tb/a2o_vec/trunc4.hex",    4, 3'd4);
         load_reject("verilog/tb/a2o_vec/truncmid.hex", 40, 3'd4);
-        load_reject("verilog/tb/a2o_vec/junk.hex",     12, 3'd5);
+        load_reject("verilog/tb/a2o_vec/junk.hex",     13, 3'd5);
         // published bytes still the exact512 image
         load_hex("verilog/tb/a2o_vec/exact512.hex", 512);
         readback(512);
         $display("TB: T7-T12 rejects done");
 
-        // T13 same-size replacement (82 -> 82, one label byte differs)
-        load_ok("verilog/tb/a2o_vec/repl_a.hex", 82);
-        readback(82);
-        load_hex("verilog/tb/a2o_vec/repl_b.hex", 82);
-        set_size(82);
-        dma(82);
+        // T13 same-size replacement (88 -> 88, one label byte differs)
+        load_ok("verilog/tb/a2o_vec/repl_a.hex", 88);
+        readback(88);
+        load_hex("verilog/tb/a2o_vec/repl_b.hex", 88);
+        set_size(88);
+        dma(88);
         settle();
         chk(profile_valid && reject_reason == 3'd0, "same-size replacement accepted");
-        readback(82);
+        readback(88);
         $display("TB: T13 same-size replacement done");
 
         // T14 eject then reload
         set_size(0);
         wait_valid(1'b0, 200);
-        set_size(82);
-        dma(82);
+        set_size(88);
+        dma(88);
         wait_valid(1'b1, 500);
-        readback(82);
+        readback(88);
         $display("TB: T14 eject/reload done");
 
         // T15 replacement while validation busy: golden request in flight,
         // then a full dungeon DMA into the other bank; dungeon must win.
-        load_hex("verilog/tb/a2o_vec/golden.hex", 11);
-        set_size(11);
-        dma(11);
-        load_hex("verilog/tb/a2o_vec/dungeon.hex", 82);
-        set_size(82);
-        dma(82);
+        load_hex("verilog/tb/a2o_vec/golden.hex", 12);
+        set_size(12);
+        dma(12);
+        load_hex("verilog/tb/a2o_vec/dungeon.hex", 88);
+        set_size(88);
+        dma(88);
         settle();
         chk(profile_valid && page_count == 4'd1, "busy replacement valid");
-        readback(82);
+        readback(88);
         check_desc(DUNGEON_NP, DUNGEON_NC, DUNGEON_PGS, DUNGEON_PGL, DUNGEON_PGC,
                    DUNGEON_KEY, DUNGEON_OFF, DUNGEON_LEN);
         $display("TB: T15 busy replacement done");
@@ -287,7 +302,7 @@ module tb_a2o_loader;
         reset_m = 1'b0;
         repeat (20) @(posedge clk_m);
         chk(profile_valid == 1'b1, "profile survives guest reset");
-        readback(82);
+        readback(88);
         $display("TB: T16 reset survival done");
 
         // T17 request issued while machine in reset is serviced after release
@@ -295,13 +310,13 @@ module tb_a2o_loader;
         wait_valid(1'b0, 200);
         reset_m = 1'b1;
         repeat (10) @(posedge clk_m);
-        load_hex("verilog/tb/a2o_vec/golden.hex", 11);
-        set_size(11);
-        dma(11);
+        load_hex("verilog/tb/a2o_vec/golden.hex", 12);
+        set_size(12);
+        dma(12);
         settle();
         reset_m = 1'b0;
         wait_valid(1'b1, 500);
-        readback(11);
+        readback(12);
         $display("TB: T17 reset-window request done");
 
         $display("TB: A2O-LOADER %s (nfail=%0d checks=%0d)",

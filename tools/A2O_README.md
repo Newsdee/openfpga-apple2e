@@ -34,7 +34,7 @@ Cast spell = C
   key case are preserved. Different labels may send the same key.
 - Key: one printable ASCII character (case matters: `k` ≠ `K`), or a named
   key `SPACE`, `RETURN`, `ESC`.
-- Limits (rejected, never truncated): 1..8 pages, 1..6 commands per page,
+- Limits (rejected, never truncated): 1..8 pages, 1..9 commands per page,
   page names and labels 1..16 printable ASCII chars, **512 bytes packed max**.
 
 Pack with the MSYS2 UCRT64 python (stdlib only):
@@ -45,15 +45,26 @@ Pack with the MSYS2 UCRT64 python (stdlib only):
 /c/msys64/ucrt64/bin/python.exe tools/test_a2o_pack.py            # format gate tests
 ```
 
+No python? Open `tools/a2o_editor.html` in a browser (no dependencies, works
+offline): build pages/commands visually, load existing `.a2o`/`.txt`, save
+`.a2o` or `.txt`. Its packer is a port of `a2o_pack.py` and rejects exactly
+what the core rejects.
+
 Errors report the source line and reason; no partial file is written.
 
-## Packed format v1 (file order, no padding, ≤512 bytes)
+## Packed format v2 (file order, no padding, ≤512 bytes)
 
 | Order | Bytes | Meaning |
 |---|---:|---|
-| Header | 4 | `41 32 01 pp` — ASCII `A2`, version 1, page count `pp` = 1..8 |
-| Each page | 1+N+1 | name length N = 1..16, N printable bytes, command count 1..6 |
-| Each command | 2+L | literal 7-bit key code, label length L = 1..16, L printable bytes |
+| Header | 4 | `41 32 02 pp` — ASCII `A2`, version 2, page count `pp` = 1..8 |
+| Each page | 1+N+1 | name length N = 1..16, N printable bytes, command count 1..9 |
+| Each command | 1+K+1+L | key length K, K key bytes, label length L = 1..16, L printable bytes |
+
+The format DEFINES a key sequence of 1..8 keys per command; **this release
+executes exactly one key per command** — `K=1` is the only accepted value
+(`K=0` or `K>8` is malformed; `K=2..8` is rejected as unsupported, never
+silently truncated). A key byte of `0x0D` is the literal Apple RETURN key;
+it is never appended implicitly.
 
 Printable = `0x20..0x7E`; keys additionally allow `RETURN=0x0D`, `ESC=0x1B`
 (`SPACE` is the printable `0x20`). Bit 7 is never set — the Apple keyboard
@@ -61,10 +72,10 @@ path supplies its own strobe. The parser must end **exactly** at the file
 size; trailing junk, truncation, out-of-range counts/lengths and non-printable
 bytes all reject the whole file (game commands disabled, never stale ones).
 
-Golden example — one page `D`, key `K` labelled `Up`, exactly 11 bytes:
+Golden example — one page `D`, key `K` labelled `Up`, exactly 12 bytes:
 
 ```
-41 32 01 01 01 44 01 4B 02 55 70
+41 32 02 01 01 44 01 01 4B 02 55 70
 ```
 
 `tools/a2o_pack.py::unpack` is the executable reference model; the RTL
@@ -73,9 +84,9 @@ validator is tested against the same literal bytes.
 ## Fixtures
 
 - `sd_root/Assets/apple2e/common/Commands/Dungeon.txt` → `Dungeon.a2o`
-  (82 bytes; the plan's first-playable fixture, 6 commands, one page).
+  (88 bytes; the plan's first-playable fixture, 6 commands, one page).
 - `sd_root/Assets/apple2e/common/Commands/Ultima1.txt` → `Ultima1.a2o`
-  (218 bytes; 21 commands over 4 pages, ≤6 per page, includes
+  (239 bytes; 21 commands over 4 pages, ≤6 per page, includes
   `Wait / Eat = SPACE`, `Save & Quit = Q`, `Stats = Z`). Command letters
   follow the Ultima I reference card — owner to confirm the exact list.
 

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple IIe Pocket &mdash; Command Overlay (.a2o) Editor</title>
+<style>
+  :root {
+    --bg:#0b0b0d; --panel:#161619; --panel2:#1e1e23; --line:#2a2a31;
+    --fg:#e8e8ea; --dim:#9a9aa2; --accent:#37c26a; --accent2:#2a9d54;
+    --sel:#f5c518; --key:#232329; --keyh:#2e2e36; --err:#e8564f;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:.3px; }
+  .sub { color:var(--dim); margin:0 0 22px; font-size:14px; max-width:900px; }
+  .grid { display:grid; grid-template-columns:1.15fr 1fr; gap:20px; }
+  @media (max-width:980px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:1px;
+             color:var(--dim); margin:0 0 14px; }
+  /* pages */
+  .page { border:1px solid var(--line); border-radius:10px; padding:12px;
+          margin-bottom:12px; background:var(--panel2); }
+  .page-hdr { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .page-hdr .pnum { color:var(--dim); font-size:12px; font-weight:700;
+                   min-width:22px; }
+  .page-hdr input { flex:1; min-width:60px; background:var(--panel); color:var(--fg);
+                    border:1px solid var(--line); border-radius:7px;
+                    padding:7px 10px; font-size:14px; font-weight:600; }
+  .page-hdr input:focus { outline:none; border-color:var(--accent); }
+  .btn-sm { border:1px solid var(--line); background:var(--panel); color:var(--dim);
+            border-radius:7px; padding:6px 9px; font-size:12px; font-weight:700;
+            cursor:pointer; white-space:nowrap; }
+  .btn-sm:hover { color:var(--fg); border-color:var(--accent); background:var(--keyh); }
+  .btn-sm:disabled { opacity:.35; cursor:default; }
+  .cmd { display:flex; align-items:center; gap:8px; margin:6px 0;
+         padding:6px 8px; border-radius:8px; border:1px solid transparent;
+         cursor:pointer; }
+  .cmd:hover { background:var(--panel); }
+  .cmd.sel { border-color:var(--sel); box-shadow:0 0 0 2px rgba(245,197,24,.22);
+             background:var(--panel); }
+  .cmd .cnum { color:var(--dim); font-size:11px; font-weight:700; min-width:18px; }
+  .cmd input.label { flex:1; min-width:70px; background:var(--panel); color:var(--fg);
+                     border:1px solid var(--line); border-radius:7px;
+                     padding:6px 9px; font-size:14px; }
+  .cmd.sel input.label { border-color:var(--sel); }
+  .cmd input.label:focus { outline:none; border-color:var(--accent); }
+  .keycell { min-width:52px; height:36px; border-radius:7px; background:var(--key);
+             border:2px solid var(--line); display:flex; align-items:center;
+             justify-content:center; font-size:16px; font-weight:700; user-select:none; }
+  .keycell.none { color:var(--dim); border-style:dashed; }
+  /* keyboard */
+  .kb { display:flex; flex-direction:column; gap:6px; }
+  .krow { display:flex; gap:6px; }
+  .key { flex:1; min-width:0; height:38px; border-radius:7px; background:var(--key);
+         border:1px solid var(--line); color:var(--fg); cursor:pointer;
+         font-size:13px; font-weight:600; display:flex; align-items:center;
+         justify-content:center; padding:0 4px; transition:background .1s;
+         user-select:none; white-space:nowrap; overflow:hidden; }
+  .key:hover { background:var(--keyh); border-color:var(--accent); }
+  .key.wide { flex:3; } .key.space { flex:6; }
+  .key.symb { font-size:12px; }
+  .key.none { color:var(--dim); border-style:dashed; }
+  .customrow { display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .customrow input { width:52px; height:36px; text-align:center; background:var(--panel2);
+                     color:var(--fg); border:1px solid var(--line); border-radius:7px;
+                     font-size:15px; font-weight:700; }
+  .customrow input:focus { outline:none; border-color:var(--accent); }
+  .hint { color:var(--dim); font-size:13px; margin:12px 0 0; }
+  .hint b { color:var(--fg); }
+  /* actions */
+  .fname-row { display:flex; margin-top:14px; margin-bottom:10px; gap:8px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  #reset { margin-left:auto; }
+  button.act { border:none; border-radius:8px; padding:10px 14px; font-size:13.5px;
+               font-weight:700; cursor:pointer; }
+  button.save { background:var(--accent); color:#04120a; }
+  button.save:hover { background:var(--accent2); }
+  button.ghost { background:var(--panel2); color:var(--fg); border:1px solid var(--line); }
+  button.ghost:hover { background:var(--keyh); }
+  #fname { flex:1; min-width:120px; border-radius:8px; padding:10px 12px; font-size:14px;
+           background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+           font-family:ui-monospace,Consolas,monospace; }
+  .hex { margin-top:14px; background:#0e0e11; border:1px solid var(--line);
+         border-radius:8px; padding:10px 12px; font:12px/1.7 ui-monospace,Consolas,monospace;
+         color:var(--fg); word-break:break-all; }
+  .hex b { color:var(--accent); font-weight:700; }
+  .hex .dim { color:var(--dim); }
+  .status { min-height:18px; margin-top:10px; font-size:13px; color:var(--accent); }
+  .status.err { color:var(--err); }
+  .badge { display:inline-block; background:var(--panel2); border:1px solid var(--line);
+           border-radius:6px; padding:2px 8px; font-size:12px; color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Apple IIe Pocket &mdash; Command Overlay <span class="badge">.a2o</span> Editor</span></h1>
+  <p class="sub">Give the on-screen keyboard a game-specific <b>CMD (Game) page</b>:
+     named actions that each send one literal Apple&nbsp;II key. Save the
+     <b>&le;512-byte</b> <code>.a2o</code>, put it in
+     <code>Assets/apple2e/common/Commands/</code> and load it through the core&rsquo;s
+     <b>Command Overlay</b> media option (direct load &mdash; no reboot). Independent of
+     <code>.a2k</code> joy-maps; both can be active at once.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Pages &amp; commands <span class="badge" id="pcount">1 page</span></h2>
+      <div id="pages"></div>
+      <div style="margin-top:10px">
+        <button class="btn-sm" id="addpage">+ Add page</button>
+        <span class="hint" style="display:inline-block;margin:0 0 0 10px">
+          up to 8 pages, 1&hellip;9 commands per page, names/labels 1&hellip;16 printable ASCII</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Key (one per command)</h2>
+      <div class="kb" id="kb"></div>
+      <div class="customrow">
+        <input type="text" id="customkey" maxlength="1" placeholder="Aa"
+               title="Type any single printable ASCII character">
+        <span class="hint" style="margin:0">or type any single printable character here</span>
+      </div>
+      <p class="hint">Select a command row (highlighted <span style="color:var(--sel)">&#9632;</span>),
+         then click a key. <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
+         every other key is its literal character (case matters: <b>k</b> &ne; <b>K</b>).
+         This release executes <b>exactly one key per command</b> &mdash; the format
+         reserves 2&hellip;8-key sequences, which the core rejects (never silently
+         truncates).</p>
+      <div class="fname-row">
+        <input type="text" id="fname" value="mygame" spellcheck="false"
+               title="Filename for the saved .a2o (.a2o is added automatically)">
+      </div>
+      <div class="actions">
+        <button class="act save" id="save">Save .a2o</button>
+        <button class="act ghost" id="savetxt">Save .txt</button>
+        <button class="act ghost" id="load">Load .a2o&hellip;</button>
+        <button class="act ghost" id="loadtxt">Load .txt&hellip;</button>
+        <button class="act ghost" id="reset">Reset</button>
+        <input type="file" id="file" accept=".a2o,application/octet-stream" hidden>
+        <input type="file" id="filetxt" accept=".txt,text/plain" hidden>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="hex" id="hex"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// =====================================================================
+// .a2o format v2 - the JS below is a port of tools/a2o_pack.py
+// (pack/unpack/author-text rules kept message-for-message so the editor
+// rejects exactly what the RTL loader rejects).
+//   header   4 : 41 32 02 pp   ("A2", version 2, pp = 1..8 pages)
+//   page     1+N+1 : name len N (1..16), N printable, cmd count (1..9)
+//   command  1+K+1+L : key len K (this release: exactly 1), key, label
+//                      len L (1..16), L printable
+//   max 512 bytes, no padding, stream ends exactly at file size
+// =====================================================================
+const MAGIC = [0x41, 0x32];           // "A2"
+const VERSION = 2;
+const MAX_BYTES = 512, MAX_PAGES = 8, MAX_CMDS = 9, MAX_NAME = 16;
+const NAMED_KEYS = { 'SPACE': 0x20, 'RETURN': 0x0D, 'ESC': 0x1B };
+const KEY_NAMES  = { 0x20: 'SPACE', 0x0D: 'RETURN', 0x1B: 'ESC' };
+
+function printable(b){ return b >= 0x20 && b <= 0x7E; }
+function keyOk(b){ return printable(b) || b === 0x0D || b === 0x1B; }
+
+class A2OError extends Error {}
+
+// ---- pack (model -> bytes) -------------------------------------------
+// model: [{name:'..', cmds:[{label:'..', key:0..127}]}]  key 0 = unset
+function pack(pages){
+  const out = [];
+  if (!pages.length) throw new A2OError('no pages defined');
+  if (pages.length > MAX_PAGES) throw new A2OError('more than ' + MAX_PAGES + ' pages');
+  for (const pg of pages){
+    const nb = utf8(pg.name);
+    if (nb.length < 1 || nb.length > MAX_NAME || !nb.every(printable))
+      throw new A2OError('page name must be 1..16 printable ASCII chars');
+    if (!pg.cmds.length)
+      throw new A2OError(`page '${pg.name}' has no commands`);
+    if (pg.cmds.length > MAX_CMDS)
+      throw new A2OError(`more than ${MAX_CMDS} commands on page '${pg.name}'`);
+  }
+  out.push(...MAGIC, VERSION, pages.length);
+  for (const pg of pages){
+    const nb = utf8(pg.name);
+    out.push(nb.length, ...nb, pg.cmds.length);
+    for (const cm of pg.cmds){
+      const lb = utf8(cm.label);
+      if (lb.length < 1 || lb.length > MAX_NAME || !lb.every(printable))
+        throw new A2OError(`label must be 1..16 printable ASCII chars ('${cm.label}')`);
+      if (!cm.key || !keyOk(cm.key))
+        throw new A2OError(`command '${cm.label}' has no key (one printable char, SPACE, RETURN or ESC required)`);
+      out.push(1, cm.key, lb.length, ...lb);
+    }
+  }
+  if (out.length > MAX_BYTES)
+    throw new A2OError(`packed size ${out.length} exceeds ${MAX_BYTES} bytes`);
+  return new Uint8Array(out);
+}
+
+// ---- unpack (bytes -> model) : mirror of a2o_pack.py unpack() ---------
+function unpack(data){
+  const d = new Uint8Array(data);
+  const n = d.length;
+  if (n > MAX_BYTES) throw new A2OError(`file size ${n} exceeds ${MAX_BYTES} bytes`);
+  let c = 0;
+  const need = (k, what) => {
+    if (c + k > n)
+      throw new A2OError(`truncated: need ${k} byte(s) for ${what} at offset ${c}`);
+  };
+  const take = (k, what) => { need(k, what); const v = d.slice(c, c + k); c += k; return v; };
+  const hdr = take(4, 'header');
+  if (hdr[0] !== MAGIC[0] || hdr[1] !== MAGIC[1])
+    throw new A2OError(`bad magic ${String.fromCharCode(hdr[0])}${String.fromCharCode(hdr[1])} (want 'A2')`);
+  if (hdr[2] !== VERSION) throw new A2OError(`unsupported version ${hdr[2]}`);
+  const np = hdr[3];
+  if (np < 1 || np > MAX_PAGES)
+    throw new A2OError(`page count ${np} out of range 1..${MAX_PAGES}`);
+  const pages = [];
+  for (let i = 0; i < np; i++){
+    const nl = take(1, 'page name length')[0];
+    if (nl < 1 || nl > MAX_NAME)
+      throw new A2OError(`page name length ${nl} out of range 1..16 at offset ${c - 1}`);
+    const name = take(nl, 'page name');
+    if (!name.every(printable))
+      throw new A2OError(`non-printable page name at offset ${c - nl}`);
+    const nc = take(1, 'command count')[0];
+    if (nc < 1 || nc > MAX_CMDS)
+      throw new A2OError(`command count ${nc} out of range 1..9 at offset ${c - 1}`);
+    const cmds = [];
+    for (let j = 0; j < nc; j++){
+      const kl = take(1, 'key length')[0];
+      if (kl === 0 || kl > 8)
+        throw new A2OError(`malformed key length ${kl} at offset ${c - 1}`);
+      const keys = take(kl, 'key sequence');
+      if (kl > 1)
+        throw new A2OError(`unsupported key length ${kl} (multi-key) at offset ${c - kl}`);
+      for (const k of keys)
+        if (!keyOk(k))
+          throw new A2OError(`illegal key 0x${hex(k)} at offset ${c - 1}`);
+      const ll = take(1, 'label length')[0];
+      if (ll < 1 || ll > MAX_NAME)
+        throw new A2OError(`label length ${ll} out of range 1..16 at offset ${c - 1}`);
+      const lb = take(ll, 'label');
+      if (!lb.every(printable))
+        throw new A2OError(`non-printable label at offset ${c - ll}`);
+      cmds.push({ label: ascii(lb), key: keys[0] });
+    }
+    pages.push({ name: ascii(name), cmds });
+  }
+  if (c !== n) throw new A2OError(`trailing junk: ${n - c} byte(s) after last page`);
+  return pages;
+}
+
+// ---- author-text parser : mirror of a2o_pack.py pack() ----------------
+// [Page] / Label = key / # comments / blank lines; exactly one key per
+// command (2..8 tokens rejected as unsupported, same as the packer).
+function parseText(text){
+  const pages = []; let cur = null;
+  const lines = text.split(/\r?\n/);
+  lines.forEach((raw, i) => {
+    const lineno = i + 1;
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) return;
+    if (line.startsWith('[')){
+      if (!line.endsWith(']')) throw new A2OError(`line ${lineno}: page header must be [Name]`);
+      const name = line.slice(1, -1).trim();
+      const nb = utf8(name);
+      if (!nb.length || nb.length > MAX_NAME || !nb.every(printable))
+        throw new A2OError(`line ${lineno}: page name must be 1..16 printable ASCII chars`);
+      if (pages.length >= MAX_PAGES)
+        throw new A2OError(`line ${lineno}: more than ${MAX_PAGES} pages`);
+      cur = { name, cmds: [] }; pages.push(cur);
+      return;
+    }
+    if (!line.includes('=')) throw new A2OError(`line ${lineno}: expected 'Label = key' or [Page]`);
+    if (!cur) throw new A2OError(`line ${lineno}: command before any [Page] header`);
+    const eq = line.indexOf('=');
+    const label = line.slice(0, eq).trim();
+    const rhs = line.slice(eq + 1).trim();
+    const lb = utf8(label);
+    if (!lb.length || lb.length > MAX_NAME || !lb.every(printable))
+      throw new A2OError(`line ${lineno}: label must be 1..16 printable ASCII chars`);
+    if (cur.cmds.length >= MAX_CMDS)
+      throw new A2OError(`line ${lineno}: more than ${MAX_CMDS} commands on page '${cur.name}'`);
+    const toks = rhs.split(/\s+/);
+    if (!toks.length) throw new A2OError(`line ${lineno}: no key after '='`);
+    if (toks.length > 8)
+      throw new A2OError(`line ${lineno}: key sequence longer than 8 (${toks.length} given)`);
+    const keys = [];
+    for (const tok of toks){
+      const up = tok.toUpperCase();
+      let k;
+      if (up in NAMED_KEYS) k = NAMED_KEYS[up];
+      else if (tok.length === 1){
+        const b = utf8(tok)[0];
+        if (!keyOk(b))
+          throw new A2OError(`line ${lineno}: key '${tok}' is not a printable ASCII char or SPACE/RETURN/ESC`);
+        k = b;
+      } else throw new A2OError(`line ${lineno}: key token '${tok}' must be one printable char or SPACE/RETURN/ESC`);
+      keys.push(k);
+    }
+    if (keys.length > 1)
+      throw new A2OError(`line ${lineno}: multi-key sequence (${keys.length} keys) is not supported in this release; exactly one key per command`);
+    cur.cmds.push({ label, key: keys[0] });
+  });
+  if (!pages.length) throw new A2OError('no pages defined');
+  for (const pg of pages)
+    if (!pg.cmds.length) throw new A2OError(`page '${pg.name}' has no commands`);
+  return pages;
+}
+
+// ---- small helpers ----------------------------------------------------
+function utf8(s){
+  return [...s].map(ch => {
+    const b = ch.charCodeAt(0);
+    return b;                             // >0x7E rejected by printable()
+  });
+}
+function ascii(bs){ return String.fromCharCode(...bs); }
+const hex = (v, w = 2) => v.toString(16).toUpperCase().padStart(w, '0');
+
+function keyChar(k){
+  if (k === 0) return '\u2014';
+  const n = { 0x0D: '\u23CE', 0x1B: '\u238B', 0x20: '\u2423' };
+  if (n[k] !== undefined) return n[k];
+  if (k >= 0x20 && k < 0x7F) return String.fromCharCode(k);
+  return '0x' + hex(k);
+}
+
+// ---- model + UI --------------------------------------------------------
+let pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B }] }];
+let selP = 0, selC = 0;
+
+const $ = s => document.querySelector(s);
+const statusEl = $('#status');
+function setStatus(msg, isErr){ statusEl.textContent = msg; statusEl.classList.toggle('err', !!isErr); }
+function clearStatus(){ statusEl.textContent = ''; statusEl.classList.remove('err'); }
+
+function render(){
+  const box = $('#pages');
+  box.innerHTML = '';
+  pages.forEach((pg, pi) => {
+    const pel = document.createElement('div');
+    pel.className = 'page';
+    const hdr = document.createElement('div');
+    hdr.className = 'page-hdr';
+    const num = document.createElement('span');
+    num.className = 'pnum'; num.textContent = String(pi + 1);
+    const ni = document.createElement('input');
+    ni.type = 'text'; ni.maxLength = 16; ni.spellcheck = false; ni.value = pg.name;
+    ni.placeholder = 'Page name';
+    ni.addEventListener('input', () => { pg.name = ni.value; updateLive(); });
+    const del = document.createElement('button');
+    del.className = 'btn-sm'; del.textContent = 'remove';
+    del.disabled = pages.length <= 1;
+    del.title = 'Remove this page';
+    del.addEventListener('click', () => {
+      pages.splice(pi, 1);
+      if (selP >= pages.length) selP = pages.length - 1;
+      if (selC >= pages[selP].cmds.length) selC = Math.max(0, pages[selP].cmds.length - 1);
+      render();
+    });
+    hdr.append(num, ni, del);
+
+    const cmdList = document.createElement('div');
+    pg.cmds.forEach((cm, ci) => {
+      const row = document.createElement('div');
+      row.className = 'cmd' + (pi === selP && ci === selC ? ' sel' : '');
+      row.addEventListener('click', () => { selP = pi; selC = ci; render(); });
+      const cn = document.createElement('span');
+      cn.className = 'cnum'; cn.textContent = String(ci + 1);
+      const li = document.createElement('input');
+      li.className = 'label'; li.maxLength = 16; li.spellcheck = false;
+      li.value = cm.label; li.placeholder = 'Label';
+      li.addEventListener('input', () => { cm.label = li.value; updateLive(); });
+      li.addEventListener('click', e => e.stopPropagation());
+      const kc = document.createElement('div');
+      kc.className = 'keycell' + (cm.key ? '' : ' none');
+      kc.textContent = keyChar(cm.key);
+      kc.title = 'Click to select, then pick a key on the right';
+      kc.addEventListener('click', e => { e.stopPropagation(); selP = pi; selC = ci; render(); });
+      row.append(cn, li, kc);
+      cmdList.appendChild(row);
+    });
+
+    const addc = document.createElement('div');
+    addc.style.marginTop = '8px';
+    const bc = document.createElement('button');
+    bc.className = 'btn-sm'; bc.textContent = '+ Add command';
+    bc.disabled = pg.cmds.length >= MAX_CMDS;
+    bc.addEventListener('click', () => {
+      pg.cmds.push({ label: '', key: 0 });
+      selP = pi; selC = pg.cmds.length - 1;
+      render();
+    });
+    addc.appendChild(bc);
+
+    pel.append(hdr, cmdList, addc);
+    box.appendChild(pel);
+  });
+  $('#addpage').disabled = pages.length >= MAX_PAGES;
+  $('#pcount').textContent = pages.length + ' page' + (pages.length === 1 ? '' : 's');
+  updateLive();
+}
+
+function updateLive(){
+  // hex + size, live; red status when the profile is invalid/oversized
+  let bytes, err;
+  try { bytes = pack(pages); } catch (e){ err = e; }
+  const hexEl = $('#hex');
+  if (bytes){
+    hexEl.innerHTML =
+      `<b>.a2o (${bytes.length} / ${MAX_BYTES} bytes)</b><br>` +
+      '<span class="dim">A2 ver pages</span> &nbsp; name-len name cmd-cnt &nbsp; [key-len key label-len label]*<br>' +
+      [...bytes].map(b => hex(b)).join(' ');
+    setStatus(`Valid profile: ${pages.length} page(s), ` +
+      pages.reduce((a, p) => a + p.cmds.length, 0) + ' command(s), ' +
+      `${bytes.length} bytes packed.`);
+  } else {
+    hexEl.innerHTML = '<b>.a2o (not packable)</b><br><span class="dim">' +
+      err.message.replace(/</g, '&lt;') + '</span>';
+    setStatus(err.message, true);
+  }
+}
+
+// ---- keyboard picker ---------------------------------------------------
+const ROWS = [
+  [['ESC', 0x1B, 'wide'], ['1', 0x31], ['2', 0x32], ['3', 0x33], ['4', 0x34],
+   ['5', 0x35], ['6', 0x36], ['7', 0x37], ['8', 0x38], ['9', 0x39], ['0', 0x30]],
+  [['Q', 0x51], ['W', 0x57], ['E', 0x45], ['R', 0x52], ['T', 0x54],
+   ['Y', 0x59], ['U', 0x55], ['I', 0x49], ['O', 0x4F], ['P', 0x50]],
+  [['A', 0x41], ['S', 0x53], ['D', 0x44], ['F', 0x46], ['G', 0x47],
+   ['H', 0x48], ['J', 0x4A], ['K', 0x4B], ['L', 0x4C]],
+  [['Z', 0x5A], ['X', 0x58], ['C', 0x43], ['V', 0x56], ['B', 0x42],
+   ['N', 0x4E], ['M', 0x4D]],
+  [['SPACE', 0x20, 'space'], ['RETURN', 0x0D, 'wide'], ['ESC', 0x1B, 'wide'],
+   ['None', 0, 'none', 'wide']],
+  [['.', 0x2E, 'symb'], [',', 0x2C, 'symb'], [';', 0x3B, 'symb'], ['/', 0x2F, 'symb'],
+   ['!', 0x21, 'symb'], ['?', 0x3F, 'symb'], ['-', 0x2D, 'symb'], ['_', 0x5F, 'symb'],
+   ['(', 0x28, 'symb'], [')', 0x29, 'symb'], ['[', 0x5B, 'symb'], [']', 0x5D, 'symb'],
+   ["'", 0x27, 'symb'], ['#', 0x23, 'symb'], ['@', 0x40, 'symb'], ['$', 0x24, 'symb'],
+   ['%', 0x25, 'symb'], ['&', 0x26, 'symb'], ['*', 0x2A, 'symb'], ['+', 0x2B, 'symb'],
+   ['<', 0x3C, 'symb'], ['>', 0x3E, 'symb'], ['=', 0x3D, 'symb'], ['~', 0x7E, 'symb'],
+   ['`', 0x60, 'symb'], ['{', 0x7B, 'symb'], ['}', 0x7D, 'symb'], ['|', 0x7C, 'symb'],
+   [':', 0x3A, 'symb'], ['"', 0x22, 'symb']],
+];
+function buildKb(){
+  const kb = $('#kb');
+  ROWS.forEach(row => {
+    const r = document.createElement('div'); r.className = 'krow';
+    row.forEach(([lab, code, ...cls]) => {
+      const k = document.createElement('div');
+      k.className = 'key' + (cls ? ' ' + cls.join(' ') : '');
+      k.textContent = lab;
+      k.title = code ? ('sends 0x' + hex(code)) : 'unsets the key';
+      k.addEventListener('click', () => {
+        const cm = pages[selP] && pages[selP].cmds[selC];
+        if (!cm){ setStatus('Select a command row first.', true); return; }
+        cm.key = code;
+        setStatus('Assigned ' + cm.label + ' = ' + (code ? keyChar(code) : 'None') +
+          (code ? ' (0x' + hex(code) + ')' : ''));
+        render();
+      });
+      r.appendChild(k);
+    });
+    kb.appendChild(r);
+  });
+  $('#customkey').addEventListener('input', e => {
+    const s = e.target.value;
+    if (!s) return;
+    const cm = pages[selP] && pages[selP].cmds[selC];
+    if (!cm){ setStatus('Select a command row first.', true); e.target.value = ''; return; }
+    const b = utf8(s)[0];
+    if (!keyOk(b)){
+      setStatus(`key '${s}' is not a printable ASCII char or SPACE/RETURN/ESC`, true);
+      return;
+    }
+    cm.key = b;
+    setStatus('Assigned ' + cm.label + ' = ' + keyChar(b) + ' (0x' + hex(b) + ')');
+    e.target.value = '';
+    render();
+  });
+}
+
+// ---- file I/O -----------------------------------------------------------
+function fnameBase(){
+  let n = ($('#fname').value || '').trim() || 'profile';
+  if (n.toLowerCase().endsWith('.a2o')) n = n.slice(0, -4);
+  if (n.toLowerCase().endsWith('.txt')) n = n.slice(0, -4);
+  return n;
+}
+function download(bytes, name){
+  const blob = new Blob([bytes], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+$('#save').addEventListener('click', () => {
+  let bytes;
+  try { bytes = pack(pages); } catch (e){ setStatus(e.message, true); return; }
+  const name = fnameBase() + '.a2o';
+  download(bytes, name);
+  setStatus('Saved ' + name + ' (' + bytes.length + ' bytes). Copy it to Assets/apple2e/common/Commands/ and load via the Command Overlay media option.');
+});
+$('#savetxt').addEventListener('click', () => {
+  let bytes;
+  try { bytes = pack(pages); } catch (e){ setStatus(e.message, true); return; }
+  const L = ['# Command overlay: ' + fnameBase() + ' (packed format v2)',
+             '# Pack with:  python tools/a2o_pack.py ' + fnameBase() + '.txt', ''];
+  for (const pg of pages){
+    L.push('[' + pg.name + ']');
+    for (const cm of pg.cmds)
+      L.push(cm.label + ' = ' + (KEY_NAMES[cm.key] || String.fromCharCode(cm.key)));
+    L.push('');
+  }
+  download(new TextEncoder().encode(L.join('\n')), fnameBase() + '.txt');
+  setStatus('Saved ' + fnameBase() + '.txt (author text; pack with tools/a2o_pack.py).');
+});
+$('#load').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    try {
+      pages = unpack(new Uint8Array(ev.target.result));
+      selP = 0; selC = 0;
+      render();
+      setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
+    } catch (err){
+      setStatus('Cannot load ' + f.name + ': ' + err.message, true);
+    }
+  };
+  rd.readAsArrayBuffer(f);
+  e.target.value = '';
+});
+$('#loadtxt').addEventListener('click', () => $('#filetxt').click());
+$('#filetxt').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    try {
+      pages = parseText(ev.target.result);
+      selP = 0; selC = 0;
+      render();
+      setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
+    } catch (err){
+      setStatus('Cannot load ' + f.name + ': ' + err.message, true);
+    }
+  };
+  rd.readAsText(f);
+  e.target.value = '';
+});
+$('#addpage').addEventListener('click', () => {
+  if (pages.length >= MAX_PAGES) return;
+  pages.push({ name: 'Page ' + (pages.length + 1), cmds: [{ label: '', key: 0 }] });
+  selP = pages.length - 1; selC = 0;
+  render();
+});
+$('#reset').addEventListener('click', () => {
+  pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B }] }];
+  selP = 0; selC = 0;
+  clearStatus();
+  render();
+});
+
+buildKb();
+render();
+</script>
+</body>
+</html>

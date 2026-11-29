@@ -1,24 +1,35 @@
 #!/usr/bin/env python3
 """a2o_pack.py - pack .a2o command-overlay profiles for the Apple IIe Pocket core.
 
-Format v1 (packed byte stream, file order, 512 bytes MAXIMUM, no padding):
+Format v2 (packed byte stream, file order, 512 bytes MAXIMUM, no padding):
 
-    header   4 bytes : 41 32 01 pp        ("A2", version 1, pp = page count 1..8)
+    header   4 bytes : 41 32 02 pp        ("A2", version 2, pp = page count 1..8)
     page     1+N+1   : name length N (1..16), N printable ASCII bytes,
-                       command count (1..6)
-    command  2+L     : literal 7-bit Apple key code, label length L (1..16),
+                       command count (1..9)
+    command  1+K+1+L : key length K (1..8), K key bytes, label length L (1..16),
                        L printable ASCII bytes
 
 Printable = 0x20..0x7E. Keys additionally allow RETURN=0x0D and ESC=0x1B
 (SPACE is the printable 0x20). Bit 7 is never set - the Apple keyboard path
 supplies its own strobe. The stream must end exactly at the file size.
 
+The format DEFINES a sequence of 1..8 keys per command, but THIS RELEASE
+executes exactly one key per command: the packer and the RTL loader reject
+key_len=2..8 as UNSUPPORTED (they do not accept the profile and silently send
+byte zero). key_len=0 or >8 is malformed. A key byte of 0x0D is the literal
+Apple RETURN key; it is never appended implicitly.
+
 Author syntax (UTF-8/ASCII text):
 
     [Page name]          page header, 1..16 printable chars
-    Label = key          one command; key is a single printable character
-                         (case preserved) or a named key: SPACE, RETURN, ESC
+    Label = k1 k2 ...    one command; the right-hand side is a whitespace-
+                         separated key sequence. Each token is a single
+                         printable character (case preserved) or a named key:
+                         SPACE, RETURN, ESC. This release supports exactly ONE
+                         key per command; a sequence of 2..8 is rejected as
+                         unsupported.
     # comment            whole-line comments and blank lines are ignored
+    (a ';' is an ordinary key character; comments are whole-line '#' only)
 
 Usage:
     python a2o_pack.py profile.txt [-o profile.a2o]
@@ -31,13 +42,15 @@ import argparse
 import sys
 
 MAGIC = b"A2"
-VERSION = 1
+VERSION = 2
 MAX_BYTES = 512
 MAX_PAGES = 8
-MAX_CMDS = 6
+MAX_CMDS = 9
 MAX_NAME = 16
+MAX_KEYSEQ = 8
 
 NAMED_KEYS = {"SPACE": 0x20, "RETURN": 0x0D, "ESC": 0x1B}
+KEY_NAMES = {0x20: "SPACE", 0x0D: "RETURN", 0x1B: "ESC"}
 
 
 class A2OError(Exception):
@@ -55,9 +68,42 @@ def _key_ok(b):
     return _printable(b) or b in (0x0D, 0x1B)
 
 
+def _parse_keyseq(rhs, lineno):
+    """Parse a whitespace-separated key sequence into a list of key bytes.
+
+    Each token is a single printable character (case preserved) or a named
+    key (SPACE/RETURN/ESC). Raises A2OError on an empty sequence, a sequence
+    longer than MAX_KEYSEQ, or an illegal token.
+    """
+    tokens = rhs.split()
+    if not tokens:
+        raise A2OError(lineno, "no key after '='")
+    if len(tokens) > MAX_KEYSEQ:
+        raise A2OError(lineno, "key sequence longer than %d (%d given)"
+                       % (MAX_KEYSEQ, len(tokens)))
+    keys = []
+    for tok in tokens:
+        if tok.upper() in NAMED_KEYS:
+            keys.append(NAMED_KEYS[tok.upper()])
+        elif len(tok) == 1:
+            try:
+                key = tok.encode("ascii")[0]
+            except UnicodeEncodeError:
+                raise A2OError(lineno, "key '%s' must be printable ASCII "
+                               "or SPACE/RETURN/ESC" % tok)
+            if not _key_ok(key):
+                raise A2OError(lineno, "key '%s' is not a printable ASCII char "
+                               "or SPACE/RETURN/ESC" % tok)
+            keys.append(key)
+        else:
+            raise A2OError(lineno, "key token '%s' must be one printable char "
+                           "or SPACE/RETURN/ESC" % tok)
+    return keys
+
+
 def pack(text):
     """Pack author text -> bytes. Raises A2OError(line, reason) on any violation."""
-    pages = []                    # list of (name_bytes, [(key, label_bytes), ...])
+    pages = []                    # list of (name_bytes, [(key_list, label_bytes), ...])
     cur = None
     for lineno, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
@@ -94,20 +140,11 @@ def pack(text):
         if len(cur[1]) >= MAX_CMDS:
             raise A2OError(lineno, "more than %d commands on page '%s'"
                            % (MAX_CMDS, cur[0].decode()))
-        if rhs.upper() in NAMED_KEYS:
-            key = NAMED_KEYS[rhs.upper()]
-        elif len(rhs) == 1:
-            try:
-                key = rhs.encode("ascii")[0]
-            except UnicodeEncodeError:
-                raise A2OError(lineno, "key must be printable ASCII or SPACE/RETURN/ESC")
-            if not _key_ok(key):
-                raise A2OError(lineno, "key '%s' is not a printable ASCII char "
-                               "or SPACE/RETURN/ESC" % rhs)
-        else:
-            raise A2OError(lineno, "key must be one character or SPACE/RETURN/ESC "
-                           "(got '%s')" % rhs)
-        cur[1].append((key, lb))
+        keys = _parse_keyseq(rhs, lineno)
+        if len(keys) > 1:
+            raise A2OError(lineno, "multi-key sequence (%d keys) is not supported "
+                           "in this release; exactly one key per command" % len(keys))
+        cur[1].append((keys, lb))
 
     if not pages:
         raise A2OError(None, "no pages defined")
@@ -120,8 +157,9 @@ def pack(text):
         out.append(len(name))
         out += name
         out.append(len(cmds))
-        for key, lb in cmds:
-            out.append(key)
+        for keys, lb in cmds:
+            out.append(len(keys))
+            out += bytes(keys)
             out.append(len(lb))
             out += lb
     if len(out) > MAX_BYTES:
@@ -132,8 +170,9 @@ def pack(text):
 def unpack(data):
     """Validate + decode a packed stream (reference model for the RTL validator).
 
-    Returns [(name, [(key, label), ...]), ...]. Raises A2OError(None, reason).
+    Returns [(name, [(key_list, label), ...]), ...]. Raises A2OError(None, reason).
     Bounds are checked BEFORE every read; the cursor must end exactly at len(data).
+    key_len=0 or >8 is malformed; key_len=2..8 is rejected as unsupported.
     """
     if not isinstance(data, (bytes, bytearray)):
         raise A2OError(None, "not a byte stream")
@@ -174,13 +213,22 @@ def unpack(data):
             raise A2OError(None, "non-printable page name at offset %d" % (c - nl))
         nc = take(1, "command count")[0]
         if not 1 <= nc <= MAX_CMDS:
-            raise A2OError(None, "command count %d out of range 1..6 at offset %d"
+            raise A2OError(None, "command count %d out of range 1..9 at offset %d"
                            % (nc, c - 1))
         cmds = []
         for _ in range(nc):
-            key = take(1, "key")[0]
-            if not _key_ok(key):
-                raise A2OError(None, "illegal key 0x%02X at offset %d" % (key, c - 1))
+            kl = take(1, "key length")[0]
+            if kl == 0 or kl > MAX_KEYSEQ:
+                raise A2OError(None, "malformed key length %d at offset %d"
+                               % (kl, c - 1))
+            keys = take(kl, "key sequence")
+            if kl > 1:
+                raise A2OError(None, "unsupported key length %d (multi-key) at "
+                               "offset %d" % (kl, c - kl))
+            for k in keys:
+                if not _key_ok(k):
+                    raise A2OError(None, "illegal key 0x%02X at offset %d"
+                                   % (k, c - 1))
             ll = take(1, "label length")[0]
             if not 1 <= ll <= MAX_NAME:
                 raise A2OError(None, "label length %d out of range 1..16 at offset %d"
@@ -188,7 +236,7 @@ def unpack(data):
             lb = take(ll, "label")
             if not all(_printable(b) for b in lb):
                 raise A2OError(None, "non-printable label at offset %d" % (c - ll))
-            cmds.append((key, bytes(lb)))
+            cmds.append((list(keys), bytes(lb)))
         pages.append((bytes(name), cmds))
     if c != n:
         raise A2OError(None, "trailing junk: %d byte(s) after last page" % (n - c))
@@ -209,9 +257,8 @@ def main():
             print("%d bytes, %d page(s)" % (len(data), len(pages)))
             for name, cmds in pages:
                 print("[%s]" % name.decode())
-                for key, lb in cmds:
-                    kn = {0x20: "SPACE", 0x0D: "RETURN", 0x1B: "ESC"}.get(
-                        key, chr(key))
+                for keys, lb in cmds:
+                    kn = " ".join(KEY_NAMES.get(k, chr(k)) for k in keys)
                     print("  %s = %s" % (lb.decode(), kn))
             return 0
         with open(args.input, "r", encoding="utf-8") as f:

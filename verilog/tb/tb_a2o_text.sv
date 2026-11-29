@@ -22,8 +22,9 @@ module tb_a2o_text;
 	wire [2:0]  reject_reason;
 	reg  [2:0]  pg_idx = 3'd0;
 	wire [9:0]  pg_start, pg_len;
-	wire [2:0]  pg_count;
-	wire [5:0]  cmd_idx = 6'd0;
+	wire [3:0]  pg_count;
+	wire [2:0]  pg_idx_r;   // loader's registered descriptor index
+	wire [6:0]  cmd_idx = 7'd0;
 	wire [6:0]  cmd_key;
 	wire [9:0]  cmd_off;
 	wire [4:0]  cmd_len;
@@ -38,7 +39,7 @@ module tb_a2o_text;
 		.clk_m(clk_m), .reset_m(reset_m),
 		.profile_valid(profile_valid), .page_count(page_count),
 		.reject_reason(reject_reason), .pg_idx(pg_idx),
-		.pg_start(pg_start), .pg_len(pg_len), .pg_count(pg_count),
+		.pg_start(pg_start), .pg_len(pg_len), .pg_count(pg_count), .pg_idx_r(pg_idx_r),
 		.cmd_idx(cmd_idx), .cmd_key(cmd_key), .cmd_off(cmd_off), .cmd_len(cmd_len),
 		.byte_addr(byte_addr), .byte_q(byte_q), .byte_busy(byte_busy),
 		.pub_toggle(pub_toggle)
@@ -47,14 +48,15 @@ module tb_a2o_text;
 	wire        cache_valid;
 	wire [4:0]  name_len;
 	wire [127:0] name_b;
-	wire [2:0]  cmd_count;
-	wire [47:0]  cmd_key_b;
-	wire [29:0]  cmd_len_b;
-	wire [767:0] cmd_lbl_b;
+	wire [4:0]  cmd_count;
+	wire [71:0]  cmd_key_b;
+	wire [44:0]  cmd_len_b;
+	wire [1151:0] cmd_lbl_b;
 
 	a2o_text_cache cache (
 		.clk(clk_m), .reset(reset_m), .profile_valid(profile_valid),
 		.byte_busy(byte_busy), .pub_toggle(pub_toggle), .page_idx(pg_idx), .pg_start(pg_start),
+		.pg_idx_r(pg_idx_r),
 		.byte_q(byte_q), .byte_addr(byte_addr), .cache_valid(cache_valid),
 		.name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
 		.cmd_key_b(cmd_key_b), .cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
@@ -107,7 +109,7 @@ module tb_a2o_text;
 	// cache page p and verify name + commands against img / expected.svh
 	task automatic check_page(input int p, input int key_base,
 		input int npg, input string tag);
-		int nl, nc, coff, kbase;
+		int nl, nc, coff, kbase, klen, ll;
 		pg_idx = 3'(p);
 		settle(600);                       // allow refetch (~100 bytes x 2 cyc)
 		chk(cache_valid == 1, {tag, " cache_valid"});
@@ -118,18 +120,20 @@ module tb_a2o_text;
 			chk(name_b[i*8 +: 8] == img[pg_start + 1 + i],
 				{$sformatf("%s name[%0d]", tag, i)});
 		nc = img[pg_start + 1 + nl];
-		chk(cmd_count == 3'(nc), {tag, " cmd_count"});
+		chk(cmd_count == 4'(nc), {tag, " cmd_count"});
 		coff = pg_start + 2 + nl;
 		for (int c = 0; c < nc; c++) begin
-			int ll = img[coff + 1];
-			chk(cmd_key_b[c*8 +: 8] == img[coff][6:0],
+			// v2 command record: key_len(1) + K key bytes + label_len(1) + label
+			klen = img[coff];
+			ll = img[coff + 1 + klen];
+			chk(cmd_key_b[c*8 +: 8] == img[coff+1][6:0],
 				{$sformatf("%s key[%0d]", tag, c)});
 			chk(cmd_len_b[c*5 +: 5] == 5'(ll),
 				{$sformatf("%s len[%0d]", tag, c)});
 			for (int j = 0; j < ll; j++)
-				chk(cmd_lbl_b[c*128 + j*8 +: 8] == img[coff + 2 + j],
+				chk(cmd_lbl_b[c*128 + j*8 +: 8] == img[coff + 2 + klen + j],
 					{$sformatf("%s lbl[%0d][%0d]", tag, c, j)});
-			coff = coff + 2 + ll;
+			coff = coff + 2 + klen + ll;
 		end
 	endtask
 
@@ -139,17 +143,22 @@ module tb_a2o_text;
 		settle(20);
 
 		// Dungeon: 1 page, 6 commands
-		load_ok("verilog/tb/a2o_vec/dungeon.hex", 82);
+		load_ok("verilog/tb/a2o_vec/dungeon.hex", 88);
 		check_page(0, 0, 1, "DUNGEON");
 
 		// Ultima1: 4 pages, 21 commands (cumulative key base per page)
-		load_ok("verilog/tb/a2o_vec/ultima1.hex", 218);
+		load_ok("verilog/tb/a2o_vec/ultima1.hex", 239);
 		check_page(0, 0,  4, "ULTIMA1 p0");
 		check_page(1, 6,  4, "ULTIMA1 p1");
 		check_page(2, 12, 4, "ULTIMA1 p2");
 		check_page(3, 17, 4, "ULTIMA1 p3");
 		// back to page 0 (refetch on page change)
 		check_page(0, 0,  4, "ULTIMA1 p0 again");
+
+		// Regr: page1 = 2 commands, page2 = 9 commands (9-slot cache, v2)
+		load_ok("verilog/tb/a2o_vec/regr.hex", 109);
+		check_page(0, 0, 2, "REGR p0 (2 cmds)");
+		check_page(1, 2, 2, "REGR p1 (9 cmds)");
 
 		if (nfail == 0)
 			$display("TB: A2O-TEXT PASS (nfail=%0d checks=%0d)", nfail, ncheck);

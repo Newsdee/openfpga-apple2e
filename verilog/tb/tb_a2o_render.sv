@@ -26,10 +26,10 @@ module tb_a2o_render;
 	reg game_cache_valid = 1;
 	reg [4:0] game_name_len = 7;
 	reg [127:0] game_name_b;
-	reg [2:0] game_cmd_count = 6;
-	reg [47:0]  game_cmd_key_b;
-	reg [29:0]  game_cmd_len_b;
-	reg [767:0] game_cmd_lbl_b;
+	reg [3:0] game_cmd_count = 6;
+	reg [71:0]  game_cmd_key_b;
+	reg [44:0]  game_cmd_len_b;
+	reg [1151:0] game_cmd_lbl_b;
 	virtual_keyboard_overlay dut (.*);
 	int nfail = 0, ncheck = 0;
 	task automatic chk(input bit cond, input string what);
@@ -50,8 +50,8 @@ module tb_a2o_render;
 		game_name_b = 0; game_cmd_key_b = 0; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n"; game_name_b[24 +: 8]="g";
 		game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
-		for (i = 0; i < 6; i++) begin
-			game_cmd_key_b[i*8 +: 8] = {1'b0, 7'h4B + i[6:0]};   // K,L,M,N,O,P
+		for (i = 0; i < 9; i++) begin
+			game_cmd_key_b[i*8 +: 8] = {1'b0, 7'h4B + i[6:0]};   // K,L,M,N,O,P,Q,R,S
 			game_cmd_len_b[i*5 +: 5] = 5'd4;
 			game_cmd_lbl_b[i*128 + 0 +: 8] = 8'h41 + i[7:0];
 			game_cmd_lbl_b[i*128 + 8 +: 8] = 8'h42;
@@ -64,33 +64,33 @@ module tb_a2o_render;
 		// T1: focused cell 0 (row0 col0) body -> SELECT
 		game_cell = 0;
 		sample(4+100, 94+30, c); chk(c == SEL, "cell0 focused = SELECT");
-		// T2: cell 1 (row0 col1) body -> KEY (not focused)
-		sample(4+300, 94+30, c); chk(c == KEY, "cell1 unfocused = KEY");
-		// T3: row2 col1 = cell5 present -> KEY
+		// T2: cell 1 (row0 col1, x[160,298)) body -> KEY (not focused)
+		sample(4+230, 94+30, c); chk(c == KEY, "cell1 unfocused = KEY");
+		// T3: cell 5 (row1 col2, x[305,443)) present -> KEY
 		game_cell = 0;
-		sample(4+300, 94+66, c); chk(c == KEY, "cell5 present = KEY");
-		// T4: only 3 commands -> cell3 (row1 col1) absent -> WELL
+		sample(4+370, 94+48, c); chk(c == KEY, "cell5 present = KEY");
+		// T4: only 3 commands -> cell3 (row1 col0) absent -> WELL
 		game_cmd_count = 3;
-		sample(4+300, 94+48, c); chk(c == WELL, "cell3 absent = WELL");
+		sample(4+100, 94+48, c); chk(c == WELL, "cell3 absent = WELL");
 		game_cmd_count = 6;
 		// T5: header name text region -> TXT (font all-ones)
 		sample(4+14+2, 94+11, c); chk(c == TXT, "header name glyph = TXT");
 		// T6: command label text region (cell0 label slot0) -> TXT
 		sample(4+14+4+2, 94+22+6, c); chk(c == TXT, "cell0 label glyph = TXT");
-		// T7: key badge region (cell0 key char) -> TXT. 2-col cell0 body
-		// [15,223), badge at key_left+190 = 205.
-		sample(4+15+190+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
-		// T8: top-right CMD key (game_cell 8) focused -> SELECT. CMD key is
+		// T7: key badge region (cell0 key char) -> TXT. 3-col cell0 body
+		// [15,153), badge at key_left+120 = 135.
+		sample(4+15+120+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
+		// T8: top-right CMD key (game_cell 11) focused -> SELECT. CMD key is
 		// [499,539) x y[7,21); its centred "CMD" label is [507,531), so
 		// sample at panel x=534 (right of the label) to hit the SELECT body.
-		game_cell = 8;
+		game_cell = 11;
 		sample(4+534, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
 		// T9: bottom PREV label -> TXT
 		game_cell = 0;
 		sample(4+14+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
-		// T10: focus cell5 -> SELECT at row2 col1
+		// T10: focus cell5 (row1 col2) -> SELECT
 		game_cell = 5;
-		sample(4+300, 94+66, c); chk(c == SEL, "cell5 focused = SELECT");
+		sample(4+370, 94+48, c); chk(c == SEL, "cell5 focused = SELECT");
 		// T11: game_page=0 -> keyboard page (no game grid); cell0 area is keyboard well/key
 		game_page = 0;
 		sample(4+100, 94+30, c); chk(c != SEL, "game off: no game SELECT");

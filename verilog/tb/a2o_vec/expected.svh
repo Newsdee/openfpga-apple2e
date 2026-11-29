@@ -4,16 +4,16 @@ localparam logic [9:0] DUNGEON_PGS [0:0] = '{
     10'h4};
 localparam int DUNGEON_PGL_N = 1;
 localparam logic [9:0] DUNGEON_PGL [0:0] = '{
-    10'h4e};
+    10'h54};
 localparam int DUNGEON_PGC_N = 1;
-localparam logic [2:0] DUNGEON_PGC [0:0] = '{
-    3'h6};
+localparam logic [3:0] DUNGEON_PGC [0:0] = '{
+    4'h6};
 localparam int DUNGEON_KEY_N = 6;
 localparam logic [6:0] DUNGEON_KEY [0:5] = '{
     7'h4b, 7'h4f, 7'h49, 7'h41, 7'h55, 7'h43};
 localparam int DUNGEON_OFF_N = 6;
 localparam logic [9:0] DUNGEON_OFF [0:5] = '{
-    10'hf, 10'h1d, 10'h2a, 10'h32, 10'h3a, 10'h48};
+    10'h10, 10'h1f, 10'h2d, 10'h36, 10'h3f, 10'h4e};
 localparam int DUNGEON_LEN_N = 6;
 localparam logic [4:0] DUNGEON_LEN [0:5] = '{
     5'hc, 5'hb, 5'h6, 5'h6, 5'hc, 5'ha};
@@ -21,19 +21,19 @@ localparam int DUNGEON_NP = 1;
 localparam int DUNGEON_NC = 6;
 localparam int ULTIMA1_PGS_N = 4;
 localparam logic [9:0] ULTIMA1_PGS [0:3] = '{
-    10'h4, 10'h42, 10'h78, 10'hb2};
+    10'h4, 10'h48, 10'h84, 10'hc4};
 localparam int ULTIMA1_PGL_N = 4;
 localparam logic [9:0] ULTIMA1_PGL [0:3] = '{
-    10'h3e, 10'h36, 10'h3a, 10'h28};
+    10'h44, 10'h3c, 10'h40, 10'h2b};
 localparam int ULTIMA1_PGC_N = 4;
-localparam logic [2:0] ULTIMA1_PGC [0:3] = '{
-    3'h6, 3'h6, 3'h6, 3'h3};
+localparam logic [3:0] ULTIMA1_PGC [0:3] = '{
+    4'h6, 4'h6, 4'h6, 4'h3};
 localparam int ULTIMA1_KEY_N = 21;
 localparam logic [6:0] ULTIMA1_KEY [0:20] = '{
     7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46, 7'h47, 7'h4b, 7'h4c, 7'h4f, 7'h52, 7'h53, 7'h54, 7'h55, 7'h57, 7'h58, 7'h59, 7'h49, 7'h20, 7'h51, 7'h5a};
 localparam int ULTIMA1_OFF_N = 21;
 localparam logic [9:0] ULTIMA1_OFF [0:20] = '{
-    10'h11, 10'h19, 10'h25, 10'h31, 10'h37, 10'h3e, 10'h4c, 10'h51, 10'h58, 10'h5e, 10'h64, 10'h72, 10'h82, 10'h88, 10'h90, 10'h9e, 10'ha3, 10'ha9, 10'hbc, 10'hc8, 10'hd5};
+    10'h12, 10'h1b, 10'h28, 10'h35, 10'h3c, 10'h44, 10'h53, 10'h59, 10'h61, 10'h68, 10'h6f, 10'h7e, 10'h8f, 10'h96, 10'h9f, 10'hae, 10'hb4, 10'hbb, 10'hcf, 10'hdc, 10'hea};
 localparam int ULTIMA1_LEN_N = 21;
 localparam logic [4:0] ULTIMA1_LEN [0:20] = '{
     5'h6, 5'ha, 5'ha, 5'h4, 5'h5, 5'h4, 5'h3, 5'h5, 5'h4, 5'h4, 5'hc, 5'h6, 5'h4, 5'h6, 5'hc, 5'h3, 5'h4, 5'h9, 5'ha, 5'hb, 5'h5};
@@ -41,61 +41,81 @@ localparam int ULTIMA1_NP = 4;
 localparam int ULTIMA1_NC = 21;
 localparam int MAXCNT_PGS_N = 8;
 localparam logic [9:0] MAXCNT_PGS [0:7] = '{
-    10'h4, 10'h19, 10'h2e, 10'h43, 10'h58, 10'h6d, 10'h82, 10'h97};
+    10'h4, 10'h2b, 10'h52, 10'h79, 10'ha0, 10'hc7, 10'hee, 10'h115};
 localparam int MAXCNT_PGL_N = 8;
 localparam logic [9:0] MAXCNT_PGL [0:7] = '{
-    10'h15, 10'h15, 10'h15, 10'h15, 10'h15, 10'h15, 10'h15, 10'h15};
+    10'h27, 10'h27, 10'h27, 10'h27, 10'h27, 10'h27, 10'h27, 10'h27};
 localparam int MAXCNT_PGC_N = 8;
-localparam logic [2:0] MAXCNT_PGC [0:7] = '{
-    3'h6, 3'h6, 3'h6, 3'h6, 3'h6, 3'h6, 3'h6, 3'h6};
-localparam int MAXCNT_KEY_N = 48;
-localparam logic [6:0] MAXCNT_KEY [0:47] = '{
-    7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66};
-localparam int MAXCNT_OFF_N = 48;
-localparam logic [9:0] MAXCNT_OFF [0:47] = '{
-    10'h9, 10'hc, 10'hf, 10'h12, 10'h15, 10'h18, 10'h1e, 10'h21, 10'h24, 10'h27, 10'h2a, 10'h2d, 10'h33, 10'h36, 10'h39, 10'h3c, 10'h3f, 10'h42, 10'h48, 10'h4b, 10'h4e, 10'h51, 10'h54, 10'h57, 10'h5d, 10'h60, 10'h63, 10'h66, 10'h69, 10'h6c, 10'h72, 10'h75, 10'h78, 10'h7b, 10'h7e, 10'h81, 10'h87, 10'h8a, 10'h8d, 10'h90, 10'h93, 10'h96, 10'h9c, 10'h9f, 10'ha2, 10'ha5, 10'ha8, 10'hab};
-localparam int MAXCNT_LEN_N = 48;
-localparam logic [4:0] MAXCNT_LEN [0:47] = '{
-    5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1};
+localparam logic [3:0] MAXCNT_PGC [0:7] = '{
+    4'h9, 4'h9, 4'h9, 4'h9, 4'h9, 4'h9, 4'h9, 4'h9};
+localparam int MAXCNT_KEY_N = 72;
+localparam logic [6:0] MAXCNT_KEY [0:71] = '{
+    7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69, 7'h61, 7'h62, 7'h63, 7'h64, 7'h65, 7'h66, 7'h67, 7'h68, 7'h69};
+localparam int MAXCNT_OFF_N = 72;
+localparam logic [9:0] MAXCNT_OFF [0:71] = '{
+    10'ha, 10'he, 10'h12, 10'h16, 10'h1a, 10'h1e, 10'h22, 10'h26, 10'h2a, 10'h31, 10'h35, 10'h39, 10'h3d, 10'h41, 10'h45, 10'h49, 10'h4d, 10'h51, 10'h58, 10'h5c, 10'h60, 10'h64, 10'h68, 10'h6c, 10'h70, 10'h74, 10'h78, 10'h7f, 10'h83, 10'h87, 10'h8b, 10'h8f, 10'h93, 10'h97, 10'h9b, 10'h9f, 10'ha6, 10'haa, 10'hae, 10'hb2, 10'hb6, 10'hba, 10'hbe, 10'hc2, 10'hc6, 10'hcd, 10'hd1, 10'hd5, 10'hd9, 10'hdd, 10'he1, 10'he5, 10'he9, 10'hed, 10'hf4, 10'hf8, 10'hfc, 10'h100, 10'h104, 10'h108, 10'h10c, 10'h110, 10'h114, 10'h11b, 10'h11f, 10'h123, 10'h127, 10'h12b, 10'h12f, 10'h133, 10'h137, 10'h13b};
+localparam int MAXCNT_LEN_N = 72;
+localparam logic [4:0] MAXCNT_LEN [0:71] = '{
+    5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1, 5'h1};
 localparam int MAXCNT_NP = 8;
-localparam int MAXCNT_NC = 48;
+localparam int MAXCNT_NC = 72;
 localparam int MAXSTR_PGS_N = 4;
 localparam logic [9:0] MAXSTR_PGS [0:3] = '{
-    10'h4, 10'h82, 10'h100, 10'h17e};
+    10'h4, 10'h75, 10'he6, 10'h157};
 localparam int MAXSTR_PGL_N = 4;
 localparam logic [9:0] MAXSTR_PGL [0:3] = '{
-    10'h7e, 10'h7e, 10'h7e, 10'h7e};
+    10'h71, 10'h71, 10'h71, 10'h71};
 localparam int MAXSTR_PGC_N = 4;
-localparam logic [2:0] MAXSTR_PGC [0:3] = '{
-    3'h6, 3'h6, 3'h6, 3'h6};
-localparam int MAXSTR_KEY_N = 24;
-localparam logic [6:0] MAXSTR_KEY [0:23] = '{
-    7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46};
-localparam int MAXSTR_OFF_N = 24;
-localparam logic [9:0] MAXSTR_OFF [0:23] = '{
-    10'h18, 10'h2a, 10'h3c, 10'h4e, 10'h60, 10'h72, 10'h96, 10'ha8, 10'hba, 10'hcc, 10'hde, 10'hf0, 10'h114, 10'h126, 10'h138, 10'h14a, 10'h15c, 10'h16e, 10'h192, 10'h1a4, 10'h1b6, 10'h1c8, 10'h1da, 10'h1ec};
-localparam int MAXSTR_LEN_N = 24;
-localparam logic [4:0] MAXSTR_LEN [0:23] = '{
-    5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10};
+localparam logic [3:0] MAXSTR_PGC [0:3] = '{
+    4'h5, 4'h5, 4'h5, 4'h5};
+localparam int MAXSTR_KEY_N = 20;
+localparam logic [6:0] MAXSTR_KEY [0:19] = '{
+    7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45};
+localparam int MAXSTR_OFF_N = 20;
+localparam logic [9:0] MAXSTR_OFF [0:19] = '{
+    10'h19, 10'h2c, 10'h3f, 10'h52, 10'h65, 10'h8a, 10'h9d, 10'hb0, 10'hc3, 10'hd6, 10'hfb, 10'h10e, 10'h121, 10'h134, 10'h147, 10'h16c, 10'h17f, 10'h192, 10'h1a5, 10'h1b8};
+localparam int MAXSTR_LEN_N = 20;
+localparam logic [4:0] MAXSTR_LEN [0:19] = '{
+    5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10};
 localparam int MAXSTR_NP = 4;
-localparam int MAXSTR_NC = 24;
-localparam int EXACT512_PGS_N = 5;
-localparam logic [9:0] EXACT512_PGS [0:4] = '{
-    10'h4, 10'h82, 10'h100, 10'h17e, 10'h1fa};
-localparam int EXACT512_PGL_N = 5;
-localparam logic [9:0] EXACT512_PGL [0:4] = '{
-    10'h7e, 10'h7e, 10'h7e, 10'h7c, 10'h6};
-localparam int EXACT512_PGC_N = 5;
-localparam logic [2:0] EXACT512_PGC [0:4] = '{
-    3'h6, 3'h6, 3'h6, 3'h6, 3'h1};
-localparam int EXACT512_KEY_N = 25;
-localparam logic [6:0] EXACT512_KEY [0:24] = '{
-    7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h52};
-localparam int EXACT512_OFF_N = 25;
-localparam logic [9:0] EXACT512_OFF [0:24] = '{
-    10'h18, 10'h2a, 10'h3c, 10'h4e, 10'h60, 10'h72, 10'h96, 10'ha8, 10'hba, 10'hcc, 10'hde, 10'hf0, 10'h114, 10'h126, 10'h138, 10'h14a, 10'h15c, 10'h16e, 10'h192, 10'h1a4, 10'h1b6, 10'h1c8, 10'h1da, 10'h1ec, 10'h1ff};
-localparam int EXACT512_LEN_N = 25;
-localparam logic [4:0] EXACT512_LEN [0:24] = '{
-    5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'he, 5'h1};
-localparam int EXACT512_NP = 5;
-localparam int EXACT512_NC = 25;
+localparam int MAXSTR_NC = 20;
+localparam int EXACT512_PGS_N = 3;
+localparam logic [9:0] EXACT512_PGS [0:2] = '{
+    10'h4, 10'hc1, 10'h17e};
+localparam int EXACT512_PGL_N = 3;
+localparam logic [9:0] EXACT512_PGL [0:2] = '{
+    10'hbd, 10'hbd, 10'h82};
+localparam int EXACT512_PGC_N = 3;
+localparam logic [3:0] EXACT512_PGC [0:2] = '{
+    4'h9, 4'h9, 4'h6};
+localparam int EXACT512_KEY_N = 24;
+localparam logic [6:0] EXACT512_KEY [0:23] = '{
+    7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b, 7'h4b};
+localparam int EXACT512_OFF_N = 24;
+localparam logic [9:0] EXACT512_OFF [0:23] = '{
+    10'h19, 10'h2c, 10'h3f, 10'h52, 10'h65, 10'h78, 10'h8b, 10'h9e, 10'hb1, 10'hd6, 10'he9, 10'hfc, 10'h10f, 10'h122, 10'h135, 10'h148, 10'h15b, 10'h16e, 10'h193, 10'h1a6, 10'h1b9, 10'h1cc, 10'h1df, 10'h1f2};
+localparam int EXACT512_LEN_N = 24;
+localparam logic [4:0] EXACT512_LEN [0:23] = '{
+    5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'h10, 5'he};
+localparam int EXACT512_NP = 3;
+localparam int EXACT512_NC = 24;
+localparam int REGR_PGS_N = 2;
+localparam logic [9:0] REGR_PGS [0:1] = '{
+    10'h4, 10'h28};
+localparam int REGR_PGL_N = 2;
+localparam logic [9:0] REGR_PGL [0:1] = '{
+    10'h24, 10'h45};
+localparam int REGR_PGC_N = 2;
+localparam logic [3:0] REGR_PGC [0:1] = '{
+    4'h2, 4'h9};
+localparam int REGR_KEY_N = 11;
+localparam logic [6:0] REGR_KEY [0:10] = '{
+    7'h4b, 7'h4f, 7'h41, 7'h42, 7'h43, 7'h44, 7'h45, 7'h46, 7'h47, 7'h48, 7'h49};
+localparam int REGR_OFF_N = 11;
+localparam logic [9:0] REGR_OFF [0:10] = '{
+    10'he, 10'h1d, 10'h31, 10'h38, 10'h3f, 10'h46, 10'h4d, 10'h54, 10'h5b, 10'h62, 10'h69};
+localparam int REGR_LEN_N = 11;
+localparam logic [4:0] REGR_LEN [0:10] = '{
+    5'hc, 5'hb, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4};
+localparam int REGR_NP = 2;
+localparam int REGR_NC = 11;

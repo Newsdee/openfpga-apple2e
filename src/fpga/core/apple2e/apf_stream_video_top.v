@@ -1401,15 +1401,13 @@ apple2e_osk #(.RGB_IN(1'b1)) osk (
     .joy_key_press(j2k_key_press),
     .a2o_valid(a2o_valid_m),
     .a2o_page_count(a2o_pages_m),
-    .a2o_pg_count(a2o_pg_count),
-    .a2o_cmd_key(a2o_cmd_key),
-    .a2o_pg_idx(a2o_pg_idx),
-    .a2o_cmd_idx(a2o_cmd_idx),
     .a2o_byte_busy(a2o_byte_busy),
     .a2o_pub_toggle(a2o_pub_toggle),
     .a2o_pg_start(a2o_pg_start),
+    .a2o_pg_idx_r(a2o_pg_idx_r),
     .a2o_byte_q(a2o_byte_q),
-    .a2o_byte_addr(a2o_byte_addr)
+    .a2o_byte_addr(a2o_byte_addr),
+    .a2o_page_idx(a2o_page_idx)
 );
 
 // ---- Joystick/paddle input (2026-10-25, PLAN_JOYSTICK_INPUT; J10) ----
@@ -1815,6 +1813,8 @@ wire [3:0]  a2o_pages_m;
 wire [2:0]  a2o_reject_m;
 wire [9:0]  a2o_pg_start, a2o_pg_len;
 wire [2:0]  a2o_pg_count;
+wire [2:0]  a2o_page_idx;   // selected game page (from the OSK controller)
+wire [2:0]  a2o_pg_idx_r;   // loader's registered copy (one cycle behind)
 wire [6:0]  a2o_cmd_key;
 wire [9:0]  a2o_cmd_off;
 wire [4:0]  a2o_cmd_len;
@@ -1822,8 +1822,12 @@ wire [7:0]  a2o_byte_q;
 wire        a2o_byte_busy;
 wire        a2o_pub_toggle;
 wire [8:0]  a2o_byte_addr;
-wire [2:0]  a2o_pg_idx;
-wire [5:0]  a2o_cmd_idx;
+// pg_idx follows the controller's selected game page (from apple2e_osk):
+// the text cache refetches on page change and consumes pg_start, so the
+// descriptor index must track the selected page - the cache gates its walk
+// on the loader's registered pg_idx_r (see a2o_text_cache S_WAIT). cmd_idx
+// stays tied to 0: the production path dispatches from the text cache, not
+// the loader's global command read.
 a2o_loader u_a2o_loader (
     .clk_74a        ( clk_74a ),
     .bridge_wr      ( bridge_wr ),
@@ -1835,11 +1839,12 @@ a2o_loader u_a2o_loader (
     .profile_valid  ( a2o_valid_m ),
     .page_count     ( a2o_pages_m ),
     .reject_reason  ( a2o_reject_m ),
-    .pg_idx         ( a2o_pg_idx ),
+    .pg_idx         ( a2o_page_idx ),
+    .pg_idx_r       ( a2o_pg_idx_r ),
     .pg_start       ( a2o_pg_start ),
     .pg_len         ( a2o_pg_len ),
     .pg_count       ( a2o_pg_count ),
-    .cmd_idx        ( a2o_cmd_idx ),
+    .cmd_idx        ( 7'd0 ),
     .cmd_key        ( a2o_cmd_key ),
     .cmd_off        ( a2o_cmd_off ),
     .cmd_len        ( a2o_cmd_len ),
