@@ -145,6 +145,36 @@ module sdram_storage (
     // line already covers the machine side; this covers the shared
     // host->machine word port for the 2026-11-19 WOZ+HDV co-failure.
     , output wire [7:0]  dbg_so_state
+    // 2026-11-28 DSK serial diagnostic (DEVKEY_DIAG build, REVERT for
+    // shipping): raw-load pipeline snapshot for the devkey_uart DSK line.
+    // 2026-11-29 expert-review rework: the old layout was useless for the
+    // exact test it was added for (gen_words[23:16] is zero for the whole
+    // 35,840-word DSK transfer; sticky since-reset flags; live conv nibbles
+    // sampled ~250 ms apart while a conversion takes ~215 ms). Now w0/w1
+    // are PER-GENERATION (cleared on each 0082) and frozen where needed:
+    //   w0 [31:0]: [2:0] co_st [3] raw_gen [4] prodos_gen [6:5] res_code
+    //              [8:7] res_fail [9] res_valid [13:10] stg[3:0]
+    //              [17:14] {cv_to,cv_fault,cv_done,cv_started}_g
+    //              [20:18] raw_id_g (0 none 1 WOZ 5 DOS 6 PRO 7 other)
+    //              [27:21] declared size[22:16] (0x23 = 0x23000 = 143,360 B)
+    //              [28] off_drop_g (a FIFO-full write was dropped)
+    //              [29] out_range_g (accepted write outside scratch words
+    //               [65536,131072)) [31:30] cv_term (0 none 1 done 2 fault 3 TO)
+    //   w1 [63:32]: [47:32] acc_words[15:0] (writes ACCEPTED by a non-full
+    //                FIFO; a clean DSK = 35840 = 0x8C00)
+    //              [55:48] acc_first[7:0] word addr[20:13] (expect 8 = 0x40000)
+    //              [63:56] acc_last[7:0]  word addr[20:13] (expect 25 = 0x62FFC)
+    //   w2 [95:64]: machine-domain mount events (top-level):
+    //              [2:0] mc_state [3] zero-size EJECT rise seen [4] nonzero
+    //              MOUNT rise seen [5] LBA-0 fetch seen [6] LBA-0 while
+    //              nonzero-mounted [9:7] eject rises [12:10] mount rises
+    //              [15:13] LBA-0 fetches [17:16] last rise class
+    //              [26:20] last mount size[22:16] (expect 0x39 = 234,496 B)
+    // The old sticky seen_* since-reset flags and gen_words[23:16] are gone
+    // (stg[] per-generation stages replace them; gen_words stays INTERNAL
+    // for the coordinator's completion gates). Full 64-bit map consumed by
+    // devkey_uart (DSK line, 3 hex words) + the top's w2 machine-events.
+    , output wire [95:0] dbg_dsk
 );
 
     // Image-fingerprint diagnostics fan-out (M1): the top-level FP_DIAG
@@ -260,13 +290,14 @@ module sdram_storage (
     // 2026-11-16 SSD/SSX taps (REVERT for shipping)
     wire [5:0] dbg_port_state;
     wire       dbg_port_wr_q, dbg_port_rd_q;
-    wire [2:0] dbg_owner_inflight;
+    wire [3:0] dbg_owner_inflight;
     // SSD/SSX state word (REVERT for shipping):
     //   [5:0] port FSM state   [6] port wr queue   [7] port rd queue
-    //   [10:8] owner in-flight client  [11] port_wr_idle
+    //   [10:8] owner in-flight client (low 3 bits; the CV codes 8/9 lose
+    //   their MSB in this REVERT-marked tap)  [11] port_wr_idle
     //   [12] owner word_wr level  [13] owner word_rd level  [15:14] spare
     assign dbg_ss_state = {2'b0, ov_word_rd, ov_word_wr, port_wr_idle,
-                           dbg_owner_inflight, dbg_port_rd_q, dbg_port_wr_q,
+                           dbg_owner_inflight[2:0], dbg_port_rd_q, dbg_port_wr_q,
                            dbg_port_state};
     wire [23:0] ov_word_addr, ov_fc_addr;
     wire [31:0] ov_word_data, ov_word_q, ov_vr_data, ov_fc_data;
@@ -317,6 +348,136 @@ module sdram_storage (
     end
     assign new_load_m = (gen_m3 !== gen_m3_d);
 
+    // ==================================================================
+    // DSK->WOZ converter (PLAN_DSK_WOZ_IMPORT_2026-11-27 §3/§4). Ctrl
+    // domain. Reads the staged raw source (word base RAW_SRC_BASE_WORDS =
+    // byte 0x40000, the raw slots' data.json address) and writes the
+    // generated WOZ2 at dst base 0 (the native fetcher's existing base).
+    // Source [65536,101376) words and output [0,58624) words do NOT
+    // overlap; the converter only ever reads the source region and writes
+    // the output region, so an in-place raw->woz overwrite cannot occur.
+    // ==================================================================
+    localparam [23:0] RAW_SRC_BASE_WORDS = 24'd65536;   // = 0x40000 >> 2
+    localparam [23:0] CONV_DST_BASE_WORDS = 24'd0;
+    localparam [31:0] CONV_TIMEOUT_74 = 32'd16000000;   // ~215 ms @ 74.25 MHz
+
+    // start handshake: 74a toggle -> ctrl edge pulse. The toggle fires on
+    // the 0082-accepted generation's entry into CO_CONV (co_nxt_is_conv is
+    // set in the coordinator below); payload (order/base) is quasi-static
+    // for the whole generation, so a plain 2FF + edge detect is safe.
+    reg conv_tg_74;
+    reg [1:0] conv_tg_c;
+    reg conv_tg_c_d;
+    wire conv_start_c = (conv_tg_c[1] != conv_tg_c_d);
+    always @(posedge clk_74a)
+        if (co_nxt_is_conv)
+            conv_tg_74 <= ~conv_tg_74;
+    always @(posedge ctrl_clk) begin
+        conv_tg_c   <= {conv_tg_c[0], conv_tg_74};
+        conv_tg_c_d <= conv_tg_c[1];
+    end
+
+    wire        conv_busy_c, conv_done_c, conv_aborted_c, conv_fault_c;
+    wire [2:0]  conv_fault_code_c;
+    wire [5:0]  conv_dbg_track_c;
+    wire [2:0]  conv_dbg_detect_c;   // 0=n/a 1=default 2=boot-sig PO 3=VDH PO 4=VDH DO
+    wire [3:0]  conv_dbg_state_c;    // 2026-11-28 serial diag (REVERT)
+    wire        cv_rd_req_c, cv_rd_done_c, cv_wr_req_c, cv_wr_done_c;
+    wire        cv_wr_busy_c;
+    wire [23:0] cv_rd_addr_c, cv_wr_addr_c;
+    wire [31:0] cv_rd_data_c, cv_wr_data_c;
+
+    // order select + abort crossed to ctrl. prodos_gen_74 is stable for the
+    // generation (>> a 2FF sync). abort = a NEW 0082 generation supersedes
+    // the in-flight conversion; the level is held one extra ctrl cycle so
+    // the converter's synchronous abort check cannot miss it.
+    reg prodos_gen_c1, prodos_gen_c2;
+    reg [2:0] conv_abort_cs;
+    always @(posedge ctrl_clk) begin
+        prodos_gen_c1 <= prodos_gen_74;
+        prodos_gen_c2 <= prodos_gen_c1;
+        conv_abort_cs <= {conv_abort_cs[1:0], ds0082};
+    end
+    wire conv_abort_c = conv_abort_cs[2] | conv_abort_cs[1];
+
+    dsk_woz_conv conv0 (
+        .clk          ( ctrl_clk ),
+        .rst_n        ( ~sdram_path_rst ),
+        .start        ( conv_start_c ),
+        .order_prodos ( prodos_gen_c2 ),
+        .src_base     ( RAW_SRC_BASE_WORDS ),
+        .dst_base     ( CONV_DST_BASE_WORDS ),
+        .abort_req    ( conv_abort_c ),
+        .busy         ( conv_busy_c ),
+        .done         ( conv_done_c ),
+        .aborted      ( conv_aborted_c ),
+        .fault        ( conv_fault_c ),
+        .fault_code   ( conv_fault_code_c ),
+        .dbg_track    ( conv_dbg_track_c ),
+        .dbg_detect   ( conv_dbg_detect_c ),
+        .dbg_state    ( conv_dbg_state_c ),
+        .cv_rd_req    ( cv_rd_req_c ),
+        .cv_rd_addr   ( cv_rd_addr_c ),
+        .cv_rd_done   ( cv_rd_done_c ),
+        .cv_rd_data   ( cv_rd_data_c ),
+        .cv_wr_req    ( cv_wr_req_c ),
+        .cv_wr_addr   ( cv_wr_addr_c ),
+        .cv_wr_data   ( cv_wr_data_c ),
+        .cv_wr_done   ( cv_wr_done_c ),
+        .cv_wr_busy   ( cv_wr_busy_c ),
+        .port_wr_idle ( port_wr_idle )
+    );
+
+    // done/fault crossed back to 74a. conv_done/conv_fault are 1-CTRL-CYCLE
+    // pulses (7.5 ns) - SHORTER than a 74a period (13.5 ns), so a direct
+    // synch_3 level sync can miss them entirely (measured: conversion
+    // finished, the coordinator never saw done and timed out). Instead each
+    // pulse TOGGLES a ctrl-domain flip-flop (a persistent level change a
+    // 2FF sync can never miss); the 74a side snapshots the synced toggle at
+    // CO_CONV entry (co_nxt_is_conv) and detects a CHANGE - so a stale
+    // toggle from the previous generation can never be mistaken for this
+    // generation's completion.
+    reg conv_done_tg_c, conv_fault_tg_c;
+    always @(posedge ctrl_clk) begin
+        if (sdram_path_rst) begin   // active-HIGH core POR (like the rest of this file)
+            conv_done_tg_c  <= 1'b0;
+            conv_fault_tg_c <= 1'b0;
+        end else begin
+            if (conv_done_c)  conv_done_tg_c  <= ~conv_done_tg_c;
+            if (conv_fault_c) conv_fault_tg_c <= ~conv_fault_tg_c;
+        end
+    end
+    reg [1:0] cvdtg_s, cvftg_s;
+    always @(posedge clk_74a) begin
+        cvdtg_s <= {cvdtg_s[0], conv_done_tg_c};
+        cvftg_s <= {cvftg_s[0], conv_fault_tg_c};
+    end
+    // snapshot registers live IN the coordinator block (captured on the
+    // CO_DRAIN->CO_CONV decision edge, one cycle BEFORE CO_CONV first
+    // evaluates conv_done_74 - a separate co_nxt_is_conv-gated block would
+    // update one cycle too late and the first CO_CONV cycle would see the
+    // PREVIOUS generation's toggle as a false completion).
+    reg cvdtg_snap, cvftg_snap;
+    wire conv_done_74  = (cvdtg_s[1] != cvdtg_snap);
+    wire conv_fault_74 = (cvftg_s[1] != cvftg_snap);
+
+    // conversion timeout counter (74a); held at 0 unless converting
+    reg [31:0] conv_to_74;
+    always @(posedge clk_74a)
+        if (co_st != CO_CONV) conv_to_74 <= 32'd0;
+        else                  conv_to_74 <= conv_to_74 + 32'd1;
+
+    // fetcher bound: a raw generation publishes the CONVERTED size so the
+    // engine's last output LBA (457) is served, not the raw source's (279).
+    // Safe for the whole generation: the proactive eject (new_load_m) keeps
+    // the fetcher idle until the converted result mounts.
+    reg raw_gen_c1, raw_gen_c2;
+    always @(posedge ctrl_clk) begin
+        raw_gen_c1 <= raw_gen_74;
+        raw_gen_c2 <= raw_gen_c1;
+    end
+    wire [31:0] fetch_nbytes_c = raw_gen_c2 ? CONV_OUT_SIZE : ldsize_c2;
+
     sdram_word_owner owner0 (
         .clk        ( ctrl_clk ),
         .rst_n      ( ~sdram_path_rst ),
@@ -353,7 +514,15 @@ module sdram_storage (
         .sswr_req   ( sswr_req ),   .sswr_addr ( sswr_addr ),   .sswr_data ( sswr_data ),   .sswr_done ( sswr_done ),   .sswr_busy ( sswr_busy ),
         .hr_req     ( hr_req ),     .hr_addr   ( hr_addr ),     .hr_done   ( hr_done ),     .hr_data   ( hr_data ),
         .hwr_req    ( hwr_req ),    .hwr_addr  ( hwr_addr ),    .hwr_data  ( hwr_data ),    .hwr_done  ( hwr_done ),    .hwr_busy  ( hwr_busy ),
+        .cv_rd_req  ( cv_rd_req_c ),  .cv_rd_addr ( cv_rd_addr_c ),
+        .cv_rd_done ( cv_rd_done_c ), .cv_rd_data ( cv_rd_data_c ),
+        .cv_wr_req  ( cv_wr_req_c ),  .cv_wr_addr ( cv_wr_addr_c ),
+        .cv_wr_data ( cv_wr_data_c ), .cv_wr_done ( cv_wr_done_c ),
+        .cv_wr_busy ( cv_wr_busy_c ),
         .port_wr_idle( port_wr_idle ),
+        .port_rd_q   ( dbg_port_rd_q ),   // 2026-11-28: load-bearing (word_addr
+                                          // mux must track the port's real
+                                          // read-queue dequeue decision)
         .dbg_inflight( dbg_owner_inflight )   // 2026-11-16 SSD/SSX (REVERT)
     );
 
@@ -372,7 +541,7 @@ module sdram_storage (
         .sector_done   ( sector_done ),
         .fetch_fault   ( fetch_fault ),
         .init_done     ( sdram_init_done ),
-        .img_nbytes    ( ldsize_c2 ),
+        .img_nbytes    ( fetch_nbytes_c ),
         .img_gen       ( gen_c2 ),
         .fc_req        ( fc_req_w ),
         .fc_addr       ( fc_addr_w ),
@@ -492,25 +661,60 @@ module sdram_storage (
     // Failure policy: transport errors, invalid size, and incomplete
     // transfers are REJECTED (FAIL) - never reported as success.
     // ==================================================================
-    localparam [15:0] DISK_SLOT_ID = 16'd1;        // data.json "disk" slot
+    localparam [15:0] DISK_SLOT_ID = 16'd1;        // data.json "disk" slot (native WOZ)
+    // DSK->WOZ import (PLAN_DSK_WOZ_IMPORT_2026-11-27): two optional raw
+    // floppy load slots. The selected slot identifies the sector order even
+    // for ambiguous .dsk files. Slot ID 4 is deliberately NOT used (the
+    // command-overlay branch owns it).
+    localparam [15:0] DSK_DOS_SLOT_ID    = 16'd5;  // merged raw slot (.dsk/.do/.po,
+                                                    // order auto-detected)
+    localparam [15:0] DSK_PRODOS_SLOT_ID = 16'd6;  // LEGACY (removed from
+                                                    // data.json 2026-11-28; still
+                                                    // decoded so a remembered
+                                                    // slot-6 replay forces ProDOS)
+    localparam [31:0] RAW_DSK_SIZE  = 32'd143360;  // enforced EXACTLY
+    localparam [31:0] CONV_OUT_SIZE = 32'd234496;  // generated WOZ2 bytes
     localparam [31:0] SDRAM_CAP    = 32'h0400_0000; // 64 MiB
 
-    // NOTE: 5 states need 3 bits (2'd4 truncated to 0 in a 2-bit reg -
+    // NOTE: 7 states need 3 bits (2'd4 truncated to 0 in a 2-bit reg -
     // that made CO_RES alias CO_IDLE and broke the result guard).
     localparam [2:0] CO_IDLE  = 3'd0,
                      CO_LOAD  = 3'd1,
                      CO_DRAIN = 3'd2,
                      CO_WAITV = 3'd3,
-                     CO_RES   = 3'd4;
+                     CO_RES   = 3'd4,
+                     CO_CONV  = 3'd5;   // raw generation: converter running
 
     reg  [2:0]  co_st;
+    reg         co_nxt_is_conv;   // 1-cycle: this edge enters CO_CONV (conv start toggle)
     reg  [31:0] ld_size;      // exact byte size latched from 0082
     reg  [23:0] exp_words;    // (ld_size + 3) >> 2
     reg  [23:0] gen_words;    // words accepted into FIFO this generation
     reg         allc_s;
 
-    wire        ds0082    = ds_requestwrite && (ds_requestwrite_id == DISK_SLOT_ID);
+    wire        ds0082_woz = ds_requestwrite && (ds_requestwrite_id == DISK_SLOT_ID);
+    wire        ds0082_dos = ds_requestwrite && (ds_requestwrite_id == DSK_DOS_SLOT_ID);
+    wire        ds0082_pro = ds_requestwrite && (ds_requestwrite_id == DSK_PRODOS_SLOT_ID);
+    wire        ds0082_raw = ds0082_dos || ds0082_pro;
+    // any floppy-slot load: one generation counter, one eject path. Both a
+    // native WOZ and a raw DSK load REPLACE the same floppy (never a second
+    // drive); a remembered multi-slot cold replay resolves deterministically:
+    // the LAST 0082 generation wins (each bumps gen/ejects and publishes its
+    // own result; the mount controller consumes results in order).
+    wire        ds0082    = ds0082_woz || ds0082_raw;
     wire        allc_edge = ds_allcomplete && !allc_s;
+
+    // Per-generation format/order flags (74a; latched at 0082, stable for
+    // the whole generation). A raw generation with a bad size FAILs
+    // immediately and never arms the converter (raw_gen stays 0 -> the
+    // fetcher keeps its native-size semantics for the still-published
+    // previous image).
+    reg         raw_gen_74, prodos_gen_74;
+    always @(posedge clk_74a)
+        if (ds0082) begin
+            raw_gen_74      <= ds0082_raw && (ds_requestwrite_size == RAW_DSK_SIZE);
+            prodos_gen_74   <= ds0082_pro;
+        end
 
     // Result latch (host domain; synced to machine domain below)
     reg         res_valid;
@@ -525,7 +729,8 @@ module sdram_storage (
     // for a new run.
     wire        co_start_arm    = (co_st == CO_DRAIN) && load_drained_74 &&
                                   (gen_words >= exp_words) &&
-                                  !fifo_overflow && !store_timeout_74;
+                                  !fifo_overflow && !store_timeout_74 &&
+                                  !raw_gen_74;   // raw generations convert, not verify
     // Release the held start on done OR stuck: on a readback timeout the
     // verifier returns to IDLE without asserting done, so a done-only
     // release would hold the start level forever.
@@ -534,6 +739,7 @@ module sdram_storage (
 
     always @(posedge clk_74a) begin
         allc_s <= ds_allcomplete;
+        co_nxt_is_conv <= 1'b0;   // default; set on the CO_DRAIN->CO_CONV edge
 
         if (ds0082) begin
             // New load generation: re-arm regardless of current state.
@@ -541,7 +747,19 @@ module sdram_storage (
             exp_words <= (ds_requestwrite_size + 32'd3) >> 2;  // 32-bit expr -> 24-bit: benign, word count fits <=64MB media (the only source the Pocket SDRAM accepts)
             gen_words <= 24'd0;                // per-generation write count
             res_valid <= 1'b0;                 // clear the previous result
-            if (ds_requestwrite_size == 32'd0) begin
+            if (ds0082_raw && (ds_requestwrite_size != RAW_DSK_SIZE)) begin
+                // Raw floppy slots enforce EXACTLY 143,360 bytes (plan §4) -
+                // not just the manifest ceiling. Fail visibly, stay unmounted
+                // (the previously published image keeps serving until this
+                // generation's result mounts or fails - the proactive eject
+                // already fired via new_load_m, per the existing contract).
+                res_valid  <= 1'b1;
+                res_code   <= 2'd1;
+                res_fail   <= 2'd3;            // invalid size
+                res_nbytes <= ds_requestwrite_size;
+                res_crc    <= 32'd0;
+                co_st      <= CO_RES;
+            end else if (ds_requestwrite_size == 32'd0) begin
                 co_st <= CO_RES;               // empty slot: decided at 008F
             end else if (ds_requestwrite_size > SDRAM_CAP) begin
                 res_valid  <= 1'b1;
@@ -593,6 +811,19 @@ co_st      <= CO_RES;
                         res_valid <= 1'b1; res_code <= 2'd1; res_fail <= 2'd3;
                         res_nbytes <= ld_size; res_crc <= 32'd0;
                         co_st <= CO_RES;
+                    end else if (raw_gen_74) begin
+                        // Raw DSK generation: start the CONVERTER, not a
+                        // mount. The drive stays absent (no result published)
+                        // until the output is fully drained incl. CRC patch.
+                        // Snapshot the done/fault toggles on THIS edge (see
+                        // the cvdtg_snap declaration): CO_CONV's first cycle
+                        // must already compare against the fresh snapshot.
+                        res_crc    <= 32'd0;
+                        res_nbytes <= ld_size;
+                        cvdtg_snap <= cvdtg_s[1];
+                        cvftg_snap <= cvftg_s[1];
+                        co_st      <= CO_CONV;
+                        co_nxt_is_conv <= 1'b1;   // fires the conv start toggle
                     end else begin
                         // Arm the verifier (config block pulses start with the
                         // EXACT latched size; partial words are byte-masked).
@@ -601,6 +832,40 @@ co_st      <= CO_RES;
                         co_st <= CO_WAITV;
                     end
                 end
+            CO_CONV:
+                // Converter running in the ctrl domain (start request crossed
+                // by toggle; done/fault cross back as toggles compared
+                // against the entry snapshot - see the crossing block).
+                if (conv_fault_74) begin
+                    res_valid  <= 1'b1;
+                    res_code   <= 2'd1;
+                    res_fail   <= 2'd2;        // TO (converter write timeout)
+                    res_crc    <= 32'd0;
+                    res_nbytes <= ld_size;
+                    co_st      <= CO_RES;
+                end else if (conv_done_74) begin
+                    // Output fully drained (incl. CRC patch) and byte-exact
+                    // against the host encoder per the §3 gate: publish a
+                    // fresh successful result with the CONVERTED size. The
+                    // fetcher bounds flip to the output size in the same
+                    // generation (fetch_nbytes mux), so the engine's last
+                    // output LBA (457) is served.
+                    res_valid  <= 1'b1;
+                    res_code   <= 2'd0;        // OK
+                    res_fail   <= 2'd0;
+                    res_crc    <= 32'd0;       // input CRC n/a for raw loads
+                    res_nbytes <= CONV_OUT_SIZE;
+                    co_st      <= CO_RES;
+                end else if (conv_to_74 == CONV_TIMEOUT_74) begin
+                    // Bounded observable failure: conversion never finished
+                    res_valid  <= 1'b1;
+                    res_code   <= 2'd1;
+                    res_fail   <= 2'd2;        // TO
+                    res_crc    <= 32'd0;
+                    res_nbytes <= ld_size;
+                    co_st      <= CO_RES;
+                end
+                // else: keep waiting (conv_to_74 counts in its own block)
             CO_WAITV:
                 if (v_done_rise_74) begin
                     res_valid <= 1'b1;
@@ -766,4 +1031,100 @@ co_st      <= CO_RES;
         .dbg_rd_q         ( dbg_port_rd_q )
     );
 
+    // ==================================================================
+    // 2026-11-29 DSK serial diagnostic (DEVKEY_DIAG build, REVERT for
+    // shipping), expert-review rework. PER-GENERATION evidence latches
+    // (74a, re-armed on every 0082): the since-reset sticky seen_* flags
+    // are replaced by the existing stg[] stage flags (see below) plus the
+    // latches here. One always block, own registers (no driver conflict
+    // with the coordinator block that owns co_st/res_*/gen_words/stg).
+    //   acc_*  : words ACCEPTED by a non-full FIFO (offered = gen_words;
+    //            off_drop_g = at least one write hit a full FIFO).
+    //   raw_id_g / size_top : the RAW 0082 id (before the slot filter) and
+    //            declared size[22:16] - an unexpected id is distinguishable
+    //            from no request, and 0x23 proves the size is BYTES
+    //            (0x23000 = 143,360), not words.
+    //   cv_*_g / cv_term : converter entry/done/fault/timeout frozen per
+    //            generation (a ~215 ms conversion fits between two ~250 ms
+    //            UART samples - the live conv nibbles are NOT the evidence).
+    reg  [15:0] acc_words;      // accepted words this generation (sat 64K-1)
+    reg  [7:0]  acc_first, acc_last;   // word addr[20:13] of first/last accept
+    reg         acc_first_set;
+    reg         off_drop_g;     // an offered write hit fifo_full this gen
+    reg         out_range_g;    // an accepted write left scratch words[65536,131072)
+    reg  [2:0]  raw_id_g;       // 0 none / 1 WOZ / 5 DOS / 6 PRO / 7 other id
+    reg  [6:0]  size_top;      // declared size[22:16] (0x23 for 143,360 bytes)
+    reg         cv_started_g, cv_done_g, cv_fault_g, cv_to_g;
+    reg  [1:0]  cv_term;       // 0 none, 1 done, 2 fault, 3 timeout (frozen)
+    always @(posedge clk_74a) begin
+        if (sdram_path_rst) begin
+            acc_words <= 16'd0; acc_first <= 8'd0; acc_last <= 8'd0;
+            acc_first_set <= 1'b0; off_drop_g <= 1'b0; out_range_g <= 1'b0;
+            raw_id_g <= 3'd0; size_top <= 7'd0;
+            cv_started_g <= 1'b0; cv_done_g <= 1'b0;
+            cv_fault_g <= 1'b0; cv_to_g <= 1'b0; cv_term <= 2'd0;
+        end else if (ds0082) begin
+            // new generation: re-arm everything
+            acc_words <= 16'd0; acc_first <= 8'd0; acc_last <= 8'd0;
+            acc_first_set <= 1'b0; off_drop_g <= 1'b0; out_range_g <= 1'b0;
+            raw_id_g <= ds0082_woz ? 3'd1 : ds0082_dos ? 3'd5 : ds0082_pro ? 3'd6 : 3'd7;
+            size_top <= ds_requestwrite_size[22:16];
+            cv_started_g <= 1'b0; cv_done_g <= 1'b0;
+            cv_fault_g <= 1'b0; cv_to_g <= 1'b0; cv_term <= 2'd0;
+        end else begin
+            if (fifo_wr_en) begin
+                if (fifo_full)
+                    off_drop_g <= 1'b1;        // offered but DROPPED
+                else begin
+                    // accepted: count + first/last scratch address
+                    acc_words <= (acc_words == 16'hFFFF) ? 16'hFFFF : acc_words + 16'd1;
+                    acc_last  <= bridge_addr[20:13];
+                    if (!acc_first_set) begin
+                        acc_first <= bridge_addr[20:13];
+                        acc_first_set <= 1'b1;
+                    end
+                    if (bridge_addr[17:16] != 2'b01)
+                        out_range_g <= 1'b1;
+                end
+            end
+            // converter lifecycle, frozen per generation (levels; setting
+            // them repeatedly is idempotent, the exit conditions end it)
+            if (co_nxt_is_conv) cv_started_g <= 1'b1;
+            if (co_st == CO_CONV) begin
+                if (conv_fault_74)
+                    begin cv_fault_g <= 1'b1; cv_term <= 2'd2; end
+                else if (conv_done_74)
+                    begin cv_done_g <= 1'b1;  cv_term <= 2'd1; end
+                else if (conv_to_74 == CONV_TIMEOUT_74)
+                    begin cv_to_g <= 1'b1;    cv_term <= 2'd3; end
+            end
+        end
+    end
+
+    // Snapshot assembly (2026-11-29 rework). w0/w1 are 74a per-generation
+    // latches/levels (safe quasi-static reads). [95:64] (w2, machine-domain
+    // mount events) is assembled in the top (see apf_stream_video_top.v)
+    // which takes [63:0] of this output and appends its own w2.
+    assign dbg_dsk = { 32'd0,    // [95:64] w2 machine events (see port map)
+                        // ---- w1 [63:32]: load progress, accepted words ----
+                        acc_last,             // [63:56] first... last scratch word addr[20:13]
+                        acc_first,            // [55:48]
+                        acc_words,            // [47:32] accepted (non-full FIFO) words
+                        // ---- w0 [31:0]: per-generation coordinator state ----
+                        cv_term,              // [31:30] conv terminal: 0/1 done/2 fault/3 TO
+                        out_range_g,          // [29]
+                        off_drop_g,           // [28]
+                        size_top,             // [27:21] declared size[22:16]
+                        raw_id_g,             // [20:18] raw 0082 id (pre-filter)
+                        cv_to_g,              // [17]
+                        cv_fault_g,           // [16]
+                        cv_done_g,            // [15]
+                        cv_started_g,         // [14]
+                        stg,                  // [13:10] per-generation stages
+                        res_valid,            // [9]
+                        res_fail,             // [8:7]
+                        res_code,             // [6:5]
+                        prodos_gen_74,        // [4]
+                        raw_gen_74,           // [3]
+                        co_st };              // [2:0]
 endmodule

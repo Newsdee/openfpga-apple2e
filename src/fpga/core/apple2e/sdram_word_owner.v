@@ -110,8 +110,9 @@ module sdram_word_owner (
     output wire        sswr_done,  // 1-cycle: the in-flight op completed
     output wire        sswr_busy,  // port busy with any op (re-pulse gate)
     // 2026-11-16 savestate SSD/SSX serial debug (REVERT for shipping):
-    // in-flight client attribution for the tracer's SSX line.
-    output wire [2:0]  dbg_inflight,
+    // in-flight client attribution for the tracer's SSX line. Widened to
+    // 4 bits for the DSK->WOZ converter client codes (8/9).
+    output wire [3:0]  dbg_inflight,
 
     // ---- client: host bridge blob write (W1) ----
     // LOAD path: the host writes the .sta blob via 0x40xxxxxx bridge
@@ -124,22 +125,61 @@ module sdram_word_owner (
     output wire        hwr_done,   // 1-cycle: the in-flight op completed
     output wire        hwr_busy,   // port busy with any op (re-pulse gate)
 
+    // ---- client: DSK->WOZ converter read (PLAN_DSK_WOZ_IMPORT_2026-11-27) ----
+    // Source-word reads for dsk_woz_conv (ctrl domain; the converter holds
+    // the level until done, like vr/hr/ssrd). Lowest read priority: the
+    // converter is background work that yields to the verifier, the WOZ
+    // fetcher, host reads and savestate loads.
+    input  wire        cv_rd_req,
+    input  wire [23:0] cv_rd_addr, // stable while cv_rd_req
+    output wire        cv_rd_done, // 1-FF level: read completed
+    output wire [31:0] cv_rd_data, // stable while cv_rd_done
+
+    // ---- client: DSK->WOZ converter write ----
+    // Output-word writes for dsk_woz_conv. PULSE protocol like sswr/hwr
+    // (1-cycle pulse qualified by the client on !cv_wr_busy &&
+    // port_wr_idle; lowest write priority; the owner masks the pulse while
+    // any read client or higher-priority writer is armed, and the client's
+    // lost-pulse watchdog re-pulses the held payload).
+    input  wire        cv_wr_req,    // 1-cycle pulse while port idle
+    input  wire [23:0] cv_wr_addr,   // stable held payload registers
+    input  wire [31:0] cv_wr_data,
+    output wire        cv_wr_done,   // 1-cycle: the in-flight op completed
+    output wire        cv_wr_busy,   // port busy with any op (re-pulse gate)
+
     // ---- W1 write-issue gate ----
     // High when a write op can be issued right now (no read level armed,
     // SDRAM initialized). Pulse-write clients (sswr/hwr) must qualify their
     // pulses with this: while a read level is armed the owner drops write
     // pulses (word_wr masked), and a dropped pulse has no completion.
-    output wire port_wr_idle
+    output wire port_wr_idle,
+
+    // ---- port read-queue visibility (2026-11-28, PLAN_DSK_WOZ_IMPORT §4
+    // port audit): io_sdram_pocket.dbg_rd_q IS the port's word_rd_queue -
+    // the exact bit the port's ST_IDLE dequeue tests first. word_addr is a
+    // shared bus sampled RAW at dequeue: presenting the read address
+    // whenever rd_granted_lvl is high (the old mux) lets a WRITE dequeue
+    // latch the read address while a granted read is not yet queued (the
+    // 3FF sync + edge-latch latency), corrupting memory (measured:
+    // tb_dsk_storage test F wrote prefix word 3 to word 0). Gating the
+    // read-address mux on the port's own queue bit makes the mux track the
+    // port's dequeue decision cycle for cycle. NOTE: dbg_rd_q is now
+    // load-bearing, no longer a debug-only tap.
+    input  wire        port_rd_q
 );
 
-    localparam CL_NONE  = 3'd0;
-    localparam CL_STORE = 3'd1;
-    localparam CL_VERIFY= 3'd2;
-    localparam CL_FETCH = 3'd3;
-    localparam CL_HOST_RD = 3'd4;   // W0 host bridge read (3 bits: 4 needs 3; the old 2'd4 was 0 = CL_NONE)
-    localparam CL_SS_RD   = 3'd5;   // W1 savestate manager blob read
-    localparam CL_SS_WR   = 3'd6;   // W1 savestate manager blob write
-    localparam CL_HOST_WR = 3'd7;   // W1 host bridge blob write
+    localparam [3:0] CL_NONE    = 4'd0;
+    localparam [3:0] CL_STORE   = 4'd1;
+    localparam [3:0] CL_VERIFY  = 4'd2;
+    localparam [3:0] CL_FETCH   = 4'd3;
+    localparam [3:0] CL_HOST_RD = 4'd4;   // W0 host bridge read
+    localparam [3:0] CL_SS_RD   = 4'd5;   // W1 savestate manager blob read
+    localparam [3:0] CL_SS_WR   = 4'd6;   // W1 savestate manager blob write
+    localparam [3:0] CL_HOST_WR = 4'd7;   // W1 host bridge blob write
+    // DSK->WOZ converter clients (PLAN_DSK_WOZ_IMPORT_2026-11-27): distinct
+    // attribution codes -> inflight/rd_grant/wcap_client are 4 bits.
+    localparam [3:0] CL_CV_RD = 4'd8;   // converter source read
+    localparam [3:0] CL_CV_WR = 4'd9;   // converter output write
 
     reg         rst_n_s1;
 
@@ -162,11 +202,13 @@ module sdram_word_owner (
     // would make attribution at the start edge ambiguous and the second
     // client's word_done lost). When a client is unarmed its eff level is
     // 0 and every legacy op phase is bit-identical (WP1 gate).
-    wire read_armed  = vr_req || fc_req || hr_req || ssrd_req;
+    wire read_armed  = vr_req || fc_req || hr_req || ssrd_req || cv_rd_req;
     wire st_req_eff  = st_req && !read_armed;
     wire sswr_eff    = sswr_req && !read_armed && !st_req_eff;
     wire hwr_eff     = hwr_req && !read_armed && !st_req_eff && !sswr_eff;
-    wire wr_armed    = st_req_eff || sswr_eff || hwr_eff;
+    wire cvwr_eff    = cv_wr_req && !read_armed && !st_req_eff && !sswr_eff
+                       && !hwr_eff;
+    wire wr_armed    = st_req_eff || sswr_eff || hwr_eff || cvwr_eff;
     // W1: write-issue gate for external pulse clients (sswr/hwr). The owner
     // masks word_wr by read_armed, so a pulse issued while a read level is
     // armed is SILENTLY DROPPED (no op, no done) - pulse clients must check
@@ -201,7 +243,7 @@ module sdram_word_owner (
     // lost pulse left the previous word's payload in wcap, which the
     // re-issued op then wrote (round-trip TB: stale-data words, 2026-11-12).
     reg         wcap_valid = 1'b0;
-    reg [2:0]   wcap_client = 3'd0;
+    reg [3:0]   wcap_client = 4'd0;
     reg [23:0]  wcap_addr = 24'd0;
     reg [31:0]  wcap_data = 32'd0;
     always @(posedge clk or negedge rst_n) begin
@@ -212,9 +254,15 @@ module sdram_word_owner (
         end else begin
             if (wr_armed && !wcap_valid) begin
                 wcap_valid  <= 1'b1;
-                wcap_client <= st_req_eff ? CL_STORE : (sswr_eff ? CL_SS_WR : CL_HOST_WR);
-                wcap_addr   <= st_req_eff ? st_addr  : (sswr_eff ? sswr_addr : hwr_addr);
-                wcap_data   <= st_req_eff ? st_data  : (sswr_eff ? sswr_data : hwr_data);
+                wcap_client <= st_req_eff ? CL_STORE :
+                               (sswr_eff  ? CL_SS_WR :
+                               (hwr_eff   ? CL_HOST_WR : CL_CV_WR));
+                wcap_addr   <= st_req_eff ? st_addr :
+                               (sswr_eff  ? sswr_addr :
+                               (hwr_eff   ? hwr_addr : cv_wr_addr));
+                wcap_data   <= st_req_eff ? st_data :
+                               (sswr_eff  ? sswr_data :
+                               (hwr_eff   ? hwr_data : cv_wr_data));
             end else if (word_done) begin
                 wcap_valid  <= 1'b0;   // op complete: release for the next arm
             end
@@ -225,11 +273,33 @@ module sdram_word_owner (
     // start-edge latch). See the rd_grant block at the end of this module.
     // (old raw-level priority mux retired: it could present an ungranted
     // pending client's address to the port)
-    assign word_addr = rd_granted_lvl
+    //
+    // 2026-11-28 (PLAN_DSK_WOZ_IMPORT §4 port audit): word_addr is a SHARED
+    // bus sampled RAW by the port at each op dequeue, but the port services
+    // its read and write queues INDEPENDENTLY (read wins only when its
+    // queue bit is set). The old mux keyed the read address on
+    // rd_granted_lvl - a LEVEL that can be high while the port dequeues a
+    // WRITE (granted read not yet queued: 3FF sync + edge-latch latency),
+    // so the write latched the READ address and corrupted memory (measured
+    // in tb_dsk_storage test F: prefix word 3 written to word 0 while the
+    // fetcher's granted-but-unqueued read held the mux). A same-clock
+    // replica of the queue was tried first and diverged on refresh cycles
+    // (issue_autorefresh preempts the dequeue without an op-start pulse).
+    // Fix: gate on port_rd_q = io_sdram_pocket.dbg_rd_q, a direct wire to
+    // the port's OWN word_rd_queue register - the exact bit its ST_IDLE
+    // dequeue tests first, so the mux tracks the port's decision cycle for
+    // cycle with zero divergence risk. The grant still selects WHICH read
+    // client's address (only the granted client's word_rd feeds the sync
+    // pipeline that arms the queue). Pre-DSK configs are bit-identical:
+    // without a concurrently queued writer the mux value is only sampled
+    // by read dequeues, where rd_queue=1 selects the same address as
+    // before. NOTE: dbg_rd_q is now load-bearing (no longer debug-only).
+    assign word_addr = port_rd_q
                      ? ((rd_grant == CL_VERIFY)  ? vr_addr
                         : (rd_grant == CL_FETCH)  ? fc_addr
                         : (rd_grant == CL_HOST_RD) ? hr_addr
-                        : ssrd_addr)
+                        : (rd_grant == CL_SS_RD)   ? ssrd_addr
+                        : cv_rd_addr)
                      : wcap_addr;
     assign word_data = wcap_data;
 
@@ -258,8 +328,20 @@ module sdram_word_owner (
     // the port's own sync and mis-attributed a store write to a fetcher
     // whose level had just fallen (measured T9).
     reg        busy_d;
-    reg [2:0]  inflight;
-    assign dbg_inflight = inflight;   // 2026-11-16 SSD/SSX tap
+    reg [3:0]  inflight;
+    // 2026-11-28 (DSK import port audit): the op-start attribution must
+    // also follow the PORT'S dequeue decision, not the word_rd LEVEL: a
+    // write dequeued while a read grant is high (read armed but not yet
+    // queued - the 3FF sync window) was attributed to the read client and
+    // its word_done was lost (the write client then relied on watchdog
+    // re-pulses). word_op_start is visible one cycle AFTER the dequeue
+    // decision, so the delayed port_rd_q copy is exactly the queue bit the
+    // port tested. Legacy serialized configs are bit-identical (word_rd
+    // and the queue bit only differed in the new concurrent-writer case).
+    reg        port_rd_q_d;
+    always @(posedge clk)
+        port_rd_q_d <= port_rd_q;
+    assign dbg_inflight = inflight;   // 2026-11-16 SSD/SSX tap (widened for CV clients)
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rst_n_s1 <= 1'b0;
@@ -270,21 +352,18 @@ module sdram_word_owner (
             busy_d   <= word_busy;
             if (!rst_n_s1) begin
                 inflight <= CL_NONE;
-            end else if (word_done && (inflight == CL_STORE)) begin
+            end else if (word_done && ((inflight == CL_STORE) ||
+                                       (inflight == CL_SS_WR) ||
+                                       (inflight == CL_HOST_WR) ||
+                                       (inflight == CL_CV_WR))) begin
                 // op completion: release (done routing below sees inflight
                 // still set on this cycle - cleared by NBA)
                 inflight <= CL_NONE;
-            end else if (word_done && (inflight == CL_SS_WR)) begin
-                inflight <= CL_NONE;
-            end else if (word_done && (inflight == CL_HOST_WR)) begin
-                inflight <= CL_NONE;
-            end else if (word_rd_valid && (inflight == CL_VERIFY)) begin
-                inflight <= CL_NONE;
-            end else if (word_rd_valid && (inflight == CL_FETCH)) begin
-                inflight <= CL_NONE;
-            end else if (word_rd_valid && (inflight == CL_HOST_RD)) begin
-                inflight <= CL_NONE;
-            end else if (word_rd_valid && (inflight == CL_SS_RD)) begin
+            end else if (word_rd_valid && ((inflight == CL_VERIFY) ||
+                                           (inflight == CL_FETCH) ||
+                                           (inflight == CL_HOST_RD) ||
+                                           (inflight == CL_SS_RD) ||
+                                           (inflight == CL_CV_RD))) begin
                 inflight <= CL_NONE;
             end else if (word_op_start) begin
                 // op start: attribute. 2026-11-16 (expert review): attribute
@@ -310,7 +389,7 @@ module sdram_word_owner (
                 // start edge would otherwise steal the write's
                 // attribution (read priority on raw levels) and lose
                 // the store's word_done.
-                if (word_rd) begin
+                if (port_rd_q_d) begin
                     // W1 read grant (2026-11-15): the op that starts is
                     // exactly the granted client's op (word_rd is the
                     // granted level only), so the grant IS the
@@ -320,6 +399,9 @@ module sdram_word_owner (
                     // attribution and the granted client's done would be
                     // lost (its level is still high, op completed, done
                     // routed elsewhere - the 20261115 hardware wedge).
+                    // 2026-11-28: gated on the delayed port read-queue bit
+                    // (the port's actual dequeue choice) instead of the
+                    // word_rd level - see the port_rd_q_d comment above.
                     inflight <= (rd_grant != CL_NONE) ? rd_grant : CL_FETCH;
                 end else if (word_wr || wcap_valid) begin
                     // write op: attribute from the latched arm payload, not
@@ -356,6 +438,9 @@ module sdram_word_owner (
     assign sswr_busy = word_busy;
     assign hwr_done  = word_done && (inflight == CL_HOST_WR);
     assign hwr_busy  = word_busy;
+    // DSK->WOZ converter write completion (pulse client, sswr shape)
+    assign cv_wr_done = word_done && (inflight == CL_CV_WR);
+    assign cv_wr_busy = word_busy;
 
     // W1 savestate manager blob read: same 1-FF level shape as the verifier;
     // data latched at the completion pulse; the client holds ssrd_req until
@@ -440,6 +525,24 @@ module sdram_word_owner (
     assign hr_done = hr_done_lvl;
     assign hr_data = hr_data_r;
 
+    // DSK->WOZ converter read: same 1-FF level shape as hr (client holds
+    // cv_rd_req until it retires the word).
+    reg cv_rd_done_lvl;
+    reg [31:0] cv_rd_data_r;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            cv_rd_done_lvl <= 1'b0;
+            cv_rd_data_r   <= 32'd0;
+        end else begin
+            cv_rd_done_lvl <= (word_rd_valid && (inflight == CL_CV_RD)) ? 1'b1
+                                                                       : (cv_rd_done_lvl & cv_rd_req);
+            if (word_rd_valid && (inflight == CL_CV_RD))
+                cv_rd_data_r <= word_q;
+        end
+    end
+    assign cv_rd_done = cv_rd_done_lvl;
+    assign cv_rd_data = cv_rd_data_r;
+
     // =====================================================================
     // W1 READ GRANT (2026-11-15)
     // =====================================================================
@@ -469,11 +572,15 @@ module sdram_word_owner (
     wire rd_pend_fc = fc_req     && !fc_done_lvl;
     wire rd_pend_hr = hr_req     && !hr_done_lvl;
     wire rd_pend_ss = ssrd_req   && !ssrd_done_lvl;
-    reg  [2:0] rd_grant = CL_NONE;
+    // converter read: LOWEST priority (background import work must never
+    // starve the mounted-drive fetcher or the savestate/host paths)
+    wire rd_pend_cv = cv_rd_req  && !cv_rd_done_lvl;
+    reg  [3:0] rd_grant = CL_NONE;
     wire rd_granted_lvl = (rd_grant == CL_VERIFY)  ? vr_req
                          : (rd_grant == CL_FETCH)   ? fc_req
                          : (rd_grant == CL_HOST_RD) ? hr_req
                          : (rd_grant == CL_SS_RD)   ? ssrd_req
+                         : (rd_grant == CL_CV_RD)   ? cv_rd_req
                          : 1'b0;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n)
@@ -490,6 +597,7 @@ module sdram_word_owner (
             else if (rd_pend_fc)  rd_grant <= CL_FETCH;
             else if (rd_pend_hr)  rd_grant <= CL_HOST_RD;
             else if (rd_pend_ss)  rd_grant <= CL_SS_RD;
+            else if (rd_pend_cv)  rd_grant <= CL_CV_RD;
             else                  rd_grant <= CL_NONE;
         end
     end

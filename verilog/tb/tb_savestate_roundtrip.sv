@@ -321,7 +321,8 @@ module tb_savestate_roundtrip;
     .sswr_done(sswr_done), .sswr_busy(sswr_busy),
     .hwr_req(1'b0), .hwr_addr(24'd0), .hwr_data(32'd0),
     .hwr_done(), .hwr_busy(),
-    .port_wr_idle(port_wr_idle)
+    .port_wr_idle(port_wr_idle),
+    .port_rd_q(u_port.dbg_rd_q)
   );
 
   // ======================================================================

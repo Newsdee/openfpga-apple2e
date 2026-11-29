@@ -69,6 +69,8 @@ verilator_bin --binary --timing -j 4 \
     $M/cpu/wdc65c02/cpu_65c02.sv \
     $M/cpu/wdc65c02/cpu_alu.sv \
     $S/sdram_storage.v \
+    $S/dsk_woz_conv.v \
+    $S/dsk_track_encode.v \
     $S/sdram_word_owner.v \
     $S/sdram_sector_fetch.v \
     $S/sdram_woz_transport.v \
