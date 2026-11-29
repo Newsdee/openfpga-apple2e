@@ -7,7 +7,7 @@ at-a-glance index.
 
 ## Releases
 
-### 0.4.8 (RC) — 2026-11-29
+### 0.4.8 — 2026-11-29
 **Raw floppy import: load original `.dsk` (and `.po`) disk images — converted
 to WOZ on-the-fly in SDRAM and booted by the native WOZ engine.**
 
@@ -20,9 +20,11 @@ running, then published to the WOZ engine, which mounts/boots it exactly
 like a native `.woz`. Conversion runs at the lowest bus priority (a
 mounted drive's fetches always win); the output publishes only after a
 full verified drain with oracle-identical CRC32. HW-verified by owner
-2026-11-29 on the 0.4.7-base build: **native WOZ and raw DSK both load**;
-`.po` slot pending test. RC state: serial debug instrumentation reverted
-(`DEVKEY_DIAG=0`). See [`RELEASE_NOTES_0.4.8.md`](RELEASE_NOTES_0.4.8.md).
+2026-11-29 on the 0.4.7-base build: **native WOZ, raw DSK and raw .po all
+load/boot** (.po verified on Ultima I (1981) Origin single-sided — the
+no-signature case that exercises the detection-override path). Release
+state: serial debug instrumentation off (`DEVKEY_DIAG=0`). See
+[`RELEASE_NOTES_0.4.8.md`](RELEASE_NOTES_0.4.8.md).
 
 ### 0.4.7 — 2026-11-29
 **HDV load indicator + procedural HDV seek sound ("Hard disk sound" option, default Off).**
