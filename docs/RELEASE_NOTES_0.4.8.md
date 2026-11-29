@@ -42,6 +42,13 @@ Base: 0.4.7-final (main `f376437`) + the DSK→WOZ import feature
   .po rejected from the test set: the source image itself is bad —
   unrelated to the core.)
 
+**Re-roll r2 HW test set (pending):** ① **Ultima I (1981) Origin
+[Single Sided].po — MUST still boot** (the load-bearing regression:
+no word-0 sig, DO-VHD override); ② one signed `.po` (word-0 ProDOS
+sig) → ProDOS order; ③ one unsigned `.dsk` (DOS 3.3) → DOS default;
+④ `Mini Replay v1.1.po` → expected NOT to boot (owner-accepted
+cost; confirms the breakage is contained).
+
 ## Release state
 
 - Debug instrumentation off for shipping: `DEVKEY_DIAG=1'b0`
@@ -51,12 +58,17 @@ Base: 0.4.7-final (main `f376437`) + the DSK→WOZ import feature
   compile 2026-11-29 15:39, staged to K: 10/10 hash-verified):
   raw rbf `f70bc2c1b50a12…`, rbf_r `699fa49cf6f581d9…`.
   Full detail: `builds/2026-11-29_dskwoz_048/NOTE.md`.
-- **Re-roll r2 (pending HW, 2026-11-29):** single raw-disk slot
-  (merges `disk (po)` into `disk (dsk)`; detection-only order, DOS
-  default; 1,293/1,296 library images convert identically, owner
-  accepted the 3 no-evidence `.po` cost). See
+- **Re-roll r2 (compiled 2026-11-29 18:51, pending HW):** single
+  raw-disk slot (merges `disk (po)` into `disk (dsk)`; detection-only
+  order, DOS default; 1,293/1,296 library images convert identically,
+  owner accepted the 3 no-evidence `.po` cost). See
   `PLAN_RAW_SLOT_UNIFY_2026-11-29.md` for the risk table and the HW
-  gate (Ultima I must still boot).
+  gate (Ultima I must still boot). Bitstream r2: raw rbf
+  `5df3237e548dfc9f…`, rbf_r `33c245c719abee3c…` (build ID
+  `20261129/00183807/ebdc6bc4`). Quartus: full flow successful, no
+  negative slack (r1's marginal mp2 divclk endpoint now +0.334 ns),
+  zero new warnings, ALM 12,853 (+39 vs r1, noise class). Details:
+  `builds/2026-11-29_rawslot_048r2/NOTE.md`.
 - Known STA note: one endpoint at -0.014 ns (Slow 1100mV 85C setup,
   `mp2` PLL divclk, 133.12 MHz; +1.456 in 0.4.7 v6) — all other paths
   positive; full hardware verification passed on this bitstream.
