@@ -102,7 +102,16 @@ fs.writeFileSync(path.join(outdir, 'marker_src_vdhpo.hex'), wordsHex(vdhpo));
 fs.writeFileSync(path.join(outdir, 'marker_woz_vdhpo.hex'), wordsHex(wozVdhPo));
 fs.writeFileSync(path.join(outdir, 'marker_src_vdhdo.hex'), wordsHex(vdhdo));
 fs.writeFileSync(path.join(outdir, 'marker_woz_vdhdo.hex'), wordsHex(wozVdhDo));
+
+// poasdos: the ProDOS-layout source converted in DOS order - the 0.4.8-r2
+// raw-slot-unification case G golden (tb_dsk_storage: a remembered legacy
+// slot-6 replay must behave exactly like slot 5, i.e. no-evidence source
+// -> DOS default table). PLAN_RAW_SLOT_UNIFY_2026-11-29.
+const wozPoAsDos = encode(po, 'dos');
+if (wozPoAsDos.equals(wozPo)) throw Error('poasdos fixture does not discriminate orders');
+fs.writeFileSync(path.join(outdir, 'marker_woz_poasdos.hex'), wordsHex(wozPoAsDos));
 console.log(`marker: ${wozDos.length} bytes, CRC ${wozDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} -> ${outdir}`);
 console.log(`forced: CRC ${wozForced.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (ProDOS-order encoding of the patched DOS source)`);
 console.log(`vdhpo:  CRC ${wozVdhPo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect ProDOS-order encode, dbg_detect 3)`);
 console.log(`vdhdo:  CRC ${wozVdhDo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect DOS-order encode, dbg_detect 4)`);
+console.log(`poasdos: CRC ${wozPoAsDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (DOS-order encode of the ProDOS-layout source, expect dbg_detect 1)`);
