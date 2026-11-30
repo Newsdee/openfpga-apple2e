@@ -619,6 +619,14 @@ always @(posedge clk) begin
 			press_virtual_key(7'h08, SOURCE_BACK);
 		end else if(active && back_released && virtual_key_source == SOURCE_BACK) begin
 			release_virtual_key();
+		end else if(active && !a2o_valid && game_page) begin
+			// .a2o profile ejected under the Game page: leave it instead of
+			// stranding a dead panel. The Option-A restore is a2o_valid-gated,
+			// so a later reopen lands on the keyboard; loading a new profile
+			// reopens into the Game page as before.
+			game_page <= 0;
+			selected_row <= 0;
+			selected_col <= 14;
 		end else if(game_active) begin
 			// game mode: navigation + confirm owned by a2o_game_ctrl (dispatch
 			// above). Confirm on the CMD cell cycles back to the keyboard page.
@@ -627,9 +635,9 @@ always @(posedge clk) begin
 				selected_row <= 0;
 				selected_col <= 14;
 			end
-		end else if(active && commands_page && navigation_snap_due && navigation_left) begin
+		end else if(active && commands_page && selected_row == 0 && navigation_snap_due && navigation_left) begin
 			selected_col <= 0;
-		end else if(active && commands_page && navigation_snap_due && navigation_right) begin
+		end else if(active && commands_page && selected_row == 0 && navigation_snap_due && navigation_right) begin
 			selected_col <= 3;
 		end else if(active && !commands_page && navigation_snap_due && navigation_left) begin
 			selected_col <= 0;
@@ -641,10 +649,17 @@ always @(posedge clk) begin
 		end else if(active && !commands_page && navigation_snap_due && navigation_down) begin
 			selected_row <= 4;
 			selected_col <= row_snap_down_col(selected_row, selected_col);
-		end else if(active && commands_page && navigation_left && selected_col != 0) begin
+		end else if(active && commands_page && selected_row == 0 && navigation_left && selected_col != 0) begin
 			selected_col <= selected_col - 1'd1;
-		end else if(active && commands_page && navigation_right && selected_col != 3) begin
+		end else if(active && commands_page && selected_row == 0 && navigation_right && selected_col != 3) begin
 			selected_col <= selected_col + 1'd1;
+		end else if(active && commands_page && a2o_valid && navigation_down && selected_row == 0) begin
+			// .a2o OVERLAY key (under BACK on the System page)
+			selected_row <= 1;
+			selected_col <= 0;
+		end else if(active && commands_page && a2o_valid && navigation_up && selected_row == 1) begin
+			selected_row <= 0;
+			selected_col <= 0;
 		end else if(active && !commands_page && navigation_left && selected_col != 0) begin
 			selected_col <= selected_col - 1'd1;
 		end else if(active && !commands_page && navigation_right && selected_row == 1 && selected_col == 13) begin
@@ -717,7 +732,14 @@ always @(posedge clk) begin
 			if(selected_col > row_last_col(0)) selected_col <= row_last_col(0);
 		end else if(active && joystick_fire_pressed && !virtual_key_down) begin
 			if(commands_page) begin
-				if(selected_col == 0) begin
+				if(selected_row == 1 && selected_col == 0) begin
+					// .a2o OVERLAY key: direct jump to the Game page (inert
+					// without a profile; row 1 is only reachable with one).
+					if(a2o_valid) begin
+						commands_page <= 0;
+						game_page <= 1;
+					end
+				end else if(selected_col == 0) begin
 					if(a2o_valid) begin
 						commands_page <= 0;
 						game_page <= 1;
@@ -747,12 +769,23 @@ always @(posedge clk) begin
 			end else if(key_down && extended && scan_code == SC_PAGE_DOWN) begin
 				overlay_top <= 0;
 			end else if(commands_page) begin
-				if(key_down && extended && scan_code == SC_LEFT && selected_col != 0)
+				if(key_down && extended && scan_code == SC_LEFT && selected_row == 0 && selected_col != 0)
 					selected_col <= selected_col - 1'd1;
-				else if(key_down && extended && scan_code == SC_RIGHT && selected_col != 3)
+				else if(key_down && extended && scan_code == SC_RIGHT && selected_row == 0 && selected_col != 3)
 					selected_col <= selected_col + 1'd1;
-				else if(key_down && !extended && scan_code == SC_ENTER) begin
-					if(selected_col == 0) begin
+				else if(key_down && extended && scan_code == SC_DOWN && selected_row == 0 && a2o_valid) begin
+					selected_row <= 1;
+					selected_col <= 0;
+				end else if(key_down && extended && scan_code == SC_UP && selected_row == 1) begin
+					selected_row <= 0;
+					selected_col <= 0;
+				end else if(key_down && !extended && scan_code == SC_ENTER) begin
+					if(selected_row == 1 && selected_col == 0) begin
+						if(a2o_valid) begin
+							commands_page <= 0;
+							game_page <= 1;
+						end
+					end else if(selected_col == 0) begin
 						if(a2o_valid) begin
 							commands_page <= 0;
 							game_page <= 1;

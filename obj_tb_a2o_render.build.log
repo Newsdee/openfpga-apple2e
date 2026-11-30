@@ -1,0 +1,921 @@
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:160:22: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's CONST '7'h5c' generates 7 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  160 |     1: key_character = 7'h5C;
+      |                      ^
+                      ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.050
+                      ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:367:14: Operator FUNCREF 'badge_logo_row' expects 4 bits on the Function Argument, but Function Argument's VARREF 'y' generates 6 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  367 |   row_bits = badge_logo_row(y);
+      |              ^~~~~~~~~~~~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.050
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:473:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  473 |   panel_pixel = video_x >= PANEL_X + 1 && video_x < PANEL_X + 551 &&
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:473:51: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  473 |   panel_pixel = video_x >= PANEL_X + 1 && video_x < PANEL_X + 551 &&
+      |                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:476:14: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  476 |     (video_x < PANEL_X + 6 || video_x >= PANEL_X + 547)) ||
+      |              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:476:39: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  476 |     (video_x < PANEL_X + 6 || video_x >= PANEL_X + 547)) ||
+      |                                       ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:478:14: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  478 |     (video_x == PANEL_X + 1 || video_x == PANEL_X + 550)));
+      |              ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:478:40: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  478 |     (video_x == PANEL_X + 1 || video_x == PANEL_X + 550)));
+      |                                        ^~
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:481:5: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                  : ... note: In instance 'tb_a2o_render.dut'
+  481 |     horizontal_edge(PANEL_X + 1) || horizontal_edge(PANEL_X + 550));
+      |     ^~~~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:481:37: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  481 |     horizontal_edge(PANEL_X + 1) || horizontal_edge(PANEL_X + 550));
+      |                                     ^~~~~~~~~~~~~~~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:482:39: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  482 |   well_pixel = panel_pixel && video_x >= PANEL_X + 11 && video_x < PANEL_X + 487 &&
+      |                                       ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:482:66: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  482 |   well_pixel = panel_pixel && video_x >= PANEL_X + 11 && video_x < PANEL_X + 487 &&
+      |                                                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:490:26: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  490 |    badge_x = 5'((video_x - PANEL_X - 499) >> 1);
+      |                          ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:491:25: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  491 |    badge_y = 5'(video_y - panel_y - 71);
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:491:25: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'panel_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  491 |    badge_y = 5'(video_y - panel_y - 71);
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:488:14: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  488 |   if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |              ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:488:42: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  488 |   if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                                          ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:527:43: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hba' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  527 |      pixel_col = 4'd0; key_left = PANEL_X + 10'd186; key_width = 8'd56; key_pixel = 1;
+      |                                           ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:527:33: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  527 |      pixel_col = 4'd0; key_left = PANEL_X + 10'd186; key_width = 8'd56; key_pixel = 1;
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:529:43: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hfc' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  529 |      pixel_col = 4'd1; key_left = PANEL_X + 10'd252; key_width = 8'd60; key_pixel = 1;
+      |                                           ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:529:33: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  529 |      pixel_col = 4'd1; key_left = PANEL_X + 10'd252; key_width = 8'd60; key_pixel = 1;
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:528:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  528 |     end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:528:36: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hfc' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  528 |     end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
+      |                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:528:57: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  528 |     end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
+      |                                                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:528:67: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h138' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  528 |     end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
+      |                                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:526:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  526 |     if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:526:27: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hba' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  526 |     if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
+      |                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:526:48: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  526 |     if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:526:58: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hf2' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  526 |     if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
+      |                                                          ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:557:43: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h23' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  557 |      pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
+      |                                           ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:557:33: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  557 |      pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:559:43: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hb4' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  559 |      pixel_col = 4'd1; key_left = PANEL_X + 10'd180; key_width = 8'd138;
+      |                                           ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:559:33: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  559 |      pixel_col = 4'd1; key_left = PANEL_X + 10'd180; key_width = 8'd138;
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:561:43: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h145' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  561 |      pixel_col = 4'd2; key_left = PANEL_X + 10'd325; key_width = 8'd138;
+      |                                           ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:561:33: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  561 |      pixel_col = 4'd2; key_left = PANEL_X + 10'd325; key_width = 8'd138;
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:560:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  560 |     end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:560:36: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h145' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  560 |     end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+      |                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:560:57: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  560 |     end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+      |                                                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:560:67: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1cf' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  560 |     end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+      |                                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:558:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  558 |     end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:558:36: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'hb4' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  558 |     end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+      |                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:558:57: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  558 |     end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+      |                                                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:558:67: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h13e' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  558 |     end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+      |                                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:556:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  556 |     if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:556:27: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h23' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  556 |     if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+      |                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:556:47: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  556 |     if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+      |                                               ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:556:57: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'had' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  556 |     if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+      |                                                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:565:51: Operator ADD expects 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  565 |      (video_x >= key_left) && (video_x < key_left + key_width) &&
+      |                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:566:49: Operator ADD expects 9 bits on the RHS, but RHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  566 |      (video_y >= key_top) && (video_y < key_top + key_height) &&
+      |                                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:567:32: Operator ADD expects 32 or 4 bits on the RHS, but RHS's SEL generates 2 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  567 |      (3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] < game_cmd_count);
+      |                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:569:32: Operator ADD expects 32 or 4 bits on the RHS, but RHS's SEL generates 2 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  569 |      (3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[3:0]);
+      |                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:579:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  579 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
+      |                        ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:579:14: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  579 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
+      |              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:585:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  585 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd24;
+      |                        ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:585:14: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  585 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd24;
+      |              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:590:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  590 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd41;
+      |                        ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:590:14: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  590 |     key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd41;
+      |              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:588:13: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  588 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |             ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:588:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  588 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:588:45: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  588 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:588:55: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h21b' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  588 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:583:13: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  583 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |             ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:583:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  583 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:583:45: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  583 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:583:55: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h21b' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  583 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:577:13: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  577 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |             ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:577:24: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1f3' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  577 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:577:45: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  577 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:577:55: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h21b' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  577 |     video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+      |                                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:604:25: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  604 |     end else if(video_x < PANEL_X + 368) begin
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:602:25: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  602 |     end else if(video_x < PANEL_X + 250) begin
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:600:16: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  600 |     if(video_x < PANEL_X + 132) begin
+      |                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:612:53: Operator ADD expects 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  612 |     key_pixel = pixel_col < 4 && video_x < key_left + key_width;
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:630:24: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  630 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                        ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:630:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  630 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:626:24: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  626 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                        ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:626:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  626 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:622:24: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  622 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                        ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:622:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  622 |    end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:615:13: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  615 |     video_x >= PANEL_X + 14 && video_x < PANEL_X + 128 &&
+      |             ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:615:40: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  615 |     video_x >= PANEL_X + 14 && video_x < PANEL_X + 128 &&
+      |                                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:598:13: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  598 |     video_x >= PANEL_X + 14 && video_x < PANEL_X + 482) begin
+      |             ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:598:40: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  598 |     video_x >= PANEL_X + 14 && video_x < PANEL_X + 482) begin
+      |                                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:647:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  647 |      pixel_col = 4'(1 + ((video_x - PANEL_X - 54) >> 5));
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:648:48: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'pixel_col' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  648 |      key_left = 10'(PANEL_X + 54 + ((pixel_col - 1) << 5));
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:649:53: Operator ADD expects 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  649 |      key_width = 30; key_pixel = video_x < key_left + key_width;
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:652:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  652 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:652:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  652 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:650:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  650 |     end else if(video_x >= PANEL_X + 438 && video_x < PANEL_X + 484) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:650:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  650 |     end else if(video_x >= PANEL_X + 438 && video_x < PANEL_X + 484) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:646:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  646 |     end else if(video_x >= PANEL_X + 54 && video_x < PANEL_X + 436) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:646:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  646 |     end else if(video_x >= PANEL_X + 54 && video_x < PANEL_X + 436) begin
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:644:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  644 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 52) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:644:43: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  644 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 52) begin
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:660:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  660 |      pixel_col = 4'(1 + ((video_x - PANEL_X - 62) >> 5));
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:661:48: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'pixel_col' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  661 |      key_left = 10'(PANEL_X + 62 + ((pixel_col - 1) << 5));
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:663:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  663 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:663:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  663 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:659:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  659 |     end else if(video_x >= PANEL_X + 62 && video_x < PANEL_X + 444) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:659:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  659 |     end else if(video_x >= PANEL_X + 62 && video_x < PANEL_X + 444) begin
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:657:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  657 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 60) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:657:43: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  657 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 60) begin
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:671:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  671 |      pixel_col = 4'(1 + ((video_x - PANEL_X - 76) >> 5));
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:672:48: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'pixel_col' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  672 |      key_left = 10'(PANEL_X + 76 + ((pixel_col - 1) << 5));
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:674:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  674 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:674:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  674 |     end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:670:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  670 |     end else if(video_x >= PANEL_X + 76 && video_x < PANEL_X + 458) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:670:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  670 |     end else if(video_x >= PANEL_X + 76 && video_x < PANEL_X + 458) begin
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:668:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  668 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 74) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:668:43: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  668 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 74) begin
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:682:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  682 |      pixel_col = 4'(1 + ((video_x - PANEL_X - 59) >> 5));
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:683:48: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'pixel_col' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  683 |      key_left = 10'(PANEL_X + 59 + ((pixel_col - 1) << 5));
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:685:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  685 |     end else if(video_x >= PANEL_X + 411 && video_x < PANEL_X + 484) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:685:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  685 |     end else if(video_x >= PANEL_X + 411 && video_x < PANEL_X + 484) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:681:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  681 |     end else if(video_x >= PANEL_X + 59 && video_x < PANEL_X + 409) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:681:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  681 |     end else if(video_x >= PANEL_X + 59 && video_x < PANEL_X + 409) begin
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:679:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  679 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 57) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:679:43: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  679 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 57) begin
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:690:30: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  690 |     on_light_pixel = video_x >= PANEL_X + 64 && video_x < PANEL_X + 94 &&
+      |                              ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:690:57: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  690 |     on_light_pixel = video_x >= PANEL_X + 64 && video_x < PANEL_X + 94 &&
+      |                                                         ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:692:9: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                  : ... note: In instance 'tb_a2o_render.dut'
+  692 |      !((horizontal_edge(PANEL_X + 64) || horizontal_edge(PANEL_X + 93)) &&
+      |         ^~~~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:692:42: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  692 |      !((horizontal_edge(PANEL_X + 64) || horizontal_edge(PANEL_X + 93)) &&
+      |                                          ^~~~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:695:7: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                  : ... note: In instance 'tb_a2o_render.dut'
+  695 |      (horizontal_edge(PANEL_X + 64) || horizontal_edge(PANEL_X + 93) ||
+      |       ^~~~~~~~~~~~~~~
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:695:40: Operator FUNCREF 'horizontal_edge' expects 10 bits on the Function Argument, but Function Argument's ADD generates 32 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  695 |      (horizontal_edge(PANEL_X + 64) || horizontal_edge(PANEL_X + 93) ||
+      |                                        ^~~~~~~~~~~~~~~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:697:34: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  697 |     on_light_lit_pixel = video_x >= PANEL_X + 74 && video_x < PANEL_X + 84 &&
+      |                                  ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:697:61: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  697 |     on_light_lit_pixel = video_x >= PANEL_X + 74 && video_x < PANEL_X + 84 &&
+      |                                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:713:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  713 |     end else if(video_x >= PANEL_X + 451 && video_x < PANEL_X + 484) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:713:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  713 |     end else if(video_x >= PANEL_X + 451 && video_x < PANEL_X + 484) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:711:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  711 |     end else if(video_x >= PANEL_X + 418 && video_x < PANEL_X + 449) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:711:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  711 |     end else if(video_x >= PANEL_X + 418 && video_x < PANEL_X + 449) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:709:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  709 |     end else if(video_x >= PANEL_X + 385 && video_x < PANEL_X + 416) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:709:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  709 |     end else if(video_x >= PANEL_X + 385 && video_x < PANEL_X + 416) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:707:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  707 |     end else if(video_x >= PANEL_X + 352 && video_x < PANEL_X + 383) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:707:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  707 |     end else if(video_x >= PANEL_X + 352 && video_x < PANEL_X + 383) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:705:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  705 |     end else if(video_x >= PANEL_X + 320 && video_x < PANEL_X + 350) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:705:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  705 |     end else if(video_x >= PANEL_X + 320 && video_x < PANEL_X + 350) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:703:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  703 |     end else if(video_x >= PANEL_X + 128 && video_x < PANEL_X + 318) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:703:53: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  703 |     end else if(video_x >= PANEL_X + 128 && video_x < PANEL_X + 318) begin
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:701:25: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  701 |     end else if(video_x >= PANEL_X + 96 && video_x < PANEL_X + 126) begin
+      |                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:701:52: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  701 |     end else if(video_x >= PANEL_X + 96 && video_x < PANEL_X + 126) begin
+      |                                                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:699:16: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  699 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 62) begin
+      |                ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:699:43: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  699 |     if(video_x >= PANEL_X + 14 && video_x < PANEL_X + 62) begin
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:638:41: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  638 |     ((video_y < panel_y + 38 && video_x >= PANEL_X + 446 && video_x < PANEL_X + 484) ||
+      |                                         ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:638:69: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  638 |     ((video_y < panel_y + 38 && video_x >= PANEL_X + 446 && video_x < PANEL_X + 484) ||
+      |                                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:639:42: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  639 |      (video_y >= panel_y + 38 && video_x >= PANEL_X + 460 && video_x < PANEL_X + 484))) begin
+      |                                          ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:639:70: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  639 |      (video_y >= panel_y + 38 && video_x >= PANEL_X + 460 && video_x < PANEL_X + 484))) begin
+      |                                                                      ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:728:60: Operator ADD expects 32 or 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  728 |     (horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
+      |                                                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:729:25: Operator ADD expects 32 or 9 bits on the RHS, but RHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  729 |     (video_y == key_top + key_height - 1 && horizontal_edge(key_left))))
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:733:60: Operator ADD expects 32 or 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  733 |     (horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
+      |                                                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:736:60: Operator ADD expects 32 or 10 bits on the RHS, but RHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  736 |   key_shadow_pixel = key_pixel && horizontal_edge(key_left + key_width - 1) &&
+      |                                                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:737:23: Operator ADD expects 32 or 9 bits on the RHS, but RHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  737 |    video_y == key_top + key_height - 1;
+      |                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:744:29: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  744 |     text_slot = 4'((video_x - PANEL_X - 10'd14) >> 3);
+      |                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:744:39: Operator SUB expects 32 bits on the RHS, but RHS's CONST '10'he' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  744 |     text_slot = 4'((video_x - PANEL_X - 10'd14) >> 3);
+      |                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:748:33: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  748 |      glyph_column = 3'((video_x - PANEL_X - 10'd14) & 7);
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:748:43: Operator SUB expects 32 bits on the RHS, but RHS's CONST '10'he' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  748 |      glyph_column = 3'((video_x - PANEL_X - 10'd14) & 7);
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:745:18: Operator LT expects 5 bits on the LHS, but LHS's VARREF 'text_slot' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  745 |     if(text_slot < game_name_len) begin
+      |                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:752:29: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  752 |     text_slot = 4'((video_x - PANEL_X - 10'd440) >> 3);
+      |                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:752:39: Operator SUB expects 32 bits on the RHS, but RHS's CONST '10'h1b8' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  752 |     text_slot = 4'((video_x - PANEL_X - 10'd440) >> 3);
+      |                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:754:26: Operator COND expects 9 bits on the Conditional True, but Conditional True's CONST '8'h2f' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  754 |      (text_slot == 4'd1) ? 8'h2F : (8'h30 + {5'd0, game_page_count});
+      |                          ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:753:25: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's COND generates 9 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  753 |     requested_character = (text_slot == 4'd0) ? (8'h30 + {5'd0, game_page_idx} + 8'd1) :
+      |                         ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:756:32: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  756 |     glyph_column = 3'((video_x - PANEL_X - 10'd440) & 7);
+      |                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:756:42: Operator SUB expects 32 bits on the RHS, but RHS's CONST '10'h1b8' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  756 |     glyph_column = 3'((video_x - PANEL_X - 10'd440) & 7);
+      |                                          ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:751:24: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  751 |    end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+      |                        ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:751:35: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1b8' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  751 |    end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:751:56: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  751 |    end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+      |                                                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:751:66: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h1d0' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  751 |    end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+      |                                                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:743:15: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  743 |    if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+      |               ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:743:26: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'he' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  743 |    if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+      |                          ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:743:46: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  743 |    if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+      |                                              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:743:56: Operator ADD expects 32 bits on the RHS, but RHS's CONST '10'h8e' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  743 |    if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+      |                                                        ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:777:39: Operator ADD expects 32 or 4 bits on the RHS, but RHS's SEL generates 2 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  777 |      gcell = 3*{1'b0, pixel_row[1:0]} + pixel_col[1:0];
+      |                                       ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:785:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  785 |        glyph_column = 3'((video_x - key_left - 10'd4) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:785:35: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  785 |        glyph_column = 3'((video_x - key_left - 10'd4) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:785:46: Operator SUB expects 32 bits on the RHS, but RHS's CONST '10'h4' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  785 |        glyph_column = 3'((video_x - key_left - 10'd4) & 7);
+      |                                              ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:782:20: Operator LT expects 5 bits on the LHS, but LHS's VARREF 'text_slot' generates 4 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  782 |       if(text_slot < game_cmd_len_b[5*gcell +: 5]) begin
+      |                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:788:26: Operator GTE expects 11 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  788 |      end else if(video_x >= badge_left && video_x < badge_left + 10'd8 && game_cache_valid) begin
+      |                          ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:788:51: Operator LT expects 11 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  788 |      end else if(video_x >= badge_left && video_x < badge_left + 10'd8 && game_cache_valid) begin
+      |                                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:780:48: Operator LT expects 11 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  780 |      if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid) begin
+      |                                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:808:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  808 |        glyph_column = 3'((video_x - text_left) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:808:35: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'text_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  808 |        glyph_column = 3'((video_x - text_left) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:801:20: Operator LT expects 4 bits on the RHS, but RHS's VARREF 'text_length' generates 3 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  801 |       if(text_slot < text_length) begin
+      |                    ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:829:33: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  829 |       glyph_column = 3'(video_x - key_left - 4);
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:829:33: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  829 |       glyph_column = 3'(video_x - key_left - 4);
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:833:27: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  833 |      glyph_y = 4'(video_y - key_top - 6);
+      |                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:833:27: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_top' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  833 |      glyph_y = 4'(video_y - key_top - 6);
+      |                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:837:33: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  837 |       glyph_column = 3'(video_x - key_left - 18);
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:837:33: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  837 |       glyph_column = 3'(video_x - key_left - 18);
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:851:45: Operator SUB expects 10 bits on the LHS, but LHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  851 |      text_left = 10'(key_left + ((key_width - (text_length << 3)) >> 1));
+      |                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:851:60: Operator SHIFTL expects 10 bits on the LHS, but LHS's VARREF 'text_length' generates 3 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  851 |      text_left = 10'(key_left + ((key_width - (text_length << 3)) >> 1));
+      |                                                            ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:853:28: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  853 |       glyph_y = 4'(video_y - key_top - 3);
+      |                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:853:28: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_top' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  853 |       glyph_y = 4'(video_y - key_top - 3);
+      |                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:860:45: Operator SUB expects 10 bits on the LHS, but LHS's VARREF 'key_width' generates 8 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  860 |      text_left = 10'(key_left + ((key_width - (text_length << 3)) >> 1));
+      |                                             ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:860:60: Operator SHIFTL expects 10 bits on the LHS, but LHS's VARREF 'text_length' generates 3 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  860 |      text_left = 10'(key_left + ((key_width - (text_length << 3)) >> 1));
+      |                                                            ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:863:28: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  863 |       glyph_y = 4'(video_y - key_top - ((key_height - 8) >> 1));
+      |                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:863:28: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'key_top' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  863 |       glyph_y = 4'(video_y - key_top - ((key_height - 8) >> 1));
+      |                            ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:863:53: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  863 |       glyph_y = 4'(video_y - key_top - ((key_height - 8) >> 1));
+      |                                                     ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:867:34: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  867 |        glyph_column = 3'(video_x - text_left - 2);
+      |                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:867:34: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'text_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  867 |        glyph_column = 3'(video_x - text_left - 2);
+      |                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:872:34: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  872 |        glyph_column = 3'(video_x - text_left - 8);
+      |                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:872:34: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'text_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  872 |        glyph_column = 3'(video_x - text_left - 8);
+      |                                  ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:876:32: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  876 |        text_slot = 4'((video_x - text_left + 1) >> 3);
+      |                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:876:32: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'text_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  876 |        text_slot = 4'((video_x - text_left + 1) >> 3);
+      |                                ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:877:21: Operator GTE expects 4 bits on the RHS, but RHS's VARREF 'text_length' generates 3 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  877 |        if(text_slot >= text_length) text_slot = 4'(text_length - 1'd1);
+      |                     ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:881:35: Operator SUB expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  881 |        glyph_column = 3'((video_x - text_left) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:881:35: Operator SUB expects 32 bits on the RHS, but RHS's VARREF 'text_left' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  881 |        glyph_column = 3'((video_x - text_left) & 7);
+      |                                   ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:880:67: Operator SHIFTL expects 10 bits on the LHS, but LHS's VARREF 'text_length' generates 3 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  880 |        video_x >= text_left && video_x < text_left + (text_length << 3)) begin
+      |                                                                   ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:861:43: Operator SUB expects 32 or 9 bits on the LHS, but LHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  861 |      if(video_y >= key_top + ((key_height - 8) >> 1) &&
+      |                                           ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:862:40: Operator SUB expects 32 or 9 bits on the LHS, but LHS's VARREF 'key_height' generates 6 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  862 |       video_y < key_top + ((key_height - 8) >> 1) + 8) begin
+      |                                        ^
+%Warning-WIDTHTRUNC: machine/osk\virtual_keyboard_overlay.sv:898:21: Operator FUNCREF 'rendered_diamond_pixel' expects 3 bits on the Function Argument, but Function Argument's VARREF 'glyph_y' generates 4 bits.
+                                                                   : ... note: In instance 'tb_a2o_render.dut'
+  898 |       glyph_pixel = rendered_diamond_pixel(glyph_column, glyph_y);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:471:11: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  471 |   video_x >= PANEL_X && video_x < PANEL_X + PANEL_WIDTH &&
+      |           ^~
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:471:33: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_x' generates 10 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  471 |   video_x >= PANEL_X && video_x < PANEL_X + PANEL_WIDTH &&
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:472:33: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'video_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  472 |   video_y >= panel_y && video_y < panel_y + PANEL_HEIGHT) begin
+      |                                 ^
+%Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_overlay.sv:472:43: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'panel_y' generates 9 bits.
+                                                                    : ... note: In instance 'tb_a2o_render.dut'
+  472 |   video_y >= panel_y && video_y < panel_y + PANEL_HEIGHT) begin
+      |                                           ^
+%Warning-UNSIGNED: machine/osk\virtual_keyboard_overlay.sv:886:36: Comparison is constant due to unsigned arithmetic
+                                                                 : ... note: In instance 'tb_a2o_render.dut'
+  886 |     if(text_length != 0 && glyph_y >= 0 && glyph_y < 8) begin
+      |                                    ^~
+                   ... For warning description see https://verilator.org/warn/UNSIGNED?v=5.050
+                   ... Use "/* verilator lint_off UNSIGNED */" and lint_on around source to disable this message.
+%Warning-LATCH: machine/osk\virtual_keyboard_overlay.sv:431:1: Latch inferred for signal 'tb_a2o_render.dut.gcell' (not all control paths of combinational always assign a value)
+                                                             : ... Suggest use of always_latch for intentional latches
+  431 | always @(*) begin
+      | ^~~~~~
+                ... For warning description see https://verilator.org/warn/LATCH?v=5.050
+                ... Use "/* verilator lint_off LATCH */" and lint_on around source to disable this message.
+%Warning-LATCH: machine/osk\virtual_keyboard_overlay.sv:431:1: Latch inferred for signal 'tb_a2o_render.dut.label_right' (not all control paths of combinational always assign a value)
+                                                             : ... Suggest use of always_latch for intentional latches
+  431 | always @(*) begin
+      | ^~~~~~
+%Warning-LATCH: machine/osk\virtual_keyboard_overlay.sv:431:1: Latch inferred for signal 'tb_a2o_render.dut.badge_left' (not all control paths of combinational always assign a value)
+                                                             : ... Suggest use of always_latch for intentional latches
+  431 | always @(*) begin
+      | ^~~~~~
+%Warning-LATCH: machine/osk\virtual_keyboard_overlay.sv:431:1: Latch inferred for signal 'tb_a2o_render.rgb_out' (not all control paths of combinational always assign a value)
+                                                             : ... Suggest use of always_latch for intentional latches
+  431 | always @(*) begin
+      | ^~~~~~
+%Warning-UNOPTFLAT: machine/osk\virtual_keyboard_overlay.sv:124:6: Signal unoptimizable: Circular combinational logic: 'tb_a2o_render.dut.rcol_chrome'
+  124 | wire rcol_chrome = (pixel_row == 3'd0 && pixel_col == 4'd14) ||
+      |      ^~~~~~~~~~~
+                    ... For warning description see https://verilator.org/warn/UNOPTFLAT?v=5.050
+                    ... Use "/* verilator lint_off UNOPTFLAT */" and lint_on around source to disable this message.
+                    machine/osk\virtual_keyboard_overlay.sv:124:6:      Example path: tb_a2o_render.dut.rcol_chrome
+                    machine/osk\virtual_keyboard_overlay.sv:431:1:      Example path: ALWAYS
+                    machine/osk\virtual_keyboard_overlay.sv:95:11:      Example path: tb_a2o_render.dut.pixel_row
+                    machine/osk\virtual_keyboard_overlay.sv:124:18:      Example path: ASSIGNW
+                    machine/osk\virtual_keyboard_overlay.sv:124:6:      Example path: tb_a2o_render.dut.rcol_chrome
+make: Entering directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_render'
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o C:/msys64/ucrt64/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o C:/msys64/ucrt64/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o C:/msys64/ucrt64/share/verilator/include/verilated_threads.cpp
+python3 C:/msys64/ucrt64/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_a2o_render.cpp Vtb_a2o_render___024root__0.cpp Vtb_a2o_render__main.cpp Vtb_a2o_render__ConstPool__0__Slow.cpp Vtb_a2o_render___024root__Slow.cpp Vtb_a2o_render___024root__0__Slow.cpp Vtb_a2o_render__Syms__Slow.cpp > Vtb_a2o_render__ALL.cpp
+C:/msys64/ucrt64/share/verilator/include/verilated.cpp:78:10: warning: 'STDOUT_FILENO' redefined
+   78 | # define STDOUT_FILENO _fileno(stdout)
+      |          ^~~~~~~~~~~~~
+In file included from C:/msys64/ucrt64/include/locale.h:12,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/clocale:47,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/x86_64-w64-mingw32/bits/c++locale.h:41,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/bits/localefwd.h:42,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/string:47,
+                 from C:/msys64/ucrt64/share/verilator/include/verilatedos.h:653,
+                 from C:/msys64/ucrt64/share/verilator/include/verilated.cpp:51:
+C:/msys64/ucrt64/include/stdio.h:75:9: note: this is the location of the previous definition
+   75 | #define STDOUT_FILENO   1
+      |         ^~~~~~~~~~~~~
+C:/msys64/ucrt64/share/verilator/include/verilated.cpp:79:10: warning: 'STDERR_FILENO' redefined
+   79 | # define STDERR_FILENO _fileno(stderr)
+      |          ^~~~~~~~~~~~~
+C:/msys64/ucrt64/include/stdio.h:76:9: note: this is the location of the previous definition
+   76 | #define STDERR_FILENO   2
+      |         ^~~~~~~~~~~~~
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o Vtb_a2o_render__ALL.o Vtb_a2o_render__ALL.cpp
+g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_render__ALL.a    -pthread -lpthread -latomic   -o Vtb_a2o_render
+rm Vtb_a2o_render__ALL.verilator_deplist.tmp
+make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_render'
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
+- Verilator: Built from 0.120 MB sources in 3 modules, into 0.280 MB in 7 C++ files needing 0.002 MB
+- Verilator: Walltime 19.891 s (elab=0.012, cvt=0.075, bld=19.783); cpu 0.000 s on 4 threads; allocated 24.559 MB

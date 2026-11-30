@@ -219,7 +219,8 @@ endfunction
 
 function automatic [2:0] label_length(input [2:0] row, input [3:0] col, input commands);
 	begin
-		if(commands && row == 0 && col <= 3) label_length = 4;
+		if(commands && row == 1 && col == 0) label_length = 7;  // .a2o OVERLAY key
+		else if(commands && row == 0 && col <= 3) label_length = 4;
 		else if(row == 0 && (col == 0 || col == 13 || col == 14)) label_length = 3;
 		else if(row == 1 && col == 0) label_length = 2;
 		else if(row == 1 && col == 13) label_length = 1;
@@ -242,7 +243,15 @@ function automatic [7:0] label_character(
 );
 	begin
 		label_character = shown_character(row, col, shift_latched, caps_latched);
-		if(commands && row == 0 && col <= 3) begin
+		if(commands && row == 1 && col == 0) begin
+			// .a2o OVERLAY key label; the key itself is only drawn while a
+			// profile is present, so this branch is donor-dead otherwise.
+			case(slot)
+				0: label_character=8'h4F; 1: label_character=8'h56; 2: label_character=8'h45;
+				3: label_character=8'h52; 4: label_character=8'h4C; 5: label_character=8'h41;
+				6: label_character=8'h59; default: label_character=8'h00;
+			endcase
+		end else if(commands && row == 0 && col <= 3) begin
 			case(col)
 				0: case(slot) 0: label_character="B"; 1: label_character="A"; 2: label_character="C"; default: label_character="K"; endcase
 				1: case(slot) 0: label_character="W"; 1: label_character="A"; 2: label_character="R"; default: label_character="M"; endcase
@@ -514,10 +523,10 @@ always @(*) begin
 				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
 				// PREV (cell 9) + NEXT (cell 10) only: the CMD cell (11) lives on
 				// the top-right CMD key (right column), not relocated here.
-				if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd70) begin
-					pixel_col = 4'd0; key_left = PANEL_X + 10'd14; key_width = 8'd56; key_pixel = 1;
-				end else if(video_x >= PANEL_X + 10'd80 && video_x < PANEL_X + 10'd140) begin
-					pixel_col = 4'd1; key_left = PANEL_X + 10'd80; key_width = 8'd60; key_pixel = 1;
+				if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd186; key_width = 8'd56; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd252; key_width = 8'd60; key_pixel = 1;
 				end
 				selected_pixel = key_pixel &&
 					((game_cell == 4'd9 && pixel_col == 4'd0) ||
@@ -533,7 +542,8 @@ always @(*) begin
 			// rect via key_top/key_height/key_left/key_width).
 			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd76) begin
 				// 3 x 3 grid (cells 0..8, row-major): rows [22,40) [40,58) [58,76),
-				// 3 cols in the main area x[14,444) so the right column (running-man
+				// 3 cols centered in the well x[35,463) (well [11,487)) so the
+				// right column (running-man
 				// x[446,484), CMD/lozange/logo x[499,539)) stays clear. Body inset
 				// 1 px (138 x 15). Cell index = row*3+col (cache fields per-cell).
 				if(video_y < panel_y + 9'd40) begin
@@ -543,12 +553,12 @@ always @(*) begin
 				end else begin
 					pixel_row = 3'd2; key_top = panel_y + 9'd59;
 				end
-				if(video_x >= PANEL_X + 10'd15 && video_x < PANEL_X + 10'd153) begin
-					pixel_col = 4'd0; key_left = PANEL_X + 10'd15; key_width = 8'd138;
-				end else if(video_x >= PANEL_X + 10'd160 && video_x < PANEL_X + 10'd298) begin
-					pixel_col = 4'd1; key_left = PANEL_X + 10'd160; key_width = 8'd138;
-				end else if(video_x >= PANEL_X + 10'd305 && video_x < PANEL_X + 10'd443) begin
-					pixel_col = 4'd2; key_left = PANEL_X + 10'd305; key_width = 8'd138;
+				if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
+				end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd180; key_width = 8'd138;
+				end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+					pixel_col = 4'd2; key_left = PANEL_X + 10'd325; key_width = 8'd138;
 				end
 				key_height = 6'd15;
 				key_pixel = (pixel_col < 4'd3) &&
@@ -600,7 +610,15 @@ always @(*) begin
 				key_width = 114;
 				key_height = 31;
 				key_pixel = pixel_col < 4 && video_x < key_left + key_width;
-				selected_pixel = key_pixel && pixel_col == selected_col;
+				selected_pixel = key_pixel && selected_row == 0 && pixel_col == selected_col;
+			end else if(game_page_count > 4'd0 &&
+				video_x >= PANEL_X + 14 && video_x < PANEL_X + 128 &&
+				video_y >= panel_y + 58 && video_y < panel_y + 72) begin
+				// .a2o OVERLAY key (under BACK, identity row1/col0): direct
+				// entry to the Game page. Hidden without a profile.
+				pixel_row = 1; pixel_col = 0; key_left = PANEL_X + 14;
+				key_top = panel_y + 58; key_width = 114; key_height = 14; key_pixel = 1;
+				selected_pixel = selected_row == 1 && selected_col == 0;
 			end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
 				video_y >= panel_y + 7 && video_y < panel_y + 21) begin
 				pixel_row = 0; pixel_col = 14; key_left = PANEL_X + 499;
@@ -732,7 +750,7 @@ always @(*) begin
 				end
 			end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
 				text_slot = (video_x - PANEL_X - 10'd440) >> 3;
-				requested_character = (text_slot == 4'd0) ? (8'h30 + {5'd0, game_page_idx}) :
+				requested_character = (text_slot == 4'd0) ? (8'h30 + {5'd0, game_page_idx} + 8'd1) :
 					(text_slot == 4'd1) ? 8'h2F : (8'h30 + {5'd0, game_page_count});
 				glyph_y = video_y - panel_y - 9'd9;
 				glyph_column = (video_x - PANEL_X - 10'd440) & 7;
@@ -827,7 +845,8 @@ always @(*) begin
 					if(label_pixel) glyph_pixel = rendered_font_pixel(font_data, glyph_column, 1'b0);
 				end
 			end else begin
-				glyph_inactive = commands_page && !(pixel_row == 0 && pixel_col <= 3);
+				glyph_inactive = commands_page && !((pixel_row == 0 && pixel_col <= 3) ||
+					(pixel_row == 1 && pixel_col == 0));
 				text_length = label_length(pixel_row, pixel_col, commands_page);
 				if(pixel_row == 1 && pixel_col == 13) begin
 					text_left = key_left + ((key_width - (text_length << 3)) >> 1);
@@ -870,7 +889,8 @@ always @(*) begin
 					font_character = requested_character[6:0];
 					font_row = glyph_y[2:0];
 					font_lowercase = requested_character >= 8'h60;
-					font_alternate = !(commands_page && pixel_row == 0 && pixel_col <= 3) &&
+					font_alternate = !((commands_page && pixel_row == 0 && pixel_col <= 3) ||
+						(commands_page && pixel_row == 1 && pixel_col == 0)) &&
 						((pixel_row == 1 && (pixel_col == 0 || pixel_col == 13)) ||
 						 (pixel_row == 2 && pixel_col == 13) ||
 						 (pixel_row == 3 && pixel_col == 0) ||

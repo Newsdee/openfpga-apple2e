@@ -64,9 +64,9 @@ module tb_a2o_render;
 		// T1: focused cell 0 (row0 col0) body -> SELECT
 		game_cell = 0;
 		sample(4+100, 94+30, c); chk(c == SEL, "cell0 focused = SELECT");
-		// T2: cell 1 (row0 col1, x[160,298)) body -> KEY (not focused)
+		// T2: cell 1 (row0 col1, x[180,318)) body -> KEY (not focused)
 		sample(4+230, 94+30, c); chk(c == KEY, "cell1 unfocused = KEY");
-		// T3: cell 5 (row1 col2, x[305,443)) present -> KEY
+		// T3: cell 5 (row1 col2, x[325,463)) present -> KEY
 		game_cell = 0;
 		sample(4+370, 94+48, c); chk(c == KEY, "cell5 present = KEY");
 		// T4: only 3 commands -> cell3 (row1 col0) absent -> WELL
@@ -76,10 +76,10 @@ module tb_a2o_render;
 		// T5: header name text region -> TXT (font all-ones)
 		sample(4+14+2, 94+11, c); chk(c == TXT, "header name glyph = TXT");
 		// T6: command label text region (cell0 label slot0) -> TXT
-		sample(4+14+4+2, 94+22+6, c); chk(c == TXT, "cell0 label glyph = TXT");
+		sample(4+35+4+2, 94+22+6, c); chk(c == TXT, "cell0 label glyph = TXT");
 		// T7: key badge region (cell0 key char) -> TXT. 3-col cell0 body
-		// [15,153), badge at key_left+120 = 135.
-		sample(4+15+120+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
+		// [35,173), badge at key_left+120 = 155.
+		sample(4+35+120+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
 		// T8: top-right CMD key (game_cell 11) focused -> SELECT. CMD key is
 		// [499,539) x y[7,21); its centred "CMD" label is [507,531), so
 		// sample at panel x=534 (right of the label) to hit the SELECT body.
@@ -87,7 +87,7 @@ module tb_a2o_render;
 		sample(4+534, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
 		// T9: bottom PREV label -> TXT
 		game_cell = 0;
-		sample(4+14+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
+		sample(4+186+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
 		// T10: focus cell5 (row1 col2) -> SELECT
 		game_cell = 5;
 		sample(4+370, 94+48, c); chk(c == SEL, "cell5 focused = SELECT");

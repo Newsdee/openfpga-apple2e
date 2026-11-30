@@ -152,6 +152,7 @@ module tb_a2o_visual;
 				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2.txt");
 				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2.txt");
 				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2.txt");
+				5'd13: f = $fopen("obj_tb_a2o_visual/out_osy.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open scenario %0d", idx);
 			for (y = 0; y < 192; y++)
@@ -182,6 +183,7 @@ module tb_a2o_visual;
 				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2_prev.txt");
 				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2_prev.txt");
 				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2_prev.txt");
+				5'd13: f = $fopen("obj_tb_a2o_visual/out_osy_prev.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open preview %0d", idx);
 			for (p = 0; p < 504; p++) begin
@@ -230,7 +232,7 @@ module tb_a2o_visual;
 		game_cmd_key_b[24 +: 8]="A"; game_cmd_key_b[32 +: 8]="U"; game_cmd_key_b[40 +: 8]="C";
 		game_cmd_len_b = 0;
 		game_cmd_len_b[0 +: 5]=12; game_cmd_len_b[5 +: 5]=11; game_cmd_len_b[10 +: 5]=6;
-		game_cmd_len_b[15 +: 5]=6;  game_cmd_len_b[20 +: 5]=10; game_cmd_len_b[25 +: 5]=9;
+		game_cmd_len_b[15 +: 5]=6;  game_cmd_len_b[20 +: 5]=12; game_cmd_len_b[25 +: 5]=10;
 		game_cmd_lbl_b = 0;
 		// "Climb ladder"
 		game_cmd_lbl_b[0 +: 8]="C"; game_cmd_lbl_b[8 +: 8]="l"; game_cmd_lbl_b[16 +: 8]="i";
@@ -296,7 +298,7 @@ module tb_a2o_visual;
 		// ---- 9-command fixture (cell 8 = "Zap troll", key badge Z) ----
 		game_cmd_count = 9;
 		game_cmd_key_b[48 +: 8]="D"; game_cmd_key_b[56 +: 8]="E"; game_cmd_key_b[64 +: 8]="Z";
-		game_cmd_len_b[30 +: 5]=11; game_cmd_len_b[35 +: 5]=8;  game_cmd_len_b[40 +: 5]=9;
+		game_cmd_len_b[30 +: 5]=12; game_cmd_len_b[35 +: 5]=8;  game_cmd_len_b[40 +: 5]=9;
 		// "Drink potion" (cmd 6, base 768)
 		game_cmd_lbl_b[768 +: 8]="D"; game_cmd_lbl_b[776 +: 8]="r"; game_cmd_lbl_b[784 +: 8]="i";
 		game_cmd_lbl_b[792 +: 8]="n"; game_cmd_lbl_b[800 +: 8]="k"; game_cmd_lbl_b[808 +: 8]=" ";
@@ -317,31 +319,32 @@ module tb_a2o_visual;
 		save_frame();
 		dump(5'd5); dump_preview(5'd5);
 		// cell 8: focused body = SELECT, label + key badge inked
-		//   key body abs x[309,447) y[153,168) -> dump x[308,446) y[153,168)
-		//   body samples avoid the label (abs [313,385)) and badge (abs [429,437))
-		chk(frame[160][389] == SEL, "game9: cell8 focused body = SELECT");
-		// cell 0 (row0 col0, abs body x[19,157) y[117,132), label abs [23,119),
-		// badge abs [139,147)) unfocused = KEY
-		chk(frame[124][119] == KEY, "game9: cell0 unfocused body = KEY");
+		//   key body abs x[329,467) y[153,168) -> dump x[328,466) y[153,168)
+		//   body samples avoid the label (abs [333,449)) and badge (abs [449,457))
+		chk(frame[167][460] == SEL, "game9: cell8 focused body = SELECT");
+		// cell 0 (row0 col0, abs body x[39,177) y[117,132), label abs [43,159),
+		// badge abs [159,167)) unfocused = KEY
+		chk(frame[130][170] == KEY, "game9: cell0 unfocused body = KEY");
 		begin
 			int nink = 0, nbadge = 0;
-			// label region: key_left+4 abs 313 -> dump [312,424), glyph rows [157,165)
+			// label region: key_left+4 abs 333 -> dump [332,448), glyph rows [157,165)
 			for (y = 157; y < 165; y++)
-				for (x = 312; x < 424; x++)
+				for (x = 332; x < 448; x++)
 					if (frame[y][x] == TXT) nink++;
-			// badge region: key_left+120 abs 429 -> dump [428,436), rows [157,165)
+			// badge region: key_left+120 abs 449 -> dump [448,456), rows [157,165)
 			for (y = 157; y < 165; y++)
-				for (x = 428; x < 436; x++)
+				for (x = 448; x < 456; x++)
 					if (frame[y][x] == TXT) nbadge++;
 			chk(nink > 20, {"game9: cell8 label 'Zap troll' inked (inkpx=", nink, ")"});
 			chk(nbadge > 3, {"game9: cell8 key badge 'Z' inked (inkpx=", nbadge, ")"});
 		end
-		// former keyboard Return footprint: plain game well + separator 133
+		// strip right of the centered grid (abs[467,488), incl. the former
+		// keyboard Return column): plain game well + separator 133
 		begin
 			int nbad = 0;
 			reg [23:0] c_exp;
 			for (y = 118; y < 149; y++)
-				for (x = 449; x < 487; x++) begin
+				for (x = 466; x < 487; x++) begin
 					c_exp = (y == 133) ? LINE : WELL;
 					if (frame[y][x] != c_exp) nbad++;
 				end
@@ -384,6 +387,27 @@ module tb_a2o_visual;
 		drive_frame();
 		dump(5'd12); dump_preview(5'd12);
 		cmp_rcol("game11_t2 vs kbd014_t2 (transp 2, CMD selected, diamond latched)");
+
+		// ---- s13: System page, OVERLAY key selected (profile present) ----
+		game_page = 0; commands_page = 1; transparency = 0;
+		selected_row = 1; selected_col = 0;
+		drive_frame();
+		save_frame();
+		dump(5'd13); dump_preview(5'd13);
+		// OVERLAY key (selected): abs x[18,132) y[152,166) -> dump x[17,131)
+		//   label occupies abs x[47,103) x rows [155,163); body-only sample
+		chk(frame[160][119] == SEL, "osy: OVERLAY key body = SELECT");
+		// BACK key above (abs x[18,132) y[118,149)) unfocused = KEY
+		chk(frame[130][119] == KEY, "osy: BACK key unfocused = KEY");
+		begin
+			int nink = 0;
+			// OVERLAY label: 7 glyphs abs[47,103) x rows [155,163) -> dump [46,102)
+			for (y = 155; y < 163; y++)
+				for (x = 46; x < 102; x++)
+					if (frame[y][x] == TXT) nink++;
+			chk(nink > 25, "osy: OVERLAY label inked");
+		end
+		commands_page = 0;
 
 		$display("TB: A2O-VISUAL %s (nfail=%0d checks=%0d)",
 		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

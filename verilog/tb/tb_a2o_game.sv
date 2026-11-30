@@ -176,9 +176,86 @@ initial begin
 	tap_fire(); settle(5);
 	chk(game_active == 0 && commands_page == 0, "T7 CMD -> keyboard");
 
-	// ---- T6: eject disables game ----
+	// ---- T8: EAST/WEST at the grid edges page (2026-11-30 UX) ----
+	// re-enter game: CMD -> System -> Game (at the saved page 2 from T5/T7)
+	tap_fire(); settle(5);
+	tap_fire(); settle(5);
+	chk(game_active == 1 && page_idx == 3'd2, "T8 re-enter at saved page");
+	dpad(3); settle(3);
+	chk(gcell == 4'd0, "T8 at cell0 (col 0)");
+	dpad(1); settle(3);
+	chk(page_idx == 3'd1, "T8 WEST at left edge -> previous page");
+	dpad(1); settle(3);
+	chk(page_idx == 3'd0, "T8 WEST clamps at first page");
+	dpad(0); settle(3);
+	dpad(0); settle(3);
+	chk(gcell == 4'd2, "T8 at cell2 (col 2)");
+	dpad(0); settle(3);
+	chk(page_idx == 3'd1 && gcell == 4'd2, "T8 EAST at right edge -> next page, focus held");
+	dpad(0); settle(3);
+	chk(page_idx == 3'd2, "T8 EAST -> page2");
+	dpad(0); settle(3);
+	chk(page_idx == 3'd2, "T8 EAST clamps at last page");
+
+	// ---- T9: single-page profile: edges do not page (old wrap behavior) ----
+	page_count = 4'd1;
+	settle(10);
+	chk(page_idx == 3'd0, "T9 single page clamped to page0");
+	dpad(0); settle(3);
+	chk(gcell == 4'd5, "T9 EAST at edge wraps to row1, no page change");
+	dpad(1); settle(3);
+	dpad(1); settle(3);
+	chk(gcell == 4'd3, "T9 WEST walks left within the grid");
+	dpad(1); settle(3);
+	chk(gcell == 4'd0 && page_idx == 3'd0, "T9 WEST at left edge wraps up, no page");
+
+	// ---- T10: page change onto a shorter page clamps focus ----
+	page_count = 4'd2;
+	settle(10);
+	dpad(0); settle(3);
+	dpad(0); settle(3);
+	dpad(2); settle(3);
+	chk(gcell == 4'd5, "T10 at cell5");
+	// model the shorter page-1 refill (np 6 -> 3): cache invalid, new count
+	cache_valid = 0; settle(3);
+	cmd_count_r = 4'd3; cache_valid = 1; settle(3);
+	chk(gcell == 4'd2, "T10 focus clamped to last present cell (2)");
+	dpad(0); settle(3);
+	chk(page_idx == 3'd1, "T10 EAST at edge -> short page");
+
+	// ---- T6: eject while IN the Game page (forced exit, 2026-11-30) ----
+	// Ejecting the profile force-exits to the keyboard (CMD cursor); the
+	// ctrl releases any held key in the same transition. Option-A restore
+	// is a2o_valid-gated, so reopening without a profile lands on the
+	// keyboard; a new profile re-enters via the OVERLAY key (T11).
+	chk(game_active == 1, "T6 in game mode before eject");
 	profile_valid = 0; settle(10);
-	chk(game_active == 0, "T6 eject leaves game mode");
+	chk(game_active == 0, "T6 eject force-exits the Game page");
+	chk(selected_row == 0 && selected_col == 14, "T6 cursor lands on CMD");
+	start_toggle(); settle(5);
+	start_toggle(); settle(5);
+	chk(active == 1 && game_active == 0, "T6 reopen with no profile lands on keyboard");
+
+	// ---- T11: OVERLAY key on the System page (direct Game entry) ----
+	profile_valid = 1; settle(5);
+	tap_fire(); settle(5);                       // keyboard CMD -> System
+	chk(commands_page == 1, "T11 on System page");
+
+	// ---- T12: OVERLAY key absent without a profile (donor parity) ----
+	profile_valid = 0; settle(5);
+	dpad(2); settle(3);                          // DOWN on System page
+	chk(selected_row == 0 && selected_col == 0, "T12 no profile: System down is a no-op");
+	dpad(0); settle(3);                          // RIGHT still works on row 0
+	chk(selected_col == 1, "T12 no profile: System right works (row 0)");
+	profile_valid = 1; settle(5);
+	dpad(2); settle(3);
+	chk(selected_row == 1 && selected_col == 0, "T12 profile: System down -> OVERLAY key (1,0)");
+	dpad(3); settle(3);
+	chk(selected_row == 0 && selected_col == 0, "T12 System up -> back to row 0 (col 0)");
+	dpad(2); settle(3);                          // DOWN again -> (1,0) (col forced 0)
+	chk(selected_row == 1 && selected_col == 0, "T12 back on OVERLAY key");
+	tap_fire(); settle(5);
+	chk(commands_page == 0 && game_active == 1, "T11 OVERLAY fire -> Game page");
 
 	settle(20);
 	if (nfail == 0) $display("TB: A2O-GAME PASS (nfail=%0d checks=%0d)", nfail, ncheck);

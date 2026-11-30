@@ -72,11 +72,15 @@ always @* begin
 				if (gcell_col < 4'd2)
 					ncell = (gcell + 4'd1 < np) ? gcell + 4'd1 :
 					         (multipage ? CELL_PREV : CELL_CMD);
+				else if (multipage && gcell < np)
+					ncell = gcell;   // EAST at the right edge pages forward
 				else
 					ncell = (gcell + 4'd3 < np) ? gcell + 4'd3 :
 					         (multipage ? CELL_PREV : CELL_CMD);
 			end else if (nav_left) begin
 				if (gcell_col > 4'd0) ncell = gcell - 4'd1;
+				else if (multipage && gcell < np)
+					ncell = gcell;   // WEST at the left edge pages back
 				else if (gcell_row > 4'd0)
 					ncell = (gcell - 4'd3 < np) ? gcell - 4'd3 : CELL_CMD;
 				else ncell = CELL_CMD;
@@ -160,11 +164,26 @@ always @(posedge clk) begin
 		on_cmd <= (gcell == CELL_CMD);
 
 		if (game_active) begin
-			gcell <= ncell;
+			// A page change can land focus past a shorter page's command
+			// count (9-cmd page -> 3-cmd page): re-seat on the last present
+			// cell instead of highlighting an empty one.
+			if (cache_valid && gcell < 4'd9 && gcell >= cmd_count)
+				gcell <= cmd_count - 4'd1;
+			else
+				gcell <= ncell;
 			// Prev / Next page change (only when present).
 			if (multipage && nav_left && gcell == CELL_PREV && saved_page != 3'd0)
 				saved_page <= saved_page - 3'd1;
 			if (multipage && nav_right && gcell == CELL_NEXT &&
+			    (saved_page + 3'd1) < page_count[2:0])
+				saved_page <= saved_page + 3'd1;
+			// EAST/WEST at the grid edges page (owner request 2026-11-30);
+			// footer Prev/Next paging above stays as a second path.
+			if (multipage && cache_valid && gcell < 4'd9 && gcell < np &&
+			    nav_left && gcell_col == 4'd0 && saved_page != 3'd0)
+				saved_page <= saved_page - 3'd1;
+			if (multipage && cache_valid && gcell < 4'd9 && gcell < np &&
+			    nav_right && gcell_col == 4'd2 &&
 			    (saved_page + 3'd1) < page_count[2:0])
 				saved_page <= saved_page + 3'd1;
 
