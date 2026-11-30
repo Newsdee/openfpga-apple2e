@@ -153,7 +153,7 @@ What I've found so far:
 1. **Layout:** Design A only, Design B only, or both rendered for picking
    (my plan: render both, owner picks from images).
 2. **Commands → Overlays** folder rename on the card
-   (`Assets/apple2e/common/Commands/` → `Overlays/`) — still wanted?
+   (`Assets/apple2e/common/Commands/` → `Overlays/`) — DONE 2026-11-30
 3. **Hardware re-test** after the layout settles: recompile in
    `apple2e-pocket-a2o/src/fpga` (`quartus_sh --flow compile apf_apple2`)
    and `stage_a2o_047.ps1` (now points at the new folder).

@@ -5,7 +5,7 @@
 #   2. reverse the .rbf -> bitstream.rbf_r into sd_root\Cores\Newsdee.Apple2e
 #   3. copy the 9-file core set to K:\Cores\Newsdee.Apple2e
 #   4. copy the test overlays (Dungeon.a2o, Ultima1.a2o) to
-#      K:\Assets\apple2e\common\Commands\
+#      K:\Assets\apple2e\common\Overlays\
 #   5. SHA256-verify every copied file, print the bitstream hash
 #
 # Prereq: you compiled in the RIGHT tree - apple2e-pocket-a2o (branch
@@ -43,11 +43,11 @@ foreach ($f in $files) {
     Copy-Item (Join-Path $src $f) (Join-Path $dst $f) -Force
 }
 
-# --- 3. test overlays -> K:\Assets\apple2e\common\Commands -----------------
-$cmdDst = "K:\Assets\apple2e\common\Commands"
+# --- 3. test overlays -> K:\Assets\apple2e\common\Overlays -----------------
+$cmdDst = "K:\Assets\apple2e\common\Overlays"
 New-Item -ItemType Directory -Force -Path $cmdDst | Out-Null
 $overlays = @("Dungeon.a2o","Ultima1.a2o")
-$ovSrc = "$repo\sd_root\Assets\apple2e\common\Commands"
+$ovSrc = "$repo\sd_root\Assets\apple2e\common\Overlays"
 foreach ($f in $overlays) {
     Copy-Item (Join-Path $ovSrc $f) (Join-Path $cmdDst $f) -Force
 }
@@ -62,7 +62,7 @@ foreach ($f in $files) {
 foreach ($f in $overlays) {
     $a = (Get-FileHash (Join-Path $ovSrc $f) -Algorithm SHA256).Hash
     $b = (Get-FileHash (Join-Path $cmdDst $f) -Algorithm SHA256).Hash
-    if ($a -ne $b) { Write-Host "MISMATCH Commands\$f"; $bad++ }
+    if ($a -ne $b) { Write-Host "MISMATCH Overlays\$f"; $bad++ }
 }
 if ($bad -gt 0) { Write-Error "$bad file(s) mismatched after copy"; exit 1 }
 

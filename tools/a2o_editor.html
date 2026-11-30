@@ -101,7 +101,7 @@
   <p class="sub">Give the on-screen keyboard a game-specific <b>CMD (Game) page</b>:
      named actions that each send one literal Apple&nbsp;II key. Save the
      <b>&le;512-byte</b> <code>.a2o</code>, put it in
-     <code>Assets/apple2e/common/Commands/</code> and load it through the core&rsquo;s
+     <code>Assets/apple2e/common/Overlays/</code> and load it through the core&rsquo;s
      <b>Command Overlay</b> media option (direct load &mdash; no reboot). Independent of
      <code>.a2k</code> joy-maps; both can be active at once.</p>
 
@@ -510,7 +510,7 @@ $('#save').addEventListener('click', () => {
   try { bytes = pack(pages); } catch (e){ setStatus(e.message, true); return; }
   const name = fnameBase() + '.a2o';
   download(bytes, name);
-  setStatus('Saved ' + name + ' (' + bytes.length + ' bytes). Copy it to Assets/apple2e/common/Commands/ and load via the Command Overlay media option.');
+  setStatus('Saved ' + name + ' (' + bytes.length + ' bytes). Copy it to Assets/apple2e/common/Overlays/ and load via the Command Overlay media option.');
 });
 $('#savetxt').addEventListener('click', () => {
   let bytes;

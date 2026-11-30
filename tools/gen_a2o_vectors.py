@@ -48,9 +48,9 @@ cases = {}
 # golden: 1 page, 1 command, single key 'K', label "Up"
 cases["golden"] = bytes([0x41, 0x32, 0x02, 0x01, 0x01, 0x44, 0x01, 0x01, 0x4B, 0x02, 0x55, 0x70])
 cases["dungeon"] = open(os.path.join(OUT, "..", "..", "..", "sd_root", "Assets",
-                          "apple2e", "common", "Commands", "Dungeon.a2o"), "rb").read()
+                          "apple2e", "common", "Overlays", "Dungeon.a2o"), "rb").read()
 cases["ultima1"] = open(os.path.join(OUT, "..", "..", "..", "sd_root", "Assets",
-                          "apple2e", "common", "Commands", "Ultima1.a2o"), "rb").read()
+                          "apple2e", "common", "Overlays", "Ultima1.a2o"), "rb").read()
 # max counts: 8 pages x 9 commands, 1-char names/labels
 cases["maxcnt"] = build([page(chr(65 + i),
                               [(ord("a") + j, chr(65 + j)) for j in range(9)])

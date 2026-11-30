@@ -1662,7 +1662,15 @@ synch_3 #(.WIDTH(3)) s_joy_xcenter (
 // slot in data.json DECLARATION order (word 2k = id, 2k+1 = size in bytes;
 // layout verified against PCXT's disk_tds.c). The mf_datatable port-A read
 // is registered (1-cycle latency), so the poller samples q one cycle after
-// each address. We declare four slots, so the scan covers entries 0-3.
+// each address. The scan must cover EVERY slot data.json declares:
+// it wraps at a2k_k == 3'd4 because data.json declares FIVE slots
+// (declaration order: woz id1, dsk id5, hdv id2, a2k id3, a2o id4)
+// and the id-match latches only fire for entries actually scanned.
+// Stopping the scan at entry 3 left the a2o entry (declaration index
+// 4) unread, so a2o_size_q never latched and the loader stayed
+// disabled on hardware (regression found 2026-11-30).
+// tools/check_datatable_scan.py fails if data.json ever declares
+// more slots than the scan covers.
 //
 // A present file (size exactly 16) REPLACES the whole 16-byte table,
 // overriding the preset options (donor whole-byte semantics). The map has
@@ -1726,7 +1734,7 @@ always @(posedge clk_74a) begin
             // completion/eject logic; 0 = no file
             if (a2k_id_q == 16'd4)
                 a2o_size_q <= datatable_q;
-            if (a2k_k == 3'd3)
+            if (a2k_k == 3'd4)
                 a2k_ps <= 3'd0;
             else begin
                 a2k_k              <= a2k_k + 3'd1;

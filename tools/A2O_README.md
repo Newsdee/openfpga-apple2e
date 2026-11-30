@@ -6,7 +6,7 @@ It is independent of `.a2k` joy2key profiles — both can be active at once.
 
 ## Player workflow
 
-1. Put the profile in `Assets/apple2e/common/Commands/` (spares ship there:
+1. Put the profile in `Assets/apple2e/common/Overlays/` (spares ship there:
    `Dungeon.a2o`, `Ultima1.a2o`).
 2. Load it through the core's **Command Overlay** media option (data slot,
    direct load — no reboot, no media eject).
@@ -83,9 +83,9 @@ validator is tested against the same literal bytes.
 
 ## Fixtures
 
-- `sd_root/Assets/apple2e/common/Commands/Dungeon.txt` → `Dungeon.a2o`
+- `sd_root/Assets/apple2e/common/Overlays/Dungeon.txt` → `Dungeon.a2o`
   (88 bytes; the plan's first-playable fixture, 6 commands, one page).
-- `sd_root/Assets/apple2e/common/Commands/Ultima1.txt` → `Ultima1.a2o`
+- `sd_root/Assets/apple2e/common/Overlays/Ultima1.txt` → `Ultima1.a2o`
   (239 bytes; 21 commands over 4 pages, ≤6 per page, includes
   `Wait / Eat = SPACE`, `Save & Quit = Q`, `Stats = Z`). Command letters
   follow the Ultima I reference card — owner to confirm the exact list.
