@@ -47,8 +47,14 @@ perl -pe '
 ' $ROOT/src/fpga/apf/apf_top.v > apf_top_wrapper_sim.v
 grep -q scal_clk_padio apf_top_wrapper_sim.v || { echo "apf_top_wrapper_sim.v patch failed"; exit 1; }
 
+# -DJOY_TO_KEY=1 is required: tb_wrapper_kbd -> apple2e_osk -> machine/keyboard.v,
+# and keyboard's joy_key_code / joy_key_press ports exist only inside its
+# `ifdef JOY_TO_KEY blocks. The production QSF sets the macro (apf_apple2.qsf:806);
+# without it the build dies with PINNOTFOUND on those two ports. Same define as
+# run_kbd_suites.sh / pocket_boot/build.sh / run_joy_suites.sh.
 verilator_bin --binary --timing -j 4 \
     --top tb_wrapper_kbd \
+    -DJOY_TO_KEY=1 \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     -CFLAGS "-O2" \
     --Mdir obj_dir_wrapper \
@@ -67,6 +73,7 @@ verilator_bin --binary --timing -j 4 \
     ../machine/cpu/wdc65c02/cpu_alu.sv \
     $ROOT/src/fpga/core/apple2e/apf_video.v \
     $ROOT/src/fpga/core/apple2e/apple2e_osk.v \
+    $ROOT/src/fpga/core/hid_to_ps2.sv \
     apf_top_wrapper_sim.v \
     $ROOT/src/fpga/apf/common.v \
     $ROOT/src/fpga/apf/io_bridge_peripheral.v \
