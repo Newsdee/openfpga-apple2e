@@ -97,11 +97,27 @@ With the OSK **closed**, the d-pad and face buttons drive the Apple II paddle po
 | X | centre both paddles |
 | Y | second fire / IIe shift (`$C063`) |
 
-**Joystick Mode** (Core Settings) picks **Absolute** — the default, snaps instantly to
-the d-pad extremes, good for digital-only games — or **Relative**, where the paddle
-position accumulates over time instead of snapping (the MiSTer `relative_mode`
-behaviour). Paddle reads use the classic one-shot interval, so both paddle and digital
-games work.
+**Joystick Mode** (Core Settings) picks how the d-pad and the analog stick drive the
+paddles:
+
+- **Absolute** (default) - snaps instantly to the d-pad extremes; good for
+  digital-only games.
+- **Relative** - the paddle position accumulates over time instead of snapping
+  (the MiSTer `relative_mode` behaviour), taking one step every ~10 ms while a direction
+  is held.
+- **Relative Fast** - the same ladder at twice the step per update, so you
+  reach full deflection in half the time but travel no further: the limit is unchanged.
+- **Relative Ramp** - for the d-pad: the longer you hold one direction the
+  faster the paddle goes (normal for about the first 0.2 s, double to about 0.5 s, then
+  quadruple). Releasing or reversing restarts that axis's ramp, and each axis is tracked
+  on its own. The analog stick keeps its six existing speed bands unchanged, so a docked
+  stick behaves exactly like plain Relative.
+
+All four modes share one accumulator, so moving between the Relative modes keeps the
+paddle where it is; only switching back to Absolute re-centres it. Paddle reads use the
+classic one-shot interval timer, so both paddle and digital games work in every mode.
+(Relative Spring, which walks the paddle back toward centre when you let go, is planned
+and is deliberately not offered in the menu until it exists.)
 
 **Swap paddle X/Y** (Core Settings) exchanges the two paddle channels, so a game that
 expects steering on the channel your stick moves sideways can read the other one
@@ -120,7 +136,7 @@ The Pocket's **Core Settings** menu (the core's "OSD") exposes these options:
 |---|---|
 | **Reboot on load** | Reset the machine when the core loads. On / Off (default **On**). |
 | **Boot Media** | What the machine boots from, **plus** the hard disk's write state, in one pick: **Both, read-only** (default) · **Both, write** · **Floppy (no HD)** · **HDD, read-only** · **HDD, write**. |
-| **Joystick Mode** | **Absolute** (snap to the extremes) or **Relative** (paddle accumulator). |
+| **Joystick Mode** | **Absolute** (snap to the extremes) / **Relative** (paddle accumulator) / **Relative Fast** (twice the step) / **Relative Ramp** (d-pad accelerates while held). |
 | **Swap paddle X/Y** | Exchange the two paddle channels (On / Off). Applies to both joystick modes; transposes the routing, does not move the stored position. |
 | **Color Preset** | NTSC //e · Old TV · AppleWin · Muted Sharp · Monochrome · Green · Amber. |
 | **DPad Keys** | Map the d-pad to keys — Off / Cursor keys / IJKL / IJMK / A·Z·left·right — for joy2key profiles. |

@@ -52,7 +52,30 @@ parity_gate() {
         echo "PARITY-FAIL: pdl_timer is not fed by joy_an_route in the top"
         return 1
     fi
-    echo "=== parity gate: OK (tb_joy_swap replica matches the top's routing)"
+    echo "=== parity gate: swap replica matches the top's routing"
+
+    # Mode path (steps 2-3). These checks are what stop the suite passing while
+    # the top still throws away bits 1-2 of the menu value: mode 2 (Fast) and
+    # mode 4 (Spring) both have bit0 = 0, so a 1-bit sync silently means
+    # Absolute. Assert the whole chain, not just that something is connected.
+    tp="$(tr -d '\r' < "$top")"
+    if ! echo "$tp" | grep -qE 'joystick_input_ext #\(\.RELATIVE_UPDATE_CYCLES'; then
+        echo "PARITY-FAIL: u_joy is not joystick_input_ext (derivative not in the build)"
+        return 1
+    fi
+    if echo "$tp" | grep -qE '^joystick_input #\('; then
+        echo "PARITY-FAIL: donor still instantiated in the top (plan allows one handler)"
+        return 1
+    fi
+    if ! echo "$tp" | grep -qE 'synch_3 #\(\.WIDTH\(3\)\) s_joy_mode'; then
+        echo "PARITY-FAIL: mode is not synced as a coherent WIDTH(3) word"
+        return 1
+    fi
+    if ! echo "$tp" | grep -qE '\.mode\(joy_mode_m\)'; then
+        echo "PARITY-FAIL: handler .mode is not driven by joy_mode_m"
+        return 1
+    fi
+    echo "=== parity gate: mode chain OK (ext instantiated, WIDTH(3) sync, .mode driven)"
     return 0
 }
 build_run() {
@@ -82,6 +105,12 @@ build_run() {
 for t in tb_joystick_input tb_paddle_gameport tb_joy_swap; do
     build_run "$t" "$S/joystick_input.sv" "$S/pdl_timer.v" "tb/$t.sv"
 done
+
+# Response modes (PLAN_JOYSTICK_RELATIVE_MODES steps 2-3): the pinned donor and
+# the derivative run side by side on identical stimulus, so "mode 1 == today's
+# Relative" is a bit-exact comparison against shipping behaviour rather than a
+# restatement of the code under test.
+build_run tb_joy_modes "$S/joystick_input.sv" "$S/joystick_input_ext.sv" "tb/tb_joy_modes.sv"
 
 # gate TB: needs the OSK + machine osk + font ROM; run with CWD at the
 # Apple-II_MiSTer root (font ROM $readmemh is CWD-relative)
