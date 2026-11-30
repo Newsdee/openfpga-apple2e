@@ -21,6 +21,40 @@ MAKE=/c/msys64/ucrt64/bin/mingw32-make.exe
 WARN_FLAGS="-Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch"
 
 overall=0
+
+# ---------------------------------------------------------------------------
+# Routing-parity gate (2026-11-30): tb_joy_swap replicates the top's paddle
+# routing lines, and tb_pocket_boot reads the real ones.  If someone edits the
+# glue in apf_stream_video_top.v without re-syncing the replica, the unit TB
+# would keep passing while the shipping RTL changed - so compare the two texts
+# here, before any build.  Whitespace-normalised, exact otherwise.
+# ---------------------------------------------------------------------------
+parity_gate() {
+    top="$S/apf_stream_video_top.v"
+    tb="tb/tb_joy_swap.sv"
+    [ -f "$top" ] && [ -f "$tb" ] || { echo "NOTE parity gate skipped (run from verilog/)"; return 0; }
+    norm() { tr -d '\r' < "$1" | grep -oE "joy_an_route = [^;]+;" | head -1 | tr -s ' '; }
+    a="$(norm "$top")"
+    b="$(norm "$tb")"
+    if [ -z "$a" ] || [ -z "$b" ]; then
+        echo "PARITY-FAIL: could not extract the joy_an_route assignment (renamed?)"
+        return 1
+    fi
+    # the TB replica names its inputs differently (swap/x_raw); compare structure
+    if [ "$(echo "$a" | sed 's/joy_swap_m/SWAPBIT/g')" != "$(echo "$b" | sed 's/swap/SWAPBIT/g')" ]; then
+        echo "PARITY-FAIL: top and tb_joy_swap disagree on the swap mux"
+        echo "  top: $a"
+        echo "  tb : $b"
+        return 1
+    fi
+    # the mux must actually feed pdl_timer in the real top
+    if ! tr -d '\r' < "$top" | grep -qE "\.joy_an\(joy_an_route\)"; then
+        echo "PARITY-FAIL: pdl_timer is not fed by joy_an_route in the top"
+        return 1
+    fi
+    echo "=== parity gate: OK (tb_joy_swap replica matches the top's routing)"
+    return 0
+}
 build_run() {
     t="$1"; shift
     obj="obj_dir_joy_$t"
@@ -45,7 +79,7 @@ build_run() {
     fi
 }
 
-for t in tb_joystick_input tb_paddle_gameport; do
+for t in tb_joystick_input tb_paddle_gameport tb_joy_swap; do
     build_run "$t" "$S/joystick_input.sv" "$S/pdl_timer.v" "tb/$t.sv"
 done
 
@@ -54,9 +88,15 @@ done
 obj="obj_dir_joy_tb_joy_gate"
 log="$obj.log"
 rm -rf "$obj"
-( "$VERILATOR" --binary --timing -j 4 --top tb_joy_gate $WARN_FLAGS \
+# -DJOY_TO_KEY=1 is REQUIRED: apple2e_osk drives keyboard's joy_key_code /
+# joy_key_press ports, which exist only inside the `ifdef JOY_TO_KEY blocks of
+# the pinned machine/keyboard.v (the production QSF sets the macro, apf_apple2.qsf:806).
+# Without it Verilator reports PINNOTFOUND on those two ports (rot found
+# 2026-11-30; same define as run_kbd_suites.sh / pocket_boot/build.sh).
+( "$VERILATOR" --binary --timing -j 4 --top tb_joy_gate -DJOY_TO_KEY=1 $WARN_FLAGS \
     --Mdir "$obj" \
     "$S/apple2e_osk.v" \
+    "$HERE/../src/fpga/core/hid_to_ps2.sv" \
     "$M/osk/virtual_keyboard_controller.sv" \
     "$M/osk/virtual_keyboard_overlay.sv" \
     "$M/keyboard.v" \
@@ -81,4 +121,6 @@ else
         fi
     fi
 fi
+if ! parity_gate > /dev/null; then overall=1; fi
+
 exit $overall

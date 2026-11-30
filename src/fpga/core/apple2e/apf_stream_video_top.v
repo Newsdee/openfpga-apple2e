@@ -1468,6 +1468,9 @@ wire [31:0] cont1_joy_c = (cont1_joy_m == 32'd0) ? 32'd0
 // (the config word + synch_3 are declared below; this wire is forward-referenced
 // by the u_joy instantiation).
 wire [2:0] joy_xcenter_m;
+// Swap paddle X/Y, machine domain (declared here, driven by s_joy_swap below - the
+// same forward-reference style joy_xcenter_m uses).
+wire       joy_swap_m;
 joystick_input #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .clk(joy_clk),
     .reset(machine_reset),
@@ -1501,12 +1504,24 @@ wire [15:0] joy_an_eff = (joy[6] & joy_enable) ? 16'h0000 : joy_an;
 wire [7:0] joy_y_pdl = (joy_an_eff[7:0] == 8'h80) ? 8'h7F :
                        (~joy_an_eff[7:0] + 8'h01);
 wire [15:0] joy_an_pdl = {joy_an_eff[15:8], joy_y_pdl};
+// ---- Swap paddle X/Y (step 1): TRANSPOSE, not rotation ----
+// Exchange the two final paddle bytes immediately before pdl_timer, i.e. AFTER the
+// centre override and the Y polarity/end-stop fix, so the calibrated value travels
+// with its physical axis (swap changes routing, not stored position).  joy_an_pdl
+// [15:8] is the PDL0 one-shot input and [7:0] is PDL1 (pdl_timer cx/cy, merged at
+// the apple2 instance GAMEPORT below), so transposing the halves transposes the
+// guest channels.  joy_an_pdl stays PRE-swap: pdl_timer is its only consumer
+// (checked 2026-11-30) and tb_pocket_boot's PDLPROBE taps it, so that probe keeps
+// its meaning.  The donor joystick_input .swap_axes pin stays tied 1'b0 above - it
+// rearranges analog data and Y sign handling but does not transpose the handheld
+// d-pad.  With joy_swap_m = 0 this mux is byte-identical to the previous routing.
+wire [15:0] joy_an_route = joy_swap_m ? {joy_an_pdl[7:0], joy_an_pdl[15:8]} : joy_an_pdl;
 wire        joyx, joyy;
 pdl_timer u_pdl (
     .clk(clk_core_14318),
     .tick(m_clk2m),
     .pdl_strobe(m_pdl),
-    .joy_an(joy_an_pdl),
+    .joy_an(joy_an_route),
     .joyx(joyx),
     .joyy(joyy)
 );
@@ -1534,6 +1549,16 @@ reg  [31:0] cfg_j2k_btn_word = 32'd0;
 reg  [31:0] cfg_hdd_word     = 32'd0;   // "HDD" combined (0x01F00010): media + write-protect
 reg  [31:0] cfg_joy_mode_word = 32'd0;  // "Joystick Mode" (0x01F00014)
 reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Analog X Center" (0x01F0001C)
+// ---- Swap paddle X/Y (PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md, step 1) ----
+// "Swap paddle X/Y" check (interact.json id 17) @0x01F00038 - a FRESH write-only
+// address.  Allocation survey on this base (main @ e0da984): the RTL latches
+// 0x01F00000,04,08,0C,10,14,1C,20,24,28,2C,30; 0x01F00018 is the retired HD Write
+// Protect (dead) and 0x01F00024 is the retired "Floppy Sound" row (id 12) whose
+// latch IS still live, so neither may be reused.  The in-flight phasor branch takes
+// 0x01F00034 / id 16 ("Slot 4 Card"), so this uses the next free slot.  write-only
+// (no read-back arm - the 01F00xxx wildcard stays in its proven form).  Default 0 =
+// transposition OFF = the current shipping routing.
+reg  [31:0] cfg_joy_swap_word = 32'd0;
 // ---- Mockingboard inslot option (2026-11-18, PLAN_MOCKINGBOARD_PORT) ----
 // "Mockingboard" check (interact.json id 11) @0x01F00020 - a FRESH address
 // (0x01F00018 was the retired HD Write Protect; 0x01F0000C is Fire Keys).
@@ -1607,6 +1632,10 @@ always @(posedge clk_74a) begin
     // write-only (same safe pattern; no read-back arm).
     if (bridge_wr && bridge_addr == 32'h01F00030)
         cfg_hdv_snd_word <= bridge_wr_data;
+    // Swap paddle X/Y (step 1 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).
+    // write-only (same safe pattern as every 01F00xxx row above).
+    if (bridge_wr && bridge_addr == 32'h01F00038)
+        cfg_joy_swap_word <= bridge_wr_data;
 end
 // ---- Combined HDD decode (74a domain) ----
 // media (2 bits, feeds the existing media_m sync): 0/1->00, 2->01, 3/4->10,
@@ -1633,6 +1662,13 @@ synch_3 #(.WIDTH(1)) s_joy_rel (
 // 0/-16/-32/-48/-64/-72/+32/+48 (donor joystick_input.sv).
 synch_3 #(.WIDTH(3)) s_joy_xcenter (
     .i(cfg_joy_xcenter_word[2:0]), .o(joy_xcenter_m), .clk(clk_core_14318)
+);
+
+// Swap paddle X/Y: one bit -> plain 3-FF sync (no multi-bit skew concern), the same
+// pattern as joy_rel_m above.  The bit only selects between two whole paddle byte
+// pairs, so a mid-update sample costs at most one frame of un-swapped paddles.
+synch_3 #(.WIDTH(1)) s_joy_swap (
+    .i(cfg_joy_swap_word[0]), .o(joy_swap_m), .clk(clk_core_14318)
 );
 
 // ---- .a2k profile slot (2026-10-27, joy2key Phase 2) ----

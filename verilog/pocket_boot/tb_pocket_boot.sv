@@ -176,7 +176,10 @@ module tb_pocket_boot;
 
         // controllers
         .cont1_key(pad_key), .cont2_key(32'd0), .cont3_key(32'd0), .cont4_key(32'd0),
-        .cont1_joy(32'd0), .cont2_joy(32'd0), .cont3_joy(32'd0), .cont4_joy(32'd0),
+        // cont1_joy driven from a TB reg (default 0 = the old tie-off): the +SWAPCHECK
+        // integration check below needs an asymmetric stick deflection and must not
+        // contend with pad_key, which the OVL/J2K probes arbitrate between themselves.
+        .cont1_joy(pad_joy), .cont2_joy(32'd0), .cont3_joy(32'd0), .cont4_joy(32'd0),
         .cont1_trig(16'd0), .cont2_trig(16'd0), .cont3_trig(16'd0), .cont4_trig(16'd0)
     );
 
@@ -405,10 +408,121 @@ module tb_pocket_boot;
     // regression run.
     // ------------------------------------------------------------------
     reg  [31:0] pad_key = 32'd0;
+    reg  [31:0] pad_joy = 32'd0;   // APF report: [7:0]=lstick_x [15:8]=lstick_y
     reg         pdl_probe = 1'b0;
     wire [15:0] dbg_joy_dig = dut.joy_dig;
     wire [15:0] dbg_joy_an  = dut.joy_an;
     wire [15:0] dbg_joy_pdl = dut.joy_an_pdl;  // post Y-polarity-flip, pre pdl_timer
+    wire [15:0] dbg_joy_route = dut.joy_an_route; // after the Swap paddle X/Y mux
+    // 'pdl_off' already IS the top's pre-swap pair (dut.joy_an_pdl, read before the
+    // swap write), so the transpose is asserted against the top's own signal rather
+    // than against a TB-side recomputation - no tautology.
+
+    // ------------------------------------------------------------------
+    // Swap paddle X/Y integration check (2026-11-30, STEP 1 of
+    // docs/PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).  Opt-in: +SWAPCHECK=1,
+    // turned on by verilog/pocket_boot/smoke_joy.sh (same convention as PDLPROBE,
+    // so the default smoke baseline is unchanged).
+    //
+    // tb_joy_swap proves the guest PDL0/PDL1 pulse lengths exchange; THIS proves the
+    // setting actually reaches the mux through the real path:
+    //   interact.json id 17 -> host bridge write @0x01F00038 -> cfg_joy_swap_word
+    //   (clk_74a) -> s_joy_swap 3-FF sync (clk_core_14318) -> joy_an_route ->
+    //   u_pdl.joy_an.
+    // It also checks the two invariants the plan calls out: the swap write must not
+    // move the stored paddle position (routing, not state), and id 17 must be
+    // independent of the neighbouring write-only rows (no shared register).
+    //
+    //   Non-vacuity (mutation, done at dev time 2026-11-30, NOT in the shipping TB):
+    //   changing the mux to {joy_an_pdl[15:8], joy_an_pdl[15:8]} made this report
+    //   joy_an_route=5252 and FAIL with "swap ON did not transpose" (exit 1).  The
+    //   tb_joy_swap unit TB was mutation-checked the same way (no-op mux / bit ignored /
+    //   rotation instead of transpose: 36, 21 and 24 failing assertions).
+    // ------------------------------------------------------------------
+    reg swap_check = 1'b0;
+    initial if ($test$plusargs("SWAPCHECK")) swap_check = 1'b1;
+    integer swap_fails = 0;
+
+    task automatic sw_fail(input [255:0] msg);
+        begin
+            swap_fails = swap_fails + 1;
+            $display("SWAPCHECK FAIL %0s", msg);
+        end
+    endtask
+
+    initial begin : swap_check_proc
+        reg [15:0] pdl_off, route_off, pdl_on, route_on;
+        if (swap_check) begin
+            // Stable reset release, same gate the J2K probe uses: during WOZ ingest the
+            // reset can pulse briefly and a bare wait() would catch such a pulse.
+            forever begin
+                wait (!dut.machine_reset);
+                #2_000_000;
+                if (!dut.machine_reset) break;
+            end
+            // 1) swap OFF (the shipping default): the mux must be a pure wire.
+            hb_wr(32'h01F00038, 32'd0);
+            // Both axes deflected by DIFFERENT amounts.  Measured on this build (the
+            // byte-pinned donor rescales the stick, it is not a pass-through):
+            //   pad_joy lstick_x=8'hFF, lstick_y=8'hC0
+            //     -> joy_an 16'h5281 -> joy_an_pdl 16'h527f -> transposed 16'h7f52
+            // The two halves of joy_an_pdl (52 / 7F) differ, which is the precondition
+            // for a non-vacuous transpose: if they were equal, a mux that duplicated one
+            // byte instead of swapping would still match.  The earlier single-axis
+            // stimulus (lstick_y centred) gave joy_an_pdl 00/7F, where that failure mode
+            // is invisible - hence this two-axis case.
+            pad_joy = {16'd0, 8'hC0, 8'hFF};
+            #500_000;                       // >> 3-FF sync; stick path is combinational
+            pdl_off   = dbg_joy_pdl;
+            route_off = dbg_joy_route;
+            $display("SWAPCHECK off: joy_an=%04x joy_an_pdl=%04x joy_an_route=%04x u_pdl.joy_an=%04x",
+                     dbg_joy_an, pdl_off, route_off, dut.u_pdl.joy_an);
+            // Distinctness guard on the pair that is actually transposed.  This matters
+            // more than it looks: the mux transposes joy_an_pdl, whose low half is the
+            // NEGATED Y byte, so a pure-X deflection (joy_an 7F/00) yields joy_an_pdl
+            // 00/7F - unequal halves, yet equal after the negation the transpose also
+            // carries, which would let a broken mux still match.  Test 2 therefore also
+            // asserts u_pdl.joy_an directly, and the stimulus below deflects BOTH axes.
+            if (pdl_off[15:8] === pdl_off[7:0])
+                sw_fail("input pair not distinct - test would be vacuous");
+            if (route_off !== pdl_off)
+                sw_fail("swap OFF changed the routed bytes");
+            if (dut.u_pdl.joy_an !== route_off)
+                sw_fail("pdl_timer not fed by the routed pair (swap OFF)");
+            // 2) swap ON via a real bridge write: exact transpose, position untouched.
+            hb_wr(32'h01F00038, 32'd1);
+            #500_000;
+            pdl_on   = dbg_joy_pdl;
+            route_on = dbg_joy_route;
+            $display("SWAPCHECK on : joy_an_pdl=%04x joy_an_route=%04x u_pdl.joy_an=%04x",
+                     pdl_on, route_on, dut.u_pdl.joy_an);
+            if (pdl_on !== pdl_off)
+                sw_fail("the swap write moved the stored paddle position");
+            if (route_on !== {pdl_on[7:0], pdl_on[15:8]})
+                sw_fail("swap ON did not transpose the two paddle bytes");
+            if (dut.u_pdl.joy_an !== route_on)
+                sw_fail("pdl_timer not fed by the routed pair (swap ON)");
+            // 3) reversible, and independent of the neighbouring row (id 7 / 0x01F00014:
+            //    Joystick Mode).  Writing id 17 must leave the mode word alone and vice
+            //    versa - the plan forbids sharing a write-only register between rows.
+            hb_wr(32'h01F00038, 32'd0);
+            #500_000;
+            if (dbg_joy_route !== pdl_off)
+                sw_fail("swap OFF not restored (write-only latch stuck)");
+            if (dut.cfg_joy_mode_word !== 32'd0)
+                sw_fail("id 17 write clobbered the Joystick Mode word (shared register)");
+            hb_wr(32'h01F00014, 32'd1);   // Relative via the real decode
+            #500_000;
+            if (dut.cfg_joy_swap_word !== 32'd0)
+                sw_fail("id 7 write clobbered the Swap paddle X/Y word (shared register)");
+            hb_wr(32'h01F00014, 32'd0);   // restore shipping defaults
+            pad_joy = 32'd0;
+            if (swap_fails == 0)
+                $display("SWAPCHECK PASS: 0x01F00038 decodes to its own latch, transposes joy_an_route exactly, leaves the position and the neighbouring rows intact");
+            else
+                $fatal(1, "SWAPCHECK FAIL: %0d errors", swap_fails);
+        end
+    end
     initial if ($test$plusargs("PDLPROBE")) pdl_probe = 1'b1;
 
     initial begin

@@ -103,15 +103,25 @@ position accumulates over time instead of snapping (the MiSTer `relative_mode`
 behaviour). Paddle reads use the classic one-shot interval, so both paddle and digital
 games work.
 
+**Swap paddle X/Y** (Core Settings) exchanges the two paddle channels, so a game that
+expects steering on the channel your stick moves sideways can read the other one
+instead. It swaps the finished values just before they reach the paddle timer, so it
+applies to **Absolute and Relative alike**, to the d-pad and the analog stick, and on
+both handheld and dock. It is a transpose, not a rotation: the stored paddle position
+and the calibration do not change, only which Apple II paddle channel each axis
+arrives on. Keyboard mappings (DPad Keys / Fire Keys), joy2key and the on-screen
+keyboard are unaffected. **Off** by default, which is byte-identical to earlier builds.
+
 ## Core Settings
 
-The Pocket's **Core Settings** menu (the core's "OSD") exposes six options:
+The Pocket's **Core Settings** menu (the core's "OSD") exposes these options:
 
 | Option | What it does |
 |---|---|
 | **Reboot on load** | Reset the machine when the core loads. On / Off (default **On**). |
 | **Boot Media** | What the machine boots from, **plus** the hard disk's write state, in one pick: **Both, read-only** (default) · **Both, write** · **Floppy (no HD)** · **HDD, read-only** · **HDD, write**. |
 | **Joystick Mode** | **Absolute** (snap to the extremes) or **Relative** (paddle accumulator). |
+| **Swap paddle X/Y** | Exchange the two paddle channels (On / Off). Applies to both joystick modes; transposes the routing, does not move the stored position. |
 | **Color Preset** | NTSC //e · Old TV · AppleWin · Muted Sharp · Monochrome · Green · Amber. |
 | **DPad Keys** | Map the d-pad to keys — Off / Cursor keys / IJKL / IJMK / A·Z·left·right — for joy2key profiles. |
 | **Fire Keys** | Map the face buttons to keys — Off / U·O / Space·Return. |
