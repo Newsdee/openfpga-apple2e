@@ -62,11 +62,19 @@
           {
             "value": 1,
             "name": "Relative"
+          },
+          {
+            "value": 2,
+            "name": "Relative Fast"
+          },
+          {
+            "value": 3,
+            "name": "Relative Ramp"
           }
         ]
       },
       {
-        "name": "Analog X Center",
+        "name": "Paddle X Center",
         "id": 10,
         "type": "list",
         "enabled": true,

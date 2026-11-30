@@ -62,11 +62,31 @@
           {
             "value": 1,
             "name": "Relative"
+          },
+          {
+            "value": 2,
+            "name": "Relative Fast"
+          },
+          {
+            "value": 3,
+            "name": "Relative Ramp"
           }
         ]
       },
       {
-        "name": "Analog X Center",
+        "name": "Swap paddle X/Y",
+        "id": 17,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F00038",
+        "value": 1,
+        "value_off": 0
+      },
+      {
+        "name": "Paddle X Center",
         "id": 10,
         "type": "list",
         "enabled": true,

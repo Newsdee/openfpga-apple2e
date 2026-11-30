@@ -1446,9 +1446,18 @@ wire [15:0] joy_dig = {8'b0,
 wire [15:0] joy_an;
 wire [7:0]  joy;
 // RELATIVE_UPDATE_CYCLES: the period between relative-mode accumulator steps.
-// 143182 (= 1 ms @ 143.18 MHz) is the donor default. 71591 (0.5 ms, 2x faster)
-// felt "floaty" on hardware (the paddle overshoots before you release, reading
-// as inertia), so use the donor 1 ms period - half the step rate, snappier stop.
+// UNITS CORRECTED 2026-11-30: this clock is the 14.318 MHz MACHINE clock, so
+// 143182 cycles = 10.0 ms and 71591 = 5.0 ms - the original note below called
+// them 1 ms / 0.5 ms, which is 10x high (1 ms would be 14318 cycles).  The
+// NUMBER shipped is unchanged (the donor default 143182 = the proven 10 ms
+// cadence); only the label was wrong.  It matters here because the step
+// thresholds in PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md (Ramp at steps
+// 20 / 50) are counted in THESE ticks: at 10 ms/step, 1-20 = 0.2 s, 21-50 =
+// 0.2-0.5 s, 51+ = beyond 0.5 s.  Tuning against the mislabelled ms would
+// shift the feel by a decade.
+// 143182 is the donor default. 71591 (5 ms, 2x faster) felt "floaty" on
+// hardware (the paddle overshoots before you release, reading as inertia), so
+// keep the donor 10 ms period - half the step rate, snappier stop.
 // Re-tune upward (fewer ms) if it's now too sluggish.
 // BRIEF_JOYSTICK_ABSOLUTE_OFFCENTER (2026-11-09): the Pocket pad reports the
 // analog axes UNSIGNED, centred on 0x80; the byte-pinned joystick_input port
@@ -1464,11 +1473,23 @@ wire [31:0] cont1_joy_c = (cont1_joy_m == 32'd0) ? 32'd0
                     : {cont1_joy_m[31:16],
                        cont1_joy_m[15:8] ^ 8'h80,
                        cont1_joy_m[7:0]  ^ 8'h80};
-// Analog X Center: 3-bit X-axis rest trim, synced into the machine domain
+// Paddle X Center: 3-bit X-axis rest trim, synced into the machine domain
 // (the config word + synch_3 are declared below; this wire is forward-referenced
 // by the u_joy instantiation).
 wire [2:0] joy_xcenter_m;
-joystick_input #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
+// Swap paddle X/Y, machine domain (declared here, driven by s_joy_swap below - the
+// same forward-reference style joy_xcenter_m uses).
+wire       joy_swap_m;
+// Joystick Mode (steps 2-3 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md): the
+// WHOLE 3-bit menu value, synced as one word by s_joy_mode below. The previous
+// sync carried only bit 0, which silently aliased mode 2 (Fast) and mode 4
+// (Spring) back to Absolute, because both have bit0 = 0.
+wire [2:0] joy_mode_m;
+// The handler is the Pocket-local derivative; the byte-pinned donor
+// (joystick_input.sv) is deliberately NOT instantiated here - it stays in the
+// tree as the tb_joystick_input / tb_joy_modes oracle. One handler only, per
+// the plan's constraint.
+joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .clk(joy_clk),
     .reset(machine_reset),
     .joystick_digital(joy_dig),
@@ -1483,7 +1504,10 @@ joystick_input #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .paddle_as_x(1'b0),
     .paddle_as_y(1'b0),
     .x_center(joy_xcenter_m),
-    .relative_mode(joy_rel_m),   // 0=Absolute (default) 1=Relative ("Joystick Mode")
+    // 0=Absolute 1=Relative 2=Relative Fast 3=Relative Ramp (4+ reserved: the
+    // derivative decodes them as plain Relative so a stray write is never
+    // undefined). See joystick_input_ext.sv for the per-mode response.
+    .mode(joy_mode_m),
     .joy_an(joy_an),
     .joy(joy)
 );
@@ -1501,12 +1525,24 @@ wire [15:0] joy_an_eff = (joy[6] & joy_enable) ? 16'h0000 : joy_an;
 wire [7:0] joy_y_pdl = (joy_an_eff[7:0] == 8'h80) ? 8'h7F :
                        (~joy_an_eff[7:0] + 8'h01);
 wire [15:0] joy_an_pdl = {joy_an_eff[15:8], joy_y_pdl};
+// ---- Swap paddle X/Y (step 1): TRANSPOSE, not rotation ----
+// Exchange the two final paddle bytes immediately before pdl_timer, i.e. AFTER the
+// centre override and the Y polarity/end-stop fix, so the calibrated value travels
+// with its physical axis (swap changes routing, not stored position).  joy_an_pdl
+// [15:8] is the PDL0 one-shot input and [7:0] is PDL1 (pdl_timer cx/cy, merged at
+// the apple2 instance GAMEPORT below), so transposing the halves transposes the
+// guest channels.  joy_an_pdl stays PRE-swap: pdl_timer is its only consumer
+// (checked 2026-11-30) and tb_pocket_boot's PDLPROBE taps it, so that probe keeps
+// its meaning.  The donor joystick_input .swap_axes pin stays tied 1'b0 above - it
+// rearranges analog data and Y sign handling but does not transpose the handheld
+// d-pad.  With joy_swap_m = 0 this mux is byte-identical to the previous routing.
+wire [15:0] joy_an_route = joy_swap_m ? {joy_an_pdl[7:0], joy_an_pdl[15:8]} : joy_an_pdl;
 wire        joyx, joyy;
 pdl_timer u_pdl (
     .clk(clk_core_14318),
     .tick(m_clk2m),
     .pdl_strobe(m_pdl),
-    .joy_an(joy_an_pdl),
+    .joy_an(joy_an_route),
     .joyx(joyx),
     .joyy(joyy)
 );
@@ -1533,7 +1569,17 @@ reg  [31:0] cfg_j2k_dir_word = 32'd0;
 reg  [31:0] cfg_j2k_btn_word = 32'd0;
 reg  [31:0] cfg_hdd_word     = 32'd0;   // "HDD" combined (0x01F00010): media + write-protect
 reg  [31:0] cfg_joy_mode_word = 32'd0;  // "Joystick Mode" (0x01F00014)
-reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Analog X Center" (0x01F0001C)
+reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Paddle X Center" (0x01F0001C)
+// ---- Swap paddle X/Y (PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md, step 1) ----
+// "Swap paddle X/Y" check (interact.json id 17) @0x01F00038 - a FRESH write-only
+// address.  Allocation survey on this base (main @ e0da984): the RTL latches
+// 0x01F00000,04,08,0C,10,14,1C,20,24,28,2C,30; 0x01F00018 is the retired HD Write
+// Protect (dead) and 0x01F00024 is the retired "Floppy Sound" row (id 12) whose
+// latch IS still live, so neither may be reused.  The in-flight phasor branch takes
+// 0x01F00034 / id 16 ("Slot 4 Card"), so this uses the next free slot.  write-only
+// (no read-back arm - the 01F00xxx wildcard stays in its proven form).  Default 0 =
+// transposition OFF = the current shipping routing.
+reg  [31:0] cfg_joy_swap_word = 32'd0;
 // ---- Mockingboard inslot option (2026-11-18, PLAN_MOCKINGBOARD_PORT) ----
 // "Mockingboard" check (interact.json id 11) @0x01F00020 - a FRESH address
 // (0x01F00018 was the retired HD Write Protect; 0x01F0000C is Fire Keys).
@@ -1584,7 +1630,7 @@ always @(posedge clk_74a) begin
     // on silicon in the 2026-10-25 bisect).
     if (bridge_wr && bridge_addr == 32'h01F00014)
         cfg_joy_mode_word <= bridge_wr_data;
-    // Analog X Center (MiSTer donor parity): 3-bit X-axis rest trim, values 0..7
+    // Paddle X Center (MiSTer donor parity): 3-bit X-axis rest trim, values 0..7
     // -> offsets 0/-16/-32/-48/-64/-72/+32/+48 (see joystick_input.sv). write-only
     // (same safe pattern - no read-back arm; the 01F00xxx wildcard stays proven).
     if (bridge_wr && bridge_addr == 32'h01F0001C)
@@ -1607,6 +1653,10 @@ always @(posedge clk_74a) begin
     // write-only (same safe pattern; no read-back arm).
     if (bridge_wr && bridge_addr == 32'h01F00030)
         cfg_hdv_snd_word <= bridge_wr_data;
+    // Swap paddle X/Y (step 1 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).
+    // write-only (same safe pattern as every 01F00xxx row above).
+    if (bridge_wr && bridge_addr == 32'h01F00038)
+        cfg_joy_swap_word <= bridge_wr_data;
 end
 // ---- Combined HDD decode (74a domain) ----
 // media (2 bits, feeds the existing media_m sync): 0/1->00, 2->01, 3/4->10,
@@ -1618,21 +1668,33 @@ wire [1:0] hdd_media_dec = (hdd_val == 3'd2) ? 2'b01
                          : 2'b00;
 wire       hdd_protect   = ~((hdd_val == 3'd1) | (hdd_val == 3'd4));
 
-// Joystick Mode (BRIEF_JOY_RELATIVE_MODE): the relative-mode enable, synced
-// from the 74a-domain cfg_joy_mode_word[0] (0=Absolute, 1=Relative) into the
-// machine domain (joystick_input runs on clk_core_14318). One bit -> a plain
-// sync chain (no multi-bit skew concern).
-wire joy_rel_m;
-synch_3 #(.WIDTH(1)) s_joy_rel (
-    .i(cfg_joy_mode_word[0]), .o(joy_rel_m), .clk(clk_core_14318)
+// Joystick Mode (BRIEF_JOY_RELATIVE_MODE + PLAN_JOYSTICK_RELATIVE_MODES): the
+// whole 3-bit menu value, synced from the 74a-domain cfg_joy_mode_word into the
+// machine domain (the handler runs on clk_core_14318).
+// WIDTH(3), not bit 0 alone and not three independent chains: the mode is one
+// small integer, so a partial sample decodes as a DIFFERENT mode. Bit0-only
+// aliased Fast (2) and Spring (4) to Absolute; per-bit chains can present a
+// transient 0 or 5-7 mid-transition. One chain samples every bit on the same
+// clock edge, so the handler only ever sees whole, legal values and can never
+// show a transient Absolute between two Relative variants (plan step 3).
+// Unconfigured = 0 = Absolute, exactly as before.
+synch_3 #(.WIDTH(3)) s_joy_mode (
+    .i(cfg_joy_mode_word[2:0]), .o(joy_mode_m), .clk(clk_core_14318)
 );
 
-// Analog X Center (MiSTer donor parity): 3-bit X-axis rest trim, synced into the
+// Paddle X Center (MiSTer donor parity): 3-bit X-axis rest trim, synced into the
 // machine domain (joystick_input runs on clk_core_14318). Multi-bit sync (WIDTH 3)
 // so all 3 bits change together (no skew). Values 0..7 -> offsets
 // 0/-16/-32/-48/-64/-72/+32/+48 (donor joystick_input.sv).
 synch_3 #(.WIDTH(3)) s_joy_xcenter (
     .i(cfg_joy_xcenter_word[2:0]), .o(joy_xcenter_m), .clk(clk_core_14318)
+);
+
+// Swap paddle X/Y: one bit -> plain 3-FF sync (no multi-bit skew concern), the same
+// pattern as s_joy_mode above.  The bit only selects between two whole paddle byte
+// pairs, so a mid-update sample costs at most one frame of un-swapped paddles.
+synch_3 #(.WIDTH(1)) s_joy_swap (
+    .i(cfg_joy_swap_word[0]), .o(joy_swap_m), .clk(clk_core_14318)
 );
 
 // ---- .a2k profile slot (2026-10-27, joy2key Phase 2) ----

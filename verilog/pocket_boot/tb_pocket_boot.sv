@@ -176,7 +176,10 @@ module tb_pocket_boot;
 
         // controllers
         .cont1_key(pad_key), .cont2_key(32'd0), .cont3_key(32'd0), .cont4_key(32'd0),
-        .cont1_joy(32'd0), .cont2_joy(32'd0), .cont3_joy(32'd0), .cont4_joy(32'd0),
+        // cont1_joy driven from a TB reg (default 0 = the old tie-off): the +SWAPCHECK
+        // integration check below needs an asymmetric stick deflection and must not
+        // contend with pad_key, which the OVL/J2K probes arbitrate between themselves.
+        .cont1_joy(pad_joy), .cont2_joy(32'd0), .cont3_joy(32'd0), .cont4_joy(32'd0),
         .cont1_trig(16'd0), .cont2_trig(16'd0), .cont3_trig(16'd0), .cont4_trig(16'd0)
     );
 
@@ -405,10 +408,273 @@ module tb_pocket_boot;
     // regression run.
     // ------------------------------------------------------------------
     reg  [31:0] pad_key = 32'd0;
+    reg  [31:0] pad_joy = 32'd0;   // APF report: [7:0]=lstick_x [15:8]=lstick_y
     reg         pdl_probe = 1'b0;
     wire [15:0] dbg_joy_dig = dut.joy_dig;
     wire [15:0] dbg_joy_an  = dut.joy_an;
     wire [15:0] dbg_joy_pdl = dut.joy_an_pdl;  // post Y-polarity-flip, pre pdl_timer
+    wire [15:0] dbg_joy_route = dut.joy_an_route; // after the Swap paddle X/Y mux
+    wire [2:0]  dbg_joy_mode  = dut.joy_mode_m;   // coherent 3-bit mode word (step 2-3)
+    // 'pdl_off' already IS the top's pre-swap pair (dut.joy_an_pdl, read before the
+    // swap write), so the transpose is asserted against the top's own signal rather
+    // than against a TB-side recomputation - no tautology.
+
+    // ------------------------------------------------------------------
+    // Swap paddle X/Y integration check (2026-11-30, STEP 1 of
+    // docs/PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).  Opt-in: +SWAPCHECK=1,
+    // turned on by verilog/pocket_boot/smoke_joy.sh (same convention as PDLPROBE,
+    // so the default smoke baseline is unchanged).
+    //
+    // tb_joy_swap proves the guest PDL0/PDL1 pulse lengths exchange; THIS proves the
+    // setting actually reaches the mux through the real path:
+    //   interact.json id 17 -> host bridge write @0x01F00038 -> cfg_joy_swap_word
+    //   (clk_74a) -> s_joy_swap 3-FF sync (clk_core_14318) -> joy_an_route ->
+    //   u_pdl.joy_an.
+    // It also checks the two invariants the plan calls out: the swap write must not
+    // move the stored paddle position (routing, not state), and id 17 must be
+    // independent of the neighbouring write-only rows (no shared register).
+    //
+    //   Non-vacuity (mutation, done at dev time 2026-11-30, NOT in the shipping TB):
+    //   changing the mux to {joy_an_pdl[15:8], joy_an_pdl[15:8]} made this report
+    //   joy_an_route=5252 and FAIL with "swap ON did not transpose" (exit 1).  The
+    //   tb_joy_swap unit TB was mutation-checked the same way (no-op mux / bit ignored /
+    //   rotation instead of transpose: 36, 21 and 24 failing assertions).
+    // ------------------------------------------------------------------
+    reg swap_check = 1'b0;
+    initial if ($test$plusargs("SWAPCHECK")) swap_check = 1'b1;
+    integer swap_fails = 0;
+
+    // ---- MODECHECK state (steps 2-3 of PLAN_JOYSTICK_RELATIVE_MODES) ----
+    reg        md_tracing = 1'b0;
+    reg  [2:0] md_lo      = 3'd7;      // min value seen while tracing
+    reg  [2:0] md_hi      = 3'd0;      // max value seen while tracing
+    reg        md_done    = 1'b0;
+    integer    md_v;
+    reg  [15:0] md_abs, md_rel;
+    reg  [7:0]  md_step;
+
+    // Edge-accurate sampler. This is what catches per-bit skew: independent 1-bit
+    // sync chains would let the bits disagree for a couple of machine clocks and a
+    // microsecond-level poll could miss it. Hierarchical clock edges are already
+    // used in this TB (posedge dut.d1.CLK_14M), so the event control is legal here.
+    always @(posedge dut.clk_core_14318) begin
+        if (md_tracing) begin
+            if (dut.joy_mode_m < md_lo) md_lo = dut.joy_mode_m;
+            if (dut.joy_mode_m > md_hi) md_hi = dut.joy_mode_m;
+        end
+    end
+
+    // Named-deadline watchdog: if the run is cut short before the verdict prints,
+    // this trips first and says WHICH check never finished.
+    // MEASURED FROM RESET RELEASE, NOT FROM t=0: WOZ disk ingest holds
+    // machine_reset asserted for ~60 ms of sim time ("TB: cycle done t_ms=59.899"),
+    // so an absolute deadline races the loader and fires before the probe has even
+    // started (found 2026-11-30: a t=60ms deadline aborted a healthy run).
+    initial begin
+        if ($test$plusargs("MODECHECK")) begin
+            // Stable-release gate, copied from swap_check_proc: machine_reset is
+            // briefly 0 at t=0 before the framework asserts it, so a bare wait()
+            // starts this deadline at t=0 and aborts a perfectly healthy run
+            // (observed 2026-11-30: fired at t=20ms, before any probe ran).
+            forever begin
+                wait (!dut.machine_reset);
+                #2_000_000;
+                if (!dut.machine_reset) break;
+            end
+            #20_000_000;                       // 20 ms after the machine is live
+            if (!md_done)
+                $fatal(1, "MODECHECK FAIL: no verdict within 20 ms of reset release (t=%0t) - check whether the run was cut short by --budget-ms", $time);
+        end
+    end
+
+    task automatic sw_fail(input [255:0] msg);
+        begin
+            swap_fails = swap_fails + 1;
+            $display("SWAPCHECK FAIL %0s", msg);
+        end
+    endtask
+
+    initial begin : swap_check_proc
+        reg [15:0] pdl_off, route_off, pdl_on, route_on;
+        if (swap_check) begin
+            // Stable reset release, same gate the J2K probe uses: during WOZ ingest the
+            // reset can pulse briefly and a bare wait() would catch such a pulse.
+            forever begin
+                wait (!dut.machine_reset);
+                #2_000_000;
+                if (!dut.machine_reset) break;
+            end
+            // 1) swap OFF (the shipping default): the mux must be a pure wire.
+            hb_wr(32'h01F00038, 32'd0);
+            // Both axes deflected by DIFFERENT amounts.  Measured on this build (the
+            // byte-pinned donor rescales the stick, it is not a pass-through):
+            //   pad_joy lstick_x=8'hFF, lstick_y=8'hC0
+            //     -> joy_an 16'h5281 -> joy_an_pdl 16'h527f -> transposed 16'h7f52
+            // The two halves of joy_an_pdl (52 / 7F) differ, which is the precondition
+            // for a non-vacuous transpose: if they were equal, a mux that duplicated one
+            // byte instead of swapping would still match.  The earlier single-axis
+            // stimulus (lstick_y centred) gave joy_an_pdl 00/7F, where that failure mode
+            // is invisible - hence this two-axis case.
+            pad_joy = {16'd0, 8'hC0, 8'hFF};
+            #500_000;                       // >> 3-FF sync; stick path is combinational
+            pdl_off   = dbg_joy_pdl;
+            route_off = dbg_joy_route;
+            $display("SWAPCHECK off: joy_an=%04x joy_an_pdl=%04x joy_an_route=%04x u_pdl.joy_an=%04x",
+                     dbg_joy_an, pdl_off, route_off, dut.u_pdl.joy_an);
+            // Distinctness guard on the pair that is actually transposed.  This matters
+            // more than it looks: the mux transposes joy_an_pdl, whose low half is the
+            // NEGATED Y byte, so a pure-X deflection (joy_an 7F/00) yields joy_an_pdl
+            // 00/7F - unequal halves, yet equal after the negation the transpose also
+            // carries, which would let a broken mux still match.  Test 2 therefore also
+            // asserts u_pdl.joy_an directly, and the stimulus below deflects BOTH axes.
+            if (pdl_off[15:8] === pdl_off[7:0])
+                sw_fail("input pair not distinct - test would be vacuous");
+            if (route_off !== pdl_off)
+                sw_fail("swap OFF changed the routed bytes");
+            if (dut.u_pdl.joy_an !== route_off)
+                sw_fail("pdl_timer not fed by the routed pair (swap OFF)");
+            // 2) swap ON via a real bridge write: exact transpose, position untouched.
+            hb_wr(32'h01F00038, 32'd1);
+            #500_000;
+            pdl_on   = dbg_joy_pdl;
+            route_on = dbg_joy_route;
+            $display("SWAPCHECK on : joy_an_pdl=%04x joy_an_route=%04x u_pdl.joy_an=%04x",
+                     pdl_on, route_on, dut.u_pdl.joy_an);
+            if (pdl_on !== pdl_off)
+                sw_fail("the swap write moved the stored paddle position");
+            if (route_on !== {pdl_on[7:0], pdl_on[15:8]})
+                sw_fail("swap ON did not transpose the two paddle bytes");
+            if (dut.u_pdl.joy_an !== route_on)
+                sw_fail("pdl_timer not fed by the routed pair (swap ON)");
+            // 3) reversible, and independent of the neighbouring row (id 7 / 0x01F00014:
+            //    Joystick Mode).  Writing id 17 must leave the mode word alone and vice
+            //    versa - the plan forbids sharing a write-only register between rows.
+            hb_wr(32'h01F00038, 32'd0);
+            #500_000;
+            if (dbg_joy_route !== pdl_off)
+                sw_fail("swap OFF not restored (write-only latch stuck)");
+            if (dut.cfg_joy_mode_word !== 32'd0)
+                sw_fail("id 17 write clobbered the Joystick Mode word (shared register)");
+            hb_wr(32'h01F00014, 32'd1);   // Relative via the real decode
+            #500_000;
+            if (dut.cfg_joy_swap_word !== 32'd0)
+                sw_fail("id 7 write clobbered the Swap paddle X/Y word (shared register)");
+            hb_wr(32'h01F00014, 32'd0);   // restore shipping defaults
+            pad_joy = 32'd0;
+            // ---- MODECHECK (steps 2-3): the mode value must survive the whole
+            // bridge -> latch -> sync -> port path as a COHERENT 3-bit word.
+            // This is the path that was broken before: the top synced only bit 0
+            // (synch_3 WIDTH(1) on cfg_joy_mode_word[0]), so Relative Fast (2) and
+            // Relative Spring (4) decoded as bit0=0 = Absolute - silently, with the
+            // menu showing the right label. A module-level TB cannot see this at
+            // all, because it drives .mode directly.
+            if ($test$plusargs("MODECHECK")) begin
+                // b) walk 1 -> 2 -> 3 -> 3 -> 1 -> 2, sampling EVERY machine clock.
+                // The point is not the end values but the ABSENCE of 0 (Absolute) and
+                // of any value the menu never offered, mid-transition. Tracing starts
+                // only AFTER mode is 1: the row's shipping default is 0 (Absolute), so
+                // a window opened before the first write would record a legitimate 0
+                // and fail for the wrong reason.
+                hb_wr(32'h01F00014, 32'd1);   // Relative
+                #60_000;
+                md_lo = 3'd7; md_hi = 3'd0;
+                md_tracing = 1'b1;
+                #20_000;
+                hb_wr(32'h01F00014, 32'd2);   // Relative Fast  (bit0 = 0!)
+                #60_000;
+                hb_wr(32'h01F00014, 32'd3);   // Relative Ramp
+                #60_000;
+                hb_wr(32'h01F00014, 32'd3);   // c) identical re-write: must be a no-op
+                #60_000;
+                hb_wr(32'h01F00014, 32'd1);   // back to Relative
+                #60_000;
+                hb_wr(32'h01F00014, 32'd2);   // and Fast again (the alias case once more)
+                #60_000;
+                #20_000;
+                md_tracing = 1'b0;
+                $display("MODECHECK trace: min=%0d max=%0d over the 1/2/3 walk (only 1,2,3 legal)",
+                         md_lo, md_hi);
+                if (md_lo == 3'd0 || md_lo > 3'd3 || md_hi > 3'd3)
+                    sw_fail("mode synced transiently illegal (Absolute or out-of-range)");
+                if (dbg_joy_mode !== 3'd2)
+                    sw_fail("final mode after the walk is not Fast");
+                if (dut.cfg_joy_mode_word[2:0] !== 3'd2)
+                    sw_fail("cfg word disagrees with the synced value");
+                if (dut.u_joy.mode !== dbg_joy_mode)
+                    sw_fail("handler .mode port is not the synced word");
+
+                // a) end-state decode for each offered value, plus independence
+                // from the neighbouring rows (id 10 @0x01F0001C, id 17 @0x01F00038)
+                // - the old per-bit worry was cross-bit skew; this checks cross-ROW.
+                for (md_v = 0; md_v <= 3; md_v = md_v + 1) begin
+                    hb_wr(32'h01F00014, md_v);
+                    #60_000;
+                    $display("MODECHECK value %0d -> cfg=%0d synced=%0d port=%0d swap=%0d xcenter=%0d",
+                             md_v, dut.cfg_joy_mode_word[2:0], dbg_joy_mode, dut.u_joy.mode,
+                             dut.cfg_joy_swap_word[0], dut.cfg_joy_xcenter_word[2:0]);
+                    if (dbg_joy_mode !== md_v[2:0])
+                        sw_fail("synced mode != written value");
+                    if (dut.u_joy.mode !== md_v[2:0])
+                        sw_fail("handler .mode port != written value");
+                end
+
+                // d) Relative must actually be ENGAGED by mode 2, not just decoded.
+                // PROOF FROM THE OPPOSITE DIRECTION (learned 2026-11-30: an earlier draft
+                // asserted the reverse and failed). In Absolute the handler output is
+                // COMBINATIONAL, so a held input appears immediately; in Relative, entering
+                // resets the accumulator and the first step is 10 ms away (143182 @
+                // 14.318 MHz), so sub-tick it reads 0x0000. Measured here: Absolute=7f81,
+                // Fast at 0.5 ms=0000, Fast at 12 ms x=02. ZERO-vs-NONZERO is the
+                // discriminator, and the Absolute BASELINE IS NOT ASSERTED AS A VALUE on
+                // purpose: other probes drive pad_key concurrently, so the donor's face-X
+                // d-pad override can legitimately replace the stick-shaped byte (7f81 here,
+                // 5281 in the SWAPCHECK window above) - only its non-centrality matters.
+                // Sampling at 0.5 ms is also ~20x cheaper than waiting out a real tick.
+                pad_joy = {16'd0, 8'hC0, 8'hFF};      // held stick -> Absolute shows it at once
+                hb_wr(32'h01F00014, 3'd0);            // Absolute baseline
+                #500_000;
+                md_abs = dbg_joy_an;
+                $display("MODECHECK stick in Absolute: joy_an=%04x", md_abs);
+                if (md_abs === 16'h0000)
+                    sw_fail("Absolute baseline is centred - the stick stimulus is dead, so (d) below proves nothing");
+                hb_wr(32'h01F00014, 3'd2);            // Fast, bit0 = 0: the old alias case
+                #500_000;                             // < one 10 ms tick
+                md_rel = dbg_joy_an;
+                $display("MODECHECK stick in Fast: joy_an=%04x (Absolute would be %04x)", md_rel, md_abs);
+                if (md_rel !== 16'h0000)
+                    sw_fail("mode 2 still behaves as Absolute (bit0 aliasing present)");
+                // and it must actually MOVE once a tick elapses: zero forever would just
+                // mean the handler is frozen, not that Relative is engaged.
+                #12_000_000;                          // > one 10 ms tick
+                md_step = dbg_joy_an[15:8];
+                $display("MODECHECK stick in Fast after 12ms: joy_an=%04x (X byte %0d)", dbg_joy_an, md_step);
+                if (md_step === 8'h00)
+                    sw_fail("mode 2 entered relative but never stepped");
+                if (md_abs !== 16'h0000 && md_rel === 16'h0000 && md_step !== 8'h00)
+                    $display("MODECHECK (d): Absolute=%04x -> Fast@0.5ms=%04x -> Fast@12ms x=%0d : aliasing gone and the ladder runs",
+                             md_abs, md_rel, md_step);
+                pad_joy = 32'd0;
+                // restore shipping default LAST: it must not undo the sample above
+                hb_wr(32'h01F00014, 3'd0);
+                #500_000;
+                if (dbg_joy_mode !== 3'd0)
+                    sw_fail("mode did not return to the Absolute shipping default");
+
+                hb_wr(32'h01F00014, 3'd0);         // restore shipping default
+                pad_joy = 32'd0;
+                md_done = 1'b1;
+                if (swap_fails == 0)
+                    $display("MODECHECK PASS: 0x01F00014 values 1/2/3 decode coherently, no transient Absolute, re-writes are no-ops, rows independent, and Fast really engages the relative path");
+                else
+                    $fatal(1, "MODECHECK/SWAPCHECK FAIL: %0d errors", swap_fails);
+            end
+
+            if (swap_fails == 0)
+                $display("SWAPCHECK PASS: 0x01F00038 decodes to its own latch, transposes joy_an_route exactly, leaves the position and the neighbouring rows intact");
+            else
+                $fatal(1, "SWAPCHECK FAIL: %0d errors", swap_fails);
+        end
+    end
     initial if ($test$plusargs("PDLPROBE")) pdl_probe = 1'b1;
 
     initial begin
