@@ -236,6 +236,7 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
     tb_a2o_integration__DOT__kb__DOT__navigation_direction = 0;
     CData/*0:0*/ __VdfgRegularize_h6e95ff9d_0_0;
     __VdfgRegularize_h6e95ff9d_0_0 = 0;
+    VlWide<3>/*95:0*/ __Vtemp_1;
     // Body
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__new_event 
         = vlSelfRef.tb_a2o_integration__DOT__kb__DOT__raw_toggle;
@@ -326,19 +327,49 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = ((0U != (0x0000000fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick)))
             ? (0x0000000fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick))
             : 0U);
+    __Vtemp_1[0U] = (IData)((((QData)((IData)((((((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[7U]) 
+                                                  << 8U) 
+                                                 | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[6U]) 
+                                                << 0x00000010U) 
+                                               | (((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[5U]) 
+                                                   << 8U) 
+                                                  | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[4U])))) 
+                              << 0x00000020U) | (QData)((IData)(
+                                                                (((((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[3U]) 
+                                                                    << 8U) 
+                                                                   | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[2U]) 
+                                                                  << 0x00000010U) 
+                                                                 | (((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[1U]) 
+                                                                     << 8U) 
+                                                                    | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[0U]))))));
+    __Vtemp_1[1U] = (IData)(((((QData)((IData)((((((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[7U]) 
+                                                   << 8U) 
+                                                  | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[6U]) 
+                                                 << 0x00000010U) 
+                                                | (((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[5U]) 
+                                                    << 8U) 
+                                                   | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[4U])))) 
+                               << 0x00000020U) | (QData)((IData)(
+                                                                 (((((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[3U]) 
+                                                                     << 8U) 
+                                                                    | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[2U]) 
+                                                                   << 0x00000010U) 
+                                                                  | (((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[1U]) 
+                                                                      << 8U) 
+                                                                     | vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[0U]))))) 
+                             >> 0x00000020U));
+    __Vtemp_1[2U] = vlSelfRef.tb_a2o_integration__DOT__cache__DOT__key2_mem[8U];
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__cmd_key2_sel 
         = (0x000000ffU & ((((0U == (0x0000001fU & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))
-                             ? 0U : (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
-                                     [(((IData)(7U) 
-                                        + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)) 
-                                       >> 5U)] << ((IData)(0x00000020U) 
-                                                   - 
-                                                   (0x0000001fU 
-                                                    & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))) 
-                           | (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
-                              [((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1) 
-                                >> 5U)] >> (0x0000001fU 
-                                            & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))) 
+                             ? 0U : (__Vtemp_1[(((IData)(7U) 
+                                                 + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)) 
+                                                >> 5U)] 
+                                     << ((IData)(0x00000020U) 
+                                         - (0x0000001fU 
+                                            & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))) 
+                           | (__Vtemp_1[((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1) 
+                                         >> 5U)] >> 
+                              (0x0000001fU & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))) 
                           & (- (IData)((0x47U >= (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))));
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__cap_done 
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__cap_run) 
@@ -708,12 +739,7 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->tb_a2o_integration__DOT__pub_toggle = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 10123626262994104434ull);
     vlSelf->tb_a2o_integration__DOT__byte_addr = VL_SCOPED_RAND_RESET_I(9, __VscopeHash, 2239925933679643268ull);
     vlSelf->tb_a2o_integration__DOT__cache_valid = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 5857864343880547500ull);
-    VL_SCOPED_RAND_RESET_W(128, vlSelf->tb_a2o_integration__DOT__name_b, __VscopeHash, 7780213087716917867ull);
     vlSelf->tb_a2o_integration__DOT__cmd_count = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 15455881571202468279ull);
-    VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_integration__DOT__cmd_key_b, __VscopeHash, 12056907389464303209ull);
-    VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_integration__DOT__cmd_key2_b, __VscopeHash, 9533903394993396345ull);
-    vlSelf->tb_a2o_integration__DOT__cmd_len_b = VL_SCOPED_RAND_RESET_Q(45, __VscopeHash, 13463133524948113589ull);
-    VL_SCOPED_RAND_RESET_W(1152, vlSelf->tb_a2o_integration__DOT__cmd_lbl_b, __VscopeHash, 7255728999867218510ull);
     vlSelf->tb_a2o_integration__DOT__page_idx = VL_SCOPED_RAND_RESET_I(3, __VscopeHash, 2282635484385704364ull);
     vlSelf->tb_a2o_integration__DOT__pg_idx_r = VL_SCOPED_RAND_RESET_I(3, __VscopeHash, 3821126335239657373ull);
     vlSelf->tb_a2o_integration__DOT__game_active = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 14308837200097020131ull);
@@ -809,6 +835,12 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->tb_a2o_integration__DOT__game__DOT__ncell = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 14390667158768950801ull);
     vlSelf->tb_a2o_integration__DOT__game__DOT__gcell_col = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 5193450790362689640ull);
     vlSelf->tb_a2o_integration__DOT__game__DOT__cmd_key2_sel = VL_SCOPED_RAND_RESET_I(8, __VscopeHash, 12157829017354687393ull);
+    for (int __Vi0 = 0; __Vi0 < 9; ++__Vi0) {
+        vlSelf->tb_a2o_integration__DOT__cache__DOT__key_mem[__Vi0] = VL_SCOPED_RAND_RESET_I(8, __VscopeHash, 7999301261747108089ull);
+    }
+    for (int __Vi0 = 0; __Vi0 < 9; ++__Vi0) {
+        vlSelf->tb_a2o_integration__DOT__cache__DOT__key2_mem[__Vi0] = VL_SCOPED_RAND_RESET_I(8, __VscopeHash, 7768694977024491845ull);
+    }
     vlSelf->__VdfgRegularize_h6e95ff9d_0_1 = 0;
     vlSelf->__VdfgRegularize_h6e95ff9d_0_3 = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__en_r = 0;
@@ -912,18 +944,13 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__cached_page = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_count = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__byte_addr = 0;
-    VL_ZERO_RESET_W(1152, vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_lbl_b);
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__coff = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__ci = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__lj = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__llen = 0;
-    vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_len_b = 0;
-    VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_key_b);
-    VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_key2_b);
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__ki = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__klen = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__cc = 0;
-    VL_ZERO_RESET_W(128, vlSelf->__Vdly__tb_a2o_integration__DOT__name_b);
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__ni = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__nlen = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__base = 0;
@@ -982,6 +1009,23 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_count__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_count__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_count__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__cache__DOT__len_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__len_mem__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__len_mem__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__cache__DOT__key_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key_mem__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__key_mem__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key2_mem__v1 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__key2_mem__v1 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__cache__DOT__name_mem__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__cache__DOT__name_mem__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__cache__DOT__name_mem__v0 = 0;
     vlSelf->__VdlyVal__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0 = 0;

@@ -290,6 +290,23 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*3:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_count__v0;
         CData/*2:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_count__v0;
         CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_count__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0;
+        CData/*7:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__lbl_mem__v0;
+        CData/*4:0*/ __VdlyVal__tb_a2o_integration__DOT__cache__DOT__len_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__len_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__len_mem__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_integration__DOT__cache__DOT__key_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__key_mem__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__key2_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__key2_mem__v1;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__key2_mem__v1;
+        CData/*7:0*/ __VdlyVal__tb_a2o_integration__DOT__cache__DOT__name_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_integration__DOT__cache__DOT__name_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__cache__DOT__name_mem__v0;
         CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0;
         CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0;
         CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__u_bank0__DOT__mem__v0;
@@ -328,6 +345,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         SData/*8:0*/ __Vdly__tb_a2o_integration__DOT__cache__DOT__coff;
         SData/*8:0*/ __Vdly__tb_a2o_integration__DOT__cache__DOT__base;
         SData/*9:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__req_len;
+    };
+    struct {
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_start__v0;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_len__v0;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_start__v1;
@@ -345,17 +364,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_start__v7;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_len__v7;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_len__v0;
-    };
-    struct {
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_off__v0;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_start__v0;
         IData/*31:0*/ tb_a2o_integration__DOT__bridge_addr;
         IData/*31:0*/ tb_a2o_integration__DOT__bridge_wr_data;
         IData/*31:0*/ tb_a2o_integration__DOT__slot_size;
-        VlWide<4>/*127:0*/ tb_a2o_integration__DOT__name_b;
-        VlWide<3>/*71:0*/ tb_a2o_integration__DOT__cmd_key_b;
-        VlWide<3>/*71:0*/ tb_a2o_integration__DOT__cmd_key2_b;
-        VlWide<36>/*1151:0*/ tb_a2o_integration__DOT__cmd_lbl_b;
         IData/*31:0*/ tb_a2o_integration__DOT__nfail;
         IData/*31:0*/ tb_a2o_integration__DOT__ncheck;
         IData/*31:0*/ tb_a2o_integration__DOT__ev_count;
@@ -396,23 +409,17 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms;
         IData/*19:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt;
         IData/*19:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt;
-        VlWide<36>/*1151:0*/ __Vdly__tb_a2o_integration__DOT__cmd_lbl_b;
-        VlWide<3>/*71:0*/ __Vdly__tb_a2o_integration__DOT__cmd_key_b;
-        VlWide<3>/*71:0*/ __Vdly__tb_a2o_integration__DOT__cmd_key2_b;
-        VlWide<4>/*127:0*/ __Vdly__tb_a2o_integration__DOT__name_b;
         IData/*31:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0;
         IData/*31:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__u_bank0__DOT__mem__v0;
+    };
+    struct {
         IData/*31:0*/ __VactIterCount;
         IData/*31:0*/ __VinactIterCount;
         IData/*31:0*/ __Vi;
-        QData/*44:0*/ tb_a2o_integration__DOT__cmd_len_b;
-        QData/*44:0*/ __Vdly__tb_a2o_integration__DOT__cmd_len_b;
         VlUnpacked<CData/*7:0*/, 513> tb_a2o_integration__DOT__img;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_start;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_len;
         VlUnpacked<CData/*3:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_count;
-    };
-    struct {
         VlUnpacked<CData/*6:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_key;
         VlUnpacked<CData/*6:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_key2;
         VlUnpacked<SData/*9:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_off;
@@ -420,6 +427,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__pt_start;
         VlUnpacked<IData/*31:0*/, 128> tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem;
         VlUnpacked<IData/*31:0*/, 128> tb_a2o_integration__DOT__loader__DOT__u_bank0__DOT__mem;
+        VlUnpacked<CData/*7:0*/, 9> tb_a2o_integration__DOT__cache__DOT__key_mem;
+        VlUnpacked<CData/*7:0*/, 9> tb_a2o_integration__DOT__cache__DOT__key2_mem;
         VlUnpacked<QData/*63:0*/, 1> __VstlTriggered;
         VlUnpacked<QData/*63:0*/, 3> __VactTriggered;
         VlUnpacked<QData/*63:0*/, 2> __VactTriggeredAcc;

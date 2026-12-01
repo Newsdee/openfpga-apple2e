@@ -1,6 +1,5 @@
 TB: A2O-TEXT PASS (nfail=0 checks=513)
-- verilog/tb\tb_a2o_text/usr/bin/grep: input file 'obj_tb_a2o_text.run.log' is also the output
-TB-RESULT: PASS
-01
-- Verilator: $finish at 942us; walltime 0.061 s; speed 15.436 ms/s
-- Verilator: cpu 0.000 s on 1 threads; allocated 5 MB
+- verilog/tb\tb_a2o_text.sv:176: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 942us; walltime 0.061 s; speed 15.430 ms/s
+- Verilator: cpu 0.016 s on 1 threads; allocated 5 MB

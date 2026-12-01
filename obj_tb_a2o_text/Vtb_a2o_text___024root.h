@@ -159,6 +159,23 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_text___024root final {
         CData/*3:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__sh_count__v0;
         CData/*2:0*/ __VdlyDim0__tb_a2o_text__DOT__dut__DOT__sh_count__v0;
         CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__dut__DOT__sh_count__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_text__DOT__cache__DOT__lbl_mem__v0;
+        CData/*7:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__lbl_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__lbl_mem__v0;
+        CData/*4:0*/ __VdlyVal__tb_a2o_text__DOT__cache__DOT__len_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__len_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__len_mem__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_text__DOT__cache__DOT__key_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__key_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__key_mem__v0;
+        CData/*7:0*/ __VdlyVal__tb_a2o_text__DOT__cache__DOT__key2_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__key2_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__key2_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__key2_mem__v1;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__key2_mem__v1;
+        CData/*7:0*/ __VdlyVal__tb_a2o_text__DOT__cache__DOT__name_mem__v0;
+        CData/*3:0*/ __VdlyDim0__tb_a2o_text__DOT__cache__DOT__name_mem__v0;
+        CData/*0:0*/ __VdlySet__tb_a2o_text__DOT__cache__DOT__name_mem__v0;
         CData/*0:0*/ __VstlFirstIteration;
         CData/*0:0*/ __VstlPhaseResult;
         CData/*0:0*/ __Vtrigprevexpr___TOP__tb_a2o_text__DOT__clk_74a__0;
@@ -196,6 +213,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_text___024root final {
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_start__v4;
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_len__v4;
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_start__v5;
+    };
+    struct {
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_len__v5;
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_start__v6;
         SData/*9:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__pt_len__v6;
@@ -207,14 +226,9 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_text___024root final {
         IData/*31:0*/ tb_a2o_text__DOT__bridge_addr;
         IData/*31:0*/ tb_a2o_text__DOT__bridge_wr_data;
         IData/*31:0*/ tb_a2o_text__DOT__slot_size;
-        VlWide<4>/*127:0*/ tb_a2o_text__DOT__name_b;
-        VlWide<3>/*71:0*/ tb_a2o_text__DOT__cmd_key_b;
-        VlWide<3>/*71:0*/ tb_a2o_text__DOT__cmd_key2_b;
         VlWide<36>/*1151:0*/ tb_a2o_text__DOT__cmd_lbl_b;
         IData/*31:0*/ tb_a2o_text__DOT__nfail;
         IData/*31:0*/ tb_a2o_text__DOT__ncheck;
-    };
-    struct {
         IData/*31:0*/ tb_a2o_text__DOT__dut__DOT__sz_s1;
         IData/*31:0*/ tb_a2o_text__DOT__dut__DOT__sz_s2;
         IData/*31:0*/ tb_a2o_text__DOT__dut__DOT__sz_s3;
@@ -228,17 +242,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_text___024root final {
         IData/*31:0*/ __Vdly__tb_a2o_text__DOT__dut__DOT__sz_s3;
         IData/*31:0*/ __Vdly__tb_a2o_text__DOT__dut__DOT__b1_q;
         IData/*31:0*/ __Vdly__tb_a2o_text__DOT__dut__DOT__b0_q;
-        VlWide<36>/*1151:0*/ __Vdly__tb_a2o_text__DOT__cmd_lbl_b;
-        VlWide<3>/*71:0*/ __Vdly__tb_a2o_text__DOT__cmd_key_b;
-        VlWide<3>/*71:0*/ __Vdly__tb_a2o_text__DOT__cmd_key2_b;
-        VlWide<4>/*127:0*/ __Vdly__tb_a2o_text__DOT__name_b;
         IData/*31:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__u_bank1__DOT__mem__v0;
         IData/*31:0*/ __VdlyVal__tb_a2o_text__DOT__dut__DOT__u_bank0__DOT__mem__v0;
         IData/*31:0*/ __VactIterCount;
         IData/*31:0*/ __VinactIterCount;
         IData/*31:0*/ __Vi;
-        QData/*44:0*/ tb_a2o_text__DOT__cmd_len_b;
-        QData/*44:0*/ __Vdly__tb_a2o_text__DOT__cmd_len_b;
         VlUnpacked<CData/*7:0*/, 513> tb_a2o_text__DOT__img;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_text__DOT__dut__DOT__sh_start;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_text__DOT__dut__DOT__sh_len;
@@ -250,6 +258,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_text___024root final {
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_text__DOT__dut__DOT__pt_start;
         VlUnpacked<IData/*31:0*/, 128> tb_a2o_text__DOT__dut__DOT__u_bank1__DOT__mem;
         VlUnpacked<IData/*31:0*/, 128> tb_a2o_text__DOT__dut__DOT__u_bank0__DOT__mem;
+        VlUnpacked<CData/*7:0*/, 16> tb_a2o_text__DOT__cache__DOT__name_mem;
+        VlUnpacked<CData/*7:0*/, 9> tb_a2o_text__DOT__cache__DOT__key_mem;
+        VlUnpacked<CData/*7:0*/, 9> tb_a2o_text__DOT__cache__DOT__key2_mem;
+        VlUnpacked<CData/*4:0*/, 9> tb_a2o_text__DOT__cache__DOT__len_mem;
+        VlUnpacked<CData/*7:0*/, 144> tb_a2o_text__DOT__cache__DOT__lbl_mem;
         VlUnpacked<QData/*63:0*/, 1> __VstlTriggered;
         VlUnpacked<QData/*63:0*/, 3> __VactTriggered;
         VlUnpacked<QData/*63:0*/, 2> __VactTriggeredAcc;
