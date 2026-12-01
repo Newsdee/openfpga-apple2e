@@ -1,0 +1,10 @@
+use strict; use warnings;
+my $f='src/fpga/apf_apple2.qsf';
+open my $in,'<:raw',$f or die $!; local $/; my $s=<$in>; close $in;
+my $CRLF="\r\n"; my $cr0=($s=~tr/\r//);
+my $old="set_global_assignment -name VERILOG_FILE core/apple2e/a2o_loader.v".$CRLF;
+my $n=()=$s=~/\Q$old\E/g; die "found $n (want 1)\n" unless $n==1;
+my $new=$old."set_global_assignment -name VERILOG_FILE core/apple2e/a2o_game_ctrl.v".$CRLF;
+$s=~s{\Q$old\E}{$new};
+open my $out,'>:raw',$f or die $!; print $out $s; close $out;
+printf "QSF OK CR %d -> %d\n",$cr0,($s=~tr/\r//);

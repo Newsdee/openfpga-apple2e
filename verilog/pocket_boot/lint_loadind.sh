@@ -51,6 +51,9 @@ fi
     > "$OUT/lint.full" 2>&1 \
     "$OVL" \
     "$TOP" \
+    "$ROOT/src/fpga/core/apple2e/a2o_loader.v" \
+    "$ROOT/src/fpga/core/apple2e/a2o_text_cache.v" \
+    "$ROOT/src/fpga/core/apple2e/a2o_game_ctrl.v" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_video.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_osk.v" \
     "$ROOT/src/fpga/core/apple2e/joystick_input.sv" \
@@ -59,6 +62,8 @@ fi
     "$ROOT/src/fpga/core/apple2e/apf_stream_proto_pll.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_sdram_pll.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_storage.v" \
+    "$ROOT/src/fpga/core/apple2e/dsk_woz_conv.v" \
+    "$ROOT/src/fpga/core/apple2e/dsk_track_encode.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_word_owner.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_sector_fetch.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_woz_transport.v" \

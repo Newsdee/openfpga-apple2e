@@ -1,0 +1,31 @@
+# Ultima I - 21 commands over 4 pages (max 6 per page).
+# Command letters follow the Ultima I reference card; SPACE waits/eats.
+
+[Overworld]
+Attack = A
+Board ship = B
+Cast spell = C
+Drop = D
+Enter = E
+Fire = F
+
+[Travel]
+Get = G
+Klimb = K
+Look = L
+Open = O
+Ready weapon = R
+Search = S
+
+[Social]
+Talk = T
+Unlock = U
+Wear / wield = W
+Xit = X
+Yell = Y
+Inventory = I
+
+[System]
+Wait / Eat = SPACE
+Save & Quit = Q
+Stats = Z

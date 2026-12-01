@@ -1,0 +1,20 @@
+TB: T1 golden done
+TB: T2 dungeon done
+TB: T3 ultima1 done
+TB/usr/bin/grep: input file 'obj_tb_a2o_loader.run.log' is also the output
+TB-RESULT: PASS
+
+TB: T6b exact513 done
+TB: T7-T12 rejects done
+TB: T13 same-size replacement done
+TB: T14 eject/reload done
+TB: T15 busy replacement done
+TB: T16 reset survival done
+TB: T17 reset-window request done
+TB: T18 two-key accept done
+TB: A2O-LOADER PASS (nfail=0 checks=3337)
+TB: A2O-LOADER PASS
+- verilog/tb\tb_a2o_loader.sv:349: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 5ms; walltime 0.446 s; speed 12.148 ms/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

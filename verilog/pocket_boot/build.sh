@@ -93,6 +93,9 @@ verilator_bin --cc --timing -j 4 \
     tb_pocket_boot.sv \
     "$VERILOG/tb/tb_dram_model.sv" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_video_top.v" \
+    "$ROOT/src/fpga/core/apple2e/a2o_text_cache.v" \
+    "$ROOT/src/fpga/core/apple2e/a2o_game_ctrl.v" \
+    "$ROOT/src/fpga/core/apple2e/a2o_loader.v" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_video.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_osk.v" \
     "$ROOT/src/fpga/core/apple2e/joystick_input.sv" \

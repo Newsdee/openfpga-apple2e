@@ -1398,7 +1398,16 @@ apple2e_osk #(.RGB_IN(1'b1)) osk (
     .command_reset(osk_cmd_reset),
     .osk_visible(osk_visible),
     .joy_key_code(j2k_key_code),
-    .joy_key_press(j2k_key_press)
+    .joy_key_press(j2k_key_press),
+    .a2o_valid(a2o_valid_m),
+    .a2o_page_count(a2o_pages_m),
+    .a2o_byte_busy(a2o_byte_busy),
+    .a2o_pub_toggle(a2o_pub_toggle),
+    .a2o_pg_start(a2o_pg_start),
+    .a2o_pg_idx_r(a2o_pg_idx_r),
+    .a2o_byte_q(a2o_byte_q),
+    .a2o_byte_addr(a2o_byte_addr),
+    .a2o_page_idx(a2o_page_idx)
 );
 
 // ---- Joystick/paddle input (2026-10-25, PLAN_JOYSTICK_INPUT; J10) ----
@@ -1719,7 +1728,15 @@ synch_3 #(.WIDTH(1)) s_joy_swap (
 // slot in data.json DECLARATION order (word 2k = id, 2k+1 = size in bytes;
 // layout verified against PCXT's disk_tds.c). The mf_datatable port-A read
 // is registered (1-cycle latency), so the poller samples q one cycle after
-// each address. We declare two slots, so the scan covers entries 0-1.
+// each address. The scan must cover EVERY slot data.json declares:
+// it wraps at a2k_k == 3'd4 because data.json declares FIVE slots
+// (declaration order: woz id1, dsk id5, hdv id2, a2k id3, a2o id4)
+// and the id-match latches only fire for entries actually scanned.
+// Stopping the scan at entry 3 left the a2o entry (declaration index
+// 4) unread, so a2o_size_q never latched and the loader stayed
+// disabled on hardware (regression found 2026-11-30).
+// tools/check_datatable_scan.py fails if data.json ever declares
+// more slots than the scan covers.
 //
 // A present file (size exactly 16) REPLACES the whole 16-byte table,
 // overriding the preset options (donor whole-byte semantics). The map has
@@ -1755,10 +1772,11 @@ end
 // core_bridge_cmd (they were undriven before).
 reg  [13:0] a2k_timer = 14'd0;
 reg  [2:0]  a2k_ps = 3'd0;        // 0 idle, 1 id word valid, 2 size word valid
-reg  [2:0]  a2k_k = 3'd0;      // slot entry index (entries 0..2)
+reg  [2:0]  a2k_k = 3'd0;      // slot entry index (entries 0..3)
 reg  [31:0] a2k_id_q = 32'd0;
 reg  [31:0] a2k_size_q = 32'd0;
 reg  [31:0] hdv_size_q = 32'd0;  // HDV slot (id 2) size; 0 = not mounted
+reg  [31:0] a2o_size_q = 32'd0;  // .a2o slot (id 4) size; 0 = absent
 reg  [9:0]  datatable_addr_r = 10'd0;
 always @(posedge clk_74a) begin
     if (a2k_timer == 14'h3FFF) begin
@@ -1778,7 +1796,11 @@ always @(posedge clk_74a) begin
             // even though it is not loaded into SDRAM
             if (a2k_id_q == 16'd2)
                 hdv_size_q <= datatable_q;
-            if (a2k_k == 3'd2)
+            // .a2o command overlay (id 4): size feeds the loader's
+            // completion/eject logic; 0 = no file
+            if (a2k_id_q == 16'd4)
+                a2o_size_q <= datatable_q;
+            if (a2k_k == 3'd4)
                 a2k_ps <= 3'd0;
             else begin
                 a2k_k              <= a2k_k + 3'd1;
@@ -1852,6 +1874,59 @@ always @(posedge clk_core_14318) begin
 end
 wire a2k_stable_m   = (a2k_d1 == a2k_d2);
 wire a2k_present_m  = a2k_d1[128];
+
+// ---- .a2o command overlay slot (id 4) ----
+// Direct load <=512 bytes to 0x01F20000 (write-only window, outside the
+// 0x01F0xxxx read wildcard and the .a2k 0x01F1xxxx window). The loader
+// captures the host DMA (big-endian words), validates format v1 against
+// the frozen length, and atomically publishes descriptors + file bytes
+// in the machine domain. Invalid/absent file -> no profile; the OSK CMD
+// key falls back to the System page. Format: tools/A2O_README.md.
+wire        a2o_valid_m;
+wire [3:0]  a2o_pages_m;
+wire [2:0]  a2o_reject_m;
+wire [9:0]  a2o_pg_start, a2o_pg_len;
+wire [2:0]  a2o_pg_count;
+wire [2:0]  a2o_page_idx;   // selected game page (from the OSK controller)
+wire [2:0]  a2o_pg_idx_r;   // loader's registered copy (one cycle behind)
+wire [6:0]  a2o_cmd_key;
+wire [9:0]  a2o_cmd_off;
+wire [4:0]  a2o_cmd_len;
+wire [7:0]  a2o_byte_q;
+wire        a2o_byte_busy;
+wire        a2o_pub_toggle;
+wire [8:0]  a2o_byte_addr;
+// pg_idx follows the controller's selected game page (from apple2e_osk):
+// the text cache refetches on page change and consumes pg_start, so the
+// descriptor index must track the selected page - the cache gates its walk
+// on the loader's registered pg_idx_r (see a2o_text_cache S_WAIT). cmd_idx
+// stays tied to 0: the production path dispatches from the text cache, not
+// the loader's global command read.
+a2o_loader u_a2o_loader (
+    .clk_74a        ( clk_74a ),
+    .bridge_wr      ( bridge_wr ),
+    .bridge_addr    ( bridge_addr ),
+    .bridge_wr_data ( bridge_wr_data ),
+    .slot_size      ( a2o_size_q ),
+    .clk_m          ( clk_core_14318 ),
+    .reset_m        ( machine_reset ),
+    .profile_valid  ( a2o_valid_m ),
+    .page_count     ( a2o_pages_m ),
+    .reject_reason  ( a2o_reject_m ),
+    .pg_idx         ( a2o_page_idx ),
+    .pg_idx_r       ( a2o_pg_idx_r ),
+    .pg_start       ( a2o_pg_start ),
+    .pg_len         ( a2o_pg_len ),
+    .pg_count       ( a2o_pg_count ),
+    .cmd_idx        ( 7'd0 ),
+    .cmd_key        ( a2o_cmd_key ),
+    .cmd_off        ( a2o_cmd_off ),
+    .cmd_len        ( a2o_cmd_len ),
+    .byte_addr      ( a2o_byte_addr ),
+    .byte_q         ( a2o_byte_q ),
+    .byte_busy      ( a2o_byte_busy ),
+    .pub_toggle     ( a2o_pub_toggle )
+);
 
 wire [2:0] j2k_dir_m, j2k_btn_m;
 synch_3 #(.WIDTH(3)) u_j2k_dir_sync (

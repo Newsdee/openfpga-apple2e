@@ -1,0 +1,28 @@
+      1 FILE: 'dram_cke'
+     43 FILE: 'fall'
+     39 FILE: 'rise'
+      1 FILE: 'stream_video_core_top.dataslot_allcomplete'
+      1 FILE: 'stream_video_core_top.dataslot_requestwrite'
+      1 FILE: 'stream_video_core_top.dataslot_update'
+      1 FILE: 'stream_video_core_top.icb.ss_load_req_q'
+      1 FILE: 'stream_video_core_top.icb.ss_start_req_q'
+      1 FILE: 'stream_video_core_top.icb.status_setup_done_queue'
+      1 FILE: 'stream_video_core_top.icb.target_dataslot_getfile_queue'
+      1 FILE: 'stream_video_core_top.icb.target_dataslot_openfile_queue'
+      1 FILE: 'stream_video_core_top.icb.target_dataslot_read_queue'
+      1 FILE: 'stream_video_core_top.icb.target_dataslot_write_queue'
+      1 FILE: 'stream_video_core_top.reset_n'
+      1 FILE: 'stream_video_core_top.savestate_load'
+      1 FILE: 'stream_video_core_top.savestate_start'
+      1 FILE: 'stream_video_core_top.stor.isr0.state'
+      1 FILE: 'stream_video_core_top.target_dataslot_done'
+      1 FILE: 'stream_video_core_top.target_dataslot_err'
+      1 FILE: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane0.mem'
+      1 FILE: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane1.mem'
+      1 FILE: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane2.mem'
+      1 FILE: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane3.mem'
+      4 FILE: Case values incompletely covered (example pattern 0x1)
+      2 FILE: Case values incompletely covered (example pattern 0x3)
+      1 FILE: Comparison is constant due to unsigned arithmetic
+      4 FILE: Non-blocking assignment '<=' in combinational logic process
+      3 FILE: Suggest casez (with ?'s) in place of casex (with X's)

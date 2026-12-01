@@ -1,0 +1,691 @@
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1353:23: Instance has missing pin: 'rise'
+ 1353 | synch_3 #(.WIDTH(32)) s_joy_key (
+      |                       ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1353:23: Instance has missing pin: 'fall'
+ 1353 | synch_3 #(.WIDTH(32)) s_joy_key (
+      |                       ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1362:23: Instance has missing pin: 'rise'
+ 1362 | synch_3 #(.WIDTH(32)) s_joy_analog (
+      |                       ^~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1362:23: Instance has missing pin: 'fall'
+ 1362 | synch_3 #(.WIDTH(32)) s_joy_analog (
+      |                       ^~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1553:22: Instance has missing pin: 'rise'
+ 1553 | synch_3 #(.WIDTH(1)) s_joy_rel (
+      |                      ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1553:22: Instance has missing pin: 'fall'
+ 1553 | synch_3 #(.WIDTH(1)) s_joy_rel (
+      |                      ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1561:22: Instance has missing pin: 'rise'
+ 1561 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
+      |                      ^~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:1561:22: Instance has missing pin: 'fall'
+ 1561 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
+      |                      ^~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2065:9: Instance has missing pin: 'rise'
+ 2065 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
+      |         ^~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2065:9: Instance has missing pin: 'fall'
+ 2065 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
+      |         ^~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2125:23: Instance has missing pin: 'rise'
+ 2125 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
+      |                       ^~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2125:23: Instance has missing pin: 'fall'
+ 2125 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
+      |                       ^~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2306:22: Instance has missing pin: 'rise'
+ 2306 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
+      |                      ^~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2306:22: Instance has missing pin: 'fall'
+ 2306 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
+      |                      ^~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2316:22: Instance has missing pin: 'rise'
+ 2316 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
+      |                      ^~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2316:22: Instance has missing pin: 'fall'
+ 2316 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
+      |                      ^~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2325:22: Instance has missing pin: 'rise'
+ 2325 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
+      |                      ^~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2325:22: Instance has missing pin: 'fall'
+ 2325 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
+      |                      ^~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2342:22: Instance has missing pin: 'rise'
+ 2342 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
+      |                      ^~~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2342:22: Instance has missing pin: 'fall'
+ 2342 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
+      |                      ^~~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2406:22: Instance has missing pin: 'rise'
+ 2406 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
+      |                      ^~~~~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:2406:22: Instance has missing pin: 'fall'
+ 2406 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
+      |                      ^~~~~~~~~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:425:13: Instance has missing pin: 'fall'
+  425 |     synch_3 s_vstart (.i(v_start_host), .o(v_start_sync), .clk(clk_mach), .rise(v_start_pulse));
+      |             ^~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:433:27: Instance has missing pin: 'rise'
+  433 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
+      |                           ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:433:27: Instance has missing pin: 'fall'
+  433 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
+      |                           ^~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:434:13: Instance has missing pin: 'rise'
+  434 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:434:13: Instance has missing pin: 'fall'
+  434 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:435:13: Instance has missing pin: 'rise'
+  435 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
+      |             ^~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:435:13: Instance has missing pin: 'fall'
+  435 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
+      |             ^~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:468:13: Instance has missing pin: 'rise'
+  468 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:468:13: Instance has missing pin: 'fall'
+  468 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:469:13: Instance has missing pin: 'rise'
+  469 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:469:13: Instance has missing pin: 'fall'
+  469 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:470:13: Instance has missing pin: 'rise'
+  470 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:470:13: Instance has missing pin: 'fall'
+  470 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:471:13: Instance has missing pin: 'rise'
+  471 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:471:13: Instance has missing pin: 'fall'
+  471 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
+      |             ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:472:27: Instance has missing pin: 'rise'
+  472 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:472:27: Instance has missing pin: 'fall'
+  472 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:473:27: Instance has missing pin: 'rise'
+  473 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:473:27: Instance has missing pin: 'fall'
+  473 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:474:13: Instance has missing pin: 'fall'
+  474 |     synch_3 s_v0 (.i(v_done_i), .o(v_done_74), .clk(clk_74a), .rise(v_done_rise_74));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:475:13: Instance has missing pin: 'rise'
+  475 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:475:13: Instance has missing pin: 'fall'
+  475 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:476:13: Instance has missing pin: 'rise'
+  476 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:476:13: Instance has missing pin: 'fall'
+  476 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:477:13: Instance has missing pin: 'rise'
+  477 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:477:13: Instance has missing pin: 'fall'
+  477 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:478:27: Instance has missing pin: 'rise'
+  478 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:478:27: Instance has missing pin: 'fall'
+  478 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:479:27: Instance has missing pin: 'rise'
+  479 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:479:27: Instance has missing pin: 'fall'
+  479 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:480:27: Instance has missing pin: 'rise'
+  480 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:480:27: Instance has missing pin: 'fall'
+  480 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:481:27: Instance has missing pin: 'rise'
+  481 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:481:27: Instance has missing pin: 'fall'
+  481 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:643:13: Instance has missing pin: 'rise'
+  643 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:643:13: Instance has missing pin: 'fall'
+  643 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:644:26: Instance has missing pin: 'rise'
+  644 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
+      |                          ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:644:26: Instance has missing pin: 'fall'
+  644 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
+      |                          ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:645:26: Instance has missing pin: 'rise'
+  645 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
+      |                          ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:645:26: Instance has missing pin: 'fall'
+  645 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
+      |                          ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:646:27: Instance has missing pin: 'rise'
+  646 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:646:27: Instance has missing pin: 'fall'
+  646 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:647:27: Instance has missing pin: 'rise'
+  647 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:647:27: Instance has missing pin: 'fall'
+  647 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
+      |                           ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:673:26: Instance has missing pin: 'rise'
+  673 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
+      |                          ^~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:673:26: Instance has missing pin: 'fall'
+  673 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
+      |                          ^~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:172:9: Instance has missing pin: 'rise'
+  172 | synch_3 s1(reset_n, reset_n_s, controller_clk); 
+      |         ^~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:172:9: Instance has missing pin: 'fall'
+  172 | synch_3 s1(reset_n, reset_n_s, controller_clk); 
+      |         ^~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:183:9: Instance has missing pin: 'fall'
+  183 | synch_3 s2(word_rd, word_rd_s, controller_clk, word_rd_r);  
+      |         ^~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:184:9: Instance has missing pin: 'fall'
+  184 | synch_3 s3(word_wr, word_wr_s, controller_clk, word_wr_r);  
+      |         ^~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:187:23: Instance has missing pin: 'rise'
+  187 | synch_3 #(.WIDTH(24)) s4(word_addr, word_addr_s, controller_clk);
+      |                       ^~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:187:23: Instance has missing pin: 'fall'
+  187 | synch_3 #(.WIDTH(24)) s4(word_addr, word_addr_s, controller_clk);
+      |                       ^~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:190:23: Instance has missing pin: 'rise'
+  190 | synch_3 #(.WIDTH(32)) s5(word_data, word_data_s, controller_clk);
+      |                       ^~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\io_sdram_pocket.v:190:23: Instance has missing pin: 'fall'
+  190 | synch_3 #(.WIDTH(32)) s5(word_data, word_data_s, controller_clk);
+      |                       ^~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/ip\debug_key.v:66:11: Instance has missing pin: 'rise'
+   66 |   synch_3 rx_synch (
+      |           ^~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/ip\debug_key.v:66:11: Instance has missing pin: 'fall'
+   66 |   synch_3 rx_synch (
+      |           ^~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core\core_bridge_cmd.v:108:9: Instance has missing pin: 'rise'
+  108 | synch_3 s01(bridge_endian_little, endian_little_s, clk);
+      |         ^~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core\core_bridge_cmd.v:108:9: Instance has missing pin: 'fall'
+  108 | synch_3 s01(bridge_endian_little, endian_little_s, clk);
+      |         ^~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-UNSIGNED: ../../machine/osk\virtual_keyboard_overlay.sv:672:36: Comparison is constant due to unsigned arithmetic
+                                                                       : ... note: In instance 'stream_video_core_top.osk.oskov'
+  672 |     if(text_length != 0 && glyph_y >= 0 && glyph_y < 8) begin
+      |                                    ^~
+                   ... For warning description see https://verilator.org/warn/UNSIGNED?v=5.050
+                   ... Use "/* verilator lint_off UNSIGNED */" and lint_on around source to disable this message.
+%Warning-CASEX: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:391:5: Suggest casez (with ?'s) in place of casex (with X's)
+  391 |     casex(bridge_addr)
+      |     ^~~~~
+                ... For warning description see https://verilator.org/warn/CASEX?v=5.050
+                ... Use "/* verilator lint_off CASEX */" and lint_on around source to disable this message.
+%Warning-CASEX: ../../src/fpga/core\core_bridge_cmd.v:262:9: Suggest casez (with ?'s) in place of casex (with X's)
+  262 |         casex(bridge_addr)
+      |         ^~~~~
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:264:13: Case values incompletely covered (example pattern 0x1)
+  264 |             case(bridge_addr[7:0])
+      |             ^~~~
+                         ... For warning description see https://verilator.org/warn/CASEINCOMPLETE?v=5.050
+                         ... Use "/* verilator lint_off CASEINCOMPLETE */" and lint_on around source to disable this message.
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:281:13: Case values incompletely covered (example pattern 0x1)
+  281 |             case(bridge_addr[7:0])
+      |             ^~~~
+%Warning-CASEX: ../../src/fpga/core\core_bridge_cmd.v:297:9: Suggest casez (with ?'s) in place of casex (with X's)
+  297 |         casex(bridge_addr)
+      |         ^~~~~
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:299:13: Case values incompletely covered (example pattern 0x1)
+  299 |             case(bridge_addr[7:0])
+      |             ^~~~
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:310:13: Case values incompletely covered (example pattern 0x1)
+  310 |             case(bridge_addr[7:0])
+      |             ^~~~
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:332:5: Case values incompletely covered (example pattern 0x3)
+  332 |     case(hstate)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: ../../src/fpga/core\core_bridge_cmd.v:504:5: Case values incompletely covered (example pattern 0x3)
+  504 |     case(tstate)
+      |     ^~~~
+%Warning-COMBDLY: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:398:24: Non-blocking assignment '<=' in combinational logic process
+                                                                                            : ... This will be executed as a blocking assignment '='!
+  398 |         bridge_rd_data <= 0;
+      |                        ^~
+                  ... For warning description see https://verilator.org/warn/COMBDLY?v=5.050
+                  ... Use "/* verilator lint_off COMBDLY */" and lint_on around source to disable this message.
+                  *** See https://verilator.org/warn/COMBDLY?v=5.050 before disabling this,
+                  else you may end up with different sim results.
+%Warning-COMBDLY: ../../src/fpga/core/apple2e\io_sdram_pocket.v:232:21: Non-blocking assignment '<=' in combinational logic process
+                                                                      : ... This will be executed as a blocking assignment '='!
+  232 |     burst_data_done <= enable_data_done_4;
+      |                     ^~
+%Warning-COMBDLY: ../../src/fpga/core\core_bridge_cmd.v:111:20: Non-blocking assignment '<=' in combinational logic process
+                                                              : ... This will be executed as a blocking assignment '='!
+  111 |     bridge_rd_data <= endian_little_s ? {
+      |                    ^~
+%Warning-COMBDLY: ../../src/fpga/core\core_bridge_cmd.v:118:23: Non-blocking assignment '<=' in combinational logic process
+                                                              : ... This will be executed as a blocking assignment '='!
+  118 |     bridge_wr_data_in <= endian_little_s ? {
+      |                       ^~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:201:42: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.status_setup_done_queue'
+                      ../../src/fpga/core\core_bridge_cmd.v:221:5: ... Location of first driving block
+  221 |     status_setup_done_queue <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:242:9: ... Location of other driving block
+  242 |         status_setup_done_queue <= 1;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~
+                      ... For warning description see https://verilator.org/warn/MULTIDRIVEN?v=5.050
+                      ... Use "/* verilator lint_off MULTIDRIVEN */" and lint_on around source to disable this message.
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:202:45: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.target_dataslot_read_queue'
+                      ../../src/fpga/core\core_bridge_cmd.v:222:5: ... Location of first driving block
+  222 |     target_dataslot_read_queue <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:245:9: ... Location of other driving block
+  245 |         target_dataslot_read_queue <= 1;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:203:46: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.target_dataslot_write_queue'
+                      ../../src/fpga/core\core_bridge_cmd.v:223:5: ... Location of first driving block
+  223 |     target_dataslot_write_queue <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:248:9: ... Location of other driving block
+  248 |         target_dataslot_write_queue <= 1;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:204:48: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.target_dataslot_getfile_queue'
+                      ../../src/fpga/core\core_bridge_cmd.v:224:5: ... Location of first driving block
+  224 |     target_dataslot_getfile_queue <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:251:9: ... Location of other driving block
+  251 |         target_dataslot_getfile_queue <= 1;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:205:49: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.target_dataslot_openfile_queue'
+                      ../../src/fpga/core\core_bridge_cmd.v:225:5: ... Location of first driving block
+  225 |     target_dataslot_openfile_queue <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:254:9: ... Location of other driving block
+  254 |         target_dataslot_openfile_queue <= 1;
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:920:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.target_dataslot_done'
+                      ../../src/fpga/core\core_bridge_cmd.v:227:5: ... Location of first driving block
+  227 |     target_dataslot_done <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:561:9: ... Location of other driving block
+  561 |         target_dataslot_done <= 0;
+      |         ^~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:921:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.target_dataslot_err'
+                      ../../src/fpga/core\core_bridge_cmd.v:228:5: ... Location of first driving block
+  228 |     target_dataslot_err <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:562:9: ... Location of other driving block
+  562 |         target_dataslot_err <= 0;
+      |         ^~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:461:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.dataslot_requestwrite'
+                      ../../src/fpga/core\core_bridge_cmd.v:211:5: ... Location of first driving block
+  211 |     dataslot_requestwrite <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:336:9: ... Location of other driving block
+  336 |         dataslot_requestwrite <= 0;
+      |         ^~~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:467:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.dataslot_update'
+                      ../../src/fpga/core\core_bridge_cmd.v:212:5: ... Location of first driving block
+  212 |     dataslot_update <= 0;
+      |     ^~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:337:9: ... Location of other driving block
+  337 |         dataslot_update <= 0;
+      |         ^~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:483:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.savestate_start'
+                      ../../src/fpga/core\core_bridge_cmd.v:215:5: ... Location of first driving block
+  215 |     savestate_start <= 0;
+      |     ^~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:338:9: ... Location of other driving block
+  338 |         savestate_start <= 0;
+      |         ^~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:489:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.savestate_load'
+                      ../../src/fpga/core\core_bridge_cmd.v:216:5: ... Location of first driving block
+  216 |     savestate_load <= 0;
+      |     ^~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:339:9: ... Location of other driving block
+  339 |         savestate_load <= 0;
+      |         ^~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:167:13: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.ss_start_req_q'
+                      ../../src/fpga/core\core_bridge_cmd.v:217:5: ... Location of first driving block
+  217 |     ss_start_req_q  <= 0;
+      |     ^~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:340:9: ... Location of other driving block
+  340 |         ss_start_req_q  <= 0;
+      |         ^~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core\core_bridge_cmd.v:168:13: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.icb.ss_load_req_q'
+                      ../../src/fpga/core\core_bridge_cmd.v:218:5: ... Location of first driving block
+  218 |     ss_load_req_q   <= 0;
+      |     ^~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:341:9: ... Location of other driving block
+  341 |         ss_load_req_q   <= 0;
+      |         ^~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:445:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.reset_n'
+                      ../../src/fpga/core\core_bridge_cmd.v:209:5: ... Location of first driving block
+  209 |     reset_n <= 0;
+      |     ^~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:373:13: ... Location of other driving block
+  373 |             reset_n <= 0;
+      |             ^~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:471:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.dataslot_allcomplete'
+                      ../../src/fpga/core\core_bridge_cmd.v:213:5: ... Location of first driving block
+  213 |     dataslot_allcomplete <= 0;
+      |     ^~~~~~~~~~~~~~~~~~~~
+                      ../../src/fpga/core\core_bridge_cmd.v:383:13: ... Location of other driving block
+  383 |             dataslot_allcomplete <= 0;
+      |             ^~~~~~~~~~~~~~~~~~~~
+%Warning-MULTIDRIVEN: C:/Users/newsdee/AppData/Local/Temp/headload\apf_stream_video_top.v:116:25: Signal has multiple driving blocks with different clocking: 'dram_cke'
+                      ../../src/fpga/core/apple2e\io_sdram_pocket.v:236:5: ... Location of first driving block
+  236 |     phy_cke <= 0;
+      |     ^~~~~~~
+                      ../../src/fpga/core/apple2e\io_sdram_pocket.v:300:9: ... Location of other driving block
+  300 |         phy_cke <= 0;
+      |         ^~~~~~~
+%Warning-MULTIDRIVEN: ../../src/fpga/core/apple2e\io_sdram_pocket.v:123:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.stor.isr0.state'
+                      ../../src/fpga/core/apple2e\io_sdram_pocket.v:235:5: ... Location of first driving block
+  235 |     state <= ST_RESET;
+      |     ^~~~~
+                      ../../src/fpga/core/apple2e\io_sdram_pocket.v:308:9: ... Location of other driving block
+  308 |         state <= ST_BOOT_0;
+      |         ^~~~~
+%Warning-MULTIDRIVEN: ../stubs\altsyncram_sim.v:128:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane3.mem'
+                      ../stubs\altsyncram_sim.v:176:17: ... Location of first driving block
+  176 |                 mem[address_a] <= data_a;
+      |                 ^~~
+                      ../stubs\altsyncram_sim.v:226:17: ... Location of other driving block
+  226 |                 mem[wpb_addr] <= wpb_data;
+      |                 ^~~
+%Warning-MULTIDRIVEN: ../stubs\altsyncram_sim.v:128:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane2.mem'
+                      ../stubs\altsyncram_sim.v:176:17: ... Location of first driving block
+  176 |                 mem[address_a] <= data_a;
+      |                 ^~~
+                      ../stubs\altsyncram_sim.v:226:17: ... Location of other driving block
+  226 |                 mem[wpb_addr] <= wpb_data;
+      |                 ^~~
+%Warning-MULTIDRIVEN: ../stubs\altsyncram_sim.v:128:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane1.mem'
+                      ../stubs\altsyncram_sim.v:176:17: ... Location of first driving block
+  176 |                 mem[address_a] <= data_a;
+      |                 ^~~
+                      ../stubs\altsyncram_sim.v:226:17: ... Location of other driving block
+  226 |                 mem[wpb_addr] <= wpb_data;
+      |                 ^~~
+%Warning-MULTIDRIVEN: ../stubs\altsyncram_sim.v:128:21: Signal has multiple driving blocks with different clocking: 'stream_video_core_top.u_hdv_bridge.u_hdv_lane0.mem'
+                      ../stubs\altsyncram_sim.v:176:17: ... Location of first driving block
+  176 |                 mem[address_a] <= data_a;
+      |                 ^~~
+                      ../stubs\altsyncram_sim.v:226:17: ... Location of other driving block
+  226 |                 mem[wpb_addr] <= wpb_data;
+      |                 ^~~
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
+- Verilator: Built from 29.206 MB sources in 69 modules, into 3.062 MB in 6 C++ files needing 0.000 MB
+- Verilator: Walltime 1.470 s (elab=0.260, cvt=0.969, bld=0.000); cpu 0.000 s on 1 threads; allocated 100.465 MB

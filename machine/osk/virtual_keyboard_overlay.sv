@@ -26,6 +26,18 @@ module virtual_keyboard_overlay #(
 	output reg  [6:0]  font_character,
 	output reg  [2:0]  font_row,
 	input  wire [7:0]  font_data,
+	input  wire        game_page,
+	input  wire [3:0]  game_cell,
+	input  wire [2:0]  game_page_idx,
+	input  wire [3:0]  game_page_count,
+	input  wire        game_cache_valid,
+	input  wire [4:0]  game_name_len,
+	input  wire [127:0] game_name_b,    // 16 name bytes, byte i at [8i +: 8]
+	input  wire [3:0]  game_cmd_count,   // 1..9
+	input  wire [71:0]  game_cmd_key_b,  // 9 x 8-bit keys, cmd c at [8c +: 8]
+	input  wire [71:0]  game_cmd_key2_b, // 2nd keys; 0 when the cmd has one key
+	input  wire [44:0]  game_cmd_len_b,  // 9 x 5-bit lengths, [5c +: 5]
+	input  wire [1151:0] game_cmd_lbl_b, // 9 cmds x 16 label bytes, [128c + 8j +: 8]
 	output reg  [23:0] rgb_out
 );
 
@@ -67,6 +79,15 @@ reg [5:0] key_height;
 reg [2:0] text_length;
 reg [9:0] text_left;
 reg [3:0] text_slot;
+// 3-column x 2-row game layout preview. Internal (not a port): the visual TB
+// forces it; in synthesis it is a constant 0 so the 3-col path is optimized
+// out. If the layout is adopted, wire a real input/parameter and delete the
+// other path (see docs/a2o_layout_review.md Q5).
+// NOTE: the 3 x 3 grid is the only game layout in format v2 (the old
+// 2-col / 3-col preview switch is gone).
+reg [3:0] gcell;
+reg [10:0] label_right;
+reg [10:0] badge_left;
 reg [2:0] glyph_column;
 reg [3:0] glyph_y;
 reg [8:0] panel_y;
@@ -92,6 +113,19 @@ reg on_light_pixel;
 reg on_light_border_pixel;
 reg on_light_lit_pixel;
 reg [7:0] requested_character;
+reg [7:0] game_key_sel;   // selected game command's key byte (split from the
+reg [7:0] game_key2_sel;  // 2nd key of the focused command; 0 = single key
+                          // part-select: Quartus 17 rejects a range applied
+                          // directly to a variable part-select, Error 10768)
+
+// Right-column chrome (CMD 0/14, Panel-move 2/13, Diamond 4/8) - the keys
+// that carry the keyboard page's row/col identities on every page. On the
+// Game page the key_pixel dispatch below routes these to the keyboard text
+// path so the icons render exactly like the keyboard page (one canonical
+// label/diamond renderer, no game-specific copy).
+wire rcol_chrome = (pixel_row == 3'd0 && pixel_col == 4'd14) ||
+	(pixel_row == 3'd2 && pixel_col == 4'd13) ||
+	(pixel_row == 3'd4 && pixel_col == 4'd8);
 
 function automatic [7:0] key_character(input [2:0] row, input [3:0] col);
 	begin
@@ -187,7 +221,8 @@ endfunction
 
 function automatic [2:0] label_length(input [2:0] row, input [3:0] col, input commands);
 	begin
-		if(commands && row == 0 && col <= 3) label_length = 4;
+		if(commands && row == 1 && col == 0) label_length = 7;  // .a2o OVERLAY key
+		else if(commands && row == 0 && col <= 3) label_length = 4;
 		else if(row == 0 && (col == 0 || col == 13 || col == 14)) label_length = 3;
 		else if(row == 1 && col == 0) label_length = 2;
 		else if(row == 1 && col == 13) label_length = 1;
@@ -210,7 +245,15 @@ function automatic [7:0] label_character(
 );
 	begin
 		label_character = shown_character(row, col, shift_latched, caps_latched);
-		if(commands && row == 0 && col <= 3) begin
+		if(commands && row == 1 && col == 0) begin
+			// .a2o OVERLAY key label; the key itself is only drawn while a
+			// profile is present, so this branch is donor-dead otherwise.
+			case(slot)
+				0: label_character=8'h4F; 1: label_character=8'h56; 2: label_character=8'h45;
+				3: label_character=8'h52; 4: label_character=8'h4C; 5: label_character=8'h41;
+				6: label_character=8'h59; default: label_character=8'h00;
+			endcase
+		end else if(commands && row == 0 && col <= 3) begin
 			case(col)
 				0: case(slot) 0: label_character="B"; 1: label_character="A"; 2: label_character="C"; default: label_character="K"; endcase
 				1: case(slot) 0: label_character="W"; 1: label_character="A"; 2: label_character="R"; default: label_character="M"; endcase
@@ -410,6 +453,7 @@ always @(*) begin
 	font_alternate = 0;
 	font_lowercase = 0;
 	requested_character = 0;
+	game_key_sel = 0;
 	pixel_row = 0;
 	pixel_col = 0;
 	key_left = 0;
@@ -441,6 +485,8 @@ always @(*) begin
 			video_y >= panel_y + 6 && video_y < panel_y + 90;
 		separator_pixel = well_pixel && (video_y == panel_y + 22 || video_y == panel_y + 39 ||
 			video_y == panel_y + 56 || video_y == panel_y + 73);
+		// ON-light box (with the Apple logo): right-column chrome, shown on
+		// all pages (keyboard, commands, and game) at its normal position.
 		if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
 			video_y >= panel_y + 71 && video_y < panel_y + 91) begin
 			badge_x = 5'((video_x - PANEL_X - 499) >> 1);
@@ -469,7 +515,94 @@ always @(*) begin
 				(badge_y == 5 && badge_x == 11))
 				badge_color = BADGE_GREEN;
 		end
-		if(commands_page) begin
+		if(game_page) begin
+			key_height = 6'd16;
+			// Header + bottom row here; command rows 0-2 are derived in the
+			// Y-gated block below (their old chain branches were the fall-through bug).
+			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd19) begin
+				pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
+			end else if(video_y >= panel_y + 9'd76 && video_y < panel_y + 9'd88) begin
+				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
+				// Footer: PREV (cell 9) / BACK (cell 10) / NEXT (cell 11),
+				// centered in the well (well x[35,463), center ~249). The
+				// right-column CMD key is decorative on the Game page; exit
+				// is the footer BACK cell.
+				if(video_x >= PANEL_X + 10'd164 && video_x < PANEL_X + 10'd218) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd164; key_width = 8'd54; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd222 && video_x < PANEL_X + 10'd278) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd222; key_width = 8'd56; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd282 && video_x < PANEL_X + 10'd336) begin
+					pixel_col = 4'd2; key_left = PANEL_X + 10'd282; key_width = 8'd54; key_pixel = 1;
+				end
+				selected_pixel = key_pixel &&
+					((game_cell == 4'd9 && pixel_col == 4'd0) ||
+					 (game_cell == 4'd10 && pixel_col == 4'd1) ||
+					 (game_cell == 4'd11 && pixel_col == 4'd2));
+			end
+			// Command rows 0-2. Gated on the Y range (not on pixel_row < 3):
+			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
+			// through here and draw row-0 cell body + label in the top/bottom
+			// bands of the panel.
+			// Key-style cells: body inset 1 px inside the 18 px row slot
+			// (gap above/below, corner notches + bottom-right shadow come from
+			// the shared cutout/shadow logic below, which now sees the body
+			// rect via key_top/key_height/key_left/key_width).
+			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd76) begin
+				// 3 x 3 grid (cells 0..8, row-major): rows [22,40) [40,58) [58,76),
+				// 3 cols centered in the well x[35,463) (well [11,487)) so the
+				// right column (running-man
+				// x[446,484), CMD/lozange/logo x[499,539)) stays clear. Body inset
+				// 1 px (138 x 15). Cell index = row*3+col (cache fields per-cell).
+				if(video_y < panel_y + 9'd40) begin
+					pixel_row = 3'd0; key_top = panel_y + 9'd23;
+				end else if(video_y < panel_y + 9'd58) begin
+					pixel_row = 3'd1; key_top = panel_y + 9'd41;
+				end else begin
+					pixel_row = 3'd2; key_top = panel_y + 9'd59;
+				end
+				if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
+				end else if(video_x >= PANEL_X + 10'd180 && video_x < PANEL_X + 10'd318) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd180; key_width = 8'd138;
+				end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
+					pixel_col = 4'd2; key_left = PANEL_X + 10'd325; key_width = 8'd138;
+				end
+				key_height = 6'd15;
+				key_pixel = (pixel_col < 4'd3) &&
+					(video_x >= key_left) && (video_x < key_left + key_width) &&
+					(video_y >= key_top) && (video_y < key_top + key_height) &&
+					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] < game_cmd_count);
+				selected_pixel = key_pixel && (game_cell < 4'd9) &&
+					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[3:0]);
+			end
+			// Right-column chrome at the keyboard page's positions: CMD
+			// (col14, y[7,21)), Panel-move (col13, y[24,38)), Diamond
+			// (col8, y[41,55)). The Apple-logo badge is drawn by the badge
+			// logic below. The Game page does NOT draw the Return key (the
+			// keyboard's tall row1/col13 key at x[446,484)).
+			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd21 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd0; pixel_col = 4'd14;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
+				// decorative on the Game page (parity with the keyboard page);
+				// the exit is the footer BACK cell, so it is never selected.
+				selected_pixel = 1'b0;
+			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd38 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd2; pixel_col = 4'd13;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd24;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
+			end else if(video_y >= panel_y + 9'd41 && video_y < panel_y + 9'd55 &&
+				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
+				pixel_row = 3'd4; pixel_col = 4'd8;
+				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd41;
+				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
+				// parity with the keyboard page: the diamond (transparency)
+				// key latches (LATCH_COLOR) while transparency > 1
+				latched_pixel = (transparency > 1);
+			end
+		end else if(commands_page) begin
 			if(video_y >= panel_y + 24 && video_y < panel_y + 55 &&
 				video_x >= PANEL_X + 14 && video_x < PANEL_X + 482) begin
 				pixel_row = 0;
@@ -486,7 +619,15 @@ always @(*) begin
 				key_width = 114;
 				key_height = 31;
 				key_pixel = pixel_col < 4 && video_x < key_left + key_width;
-				selected_pixel = key_pixel && pixel_col == selected_col;
+				selected_pixel = key_pixel && selected_row == 0 && pixel_col == selected_col;
+			end else if(game_page_count > 4'd0 &&
+				video_x >= PANEL_X + 14 && video_x < PANEL_X + 128 &&
+				video_y >= panel_y + 58 && video_y < panel_y + 72) begin
+				// .a2o OVERLAY key (under BACK, identity row1/col0): direct
+				// entry to the Game page. Hidden without a profile.
+				pixel_row = 1; pixel_col = 0; key_left = 10'(PANEL_X + 14);
+				key_top = 9'(panel_y + 58); key_width = 114; key_height = 14; key_pixel = 1;
+				selected_pixel = selected_row == 1 && selected_col == 0;
 			end else if(video_x >= PANEL_X + 499 && video_x < PANEL_X + 539 &&
 				video_y >= panel_y + 7 && video_y < panel_y + 21) begin
 				pixel_row = 0; pixel_col = 14; key_left = 10'(PANEL_X + 499);
@@ -591,7 +732,7 @@ always @(*) begin
 				(pixel_row == 4 && pixel_col == 8 && transparency > 1);
 		end
 
-		if(key_pixel && (commands_page || pixel_row != 1 || pixel_col != 13) &&
+		if(key_pixel && (game_page || commands_page || pixel_row != 1 || pixel_col != 13) &&
 			((video_y == key_top &&
 				(horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
 			 (video_y == key_top + key_height - 1 && horizontal_edge(key_left))))
@@ -604,8 +745,101 @@ always @(*) begin
 		key_shadow_pixel = key_pixel && horizontal_edge(key_left + key_width - 1) &&
 			video_y == key_top + key_height - 1;
 
-		if(key_pixel) begin
-			if(!commands_page && has_symbol_pair(pixel_row, pixel_col)) begin
+		if(game_page && pixel_row == 3'd3 && pixel_col == 4'd3) begin
+			// Game header row: page name + n/N over the well (no key box -
+			// key_pixel stays 0, so this text is not gated on key_pixel).
+			font_alternate = 0;
+			if(video_x >= PANEL_X + 10'd14 && video_x < PANEL_X + 10'd142 && game_cache_valid) begin
+				text_slot = 4'((video_x - PANEL_X - 10'd14) >> 3);
+				if(text_slot < game_name_len) begin
+					requested_character = game_name_b[8*text_slot +: 8];
+					glyph_y = 4'(video_y - panel_y - 9'd9);
+					glyph_column = 3'((video_x - PANEL_X - 10'd14) & 7);
+					label_pixel = (glyph_y < 4'd8);
+				end
+			end else if(video_x >= PANEL_X + 10'd440 && video_x < PANEL_X + 10'd464) begin
+				text_slot = 4'((video_x - PANEL_X - 10'd440) >> 3);
+				requested_character = (text_slot == 4'd0) ? (8'h30 + {5'd0, game_page_idx} + 8'd1) :
+					(text_slot == 4'd1) ? 8'h2F : (8'h30 + {5'd0, game_page_count});
+				glyph_y = 4'(video_y - panel_y - 9'd9);
+				glyph_column = 3'((video_x - PANEL_X - 10'd440) & 7);
+				label_pixel = (glyph_y < 4'd8);
+			end
+			if(label_pixel && requested_character != 0) begin
+				font_character = requested_character[6:0];
+				font_row = glyph_y[2:0];
+				font_lowercase = requested_character >= 8'h60;
+				glyph_pixel = rendered_font_pixel(font_data, glyph_column, 1'b0);
+			end
+		end else if(key_pixel) begin
+			// Game-page right-column chrome (CMD 0/14, Panel-move 2/13, Diamond
+			// 4/8) keeps the keyboard page's row/col identities, so it falls
+			// through to the keyboard text path below - the SAME
+			// label_character / rendered_diamond_pixel / font_alternate logic.
+			if(game_page && !rcol_chrome) begin
+				font_alternate = 0;
+				if(pixel_row < 3'd3) begin
+					// 3-col x 3-row grid: cell index = row*3+col (0..8). Label
+					// region 14 slots (112 px, key_left+4 .. +116) so it cannot
+					// overlap the key badge at +120 (8 px, to +128) in the 138 px
+					// cell; a 16-char label clips at 14 (the packer warns).
+					gcell = 3*{1'b0, pixel_row[1:0]} + pixel_col[1:0];
+					label_right = key_left + 10'd116;
+					badge_left = key_left + 10'd120;
+					if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid) begin
+						text_slot = 4'((video_x - key_left - 10'd4) >> 3);
+						if(text_slot < game_cmd_len_b[5*gcell +: 5]) begin
+							requested_character = game_cmd_lbl_b[128*gcell + 8*text_slot +: 8];
+							glyph_y = 4'(video_y - key_top - 9'd4);
+							glyph_column = 3'((video_x - key_left - 10'd4) & 7);
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 &&
+						game_cache_valid) begin
+						// two-key commands have NO on-screen key badge (owner rule
+						// 2026-12-01: hide the shortcut when more than one key is used);
+						// the label stands alone; the sequence is authoring-view only.
+						// key2 == 0 means a single-key command.
+						game_key2_sel = game_cmd_key2_b[8*gcell +: 8];
+						if(game_key2_sel == 8'd0) begin
+							game_key_sel = game_cmd_key_b[8*gcell +: 8];
+							requested_character = {1'b0, game_key_sel[6:0]};
+							glyph_y = 4'(video_y - key_top - 9'd4);
+							glyph_column = 3'(video_x - badge_left);
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end
+				end else begin
+					// Footer: PREV (col0), BACK (col1), NEXT (col2).
+					text_length = 3'd4;
+					text_left = key_left + 10'd4;
+					if(video_x >= text_left && video_x < text_left + 10'd32) begin
+						text_slot = 4'((video_x - text_left) >> 3);
+						if(text_slot < text_length) begin
+							requested_character = (pixel_col == 4'd0) ?
+								((text_slot == 4'd0) ? 8'h50 : (text_slot == 4'd1) ? 8'h52 :
+								 (text_slot == 4'd2) ? 8'h45 : 8'h56) :
+								(pixel_col == 4'd1) ?
+								((text_slot == 4'd0) ? 8'h42 : (text_slot == 4'd1) ? 8'h41 :
+								 (text_slot == 4'd2) ? 8'h43 : 8'h4B) :
+								((text_slot == 4'd0) ? 8'h4E : (text_slot == 4'd1) ? 8'h45 :
+								 (text_slot == 4'd2) ? 8'h58 : 8'h54);
+							glyph_y = 4'(video_y - key_top - 9'd2);
+							glyph_column = 3'((video_x - text_left) & 7);
+							label_pixel = (glyph_y < 4'd8);
+						end
+					end
+				end
+				// Shared tail for grid + footer (font_alternate = 0 for both):
+				// grid label/badge and PREV/NEXT text set label_pixel in the
+				// branches above; this is where the glyph is actually rendered.
+				if(label_pixel && requested_character != 0) begin
+					font_character = requested_character[6:0];
+					font_row = glyph_y[2:0];
+					font_lowercase = requested_character >= 8'h60;
+					glyph_pixel = rendered_font_pixel(font_data, glyph_column, font_alternate);
+				end
+			end else if(!commands_page && has_symbol_pair(pixel_row, pixel_col)) begin
 				if(video_y < key_top + 6 ||
 					((video_y == key_top + 6 || video_y == key_top + 7) && video_x < key_left + 16)) begin
 					glyph_y = 4'(video_y - key_top);
@@ -631,7 +865,8 @@ always @(*) begin
 					if(label_pixel) glyph_pixel = rendered_font_pixel(font_data, glyph_column, 1'b0);
 				end
 			end else begin
-				glyph_inactive = commands_page && !(pixel_row == 0 && pixel_col <= 3);
+				glyph_inactive = commands_page && !((pixel_row == 0 && pixel_col <= 3) ||
+					(pixel_row == 1 && pixel_col == 0));
 				text_length = label_length(pixel_row, pixel_col, commands_page);
 				if(pixel_row == 1 && pixel_col == 13) begin
 					text_left = 10'(key_left + ((key_width - (text_length << 3)) >> 1));
@@ -674,7 +909,8 @@ always @(*) begin
 					font_character = requested_character[6:0];
 					font_row = glyph_y[2:0];
 					font_lowercase = requested_character >= 8'h60;
-					font_alternate = !(commands_page && pixel_row == 0 && pixel_col <= 3) &&
+					font_alternate = !((commands_page && pixel_row == 0 && pixel_col <= 3) ||
+						(commands_page && pixel_row == 1 && pixel_col == 0)) &&
 						((pixel_row == 1 && (pixel_col == 0 || pixel_col == 13)) ||
 						 (pixel_row == 2 && pixel_col == 13) ||
 						 (pixel_row == 3 && pixel_col == 0) ||

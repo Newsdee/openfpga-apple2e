@@ -38,6 +38,15 @@
                 "address": "0x01F10000",
                 "size_maximum": 16,
                 "parameters": 5
+            },
+            {
+                "name": "Command Overlay",
+                "id": 4,
+                "required": false,
+                "extensions": [ "a2o" ],
+                "address": "0x01F20000",
+                "size_maximum": 512,
+                "parameters": 5
             }
         ]
     }

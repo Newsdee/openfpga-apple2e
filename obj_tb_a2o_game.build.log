@@ -1,0 +1,107 @@
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'filtered_ps2_key'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:23:21: ... Location of port declaration
+   23 |  output reg  [10:0] filtered_ps2_key = 0,
+      |                     ^~~~~~~~~~~~~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'shift_latched'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:28:21: ... Location of port declaration
+   28 |  output reg         shift_latched = 0,
+      |                     ^~~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'control_latched'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:29:21: ... Location of port declaration
+   29 |  output reg         control_latched = 0,
+      |                     ^~~~~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'caps_latched'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:30:21: ... Location of port declaration
+   30 |  output reg         caps_latched = 1,
+      |                     ^~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'shift_active'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:31:21: ... Location of port declaration
+   31 |  output wire        shift_active,
+      |                     ^~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'control_active'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:32:21: ... Location of port declaration
+   32 |  output wire        control_active,
+      |                     ^~~~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'open_apple'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:34:21: ... Location of port declaration
+   34 |  output reg         open_apple = 0,
+      |                     ^~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'closed_apple'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:35:21: ... Location of port declaration
+   35 |  output reg         closed_apple = 0,
+      |                     ^~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'transparency_cycle'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:36:21: ... Location of port declaration
+   36 |  output reg         transparency_cycle = 0,
+      |                     ^~~~~~~~~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'overlay_top'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:37:21: ... Location of port declaration
+   37 |  output reg         overlay_top = 0,
+      |                     ^~~~~~~~~~~
+%Warning-PINMISSING: verilog/tb\tb_a2o_game.sv:33:29: Instance has missing pin: 'command_reset'
+   33 | virtual_keyboard_controller dut (
+      |                             ^~~
+                     machine/osk\virtual_keyboard_controller.sv:41:21: ... Location of port declaration
+   41 |  output reg         command_reset = 0,
+      |                     ^~~~~~~~~~~~~
+make: Entering directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_game'
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o C:/msys64/ucrt64/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o C:/msys64/ucrt64/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o C:/msys64/ucrt64/share/verilator/include/verilated_threads.cpp
+C:/msys64/ucrt64/share/verilator/include/verilated.cpp:78:10: warning: 'STDOUT_FILENO' redefined
+   78 | # define STDOUT_FILENO _fileno(stdout)
+      |          ^~~~~~~~~~~~~
+In file included from C:/msys64/ucrt64/include/locale.h:12,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/clocale:47,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/x86_64-w64-mingw32/bits/c++locale.h:41,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/bits/localefwd.h:42,
+                 from C:/msys64/ucrt64/include/c++/15.2.0/string:47,
+                 from C:/msys64/ucrt64/share/verilator/include/verilatedos.h:653,
+                 from C:/msys64/ucrt64/share/verilator/include/verilated.cpp:51:
+C:/msys64/ucrt64/include/stdio.h:75:9: note: this is the location of the previous definition
+   75 | #define STDOUT_FILENO   1
+      |         ^~~~~~~~~~~~~
+C:/msys64/ucrt64/share/verilator/include/verilated.cpp:79:10: warning: 'STDERR_FILENO' redefined
+   79 | # define STDERR_FILENO _fileno(stderr)
+      |          ^~~~~~~~~~~~~
+C:/msys64/ucrt64/include/stdio.h:76:9: note: this is the location of the previous definition
+   76 | #define STDERR_FILENO   2
+      |         ^~~~~~~~~~~~~
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_a2o_game__pch.h -o Vtb_a2o_game__pch.h.fast.gch
+g++   -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_a2o_game__pch.h -o Vtb_a2o_game__pch.h.slow.gch
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.fast -c Vtb_a2o_game.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.fast -c Vtb_a2o_game___024root__0.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.fast -c Vtb_a2o_game___024root__1.cpp
+g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.fast -c Vtb_a2o_game__main.cpp
+g++   -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.slow -c Vtb_a2o_game__ConstPool__0__Slow.cpp
+g++   -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.slow -c Vtb_a2o_game___024root__Slow.cpp
+g++   -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.slow -c Vtb_a2o_game___024root__0__Slow.cpp
+g++   -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_a2o_game__pch.h.slow -c Vtb_a2o_game__Syms__Slow.cpp
+g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_game__ALL.a    -pthread -lpthread -latomic   -o Vtb_a2o_game
+rm Vtb_a2o_game__ALL.verilator_deplist.tmp
+make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_game'
+- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
+- Verilator: Built from 0.184 MB sources in 4 modules, into 0.989 MB in 8 C++ files needing 0.010 MB
+- Verilator: Walltime 97.297 s (elab=0.010, cvt=0.269, bld=96.959); cpu 0.000 s on 4 threads; allocated 32.852 MB
