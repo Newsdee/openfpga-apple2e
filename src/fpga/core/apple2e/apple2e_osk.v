@@ -464,7 +464,7 @@ module apple2e_osk #(
     // its own inside video_generator.v; same ROM image, separate port)
     apple2_font_rom osk_fontrom (
         .CLK_14M(clk),
-        .ROMSWITCH(1'b0),
+        .ROMSWITCH(1'b1),   // US font bank (donor default "Video Rom,US"; UK "LOCAL" bank is 1'b0)
         .alternate_character(osk_font_alt),
         .lowercase_character(osk_font_lcase),
         .character_code(osk_font_char),

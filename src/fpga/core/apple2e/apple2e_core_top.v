@@ -618,7 +618,8 @@ apple2e_osk osk (
 
 apple2 d1 (
     .CLK_14M(clk_core_14318), .CLK_2M(m_clk2m),
-    .PALMODE(1'b0), .ROMSWITCH(1'b0), .CPU_WAIT(1'b0),
+    .PALMODE(1'b0), .ROMSWITCH(1'b1), // US video-ROM bank (donor default: MiSTer OSD "Video Rom,US" => ROMSWITCH 1; UK "LOCAL" bank is 1'b0)
+    .CPU_WAIT(1'b0),
     .PHASE_ZERO(m_pz), .PHASE_ZERO_R(m_pzr), .PHASE_ZERO_F(m_pzf),
     .FLASH_CLK(blink_div[22]),
     .reset(machine_reset), .cpu(1'b1),
