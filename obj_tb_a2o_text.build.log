@@ -1,51 +1,67 @@
-%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:147:42: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
+%Warning-PINMISSING: verilog/tb\tb_a2o_text.sv:36:13: Instance has missing pin: 'cmd_key2'
+   36 |  a2o_loader dut (
+      |             ^~~
+                     src/fpga/core/apple2e\a2o_loader.v:62:24: ... Location of port declaration
+   62 |     output reg  [6:0]  cmd_key2,        
+      |                        ^~~~~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:149:42: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
                                                                    : ... note: In instance 'tb_a2o_text.cache'
-  147 |     if (ki == 4'd0) cmd_key_b[8*ci +: 8] <= byte_q[6:0];
+  149 |     if (ki == 4'd0) cmd_key_b[8*ci +: 8] <= byte_q[6:0];
       |                                          ^~
                       ... For warning description see https://verilator.org/warn/WIDTHEXPAND?v=5.050
                       ... Use "/* verilator lint_off WIDTHEXPAND */" and lint_on around source to disable this message.
-%Warning-WIDTHTRUNC: verilog/tb\tb_a2o_text.sv:61:42: Output port connection 'cmd_count' expects 4 bits on the pin connection, but pin connection's VARREF 'cmd_count' generates 5 bits.
+%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:150:48: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
+                                                                   : ... note: In instance 'tb_a2o_text.cache'
+  150 |     else if (ki == 4'd1) cmd_key2_b[8*ci +: 8] <= byte_q[6:0];
+      |                                                ^~
+%Warning-WIDTHTRUNC: verilog/tb\tb_a2o_text.sv:62:42: Output port connection 'cmd_count' expects 4 bits on the pin connection, but pin connection's VARREF 'cmd_count' generates 5 bits.
                                                     : ... note: In instance 'tb_a2o_text'
-   61 |   .name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
+   62 |   .name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
       |                                          ^~~~~~~~~
                      ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.050
                      ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:117:6: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:118:6: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
                                                      : ... note: In instance 'tb_a2o_text'
-  117 |   nl = img[pg_start];
+  118 |   nl = img[pg_start];
       |      ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:120:41: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:121:41: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
                                                       : ... note: In instance 'tb_a2o_text'
-  120 |    chk(name_b[i*8 +: 8] == img[pg_start + 1 + i],
+  121 |    chk(name_b[i*8 +: 8] == img[pg_start + 1 + i],
       |                                         ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:122:21: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:123:21: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
                                                       : ... note: In instance 'tb_a2o_text'
-  122 |   nc = img[pg_start + 1 + nl];
+  123 |   nc = img[pg_start + 1 + nl];
       |                     ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:122:6: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:123:6: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
                                                      : ... note: In instance 'tb_a2o_text'
-  122 |   nc = img[pg_start + 1 + nl];
+  123 |   nc = img[pg_start + 1 + nl];
       |      ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:123:17: Operator EQ expects 5 bits on the RHS, but RHS's SEL generates 4 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:124:17: Operator EQ expects 5 bits on the RHS, but RHS's SEL generates 4 bits.
                                                       : ... note: In instance 'tb_a2o_text'
-  123 |   chk(cmd_count == 4'(nc), {tag, " cmd_count"});
+  124 |   chk(cmd_count == 4'(nc), {tag, " cmd_count"});
       |                 ^~
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:124:19: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:125:19: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'pg_start' generates 10 bits.
                                                       : ... note: In instance 'tb_a2o_text'
-  124 |   coff = pg_start + 2 + nl;
+  125 |   coff = pg_start + 2 + nl;
       |                   ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:127:9: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:128:9: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
                                                      : ... note: In instance 'tb_a2o_text'
-  127 |    klen = img[coff];
+  128 |    klen = img[coff];
       |         ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:128:7: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:129:7: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 8 bits.
                                                      : ... note: In instance 'tb_a2o_text'
-  128 |    ll = img[coff + 1 + klen];
+  129 |    ll = img[coff + 1 + klen];
       |       ^
-%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:129:28: Operator EQ expects 8 bits on the RHS, but RHS's SEL generates 7 bits.
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:130:28: Operator EQ expects 8 bits on the RHS, but RHS's SEL generates 7 bits.
                                                       : ... note: In instance 'tb_a2o_text'
-  129 |    chk(cmd_key_b[c*8 +: 8] == img[coff+1][6:0],
+  130 |    chk(cmd_key_b[c*8 +: 8] == img[coff+1][6:0],
       |                            ^~
+%Warning-WIDTHEXPAND: verilog/tb\tb_a2o_text.sv:133:15: Operator COND expects 8 bits on the Conditional True, but Conditional True's SEL generates 7 bits.
+                                                      : ... note: In instance 'tb_a2o_text'
+  133 |     (klen > 1 ? img[coff + klen][6:0] : 8'd0),
+      |               ^
 make: Entering directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_text'
 g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o C:/msys64/ucrt64/share/verilator/include/verilated.cpp
 g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o C:/msys64/ucrt64/share/verilator/include/verilated_timing.cpp
@@ -75,5 +91,5 @@ g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_text__ALL.a   
 rm Vtb_a2o_text__ALL.verilator_deplist.tmp
 make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_text'
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
-- Verilator: Built from 0.150 MB sources in 8 modules, into 0.418 MB in 6 C++ files needing 0.002 MB
-- Verilator: Walltime 41.432 s (elab=0.007, cvt=0.059, bld=41.337); cpu 0.000 s on 4 threads; allocated 22.047 MB
+- Verilator: Built from 0.152 MB sources in 8 modules, into 0.502 MB in 6 C++ files needing 0.002 MB
+- Verilator: Walltime 17.868 s (elab=0.006, cvt=0.082, bld=17.735); cpu 0.000 s on 4 threads; allocated 23.066 MB

@@ -50,6 +50,7 @@ module tb_a2o_text;
 	wire [127:0] name_b;
 	wire [4:0]  cmd_count;
 	wire [71:0]  cmd_key_b;
+	wire [71:0]  cmd_key2_b;
 	wire [44:0]  cmd_len_b;
 	wire [1151:0] cmd_lbl_b;
 
@@ -59,7 +60,7 @@ module tb_a2o_text;
 		.pg_idx_r(pg_idx_r),
 		.byte_q(byte_q), .byte_addr(byte_addr), .cache_valid(cache_valid),
 		.name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
-		.cmd_key_b(cmd_key_b), .cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
+		.cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
 	);
 
 	`include "a2o_vec/expected.svh"
@@ -128,6 +129,9 @@ module tb_a2o_text;
 			ll = img[coff + 1 + klen];
 			chk(cmd_key_b[c*8 +: 8] == img[coff+1][6:0],
 				{$sformatf("%s key[%0d]", tag, c)});
+			chk(cmd_key2_b[c*8 +: 8] ==
+				(klen > 1 ? img[coff + klen][6:0] : 8'd0),
+				{$sformatf("%s key2[%0d]", tag, c)});
 			chk(cmd_len_b[c*5 +: 5] == 5'(ll),
 				{$sformatf("%s len[%0d]", tag, c)});
 			for (int j = 0; j < ll; j++)
@@ -159,6 +163,11 @@ module tb_a2o_text;
 		load_ok("verilog/tb/a2o_vec/regr.hex", 109);
 		check_page(0, 0, 2, "REGR p0 (2 cmds)");
 		check_page(1, 2, 2, "REGR p1 (9 cmds)");
+
+		// K2: two-key command (2026-12-01): walk stays aligned (label after
+		// BOTH key bytes), key2 lands in cmd_key2_b
+		load_ok("verilog/tb/a2o_vec/klen2ok.hex", 13);
+		check_page(0, 0, 1, "KLEN2OK");
 
 		if (nfail == 0)
 			$display("TB: A2O-TEXT PASS (nfail=%0d checks=%0d)", nfail, ncheck);

@@ -81,6 +81,9 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___eval_static__TOP(Vtb_a2o_integ
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_rec_start = 0U;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_off = 0U;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key2 = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_klen = 1U;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ki = 0U;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_reason = 0U;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_total = 0U;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_req = 0U;
@@ -134,6 +137,10 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___eval_static__TOP(Vtb_a2o_integ
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending = 0U;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page = 0U;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__have_profile = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__gap_cnt = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__rel_cnt = 0U;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__k2_q = 0U;
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__state = 0U;
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__cached_page = 0U;
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__base = 0U;
@@ -242,11 +249,6 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms);
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__gcell_col 
         = (0x0000000fU & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U)));
-    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4 = (((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                                 & (- (IData)(
-                                                              (9U 
-                                                               > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))))) 
-                                                << 3U);
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_released 
         = (1U & ((~ ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                      >> 4U)) & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d)));
@@ -277,6 +279,11 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__shift_latched) 
            | ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__physical_left_shift) 
               | (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__physical_right_shift)));
+    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1 = (((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                                 & (- (IData)(
+                                                              (9U 
+                                                               > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))))) 
+                                                << 3U);
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_pressed 
         = (1U & ((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d)) 
                  & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
@@ -299,10 +306,14 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__bridge_wr) 
            & (0x0000f900U == (vlSelfRef.tb_a2o_integration__DOT__bridge_addr 
                               >> 9U)));
-    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2 = ((0x37edU 
+    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3 = ((0x37edU 
                                                  == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__ms_divider)) 
                                                 & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                                                    >> 5U));
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd 
+        = ((1U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages)) 
+           & ((0x0000000fU & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page))) 
+              < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages)));
     vlSelfRef.tb_a2o_integration__DOT__game_active 
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
            & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__game_page));
@@ -315,6 +326,20 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = ((0U != (0x0000000fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick)))
             ? (0x0000000fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick))
             : 0U);
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__cmd_key2_sel 
+        = (0x000000ffU & ((((0U == (0x0000001fU & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))
+                             ? 0U : (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
+                                     [(((IData)(7U) 
+                                        + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)) 
+                                       >> 5U)] << ((IData)(0x00000020U) 
+                                                   - 
+                                                   (0x0000001fU 
+                                                    & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))) 
+                           | (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
+                              [((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1) 
+                                >> 5U)] >> (0x0000001fU 
+                                            & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))) 
+                          & (- (IData)((0x47U >= (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))));
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__cap_done 
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__cap_run) 
            & ((0U != vlSelfRef.tb_a2o_integration__DOT__slot_size) 
@@ -359,11 +384,11 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
         = (IData)(((0U == (0x000001fcU & vlSelfRef.tb_a2o_integration__DOT__bridge_addr)) 
                    & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__win_wr)));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_first_repeat_due 
-        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
            & ((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active)) 
               & (0x000001f4U <= ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms))));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_due 
-        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active) 
               & (((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms) 
                  >= ((3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__effective_back_repeat_stage))
@@ -475,11 +500,17 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                            : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                               : 0x0aU))
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd))
+                                           ? ((2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 0U
+                                               : ((5U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 3U
+                                                   : 6U))
                                            : (((0x0000000fU 
                                                 & ((IData)(3U) 
                                                    + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
@@ -488,17 +519,23 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
                                                   + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                                : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                    ? 9U
-                                                   : 0x0bU)))));
+                                                   : 0x0aU)))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = (0x0000000fU & ((0U < (0x0000000fU 
                                              & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                                        ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(1U))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)))
+                                           ? ((0U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 2U
+                                               : ((3U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 5U
+                                                   : 8U))
                                            : ((0U < 
                                                (0x0000000fU 
                                                 & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
@@ -510,8 +547,8 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
                                                    ? 
                                                   ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                                    - (IData)(3U))
-                                                   : 0x0bU)
-                                               : 0x0bU))));
+                                                   : 0x0aU)
+                                               : 0x0aU))));
             } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_active) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_down))) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
@@ -523,46 +560,48 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___stl_sequent__TOP__0(Vtb_a2o_in
                                            < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))
                                            ? ((IData)(3U) 
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                                           : ((0U != 
+                                           : ((0U == 
                                                (0x0000000fU 
                                                 & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                               ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 0x0aU
-                                                   : 0x0bU)
-                                               : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 9U
-                                                   : 0x0bU)))
-                                       : ((0U != (0x0000000fU 
-                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                           ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                               ? 0x0aU
-                                               : 0x0bU)
-                                           : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))));
+                                               : ((2U 
+                                                   == 
+                                                   (0x0000000fU 
+                                                    & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                   ? 0x0bU
+                                                   : 0x0aU)))
+                                       : ((0U == (0x0000000fU 
+                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                           ? 9U : (
+                                                   (2U 
+                                                    == 
+                                                    (0x0000000fU 
+                                                     & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                    ? 0x0bU
+                                                    : 0x0aU))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_up) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = ((0U < (0x0000000fU & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                         ? (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(3U)))
-                        : 0x0000000bU);
+                        : 0x0000000aU);
             }
         }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 9U : ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                         ? 9U : 0x0aU));
+        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 9U;
+        }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_right) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 0x0aU : ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                            ? 0x0aU : 9U));
+        if ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0bU;
+        }
     } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_up) 
                 & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid))) {
-        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
-            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0U;
-        } else if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
+        if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
             vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                 = (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np) 
                                   - (IData)(1U)));
@@ -672,6 +711,7 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     VL_SCOPED_RAND_RESET_W(128, vlSelf->tb_a2o_integration__DOT__name_b, __VscopeHash, 7780213087716917867ull);
     vlSelf->tb_a2o_integration__DOT__cmd_count = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 15455881571202468279ull);
     VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_integration__DOT__cmd_key_b, __VscopeHash, 12056907389464303209ull);
+    VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_integration__DOT__cmd_key2_b, __VscopeHash, 9533903394993396345ull);
     vlSelf->tb_a2o_integration__DOT__cmd_len_b = VL_SCOPED_RAND_RESET_Q(45, __VscopeHash, 13463133524948113589ull);
     VL_SCOPED_RAND_RESET_W(1152, vlSelf->tb_a2o_integration__DOT__cmd_lbl_b, __VscopeHash, 7255728999867218510ull);
     vlSelf->tb_a2o_integration__DOT__page_idx = VL_SCOPED_RAND_RESET_I(3, __VscopeHash, 2282635484385704364ull);
@@ -720,6 +760,9 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
         vlSelf->tb_a2o_integration__DOT__loader__DOT__sh_key[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 13827462311471360832ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
+        vlSelf->tb_a2o_integration__DOT__loader__DOT__sh_key2[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 10468029675540469055ull);
+    }
+    for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_integration__DOT__loader__DOT__sh_off[__Vi0] = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 3299103296592509611ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
@@ -762,10 +805,12 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->tb_a2o_integration__DOT__kb__DOT__back_pressed = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 1624918807448842422ull);
     vlSelf->tb_a2o_integration__DOT__kb__DOT__back_first_repeat_due = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 9860828729335990762ull);
     vlSelf->tb_a2o_integration__DOT__kb__DOT__back_repeat_due = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 6961303993820711667ull);
+    vlSelf->tb_a2o_integration__DOT__game__DOT__can_page_fwd = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 8921246816213013562ull);
     vlSelf->tb_a2o_integration__DOT__game__DOT__ncell = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 14390667158768950801ull);
     vlSelf->tb_a2o_integration__DOT__game__DOT__gcell_col = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 5193450790362689640ull);
-    vlSelf->__VdfgRegularize_h6e95ff9d_0_2 = 0;
-    vlSelf->__VdfgRegularize_h6e95ff9d_0_4 = 0;
+    vlSelf->tb_a2o_integration__DOT__game__DOT__cmd_key2_sel = VL_SCOPED_RAND_RESET_I(8, __VscopeHash, 12157829017354687393ull);
+    vlSelf->__VdfgRegularize_h6e95ff9d_0_1 = 0;
+    vlSelf->__VdfgRegularize_h6e95ff9d_0_3 = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__en_r = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__req_s1 = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__req_s2 = 0;
@@ -793,7 +838,10 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__val_word = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_total = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_off = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2 = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_klen = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_rec_start = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_pages = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__loader__DOT__v_len = 0;
@@ -849,9 +897,13 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__Vdly__tb_a2o_integration__DOT__page_idx = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__on_cmd = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__have_profile = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__a2o_key = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__k2_q = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt = 0;
+    vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__np = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__game__DOT__multipage = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__pt_sync = 0;
@@ -867,6 +919,7 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__llen = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_len_b = 0;
     VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_key_b);
+    VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_integration__DOT__cmd_key2_b);
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__ki = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__klen = 0;
     vlSelf->__Vdly__tb_a2o_integration__DOT__cache__DOT__cc = 0;
@@ -917,6 +970,9 @@ VL_ATTR_COLD void Vtb_a2o_integration___024root___ctor_var_reset(Vtb_a2o_integra
     vlSelf->__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 = 0;
     vlSelf->__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0 = 0;

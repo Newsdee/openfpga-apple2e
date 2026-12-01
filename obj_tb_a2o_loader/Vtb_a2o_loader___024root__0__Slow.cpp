@@ -57,6 +57,9 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___eval_static(Vtb_a2o_loader___024roo
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_rec_start = 0U;
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_cmd_off = 0U;
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_key = 0U;
+        vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_key2 = 0U;
+        vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_klen = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_ki = 0U;
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_reason = 0U;
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_cmd_total = 0U;
         vlSelfRef.tb_a2o_loader__DOT__dut__DOT__v_req = 0U;
@@ -303,6 +306,7 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
     vlSelf->tb_a2o_loader__DOT__pg_len = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 18261050221612392731ull);
     vlSelf->tb_a2o_loader__DOT__pg_count = VL_SCOPED_RAND_RESET_I(4, __VscopeHash, 12137703635974548666ull);
     vlSelf->tb_a2o_loader__DOT__cmd_key = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 17050912170309402877ull);
+    vlSelf->tb_a2o_loader__DOT__cmd_key2 = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 3617823558674312034ull);
     vlSelf->tb_a2o_loader__DOT__cmd_off = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 13750332311297746552ull);
     vlSelf->tb_a2o_loader__DOT__cmd_len = VL_SCOPED_RAND_RESET_I(5, __VscopeHash, 2383621876880083707ull);
     vlSelf->tb_a2o_loader__DOT__pub_toggle = VL_SCOPED_RAND_RESET_I(1, __VscopeHash, 96371781514318384ull);
@@ -333,6 +337,9 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
         vlSelf->tb_a2o_loader__DOT__dut__DOT__sh_key[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 7476702667213087372ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
+        vlSelf->tb_a2o_loader__DOT__dut__DOT__sh_key2[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 17161838164242064572ull);
+    }
+    for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_loader__DOT__dut__DOT__sh_off[__Vi0] = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 8262854479978377244ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
@@ -349,6 +356,9 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_loader__DOT__dut__DOT__ct_key[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 1042728020013836240ull);
+    }
+    for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
+        vlSelf->tb_a2o_loader__DOT__dut__DOT__ct_key2[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 11069663130324057357ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_loader__DOT__dut__DOT__ct_off[__Vi0] = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 12253460386854894805ull);
@@ -382,10 +392,11 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__byte_lane_q = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__pg_start = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__pg_len = 0;
-    vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_off = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_key2 = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__pg_count = 0;
-    vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_len = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_off = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_key = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__cmd_len = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__vstate = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_wait = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__pub_reason = 0;
@@ -404,7 +415,10 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__val_word = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_cmd_total = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_cmd_off = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_key2 = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_key = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_ki = 0;
+    vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_klen = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_rec_start = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_pages = 0;
     vlSelf->__Vdly__tb_a2o_loader__DOT__dut__DOT__v_len = 0;
@@ -453,6 +467,9 @@ VL_ATTR_COLD void Vtb_a2o_loader___024root___ctor_var_reset(Vtb_a2o_loader___024
     vlSelf->__VdlyVal__tb_a2o_loader__DOT__dut__DOT__sh_key__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_loader__DOT__dut__DOT__sh_key__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_loader__DOT__dut__DOT__sh_key__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_loader__DOT__dut__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_loader__DOT__dut__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_loader__DOT__dut__DOT__sh_key2__v0 = 0;
     vlSelf->__VdlyVal__tb_a2o_loader__DOT__dut__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_loader__DOT__dut__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_loader__DOT__dut__DOT__sh_llen__v0 = 0;

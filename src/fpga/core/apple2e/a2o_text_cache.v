@@ -7,9 +7,9 @@
 // each byte takes an address cycle (A) then a latch cycle (Q).
 //
 // Format v2 command record: key_len(1..8) + K key bytes + label_len(1..16) +
-// label. This release executes exactly one key per command (the loader rejects
-// key_len 2..8), so K is always 1 in practice; the walk below still honours a
-// general K so a future multi-key change cannot silently misalign the labels.
+// label. Commands carry one or two keys (the loader rejects key_len 3..8); the
+// walk below honours a general K so a future multi-key change cannot silently
+// misalign the labels. cmd_key2_b is 0 for single-key commands.
 // See docs/a2o_v2_plan.md and tools/A2O_README.md.
 module a2o_text_cache (
 	input  wire        clk,
@@ -30,6 +30,7 @@ module a2o_text_cache (
 	output reg  [127:0] name_b,        // 16 name bytes, byte i at [8i +: 8]
 	output reg  [3:0]  cmd_count,      // commands on the page, 1..9
 	output reg  [71:0]  cmd_key_b,     // 9 x 8-bit keys, cmd c at [8c +: 8]
+	output reg  [71:0]  cmd_key2_b,   // 2nd keys; 0 when the cmd has one key
 	output reg  [44:0]  cmd_len_b,     // 9 x 5-bit label lengths, [5c +: 5]
 	output reg  [1151:0] cmd_lbl_b     // 9 cmds x 16 label bytes, [128c + 8j +: 8]
 );
@@ -133,18 +134,20 @@ always @(posedge clk) begin
 				byte_addr <= base + 9'd2 + {4'd0, nlen};
 				state <= (byte_q == 8'd0) ? S_DONE : S_KEYLEN_A;
 			end
-			// command key length (v2)
+			// command key length (v2): 1 or 2 key bytes
 			S_KEYLEN_A: state <= S_KEYLEN_Q;
 			S_KEYLEN_Q: begin
 				klen <= (byte_q > 8'd8) ? 4'd8 : byte_q[3:0];
 				ki <= 4'd0;
+				cmd_key2_b[8*ci +: 8] <= 8'd0;   // clear per command (klen may be 1)
 				byte_addr <= coff + 9'd1;   // first key byte
 				state <= S_KEY_A;
 			end
-			// command key bytes (store the first as the dispatch key)
+			// command key bytes (first = key1, second = key2)
 			S_KEY_A: state <= S_KEY_Q;
 			S_KEY_Q: begin
 				if (ki == 4'd0) cmd_key_b[8*ci +: 8] <= byte_q[6:0];
+				else if (ki == 4'd1) cmd_key2_b[8*ci +: 8] <= byte_q[6:0];
 				if (ki + 4'd1 >= klen) begin
 					byte_addr <= coff + 9'd1 + {5'd0, klen};   // label_len byte
 					state <= S_LLEN_A;

@@ -11,7 +11,7 @@ Vtb_a2o_loader__Syms::Vtb_a2o_loader__Syms(VerilatedContext* contextp, const cha
     , TOP{this, namep}
 {
     // Check resources
-    Verilated::stackCheck(6110);
+    Verilated::stackCheck(6421);
     // Setup sub module instances
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-9);

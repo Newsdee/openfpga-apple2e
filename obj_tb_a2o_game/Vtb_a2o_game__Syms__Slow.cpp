@@ -11,7 +11,7 @@ Vtb_a2o_game__Syms::Vtb_a2o_game__Syms(VerilatedContext* contextp, const char* n
     , TOP{this, namep}
 {
     // Check resources
-    Verilated::stackCheck(6801);
+    Verilated::stackCheck(10497);
     // Setup sub module instances
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-9);

@@ -36,13 +36,13 @@
 //   game_t2  Game page, 6-cmd fixture, cell 0, transparency 2
 //   game3c   Game page, 6-cmd fixture, cell 8 (absent), transparency 0
 //   game9    Game page, 9-cmd fixture, cell 8 focused, transparency 0
-//   game11   Game page, 9-cmd fixture, cell 11 (CMD key) focused, transparency 0
+//   game11   Game page, 9-cmd fixture, cell 11 (NEXT footer key) focused, transparency 0
 //   kbd00    Keyboard page, selection (0,0), transparency 0      (pairs w/ game9)
-//   kbd014   Keyboard page, selection (0,14) = CMD, transparency 0 (pairs w/ game11)
+//   kbd014   Keyboard page, selection (0,14) = CMD, transparency 0 (keyboard-only ref)
 //   game9_t2   Game page, 9 cmds, cell 8, transparency 2
 //   game11_t2  Game page, 9 cmds, cell 11, transparency 2
 //   kbd00_t2   Keyboard, selection (0,0), transparency 2       (pairs w/ game9_t2)
-//   kbd014_t2  Keyboard, selection (0,14), transparency 2      (pairs w/ game11_t2)
+//   kbd014_t2  Keyboard, selection (0,14), transparency 2      (keyboard-only ref)
 `timescale 1ns/1ps
 module tb_a2o_visual;
 	reg clk = 0; always #34.922 clk = ~clk;
@@ -68,6 +68,7 @@ module tb_a2o_visual;
 	reg [127:0] game_name_b;
 	reg [3:0] game_cmd_count = 6;
 	reg [71:0]  game_cmd_key_b;
+	reg [71:0]  game_cmd_key2_b;
 	reg [44:0]  game_cmd_len_b;
 	reg [1151:0] game_cmd_lbl_b;
 
@@ -228,6 +229,7 @@ module tb_a2o_visual;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n";
 		game_name_b[24 +: 8]="g"; game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
 		game_cmd_key_b = 0;
+		game_cmd_key2_b = 0;   // all fixtures are single-key: K=2 badge gate inert
 		game_cmd_key_b[0 +: 8]="K"; game_cmd_key_b[8 +: 8]="O"; game_cmd_key_b[16 +: 8]="I";
 		game_cmd_key_b[24 +: 8]="A"; game_cmd_key_b[32 +: 8]="U"; game_cmd_key_b[40 +: 8]="C";
 		game_cmd_len_b = 0;
@@ -357,17 +359,18 @@ module tb_a2o_visual;
 		dump(5'd7); dump_preview(5'd7);
 		cmp_rcol("game9 vs kbd00 (transp 0, CMD unselected)");
 
-		// ---- game11: CMD key (cell 11) focused, transparency 0 ----
+		// ---- game11: NEXT footer key (cell 11) focused, transparency 0 ----
 		game_page = 1; game_cell = 11;
 		drive_frame();
 		save_frame();
 		dump(5'd6); dump_preview(5'd6);
 
-		// ---- kbd014 (selection 0/14 = CMD) vs game11 ----
-		game_page = 0; selected_row = 0; selected_col = 14;
-		drive_frame();
+		// ---- game11 parity: right column is all-unselected on the Game page
+		// (exit is the footer BACK key), so pair against kbd00 ----
+		game_page = 0; selected_row = 0; selected_col = 0;
+		drive_frame();   // saved frame = game11 (above)
 		dump(5'd8); dump_preview(5'd8);
-		cmp_rcol("game11 vs kbd014 (transp 0, CMD selected)");
+		cmp_rcol("game11 vs kbd00 (transp 0, footer NEXT selected, rcol unselected)");
 
 		// ---- transparency 2 pairs (diamond latched on both pages) ----
 		game_page = 1; transparency = 2; game_cell = 8;
@@ -383,10 +386,11 @@ module tb_a2o_visual;
 		drive_frame();
 		save_frame();
 		dump(5'd10); dump_preview(5'd10);
-		game_page = 0; selected_row = 0; selected_col = 14;
+		// game11_t2 right column all-unselected: pair against kbd00_t2
+		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();
 		dump(5'd12); dump_preview(5'd12);
-		cmp_rcol("game11_t2 vs kbd014_t2 (transp 2, CMD selected, diamond latched)");
+		cmp_rcol("game11_t2 vs kbd00_t2 (transp 2, footer NEXT selected, diamond latched)");
 
 		// ---- s13: System page, OVERLAY key selected (profile present) ----
 		game_page = 0; commands_page = 1; transparency = 0;

@@ -11,7 +11,7 @@ Vtb_a2o_integration__Syms::Vtb_a2o_integration__Syms(VerilatedContext* contextp,
     , TOP{this, namep}
 {
     // Check resources
-    Verilated::stackCheck(2922);
+    Verilated::stackCheck(3066);
     // Setup sub module instances
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-9);

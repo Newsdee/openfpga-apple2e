@@ -52,6 +52,10 @@
              border:2px solid var(--line); display:flex; align-items:center;
              justify-content:center; font-size:16px; font-weight:700; user-select:none; }
   .keycell.none { color:var(--dim); border-style:dashed; }
+  .keycell.tgt { border-color:var(--sel); }
+  .cmd .multi { margin:0 4px 0 0; width:14px; height:14px; align-self:center;
+                cursor:pointer; }
+  .cmd .multi-lbl { font-size:11px; color:var(--dim); align-self:center; margin:0 6px 0 4px; }
   /* keyboard */
   .kb { display:flex; flex-direction:column; gap:6px; }
   .krow { display:flex; gap:6px; }
@@ -93,6 +97,59 @@
   .status.err { color:var(--err); }
   .badge { display:inline-block; background:var(--panel2); border:1px solid var(--line);
            border-radius:6px; padding:2px 8px; font-size:12px; color:var(--dim); }
+  /* on-screen preview */
+  .pv-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+  .pv-tab { border:1px solid var(--line); background:var(--panel); color:var(--dim);
+            border-radius:7px; padding:5px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+  .pv-tab:hover { color:var(--fg); border-color:var(--accent); }
+  .pv-tab.on { color:var(--fg); border-color:var(--sel); box-shadow:0 0 0 2px rgba(245,197,24,.22); }
+  .pv-panel { display:flex; gap:12px; background:#101014; border:1px solid var(--line);
+              border-radius:10px; padding:14px 16px; }
+  .pv-main { flex:1; min-width:0; }
+  .pv-hdr { display:flex; justify-content:space-between; align-items:center; gap:10px;
+            font:12px/1 ui-monospace,Consolas,monospace; color:var(--dim);
+            margin-bottom:8px; }
+  .pv-hdr .pv-name { color:var(--fg); font-weight:700; overflow:hidden;
+                     text-overflow:ellipsis; white-space:nowrap; }
+  .pv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:0 4%; }
+  .pv-cell { position:relative; height:40px; border-radius:6px; background:var(--key);
+             border:1px solid var(--line); padding:0 9px; display:flex;
+             align-items:center; gap:8px; font-size:13px; overflow:hidden;
+             cursor:pointer; user-select:none; }
+  .pv-cell:hover { border-color:var(--accent); }
+  .pv-cell.empty { background:transparent; border-style:dashed; opacity:.3;
+                   cursor:default; }
+  .pv-cell.sel { border-color:var(--sel); box-shadow:0 0 0 2px rgba(245,197,24,.25);
+                 background:var(--keyh); }
+  .pv-cell.dragover { outline:2px dashed var(--accent); outline-offset:1px; }
+  .pv-cell .pv-lab { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+                     white-space:nowrap; }
+  .pv-cell .pv-key { min-width:24px; height:25px; border-radius:5px; background:var(--panel2);
+                     border:1px solid var(--line); display:flex; align-items:center;
+                     justify-content:center; font:12px ui-monospace,Consolas,monospace; }
+  .pv-cell .pv-combo { min-width:44px; font-size:13px; background:var(--sel);
+                       color:#111; font-weight:700; }
+  .pv-footer { display:flex; justify-content:center; gap:16px; margin-top:9px; }
+  .pv-fbtn { min-width:58px; text-align:center; height:22px; border-radius:4px;
+             background:var(--key); border:1px solid var(--line); color:var(--dim);
+             font:10px ui-monospace,Consolas,monospace; display:flex; align-items:center;
+             justify-content:center; letter-spacing:1px; }
+  .pv-rightcol { width:58px; flex:none; display:flex; flex-direction:column;
+                 justify-content:space-between; gap:8px; }
+  .pv-chrome { border-radius:5px; border:1px solid var(--line); background:var(--panel2);
+               color:var(--dim); font:10px ui-monospace,Consolas,monospace;
+               display:flex; align-items:center; justify-content:center; }
+  .pv-cmd { height:26px; }
+  .pv-dia { height:26px; color:#8a8a92; }
+  .pv-on { height:32px; border-color:#3a5a3a; }
+  .pv-bulb { width:10px; height:10px; border-radius:50%; background:var(--accent);
+             box-shadow:0 0 7px rgba(55,194,106,.8); }
+  /* command-row move buttons */
+  .mv { border:1px solid var(--line); background:var(--panel); color:var(--dim);
+        border-radius:5px; width:22px; height:22px; font-size:10px; line-height:1;
+        cursor:pointer; padding:0; flex:none; }
+  .mv:hover:not(:disabled) { color:var(--fg); border-color:var(--accent); }
+  .mv:disabled { opacity:.3; cursor:default; }
 </style>
 </head>
 <body>
@@ -105,7 +162,32 @@
      <b>Command Overlay</b> media option (direct load &mdash; no reboot). Independent of
      <code>.a2k</code> joy-maps; both can be active at once.</p>
 
-  <div class="grid">
+  <div class="card" style="margin-bottom:20px">
+    <h2>On-screen preview <span class="badge">where each command sits</span></h2>
+    <div class="pv-tabs" id="pvtabs"></div>
+    <div class="pv-panel">
+      <div class="pv-main">
+        <div class="pv-hdr"><span class="pv-name" id="pvname"></span><span id="pvcount"></span></div>
+        <div class="pv-grid" id="pvgrid"></div>
+        <div class="pv-footer">
+          <span class="pv-fbtn">PREV</span><span class="pv-fbtn">BACK</span><span class="pv-fbtn">NEXT</span>
+        </div>
+      </div>
+      <div class="pv-rightcol">
+        <div class="pv-chrome pv-cmd">CMD</div>
+        <div class="pv-chrome pv-dia">&#9670;</div>
+        <div class="pv-chrome pv-on"><span class="pv-bulb"></span></div>
+      </div>
+    </div>
+    <p class="hint">The Game page is a <b>3&times;3 grid</b> &mdash; cells are row-major in
+       file order (1st command = top-left, 9th = bottom-right) &mdash; with
+       <b>PREV / BACK / NEXT</b> in the footer. Click a tab to preview another page;
+       <b>drag a cell</b> (or use &#9664; &#9654; on a command row below) to move a
+       command to a different position in the <b>same</b> grid. Empty slots are
+       unreachable: commands are always contiguous.</p>
+  </div>
+
+<div class="grid">
     <div class="card">
       <h2>Pages &amp; commands <span class="badge" id="pcount">1 page</span></h2>
       <div id="pages"></div>
@@ -127,9 +209,11 @@
       <p class="hint">Select a command row (highlighted <span style="color:var(--sel)">&#9632;</span>),
          then click a key. <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
          every other key is its literal character (case matters: <b>k</b> &ne; <b>K</b>).
-         This release executes <b>exactly one key per command</b> &mdash; the format
-         reserves 2&hellip;8-key sequences, which the core rejects (never silently
-         truncates).</p>
+         A command takes <b>one or two keys</b>: tick <b>multi</b> on the row for a
+         two-key command (the second key is typed right after the first with an
+         imperceptible gap, e.g. <b>Transact&nbsp;+&nbsp;B</b>). On the device the cell
+         shows the label only &mdash; no key badge. The format reserves
+         3&hellip;8-key sequences, which the core rejects.</p>
       <div class="fname-row">
         <input type="text" id="fname" value="mygame" spellcheck="false"
                title="Filename for the saved .a2o (.a2o is added automatically)">
@@ -197,7 +281,11 @@ function pack(pages){
         throw new A2OError(`label must be 1..16 printable ASCII chars ('${cm.label}')`);
       if (!cm.key || !keyOk(cm.key))
         throw new A2OError(`command '${cm.label}' has no key (one printable char, SPACE, RETURN or ESC required)`);
-      out.push(1, cm.key, lb.length, ...lb);
+      if (cm.multi){
+        if (!cm.key2 || !keyOk(cm.key2))
+          throw new A2OError(`multi-key command '${cm.label}' has no second key`);
+        out.push(2, cm.key, cm.key2, lb.length, ...lb);
+      } else out.push(1, cm.key, lb.length, ...lb);
     }
   }
   if (out.length > MAX_BYTES)
@@ -240,8 +328,8 @@ function unpack(data){
       if (kl === 0 || kl > 8)
         throw new A2OError(`malformed key length ${kl} at offset ${c - 1}`);
       const keys = take(kl, 'key sequence');
-      if (kl > 1)
-        throw new A2OError(`unsupported key length ${kl} (multi-key) at offset ${c - kl}`);
+      if (kl > 2)
+        throw new A2OError(`unsupported key length ${kl} (2..8-key sequences are reserved) at offset ${c - kl}`);
       for (const k of keys)
         if (!keyOk(k))
           throw new A2OError(`illegal key 0x${hex(k)} at offset ${c - 1}`);
@@ -251,7 +339,8 @@ function unpack(data){
       const lb = take(ll, 'label');
       if (!lb.every(printable))
         throw new A2OError(`non-printable label at offset ${c - ll}`);
-      cmds.push({ label: ascii(lb), key: keys[0] });
+      cmds.push({ label: ascii(lb), key: keys[0],
+                  key2: kl > 1 ? keys[1] : 0, multi: kl > 1 });
     }
     pages.push({ name: ascii(name), cmds });
   }
@@ -294,6 +383,8 @@ function parseText(text){
     if (!toks.length) throw new A2OError(`line ${lineno}: no key after '='`);
     if (toks.length > 8)
       throw new A2OError(`line ${lineno}: key sequence longer than 8 (${toks.length} given)`);
+    if (toks.length > 2)
+      throw new A2OError(`line ${lineno}: up to two keys per command in this release (${toks.length} given)`);
     const keys = [];
     for (const tok of toks){
       const up = tok.toUpperCase();
@@ -307,9 +398,8 @@ function parseText(text){
       } else throw new A2OError(`line ${lineno}: key token '${tok}' must be one printable char or SPACE/RETURN/ESC`);
       keys.push(k);
     }
-    if (keys.length > 1)
-      throw new A2OError(`line ${lineno}: multi-key sequence (${keys.length} keys) is not supported in this release; exactly one key per command`);
-    cur.cmds.push({ label, key: keys[0] });
+    cur.cmds.push({ label, key: keys[0],
+                    key2: keys.length > 1 ? keys[1] : 0, multi: keys.length > 1 });
   });
   if (!pages.length) throw new A2OError('no pages defined');
   for (const pg of pages)
@@ -336,8 +426,8 @@ function keyChar(k){
 }
 
 // ---- model + UI --------------------------------------------------------
-let pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B }] }];
-let selP = 0, selC = 0;
+let pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B, key2: 0, multi: false }] }];
+let selP = 0, selC = 0, selTarget = 1;
 
 const $ = s => document.querySelector(s);
 const statusEl = $('#status');
@@ -374,7 +464,7 @@ function render(){
     pg.cmds.forEach((cm, ci) => {
       const row = document.createElement('div');
       row.className = 'cmd' + (pi === selP && ci === selC ? ' sel' : '');
-      row.addEventListener('click', () => { selP = pi; selC = ci; render(); });
+      row.addEventListener('click', () => { selP = pi; selC = ci; selTarget = 1; render(); });
       const cn = document.createElement('span');
       cn.className = 'cnum'; cn.textContent = String(ci + 1);
       const li = document.createElement('input');
@@ -382,12 +472,45 @@ function render(){
       li.value = cm.label; li.placeholder = 'Label';
       li.addEventListener('input', () => { cm.label = li.value; updateLive(); });
       li.addEventListener('click', e => e.stopPropagation());
+      const mvL = document.createElement('button');
+      mvL.className = 'mv'; mvL.textContent = '◀';
+      mvL.title = 'Move earlier in the grid (same page)';
+      mvL.disabled = ci === 0;
+      mvL.addEventListener('click', e => { e.stopPropagation(); moveCmd(pi, ci, ci - 1); });
+      const mvR = document.createElement('button');
+      mvR.className = 'mv'; mvR.textContent = '▶';
+      mvR.title = 'Move later in the grid (same page)';
+      mvR.disabled = ci === pg.cmds.length - 1;
+      mvR.addEventListener('click', e => { e.stopPropagation(); moveCmd(pi, ci, ci + 1); });
       const kc = document.createElement('div');
-      kc.className = 'keycell' + (cm.key ? '' : ' none');
+      kc.className = 'keycell' + (cm.key ? '' : ' none') +
+        (selTarget === 1 && pi === selP && ci === selC ? ' tgt' : '');
       kc.textContent = keyChar(cm.key);
-      kc.title = 'Click to select, then pick a key on the right';
-      kc.addEventListener('click', e => { e.stopPropagation(); selP = pi; selC = ci; render(); });
-      row.append(cn, li, kc);
+      kc.title = 'Key 1 (click to target this slot, then pick a key on the right)';
+      kc.addEventListener('click', e => { e.stopPropagation(); selP = pi; selC = ci; selTarget = 1; render(); });
+      const mlabel = document.createElement('span');
+      mlabel.className = 'multi-lbl'; mlabel.textContent = 'multi';
+      mlabel.title = 'Multi-key: a second key is typed right after the first (imperceptible gap)';
+      const multi = document.createElement('input');
+      multi.type = 'checkbox'; multi.className = 'multi';
+      multi.checked = !!cm.multi; multi.title = 'Multi-key command (two sequential taps)';
+      multi.addEventListener('click', e => e.stopPropagation());
+      multi.addEventListener('change', () => {
+        if (multi.checked){ cm.multi = true; selP = pi; selC = ci; selTarget = 2; }
+        else { cm.multi = false; cm.key2 = 0; selTarget = 1; }
+        render();
+      });
+      const rowParts = [mvL, cn, mvR, li, mlabel, multi, kc];
+      if (cm.multi){
+        const kc2 = document.createElement('div');
+        kc2.className = 'keycell' + (cm.key2 ? '' : ' none') +
+          (selTarget === 2 && pi === selP && ci === selC ? ' tgt' : '');
+        kc2.textContent = keyChar(cm.key2);
+        kc2.title = 'Key 2 (typed after key 1; click to target this slot)';
+        kc2.addEventListener('click', e => { e.stopPropagation(); selP = pi; selC = ci; selTarget = 2; render(); });
+        rowParts.push(kc2);
+      }
+      row.append(...rowParts);
       cmdList.appendChild(row);
     });
 
@@ -397,7 +520,7 @@ function render(){
     bc.className = 'btn-sm'; bc.textContent = '+ Add command';
     bc.disabled = pg.cmds.length >= MAX_CMDS;
     bc.addEventListener('click', () => {
-      pg.cmds.push({ label: '', key: 0 });
+      pg.cmds.push({ label: '', key: 0, key2: 0, multi: false });
       selP = pi; selC = pg.cmds.length - 1;
       render();
     });
@@ -408,10 +531,84 @@ function render(){
   });
   $('#addpage').disabled = pages.length >= MAX_PAGES;
   $('#pcount').textContent = pages.length + ' page' + (pages.length === 1 ? '' : 's');
+  renderPreview();
   updateLive();
 }
 
+// move a command within its OWN page: it lands exactly on the target cell,
+// the cells in between shift one slot (launcher-style).
+function moveCmd(pi, from, to){
+  const pg = pages[pi];
+  if (!pg || from < 0 || from >= pg.cmds.length) return;
+  to = Math.max(0, Math.min(to, pg.cmds.length - 1));
+  if (from === to) return;
+  const m = pg.cmds.splice(from, 1)[0];
+  pg.cmds.splice(to, 0, m);
+  selP = pi; selC = to;
+  render();
+}
+
+// ---- on-screen preview (mirrors the Game page geometry) ----------------
+function renderPreview(){
+  const tabs = $('#pvtabs'); tabs.innerHTML = '';
+  pages.forEach((pg, i) => {
+    const t = document.createElement('div');
+    t.className = 'pv-tab' + (i === selP ? ' on' : '');
+    t.textContent = (i + 1) + ' ' + (pg.name || 'Page');
+    t.title = 'Preview page ' + (i + 1);
+    t.addEventListener('click', () => { selP = i; selC = Math.min(selC, pg.cmds.length - 1); render(); });
+    tabs.appendChild(t);
+  });
+  const pg = pages[selP];
+  $('#pvname').textContent = pg.name || 'Page ' + (selP + 1);
+  $('#pvcount').textContent = (selP + 1) + '/' + pages.length;
+  const grid = $('#pvgrid'); grid.innerHTML = '';
+  for (let i = 0; i < MAX_CMDS; i++) {
+    const cm = pg.cmds[i];
+    const cell = document.createElement('div');
+    if (cm) {
+      cell.className = 'pv-cell' + (i === selC ? ' sel' : '');
+      cell.draggable = true;
+      const lab = document.createElement('span');
+      lab.className = 'pv-lab'; lab.textContent = cm.label || '(no label)';
+      const kb = document.createElement('span');
+      if (cm.multi && cm.key2){
+        kb.className = 'pv-key pv-combo';
+        kb.textContent = keyChar(cm.key) + '+' + keyChar(cm.key2);
+        kb.title = 'Two-key command: the on-device cell shows the LABEL ONLY (no key badge); keys are typed sequentially';
+      } else {
+        kb.className = 'pv-key'; kb.textContent = cm.key ? keyChar(cm.key) : '\u2013';
+      }
+      cell.append(lab, kb);
+      cell.title = 'Click to select; drag onto another cell to move within this page';
+      cell.addEventListener('click', () => { selC = i; render(); });
+      cell.addEventListener('dragstart', ev => {
+        ev.dataTransfer.setData('text/plain', String(i));
+        ev.dataTransfer.effectAllowed = 'move';
+      });
+      cell.addEventListener('dragover', ev => {
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        cell.classList.add('dragover');
+      });
+      cell.addEventListener('dragleave', () => cell.classList.remove('dragover'));
+      cell.addEventListener('drop', ev => {
+        ev.preventDefault();
+        cell.classList.remove('dragover');
+        const from = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+        if (!Number.isNaN(from) && from !== i) moveCmd(selP, from, i);
+      });
+    } else {
+      cell.className = 'pv-cell empty';
+      cell.title = 'Empty slot (commands are contiguous \u2014 no gaps)';
+    }
+    grid.appendChild(cell);
+  }
+}
+
 function updateLive(){
+  // keep the preview's text (name/labels/keys) in sync while typing
+  renderPreview();
   // hex + size, live; red status when the profile is invalid/oversized
   let bytes, err;
   try { bytes = pack(pages); } catch (e){ err = e; }
@@ -464,8 +661,10 @@ function buildKb(){
       k.addEventListener('click', () => {
         const cm = pages[selP] && pages[selP].cmds[selC];
         if (!cm){ setStatus('Select a command row first.', true); return; }
-        cm.key = code;
-        setStatus('Assigned ' + cm.label + ' = ' + (code ? keyChar(code) : 'None') +
+        const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
+        if (slot === 2) cm.key2 = code; else cm.key = code;
+        setStatus('Assigned ' + cm.label + ' = ' + (slot === 2 ? keyChar(cm.key) + '+' : '') +
+          (code ? keyChar(code) : 'None') +
           (code ? ' (0x' + hex(code) + ')' : ''));
         render();
       });
@@ -483,7 +682,8 @@ function buildKb(){
       setStatus(`key '${s}' is not a printable ASCII char or SPACE/RETURN/ESC`, true);
       return;
     }
-    cm.key = b;
+    const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
+    if (slot === 2) cm.key2 = b; else cm.key = b;
     setStatus('Assigned ' + cm.label + ' = ' + keyChar(b) + ' (0x' + hex(b) + ')');
     e.target.value = '';
     render();
@@ -533,7 +733,7 @@ $('#file').addEventListener('change', e => {
   rd.onload = ev => {
     try {
       pages = unpack(new Uint8Array(ev.target.result));
-      selP = 0; selC = 0;
+      selP = 0; selC = 0; selTarget = 1;
       render();
       setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
     } catch (err){
@@ -550,7 +750,7 @@ $('#filetxt').addEventListener('change', e => {
   rd.onload = ev => {
     try {
       pages = parseText(ev.target.result);
-      selP = 0; selC = 0;
+      selP = 0; selC = 0; selTarget = 1;
       render();
       setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
     } catch (err){
@@ -567,8 +767,8 @@ $('#addpage').addEventListener('click', () => {
   render();
 });
 $('#reset').addEventListener('click', () => {
-  pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B }] }];
-  selP = 0; selC = 0;
+  pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B, key2: 0, multi: false }] }];
+  selP = 0; selC = 0; selTarget = 1;
   clearStatus();
   render();
 });

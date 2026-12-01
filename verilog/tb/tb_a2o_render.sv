@@ -28,6 +28,7 @@ module tb_a2o_render;
 	reg [127:0] game_name_b;
 	reg [3:0] game_cmd_count = 6;
 	reg [71:0]  game_cmd_key_b;
+	reg [71:0]  game_cmd_key2_b;
 	reg [44:0]  game_cmd_len_b;
 	reg [1151:0] game_cmd_lbl_b;
 	virtual_keyboard_overlay dut (.*);
@@ -47,7 +48,7 @@ module tb_a2o_render;
 	reg [23:0] c;
 	integer i;
 	initial begin
-		game_name_b = 0; game_cmd_key_b = 0; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
+		game_name_b = 0; game_cmd_key_b = 0; game_cmd_key2_b = 0; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n"; game_name_b[24 +: 8]="g";
 		game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
 		for (i = 0; i < 9; i++) begin
@@ -80,14 +81,18 @@ module tb_a2o_render;
 		// T7: key badge region (cell0 key char) -> TXT. 3-col cell0 body
 		// [35,173), badge at key_left+120 = 155.
 		sample(4+35+120+2, 94+22+6, c); chk(c == TXT, "cell0 key badge = TXT");
-		// T8: top-right CMD key (game_cell 11) focused -> SELECT. CMD key is
-		// [499,539) x y[7,21); its centred "CMD" label is [507,531), so
-		// sample at panel x=534 (right of the label) to hit the SELECT body.
+		// T8: game_cell 11 = NEXT (footer right) -> the footer NEXT cell is
+		// SELECT; the right-column CMD key is decorative on the Game page
+		// (parity with the keyboard page) and is never selected: its body
+		// sample at panel x=534 (right of the "CMD" label) must be KEY.
 		game_cell = 11;
-		sample(4+534, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
-		// T9: bottom PREV label -> TXT
+		sample(4+282+43, 94+76+4, c); chk(c == SEL, "NEXT footer focused = SELECT");
+		sample(4+534, 94+14, c); chk(c == KEY, "right-col CMD key unselected on game page");
+		// T9: footer labels PREV / BACK / NEXT -> TXT (font is all-ones)
 		game_cell = 0;
-		sample(4+186+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
+		sample(4+164+4+2, 94+76+4, c); chk(c == TXT, "PREV label = TXT");
+		sample(4+222+4+2, 94+76+4, c); chk(c == TXT, "BACK label = TXT");
+		sample(4+282+4+2, 94+76+4, c); chk(c == TXT, "NEXT label = TXT");
 		// T10: focus cell5 (row1 col2) -> SELECT
 		game_cell = 5;
 		sample(4+370, 94+48, c); chk(c == SEL, "cell5 focused = SELECT");
@@ -95,6 +100,16 @@ module tb_a2o_render;
 		game_page = 0;
 		sample(4+100, 94+30, c); chk(c != SEL, "game off: no game SELECT");
 		game_page = 1;
+		// T12: two-key command: key badge hidden (2026-12-01), label intact.
+		// cell5 (row1 col2): badge at rel x[445,453), glyph rows rel y[45,53).
+		game_cell = 0;
+		game_cmd_key2_b = 72'h0;
+		sample(4+325+120+1, 94+41+4+2, c); chk(c == TXT, "single-key cell5: badge glyph = TXT");
+		sample(4+325+4+2, 94+41+4+2, c); chk(c == TXT, "cell5 label = TXT");
+		game_cmd_key2_b[8*5 +: 8] = 8'h42;   // cell5 is a two-key command
+		sample(4+325+120+1, 94+41+4+2, c); chk(c == KEY, "two-key cell5: badge hidden (KEY body)");
+		sample(4+325+4+2, 94+41+4+2, c); chk(c == TXT, "two-key cell5: label still TXT");
+		game_cmd_key2_b = 72'h0;
 		if (nfail == 0) $display("TB: A2O-RENDER PASS (nfail=%0d checks=%0d)", nfail, ncheck);
 		else $display("TB: A2O-RENDER FAIL (nfail=%0d checks=%0d)", nfail, ncheck);
 		$finish;

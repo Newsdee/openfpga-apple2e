@@ -167,106 +167,104 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
     __Vtask_tb_a2o_integration__DOT__settle__36__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__37__cond;
     __Vtask_tb_a2o_integration__DOT__chk__37__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dpad__38__b;
-    __Vtask_tb_a2o_integration__DOT__dpad__38__b = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__39__n;
-    __Vtask_tb_a2o_integration__DOT__settle__39__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__40__n;
     __Vtask_tb_a2o_integration__DOT__settle__40__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
     __Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__41__n;
-    __Vtask_tb_a2o_integration__DOT__settle__41__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__42__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__42__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__wait_cache__43__t;
-    __Vtask_tb_a2o_integration__DOT__wait_cache__43__t = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__42__n;
+    __Vtask_tb_a2o_integration__DOT__settle__42__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__43__n;
+    __Vtask_tb_a2o_integration__DOT__settle__43__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__44__cond;
     __Vtask_tb_a2o_integration__DOT__chk__44__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__45__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__45__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dpad__46__b;
-    __Vtask_tb_a2o_integration__DOT__dpad__46__b = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__47__n;
-    __Vtask_tb_a2o_integration__DOT__settle__47__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__48__n;
-    __Vtask_tb_a2o_integration__DOT__settle__48__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__wait_cache__45__t;
+    __Vtask_tb_a2o_integration__DOT__wait_cache__45__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__46__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__46__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__47__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__47__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dpad__48__b;
+    __Vtask_tb_a2o_integration__DOT__dpad__48__b = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__49__n;
     __Vtask_tb_a2o_integration__DOT__settle__49__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
     __Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__50__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__50__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__53__n;
-    __Vtask_tb_a2o_integration__DOT__settle__53__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__50__n;
+    __Vtask_tb_a2o_integration__DOT__settle__50__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__51__n;
+    __Vtask_tb_a2o_integration__DOT__settle__51__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__52__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__52__cond = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__55__n;
     __Vtask_tb_a2o_integration__DOT__settle__55__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
     __Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__56__n;
-    __Vtask_tb_a2o_integration__DOT__settle__56__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__57__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__57__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__58__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__58__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__57__n;
+    __Vtask_tb_a2o_integration__DOT__settle__57__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__58__n;
+    __Vtask_tb_a2o_integration__DOT__settle__58__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__59__cond;
     __Vtask_tb_a2o_integration__DOT__chk__59__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__61__n;
-    __Vtask_tb_a2o_integration__DOT__dma__61__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__61__nw;
-    __Vtask_tb_a2o_integration__DOT__dma__61__nw = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__62__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__62__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__64__n;
-    __Vtask_tb_a2o_integration__DOT__settle__64__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__65__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__65__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__67__n;
-    __Vtask_tb_a2o_integration__DOT__settle__67__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__68__n;
-    __Vtask_tb_a2o_integration__DOT__settle__68__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__69__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__69__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__72__n;
-    __Vtask_tb_a2o_integration__DOT__settle__72__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__60__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__60__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__61__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__61__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__63__n;
+    __Vtask_tb_a2o_integration__DOT__dma__63__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__dma__63__nw;
+    __Vtask_tb_a2o_integration__DOT__dma__63__nw = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__64__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__64__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__66__n;
+    __Vtask_tb_a2o_integration__DOT__settle__66__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__67__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__67__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__69__n;
+    __Vtask_tb_a2o_integration__DOT__settle__69__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__70__n;
+    __Vtask_tb_a2o_integration__DOT__settle__70__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__71__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__71__cond = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__74__n;
     __Vtask_tb_a2o_integration__DOT__settle__74__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
     __Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__75__n;
-    __Vtask_tb_a2o_integration__DOT__settle__75__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__76__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__76__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__77__cond;
-    __Vtask_tb_a2o_integration__DOT__chk__77__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__76__n;
+    __Vtask_tb_a2o_integration__DOT__settle__76__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__77__n;
+    __Vtask_tb_a2o_integration__DOT__settle__77__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__78__cond;
     __Vtask_tb_a2o_integration__DOT__chk__78__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__79__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__79__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__chk__80__cond;
+    __Vtask_tb_a2o_integration__DOT__chk__80__cond = 0;
     // Body
     __Vtask_tb_a2o_integration__DOT__settle__0__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x00000014U;
     while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__0__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
@@ -276,14 +274,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__0__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__0__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.tb_a2o_integration__DOT__reset_m = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__1__n = 0x00000014U;
     __Vtask_tb_a2o_integration__DOT__settle__1__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
@@ -296,14 +294,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__1__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__1__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.tb_a2o_integration__DOT__en_set = 1U;
     __Vtask_tb_a2o_integration__DOT__settle__2__n = 3U;
     __Vtask_tb_a2o_integration__DOT__settle__2__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
@@ -316,14 +314,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__2__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__2__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.tb_a2o_integration__DOT__en_set = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__3__n = 0x0000000aU;
     __Vtask_tb_a2o_integration__DOT__settle__3__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
@@ -336,14 +334,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__3__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__3__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__4__what = "overlay opens"s;
     __Vtask_tb_a2o_integration__DOT__chk__4__cond = vlSelfRef.tb_a2o_integration__DOT__active;
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
@@ -376,7 +374,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         169);
+                                                         172);
     vlSelfRef.tb_a2o_integration__DOT__slot_size = __Vtask_tb_a2o_integration__DOT__set_size__6__n;
     __Vtask_tb_a2o_integration__DOT__dma__7__n = 0x0000006dU;
     __Vtask_tb_a2o_integration__DOT__dma__7__nw = VL_DIVS_III(32, 
@@ -391,7 +389,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_74a)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             161);
+                                                             164);
         vlSelfRef.tb_a2o_integration__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_integration__DOT__bridge_addr 
             = ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__7__unnamedblk2__DOT__w));
@@ -431,7 +429,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_74a)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             165);
+                                                             168);
         vlSelfRef.tb_a2o_integration__DOT__bridge_wr = 0U;
         __Vtask_tb_a2o_integration__DOT__dma__7__unnamedblk2__DOT__w 
             = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__dma__7__unnamedblk2__DOT__w);
@@ -447,14 +445,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__8__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__8__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__9__what = "profile valid"s;
     __Vtask_tb_a2o_integration__DOT__chk__9__cond = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_valid;
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
@@ -485,7 +483,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         172);
+                                                         175);
     vlSelfRef.tb_a2o_integration__DOT__joystick = ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                                                    | (0x0000ffffU 
                                                       & ((IData)(1U) 
@@ -503,21 +501,21 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__12__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__12__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         173);
+                                                         176);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (
                                                    (~ 
                                                     ((IData)(1U) 
@@ -536,14 +534,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__13__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__13__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     tb_a2o_integration__DOT__unnamedblk3__DOT__i = 0U;
     while (VL_GTS_III(32, 0x0000000dU, tb_a2o_integration__DOT__unnamedblk3__DOT__i)) {
         __Vtask_tb_a2o_integration__DOT__dpad__14__b = 0U;
@@ -553,7 +551,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             172);
+                                                             175);
         vlSelfRef.tb_a2o_integration__DOT__joystick 
             = ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                | (0x0000ffffU & ((IData)(1U) << (0x0000000fU 
@@ -569,7 +567,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                                  nullptr, 
                                                                  "@(posedge tb_a2o_integration.clk_m)", 
                                                                  "verilog/tb\\tb_a2o_integration.sv", 
-                                                                 170);
+                                                                 173);
             __Vtask_tb_a2o_integration__DOT__settle__15__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                 = (__Vtask_tb_a2o_integration__DOT__settle__15__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                    - (IData)(1U));
@@ -577,14 +575,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
         co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                             170);
+                                             173);
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                                   "@(negedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             173);
+                                                             176);
         vlSelfRef.tb_a2o_integration__DOT__joystick 
             = ((~ ((IData)(1U) << (0x0000000fU & __Vtask_tb_a2o_integration__DOT__dpad__14__b))) 
                & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
@@ -599,7 +597,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                                  nullptr, 
                                                                  "@(posedge tb_a2o_integration.clk_m)", 
                                                                  "verilog/tb\\tb_a2o_integration.sv", 
-                                                                 170);
+                                                                 173);
             __Vtask_tb_a2o_integration__DOT__settle__16__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                 = (__Vtask_tb_a2o_integration__DOT__settle__16__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                    - (IData)(1U));
@@ -607,7 +605,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
         co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                             170);
+                                             173);
         tb_a2o_integration__DOT__unnamedblk3__DOT__i 
             = ((IData)(1U) + tb_a2o_integration__DOT__unnamedblk3__DOT__i);
     }
@@ -630,7 +628,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         175);
+                                                         178);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
                                                    | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__20__n = 3U;
@@ -644,21 +642,21 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__20__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__20__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         176);
+                                                         179);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
                                                    & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__22__n = 3U;
@@ -672,14 +670,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__22__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__22__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     __Vtask_tb_a2o_integration__DOT__settle__23__n = 5U;
     __Vtask_tb_a2o_integration__DOT__settle__23__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__23__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
@@ -691,14 +689,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__23__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__23__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__24__what = "CMD->System"s;
     __Vtask_tb_a2o_integration__DOT__chk__24__cond 
         = vlSelfRef.tb_a2o_integration__DOT__commands_page;
@@ -717,7 +715,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         175);
+                                                         178);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
                                                    | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__27__n = 3U;
@@ -731,21 +729,21 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__27__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__27__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         176);
+                                                         179);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
                                                    & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__29__n = 3U;
@@ -759,14 +757,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__29__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__29__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     __Vtask_tb_a2o_integration__DOT__settle__30__n = 5U;
     __Vtask_tb_a2o_integration__DOT__settle__30__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__30__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
@@ -778,14 +776,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__30__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__30__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__31__what = "System->Game"s;
     __Vtask_tb_a2o_integration__DOT__chk__31__cond 
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__game_active) 
@@ -799,9 +797,9 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__31__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__32__what = "enter at CMD"s;
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__32__what = "enter at BACK"s;
     __Vtask_tb_a2o_integration__DOT__chk__32__cond 
-        = (0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
+        = (0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
     if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__32__cond)))))) {
@@ -811,14 +809,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__32__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_integration__DOT__dpad__33__b = 1U;
+    __Vtask_tb_a2o_integration__DOT__dpad__33__b = 0U;
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         172);
+                                                         175);
     vlSelfRef.tb_a2o_integration__DOT__joystick = ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                                                    | (0x0000ffffU 
                                                       & ((IData)(1U) 
@@ -836,21 +834,21 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__34__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__34__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         173);
+                                                         176);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (
                                                    (~ 
                                                     ((IData)(1U) 
@@ -869,14 +867,14 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__35__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__35__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     __Vtask_tb_a2o_integration__DOT__settle__36__n = 5U;
     __Vtask_tb_a2o_integration__DOT__settle__36__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__36__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
@@ -888,17 +886,17 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__36__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__36__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__37__what = "reached Next"s;
     __Vtask_tb_a2o_integration__DOT__chk__37__cond 
-        = (0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
+        = (0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
     if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__37__cond)))))) {
@@ -908,54 +906,16 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__37__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_integration__DOT__dpad__38__b = 0U;
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         172);
-    vlSelfRef.tb_a2o_integration__DOT__joystick = ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
-                                                   | (0x0000ffffU 
-                                                      & ((IData)(1U) 
-                                                         << 
-                                                         (0x0000000fU 
-                                                          & __Vtask_tb_a2o_integration__DOT__dpad__38__b))));
-    __Vtask_tb_a2o_integration__DOT__settle__39__n = 4U;
-    __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__39__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
-                                                                  "@(posedge tb_a2o_integration.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_integration.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__39__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
-                                                              "@(negedge tb_a2o_integration.clk_m)");
-    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_integration.clk_m)", 
-                                                         "verilog/tb\\tb_a2o_integration.sv", 
-                                                         173);
-    vlSelfRef.tb_a2o_integration__DOT__joystick = (
-                                                   (~ 
-                                                    ((IData)(1U) 
-                                                     << 
-                                                     (0x0000000fU 
-                                                      & __Vtask_tb_a2o_integration__DOT__dpad__38__b))) 
-                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__40__n = 4U;
+                                                         178);
+    vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
+                                                   | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
+    __Vtask_tb_a2o_integration__DOT__settle__40__n = 3U;
     __Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
         = __Vtask_tb_a2o_integration__DOT__settle__40__n;
@@ -966,61 +926,64 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__40__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    __Vtask_tb_a2o_integration__DOT__settle__41__n = 0x0000000aU;
-    __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__41__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+                                         173);
+    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
+                                                              "@(negedge tb_a2o_integration.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_integration.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_integration.sv", 
+                                                         179);
+    vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
+                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
+    __Vtask_tb_a2o_integration__DOT__settle__42__n = 3U;
+    __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__42__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__41__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__42__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__42__what = "paged to page2"s;
-    __Vtask_tb_a2o_integration__DOT__chk__42__cond 
-        = (1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__page_idx));
-    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
-                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__42__cond)))))) {
-        vlSelfRef.tb_a2o_integration__DOT__nfail = 
-            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__42__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    __Vtask_tb_a2o_integration__DOT__wait_cache__43__t = 0U;
-    while (((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
-            & VL_GTS_III(32, 0x00000bb8U, __Vtask_tb_a2o_integration__DOT__wait_cache__43__t))) {
+                                         173);
+    __Vtask_tb_a2o_integration__DOT__settle__43__n = 0x0000000aU;
+    __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__43__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             182);
-        __Vtask_tb_a2o_integration__DOT__wait_cache__43__t 
-            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__wait_cache__43__t);
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__43__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__44__what = "cache valid"s;
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
+                                         173);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__44__what = "A on NEXT paged to page2"s;
     __Vtask_tb_a2o_integration__DOT__chk__44__cond 
-        = vlSelfRef.tb_a2o_integration__DOT__cache_valid;
+        = (1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__page_idx));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
     if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__44__cond)))))) {
@@ -1030,85 +993,58 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__44__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__45__what = "page2 has 9 commands"s;
-    __Vtask_tb_a2o_integration__DOT__chk__45__cond 
-        = (9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__cmd_count));
+    __Vtask_tb_a2o_integration__DOT__wait_cache__45__t = 0U;
+    while (((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
+            & VL_GTS_III(32, 0x00000bb8U, __Vtask_tb_a2o_integration__DOT__wait_cache__45__t))) {
+        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
+                                                                  "@(posedge tb_a2o_integration.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_integration.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_integration.sv", 
+                                                             185);
+        __Vtask_tb_a2o_integration__DOT__wait_cache__45__t 
+            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__wait_cache__45__t);
+    }
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__46__what = "cache valid"s;
+    __Vtask_tb_a2o_integration__DOT__chk__46__cond 
+        = vlSelfRef.tb_a2o_integration__DOT__cache_valid;
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__45__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__46__cond)))))) {
         vlSelfRef.tb_a2o_integration__DOT__nfail = 
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__45__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__46__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_integration__DOT__dpad__46__b = 3U;
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__47__what = "page2 has 9 commands"s;
+    __Vtask_tb_a2o_integration__DOT__chk__47__cond 
+        = (9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__cmd_count));
+    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
+                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__47__cond)))))) {
+        vlSelfRef.tb_a2o_integration__DOT__nfail = 
+            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__47__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_integration__DOT__dpad__48__b = 3U;
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
                                                               "@(negedge tb_a2o_integration.clk_m)");
     co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         172);
+                                                         175);
     vlSelfRef.tb_a2o_integration__DOT__joystick = ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                                                    | (0x0000ffffU 
                                                       & ((IData)(1U) 
                                                          << 
                                                          (0x0000000fU 
-                                                          & __Vtask_tb_a2o_integration__DOT__dpad__46__b))));
-    __Vtask_tb_a2o_integration__DOT__settle__47__n = 4U;
-    __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__47__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
-                                                                  "@(posedge tb_a2o_integration.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_integration.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__47__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
-                                                              "@(negedge tb_a2o_integration.clk_m)");
-    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_integration.clk_m)", 
-                                                         "verilog/tb\\tb_a2o_integration.sv", 
-                                                         173);
-    vlSelfRef.tb_a2o_integration__DOT__joystick = (
-                                                   (~ 
-                                                    ((IData)(1U) 
-                                                     << 
-                                                     (0x0000000fU 
-                                                      & __Vtask_tb_a2o_integration__DOT__dpad__46__b))) 
-                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__48__n = 4U;
-    __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__48__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
-                                                                  "@(posedge tb_a2o_integration.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_integration.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__48__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    __Vtask_tb_a2o_integration__DOT__settle__49__n = 5U;
+                                                          & __Vtask_tb_a2o_integration__DOT__dpad__48__b))));
+    __Vtask_tb_a2o_integration__DOT__settle__49__n = 4U;
     __Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
         = __Vtask_tb_a2o_integration__DOT__settle__49__n;
@@ -1119,24 +1055,76 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__49__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__50__what = "reached cell8 (9th command)"s;
-    __Vtask_tb_a2o_integration__DOT__chk__50__cond 
+                                         173);
+    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
+                                                              "@(negedge tb_a2o_integration.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_integration.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_integration.sv", 
+                                                         176);
+    vlSelfRef.tb_a2o_integration__DOT__joystick = (
+                                                   (~ 
+                                                    ((IData)(1U) 
+                                                     << 
+                                                     (0x0000000fU 
+                                                      & __Vtask_tb_a2o_integration__DOT__dpad__48__b))) 
+                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
+    __Vtask_tb_a2o_integration__DOT__settle__50__n = 4U;
+    __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__50__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
+                                                                  "@(posedge tb_a2o_integration.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_integration.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_integration.sv", 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__50__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
+                                         173);
+    __Vtask_tb_a2o_integration__DOT__settle__51__n = 5U;
+    __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__51__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
+                                                                  "@(posedge tb_a2o_integration.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_integration.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_integration.sv", 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__51__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
+                                         173);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__52__what = "reached cell8 (9th command)"s;
+    __Vtask_tb_a2o_integration__DOT__chk__52__cond 
         = (8U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__50__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__52__cond)))))) {
         vlSelfRef.tb_a2o_integration__DOT__nfail = 
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__50__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__52__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     vlSelfRef.tb_a2o_integration__DOT__unnamedblk4__DOT__e0 
@@ -1147,37 +1135,9 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         175);
+                                                         178);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
                                                    | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__53__n = 3U;
-    __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__53__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
-                                                                  "@(posedge tb_a2o_integration.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_integration.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__53__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
-                                                              "@(negedge tb_a2o_integration.clk_m)");
-    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_integration.clk_m)", 
-                                                         "verilog/tb\\tb_a2o_integration.sv", 
-                                                         176);
-    vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
-                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__55__n = 3U;
     __Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
@@ -1189,61 +1149,65 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__55__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    __Vtask_tb_a2o_integration__DOT__settle__56__n = 6U;
-    __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__56__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+                                         173);
+    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
+                                                              "@(negedge tb_a2o_integration.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_integration.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_integration.sv", 
+                                                         179);
+    vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
+                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
+    __Vtask_tb_a2o_integration__DOT__settle__57__n = 3U;
+    __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__57__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__56__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__57__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__57__what = "A1 exactly one press+release"s;
-    __Vtask_tb_a2o_integration__DOT__chk__57__cond 
+                                         173);
+    __Vtask_tb_a2o_integration__DOT__settle__58__n = 6U;
+    __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__58__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
+                                                                  "@(posedge tb_a2o_integration.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_integration.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_integration.sv", 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__58__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
+                                         173);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__59__what = "A1 exactly one press+release"s;
+    __Vtask_tb_a2o_integration__DOT__chk__59__cond 
         = (2U == (vlSelfRef.tb_a2o_integration__DOT__ev_count 
                   - vlSelfRef.tb_a2o_integration__DOT__unnamedblk4__DOT__e0));
-    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
-                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__57__cond)))))) {
-        vlSelfRef.tb_a2o_integration__DOT__nfail = 
-            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__57__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__58__what = "A1 dispatched key I (0x49), the 9th command's key"s;
-    __Vtask_tb_a2o_integration__DOT__chk__58__cond 
-        = (0x49U == (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_code));
-    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
-                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__58__cond)))))) {
-        vlSelfRef.tb_a2o_integration__DOT__nfail = 
-            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__58__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__59__what = "A1 key released"s;
-    __Vtask_tb_a2o_integration__DOT__chk__59__cond 
-        = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_pressed)));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
     if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__59__cond)))))) {
@@ -1253,18 +1217,42 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__59__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__load_hex__60__path = "verilog/tb/a2o_vec/regr.hex"s;
-    __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i))))) {
-            vlSelfRef.tb_a2o_integration__DOT__img[(0x000003ffU 
-                                                    & __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i)] = 0xaaU;
-        }
-        __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__load_hex__60__unnamedblk1__DOT__i);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__60__what = "A1 dispatched key I (0x49), the 9th command's key"s;
+    __Vtask_tb_a2o_integration__DOT__chk__60__cond 
+        = (0x49U == (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_code));
+    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
+                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__60__cond)))))) {
+        vlSelfRef.tb_a2o_integration__DOT__nfail = 
+            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__60__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_integration__DOT__load_hex__60__path
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__61__what = "A1 key released"s;
+    __Vtask_tb_a2o_integration__DOT__chk__61__cond 
+        = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_pressed)));
+    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
+                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__61__cond)))))) {
+        vlSelfRef.tb_a2o_integration__DOT__nfail = 
+            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__61__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__load_hex__62__path = "verilog/tb/a2o_vec/regr.hex"s;
+    __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_integration__DOT__img[(0x000003ffU 
+                                                    & __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__load_hex__62__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_integration__DOT__load_hex__62__path
                  ,  &(vlSelfRef.tb_a2o_integration__DOT__img)
                  , 0, ~0ULL);
     tb_a2o_integration__DOT__unnamedblk5__DOT__i = 0U;
@@ -1300,51 +1288,51 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
         }
         __Vlabel0: ;
     }
-    __Vtask_tb_a2o_integration__DOT__dma__61__n = 0x0000006dU;
-    __Vtask_tb_a2o_integration__DOT__dma__61__nw = 
-        VL_DIVS_III(32, ((IData)(3U) + __Vtask_tb_a2o_integration__DOT__dma__61__n), (IData)(4U));
-    __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w, __Vtask_tb_a2o_integration__DOT__dma__61__nw)) {
+    __Vtask_tb_a2o_integration__DOT__dma__63__n = 0x0000006dU;
+    __Vtask_tb_a2o_integration__DOT__dma__63__nw = 
+        VL_DIVS_III(32, ((IData)(3U) + __Vtask_tb_a2o_integration__DOT__dma__63__n), (IData)(4U));
+    __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w, __Vtask_tb_a2o_integration__DOT__dma__63__nw)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h1831e350__0(vlSelf, 
                                                                   "@(negedge tb_a2o_integration.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h1831e350__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_74a)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             161);
+                                                             164);
         vlSelfRef.tb_a2o_integration__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_integration__DOT__bridge_addr 
-            = ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w));
+            = ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_integration__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_integration__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_integration__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_integration__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_integration__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_integration___024root____VbeforeTrig_h1831e350__0(vlSelf, 
                                                                   "@(negedge tb_a2o_integration.clk_74a)");
@@ -1352,10 +1340,10 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(negedge tb_a2o_integration.clk_74a)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             165);
+                                                             168);
         vlSelfRef.tb_a2o_integration__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__dma__61__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_integration__DOT__dma__63__unnamedblk2__DOT__w);
     }
     while (((IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid) 
             & VL_GTS_III(32, 0x00001388U, vlSelfRef.tb_a2o_integration__DOT__unnamedblk7__DOT__t))) {
@@ -1365,20 +1353,20 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             260);
+                                                             263);
         vlSelfRef.tb_a2o_integration__DOT__unnamedblk7__DOT__t 
             = ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__unnamedblk7__DOT__t);
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__62__what = "A2 cache invalidated on replacement"s;
-    __Vtask_tb_a2o_integration__DOT__chk__62__cond 
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__64__what = "A2 cache invalidated on replacement"s;
+    __Vtask_tb_a2o_integration__DOT__chk__64__cond 
         = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__62__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__64__cond)))))) {
         vlSelfRef.tb_a2o_integration__DOT__nfail = 
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__62__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__64__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     vlSelfRef.tb_a2o_integration__DOT__unnamedblk8__DOT__e0 
@@ -1389,28 +1377,28 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         175);
+                                                         178);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
                                                    | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__64__n = 3U;
-    __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__64__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_integration__DOT__settle__66__n = 3U;
+    __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__66__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__64__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__66__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
+                                         173);
     while (((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
             & VL_GTS_III(32, 0x00001388U, vlSelfRef.tb_a2o_integration__DOT__unnamedblk8__DOT__t))) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
@@ -1419,20 +1407,20 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             270);
+                                                             273);
         vlSelfRef.tb_a2o_integration__DOT__unnamedblk8__DOT__t 
             = ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__unnamedblk8__DOT__t);
     }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__65__what = "A2 refill done"s;
-    __Vtask_tb_a2o_integration__DOT__chk__65__cond 
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__67__what = "A2 refill done"s;
+    __Vtask_tb_a2o_integration__DOT__chk__67__cond 
         = vlSelfRef.tb_a2o_integration__DOT__cache_valid;
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__65__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__67__cond)))))) {
         vlSelfRef.tb_a2o_integration__DOT__nfail = 
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__65__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__67__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
@@ -1441,58 +1429,58 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         176);
+                                                         179);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
                                                    & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__67__n = 3U;
-    __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__67__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_integration__DOT__settle__69__n = 3U;
+    __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__69__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__67__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__69__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    __Vtask_tb_a2o_integration__DOT__settle__68__n = 0x0000000aU;
-    __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__68__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+                                         173);
+    __Vtask_tb_a2o_integration__DOT__settle__70__n = 0x0000000aU;
+    __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__70__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__68__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__70__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__69__what = "A2 zero virtual events across the replacement window"s;
-    __Vtask_tb_a2o_integration__DOT__chk__69__cond 
+                                         173);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__71__what = "A2 zero virtual events across the replacement window"s;
+    __Vtask_tb_a2o_integration__DOT__chk__71__cond 
         = (vlSelfRef.tb_a2o_integration__DOT__ev_count 
            == vlSelfRef.tb_a2o_integration__DOT__unnamedblk8__DOT__e0);
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__69__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__71__cond)))))) {
         vlSelfRef.tb_a2o_integration__DOT__nfail = 
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__69__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__71__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     vlSelfRef.tb_a2o_integration__DOT__unnamedblk9__DOT__e0 
@@ -1503,37 +1491,9 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                          nullptr, 
                                                          "@(negedge tb_a2o_integration.clk_m)", 
                                                          "verilog/tb\\tb_a2o_integration.sv", 
-                                                         175);
+                                                         178);
     vlSelfRef.tb_a2o_integration__DOT__joystick = (0x00000010U 
                                                    | (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
-    __Vtask_tb_a2o_integration__DOT__settle__72__n = 3U;
-    __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__72__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
-                                                                  "@(posedge tb_a2o_integration.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_integration.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__72__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
-                                                              "@(negedge tb_a2o_integration.clk_m)");
-    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_integration.clk_m)", 
-                                                         "verilog/tb\\tb_a2o_integration.sv", 
-                                                         176);
-    vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
-                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
     __Vtask_tb_a2o_integration__DOT__settle__74__n = 3U;
     __Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
     __Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
@@ -1545,61 +1505,65 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
+                                                             173);
         __Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_integration__DOT__settle__74__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    __Vtask_tb_a2o_integration__DOT__settle__75__n = 6U;
-    __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-        = __Vtask_tb_a2o_integration__DOT__settle__75__n;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+                                         173);
+    Vtb_a2o_integration___024root____VbeforeTrig_h11c1d434__0(vlSelf, 
+                                                              "@(negedge tb_a2o_integration.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h11c1d434__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_integration.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_integration.sv", 
+                                                         179);
+    vlSelfRef.tb_a2o_integration__DOT__joystick = (0xffefU 
+                                                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__joystick));
+    __Vtask_tb_a2o_integration__DOT__settle__76__n = 3U;
+    __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__76__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
                                                                   "@(posedge tb_a2o_integration.clk_m)");
         co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_integration.clk_m)", 
                                                              "verilog/tb\\tb_a2o_integration.sv", 
-                                                             170);
-        __Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_integration__DOT__settle__75__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__76__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         170);
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__76__what = "A2 exactly one press+release after refill"s;
-    __Vtask_tb_a2o_integration__DOT__chk__76__cond 
+                                         173);
+    __Vtask_tb_a2o_integration__DOT__settle__77__n = 6U;
+    __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        = __Vtask_tb_a2o_integration__DOT__settle__77__n;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_integration___024root____VbeforeTrig_h11c1d375__0(vlSelf, 
+                                                                  "@(posedge tb_a2o_integration.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h11c1d375__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_integration.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_integration.sv", 
+                                                             173);
+        __Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_integration__DOT__settle__77__tb_a2o_integration__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_integration.sv", 
+                                         173);
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__78__what = "A2 exactly one press+release after refill"s;
+    __Vtask_tb_a2o_integration__DOT__chk__78__cond 
         = (2U == (vlSelfRef.tb_a2o_integration__DOT__ev_count 
                   - vlSelfRef.tb_a2o_integration__DOT__unnamedblk9__DOT__e0));
-    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
-                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__76__cond)))))) {
-        vlSelfRef.tb_a2o_integration__DOT__nfail = 
-            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__76__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__77__what = "A2 dispatched NEW key Z (0x5A) after refill"s;
-    __Vtask_tb_a2o_integration__DOT__chk__77__cond 
-        = (0x5aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_code));
-    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
-                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__77__cond)))))) {
-        vlSelfRef.tb_a2o_integration__DOT__nfail = 
-            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__77__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__78__what = "A2 key released"s;
-    __Vtask_tb_a2o_integration__DOT__chk__78__cond 
-        = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_pressed)));
     vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__ncheck);
     if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__78__cond)))))) {
@@ -1607,6 +1571,30 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
             ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__78__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__79__what = "A2 dispatched NEW key Z (0x5A) after refill"s;
+    __Vtask_tb_a2o_integration__DOT__chk__79__cond 
+        = (0x5aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_code));
+    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
+                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__79__cond)))))) {
+        vlSelfRef.tb_a2o_integration__DOT__nfail = 
+            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__79__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__80__what = "A2 key released"s;
+    __Vtask_tb_a2o_integration__DOT__chk__80__cond 
+        = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_pressed)));
+    vlSelfRef.tb_a2o_integration__DOT__ncheck = ((IData)(1U) 
+                                                 + vlSelfRef.tb_a2o_integration__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_integration__DOT__chk__80__cond)))))) {
+        vlSelfRef.tb_a2o_integration__DOT__nfail = 
+            ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_integration__DOT__chk__80__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     VL_WRITEF_NX("TB: A2O-INTEGRATION %s (nfail=%0d checks=%0d)\n",3
@@ -1617,7 +1605,7 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__2(Vtb_a2
     if (VL_UNLIKELY(((0U == vlSelfRef.tb_a2o_integration__DOT__nfail)))) {
         VL_WRITEF_NX("TB: A2O-INTEGRATION PASS\n",0);
     }
-    VL_FINISH_MT("verilog/tb\\tb_a2o_integration.sv", 287, "");
+    VL_FINISH_MT("verilog/tb\\tb_a2o_integration.sv", 290, "");
     co_return;
 }
 
@@ -1628,9 +1616,9 @@ VlCoroutine Vtb_a2o_integration___024root___eval_initial__TOP__Vtiming__3(Vtb_a2
     // Body
     co_await vlSelfRef.__VdlySched.delay(0x0000000df8475800ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_integration.sv", 
-                                         290);
+                                         293);
     VL_WRITEF_NX("TB: A2O-INTEGRATION FAIL (watchdog)\n",0);
-    VL_FINISH_MT("verilog/tb\\tb_a2o_integration.sv", 290, "");
+    VL_FINISH_MT("verilog/tb\\tb_a2o_integration.sv", 293, "");
     co_return;
 }
 
@@ -1737,9 +1725,16 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__0(Vtb_a2o_integration___0
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_off 
         = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_off;
     vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 = 0U;
+    vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 = 0U;
     vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0 = 0U;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2 
+        = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key2;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key 
         = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki 
+        = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ki;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_klen 
+        = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_klen;
     vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_start__v0 = 0U;
     vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_count__v0 = 0U;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_rec_start 
@@ -1758,10 +1753,18 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__0(Vtb_a2o_integration___0
         = vlSelfRef.tb_a2o_integration__DOT__page_idx;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending 
         = vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq 
+        = vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
         = vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__have_profile 
         = vlSelfRef.tb_a2o_integration__DOT__game__DOT__have_profile;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__k2_q 
+        = vlSelfRef.tb_a2o_integration__DOT__game__DOT__k2_q;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt 
+        = vlSelfRef.tb_a2o_integration__DOT__game__DOT__gap_cnt;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt 
+        = vlSelfRef.tb_a2o_integration__DOT__game__DOT__rel_cnt;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__filtered_ps2_key 
         = vlSelfRef.tb_a2o_integration__DOT__kb__DOT__filtered_ps2_key;
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__active 
@@ -1894,6 +1897,12 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__0(Vtb_a2o_integration___0
         = vlSelfRef.tb_a2o_integration__DOT__cmd_lbl_b[35U];
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_len_b 
         = vlSelfRef.tb_a2o_integration__DOT__cmd_len_b;
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[0U] 
+        = vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[0U];
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[1U] 
+        = vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[1U];
+    vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[2U] 
+        = vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[2U];
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__name_b[0U] 
         = vlSelfRef.tb_a2o_integration__DOT__name_b[0U];
     vlSelfRef.__Vdly__tb_a2o_integration__DOT__name_b[1U] 
@@ -1948,30 +1957,24 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
     Vtb_a2o_integration__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Locals
-    CData/*6:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__113__code;
-    __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__113__code = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__129__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__129__row = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__130__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__130__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__Vfuncout = 0;
+    CData/*6:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__115__code;
+    __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__115__code = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col = 0;
     CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row;
     __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row = 0;
     CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__132__row;
@@ -1980,34 +1983,40 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
     __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__Vfuncout = 0;
     CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row;
     __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135____VlefCall_0__is_letter;
-    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135____VlefCall_0__is_letter = 0;
-    CData/*7:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code;
-    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code = 0;
-    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col = 0;
-    CData/*0:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__Vfuncout = 0;
-    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__code;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__code = 0;
-    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col = 0;
-    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0;
-    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row = 0;
-    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col;
-    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col = 0;
-    CData/*6:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__140__code;
-    __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__140__code = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__134__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__134__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__row = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137____VlefCall_0__is_letter;
+    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137____VlefCall_0__is_letter = 0;
+    CData/*7:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code;
+    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code = 0;
+    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col = 0;
+    CData/*0:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__Vfuncout = 0;
+    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__code;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__code = 0;
+    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col = 0;
+    CData/*7:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0;
+    CData/*2:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row = 0;
+    CData/*3:0*/ __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col;
+    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col = 0;
+    CData/*6:0*/ __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__142__code;
+    __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__142__code = 0;
     IData/*31:0*/ __Vtemp_1;
     IData/*31:0*/ __Vtemp_2;
     IData/*31:0*/ __Vtemp_3;
@@ -2065,12 +2074,12 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
         if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game_active) 
               & (IData)(vlSelfRef.tb_a2o_integration__DOT__a2o_press)) 
              & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__virtual_key_down)))) {
-            __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__113__code 
+            __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__115__code 
                 = vlSelfRef.tb_a2o_integration__DOT__a2o_key;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_event 
                 = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_event)));
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_code 
-                = __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__113__code;
+                = __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__115__code;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_pressed = 1U;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_down = 1U;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_source = 1U;
@@ -2360,56 +2369,56 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                           & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__commands_page))) 
                          & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_snap_due)) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_right))) {
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__row 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__row 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                __Vtemp_1 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__Vfuncout 
+                __Vtemp_1 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__Vfuncout 
                     = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                     [__Vtemp_1];
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col 
-                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__126__Vfuncout;
+                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__128__Vfuncout;
             } else if (((((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
                           & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__commands_page))) 
                          & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_snap_due)) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_up))) {
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_col;
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__row 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__row 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                __Vtemp_2 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col), Vtb_a2o_integration__ConstPool__CONST_h16553e74_0);
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__Vfuncout 
-                    = (((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__row)) 
-                        & (0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col)))
-                        ? 0x0eU : ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__row))
+                __Vtemp_2 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col), Vtb_a2o_integration__ConstPool__CONST_h16553e74_0);
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__Vfuncout 
+                    = (((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__row)) 
+                        & (0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col)))
+                        ? 0x0eU : ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__row))
                                     ? Vtb_a2o_integration__ConstPool__TABLE_hc879ab93_0
-                                   [__Vtemp_2] : (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__col)));
+                                   [__Vtemp_2] : (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__col)));
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col 
-                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__127__Vfuncout;
+                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_up_col__129__Vfuncout;
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_row = 0U;
             } else if (((((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
                           & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__commands_page))) 
                          & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_snap_due)) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_down))) {
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_col;
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__Vfuncout 
-                    = ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row))
-                        ? (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col)
-                        : ((((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row)) 
-                             & (0x0eU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col))) 
-                            | ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__row)) 
-                               & (0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col))))
-                            ? 8U : ((2U >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col))
-                                     ? (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col)
-                                     : ((7U >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col))
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__Vfuncout 
+                    = ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row))
+                        ? (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col)
+                        : ((((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row)) 
+                             & (0x0eU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col))) 
+                            | ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__row)) 
+                               & (0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col))))
+                            ? 8U : ((2U >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col))
+                                     ? (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col)
+                                     : ((7U >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col))
                                          ? 2U : ((0x0bU 
-                                                  >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__col))
+                                                  >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__col))
                                                   ? 8U
                                                   : 7U)))));
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col 
-                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__128__Vfuncout;
+                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_snap_down_col__130__Vfuncout;
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_row = 4U;
             } else if ((((((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
                            & (IData)(vlSelfRef.tb_a2o_integration__DOT__commands_page)) 
@@ -2469,9 +2478,9 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_row = 1U;
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col = 0x0dU;
             } else {
-                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__129__row 
+                __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row 
                     = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                __Vtemp_3 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__129__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                __Vtemp_3 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
                 vlSelfRef.tb_a2o_integration__DOT__kb__DOT____VlemCall_0__row_last_col 
                     = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                     [__Vtemp_3];
@@ -2553,24 +2562,24 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                     vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_row 
                         = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row) 
                                  - (IData)(1U)));
-                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__130__row 
+                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__132__row 
                         = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row) 
                                  - (IData)(1U)));
-                    __Vtemp_4 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__130__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                    __Vtemp_4 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__132__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
                     vlSelfRef.tb_a2o_integration__DOT__kb__DOT____VlemCall_1__row_last_col 
                         = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                         [__Vtemp_4];
                     if (((IData)(vlSelfRef.tb_a2o_integration__DOT__selected_col) 
                          > (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT____VlemCall_1__row_last_col))) {
-                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row 
+                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row 
                             = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row) 
                                      - (IData)(1U)));
-                        __Vtemp_5 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
-                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__Vfuncout 
+                        __Vtemp_5 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__Vfuncout 
                             = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                             [__Vtemp_5];
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col 
-                            = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__131__Vfuncout;
+                            = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__Vfuncout;
                     }
                 } else if ((((((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
                                & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__commands_page))) 
@@ -2614,22 +2623,22 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                             & (4U != (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)))) {
                     vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_row 
                         = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)));
-                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__132__row 
+                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__134__row 
                         = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)));
-                    __Vtemp_6 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__132__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                    __Vtemp_6 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__134__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
                     vlSelfRef.tb_a2o_integration__DOT__kb__DOT____VlemCall_2__row_last_col 
                         = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                         [__Vtemp_6];
                     if (((IData)(vlSelfRef.tb_a2o_integration__DOT__selected_col) 
                          > (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT____VlemCall_2__row_last_col))) {
-                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row 
+                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__row 
                             = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)));
-                        __Vtemp_7 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
-                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__Vfuncout 
+                        __Vtemp_7 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__row), Vtb_a2o_integration__ConstPool__CONST_hb4617e49_0);
+                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__Vfuncout 
                             = Vtb_a2o_integration__ConstPool__TABLE_hc4d32ac8_0
                             [__Vtemp_7];
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__selected_col 
-                            = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__133__Vfuncout;
+                            = __Vfunc_tb_a2o_integration__DOT__kb__DOT__row_last_col__135__Vfuncout;
                     }
                 } else if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
                              & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_pressed)) 
@@ -2663,7 +2672,7 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                                 = (3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_col));
                         }
                     } else {
-                        __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code = 0U;
+                        __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code = 0U;
                         if (((0U == (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)) 
                              & (0x0eU == (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_col)))) {
                             vlSelfRef.__Vdly__tb_a2o_integration__DOT__commands_page = 1U;
@@ -2696,292 +2705,292 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__7(Vtb_a2o_integration___0
                         } else if ((1U & (~ ((4U == (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_row)) 
                                              & (8U 
                                                 == (IData)(vlSelfRef.tb_a2o_integration__DOT__selected_col)))))) {
-                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col 
+                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col 
                                 = vlSelfRef.tb_a2o_integration__DOT__selected_col;
-                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row 
+                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row 
                                 = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0U;
-                            if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row))) {
-                                __Vtemp_8 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col), Vtb_a2o_integration__ConstPool__CONST_h868761d5_0);
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout 
+                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0U;
+                            if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row))) {
+                                __Vtemp_8 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col), Vtb_a2o_integration__ConstPool__CONST_h868761d5_0);
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout 
                                     = Vtb_a2o_integration__ConstPool__TABLE_h2900d083_0
                                     [__Vtemp_8];
-                            } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row))) {
-                                if (((((((((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col)) 
-                                           | (1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                          | (2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                         | (3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                        | (4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                       | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                      | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) 
-                                     | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col)))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout 
-                                        = ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                            } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row))) {
+                                if (((((((((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col)) 
+                                           | (1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                          | (2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                         | (3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                        | (4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                       | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                      | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) 
+                                     | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col)))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout 
+                                        = ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                             ? 9U : 
-                                           ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                           ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                              ? 0x51U
                                              : ((2U 
-                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                                  ? 0x57U
                                                  : 
                                                 ((3U 
-                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                                   ? 0x45U
                                                   : 
                                                  ((4U 
-                                                   == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                                   == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                                    ? 0x52U
                                                    : 
                                                   ((5U 
-                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                                     ? 0x54U
                                                     : 
                                                    ((6U 
-                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))
+                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))
                                                      ? 0x59U
                                                      : 0x55U)))))));
-                                } else if ((8U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x49U;
-                                } else if ((9U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x4fU;
-                                } else if ((0x0aU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x50U;
-                                } else if ((0x0bU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x5bU;
-                                } else if ((0x0cU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x5dU;
-                                } else if ((0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col))) {
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout = 0x0dU;
+                                } else if ((8U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x49U;
+                                } else if ((9U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x4fU;
+                                } else if ((0x0aU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x50U;
+                                } else if ((0x0bU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x5bU;
+                                } else if ((0x0cU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x5dU;
+                                } else if ((0x0dU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col))) {
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout = 0x0dU;
                                 }
-                            } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row))) {
-                                __Vtemp_9 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col), Vtb_a2o_integration__ConstPool__CONST_ha43f0273_0);
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout 
+                            } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row))) {
+                                __Vtemp_9 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col), Vtb_a2o_integration__ConstPool__CONST_ha43f0273_0);
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout 
                                     = Vtb_a2o_integration__ConstPool__TABLE_h94812359_0
                                     [__Vtemp_9];
-                            } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row))) {
-                                __Vtemp_10 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col), Vtb_a2o_integration__ConstPool__CONST_h28073b5a_0);
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout 
+                            } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row))) {
+                                __Vtemp_10 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col), Vtb_a2o_integration__ConstPool__CONST_h28073b5a_0);
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout 
                                     = Vtb_a2o_integration__ConstPool__TABLE_hec430cdd_0
                                     [__Vtemp_10];
-                            } else if ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__row))) {
-                                __Vtemp_11 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__col), Vtb_a2o_integration__ConstPool__CONST_h937b6e48_0);
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout 
+                            } else if ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__row))) {
+                                __Vtemp_11 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__col), Vtb_a2o_integration__ConstPool__CONST_h937b6e48_0);
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout 
                                     = Vtb_a2o_integration__ConstPool__TABLE_hc34f9b85_0
                                     [__Vtemp_11];
                             }
-                            __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code 
-                                = __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__136__Vfuncout;
-                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__code 
-                                = __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code;
-                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__Vfuncout 
-                                = ((0x41U <= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__code)) 
-                                   & (0x5aU >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__code)));
-                            __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135____VlefCall_0__is_letter 
-                                = __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__137__Vfuncout;
-                            if (__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135____VlefCall_0__is_letter) {
+                            __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code 
+                                = __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__138__Vfuncout;
+                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__code 
+                                = __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code;
+                            __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__Vfuncout 
+                                = ((0x41U <= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__code)) 
+                                   & (0x5aU >= (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__code)));
+                            __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137____VlefCall_0__is_letter 
+                                = __Vfunc_tb_a2o_integration__DOT__kb__DOT__is_letter__139__Vfuncout;
+                            if (__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137____VlefCall_0__is_letter) {
                                 if ((1U & (~ ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__shift_active) 
                                               ^ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__caps_latched))))) {
-                                    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code 
+                                    __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code 
                                         = (0x000000ffU 
                                            & ((IData)(0x20U) 
-                                              + (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code)));
+                                              + (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code)));
                                 }
                             } else if (vlSelfRef.tb_a2o_integration__DOT__kb__DOT__shift_active) {
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col 
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col 
                                     = vlSelfRef.tb_a2o_integration__DOT__selected_col;
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row 
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row 
                                     = vlSelfRef.tb_a2o_integration__DOT__selected_row;
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col 
-                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col;
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row 
-                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row;
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0U;
-                                if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row))) {
-                                    __Vtemp_12 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col), Vtb_a2o_integration__ConstPool__CONST_h868761d5_0);
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout 
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col 
+                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col;
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row 
+                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row;
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0U;
+                                if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row))) {
+                                    __Vtemp_12 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col), Vtb_a2o_integration__ConstPool__CONST_h868761d5_0);
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout 
                                         = Vtb_a2o_integration__ConstPool__TABLE_h2900d083_0
                                         [__Vtemp_12];
-                                } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row))) {
+                                } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row))) {
                                     if (((((((((0U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col)) 
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col)) 
                                                | (1U 
-                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
+                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
                                               | (2U 
-                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
+                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
                                              | (3U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
-                                            | (4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
-                                           | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
-                                          | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) 
-                                         | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col)))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout 
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
+                                            | (4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
+                                           | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
+                                          | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) 
+                                         | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col)))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout 
                                             = ((0U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                 ? 9U
                                                 : (
                                                    (1U 
-                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                     ? 0x51U
                                                     : 
                                                    ((2U 
-                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                      ? 0x57U
                                                      : 
                                                     ((3U 
-                                                      == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                      == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                       ? 0x45U
                                                       : 
                                                      ((4U 
-                                                       == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                       == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                        ? 0x52U
                                                        : 
                                                       ((5U 
-                                                        == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                        == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                         ? 0x54U
                                                         : 
                                                        ((6U 
-                                                         == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))
+                                                         == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))
                                                          ? 0x59U
                                                          : 0x55U)))))));
                                     } else if ((8U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x49U;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x49U;
                                     } else if ((9U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x4fU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x4fU;
                                     } else if ((0x0aU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x50U;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x50U;
                                     } else if ((0x0bU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x5bU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x5bU;
                                     } else if ((0x0cU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x5dU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x5dU;
                                     } else if ((0x0dU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout = 0x0dU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout = 0x0dU;
                                     }
-                                } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row))) {
-                                    __Vtemp_13 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col), Vtb_a2o_integration__ConstPool__CONST_ha43f0273_0);
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout 
+                                } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row))) {
+                                    __Vtemp_13 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col), Vtb_a2o_integration__ConstPool__CONST_ha43f0273_0);
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout 
                                         = Vtb_a2o_integration__ConstPool__TABLE_h94812359_0
                                         [__Vtemp_13];
-                                } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row))) {
-                                    __Vtemp_14 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col), Vtb_a2o_integration__ConstPool__CONST_h28073b5a_0);
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout 
+                                } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row))) {
+                                    __Vtemp_14 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col), Vtb_a2o_integration__ConstPool__CONST_h28073b5a_0);
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout 
                                         = Vtb_a2o_integration__ConstPool__TABLE_hec430cdd_0
                                         [__Vtemp_14];
-                                } else if ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__row))) {
-                                    __Vtemp_15 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__col), Vtb_a2o_integration__ConstPool__CONST_h937b6e48_0);
-                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout 
+                                } else if ((4U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__row))) {
+                                    __Vtemp_15 = VL_MATCHMASKED_I(32, (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__col), Vtb_a2o_integration__ConstPool__CONST_h937b6e48_0);
+                                    __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout 
                                         = Vtb_a2o_integration__ConstPool__TABLE_hc34f9b85_0
                                         [__Vtemp_15];
                                 }
-                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout 
-                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__139__Vfuncout;
-                                if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row))) {
+                                __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout 
+                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__normal_code__141__Vfuncout;
+                                if ((0U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row))) {
                                     if (((((((((1U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col)) 
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col)) 
                                                | (2U 
-                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
+                                                  == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
                                               | (3U 
-                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
+                                                 == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
                                              | (4U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
-                                            | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
-                                           | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
-                                          | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) 
-                                         | (8U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col)))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout 
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
+                                            | (5U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
+                                           | (6U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
+                                          | (7U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) 
+                                         | (8U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col)))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout 
                                             = ((1U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                 ? 0x21U
                                                 : (
                                                    (2U 
-                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                    == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                     ? 0x40U
                                                     : 
                                                    ((3U 
-                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                     == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                      ? 0x23U
                                                      : 
                                                     ((4U 
-                                                      == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                      == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                       ? 0x24U
                                                       : 
                                                      ((5U 
-                                                       == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                       == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                        ? 0x25U
                                                        : 
                                                       ((6U 
-                                                        == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                        == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                         ? 0x5eU
                                                         : 
                                                        ((7U 
-                                                         == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))
+                                                         == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))
                                                          ? 0x26U
                                                          : 0x2aU)))))));
                                     } else if ((9U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x28U;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x28U;
                                     } else if ((0x0aU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x29U;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x29U;
                                     } else if ((0x0bU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x5fU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x5fU;
                                     } else if ((0x0cU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x2bU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x2bU;
                                     }
-                                } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row))) {
-                                    if ((0x0bU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x7bU;
+                                } else if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row))) {
+                                    if ((0x0bU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x7bU;
                                     } else if ((0x0cU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x7dU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x7dU;
                                     }
-                                } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row))) {
-                                    if ((0x0aU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x3aU;
+                                } else if ((2U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row))) {
+                                    if ((0x0aU == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x3aU;
                                     } else if ((0x0bU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x22U;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x22U;
                                     } else if ((0x0cU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x7eU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x7eU;
                                     }
-                                } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__row))) {
-                                    if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x7cU;
+                                } else if ((3U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__row))) {
+                                    if ((1U == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x7cU;
                                     } else if ((9U 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x3cU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x3cU;
                                     } else if ((0x0aU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x3eU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x3eU;
                                     } else if ((0x0bU 
-                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__col))) {
-                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout = 0x3fU;
+                                                == (IData)(__Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__col))) {
+                                        __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout = 0x3fU;
                                     }
                                 }
-                                __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code 
-                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__138__Vfuncout;
+                                __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code 
+                                    = __Vfunc_tb_a2o_integration__DOT__kb__DOT__shifted_code__140__Vfuncout;
                             }
                             if (((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__control_active) 
-                                 & (0x40U <= (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code)))) {
-                                __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code 
-                                    = (0x1fU & (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code));
+                                 & (0x40U <= (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code)))) {
+                                __Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code 
+                                    = (0x1fU & (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code));
                             }
-                            if ((0U != (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code))) {
-                                __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__140__code 
+                            if ((0U != (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code))) {
+                                __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__142__code 
                                     = (0x0000007fU 
-                                       & (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__135__code));
+                                       & (IData)(__Vtask_tb_a2o_integration__DOT__kb__DOT__activate_selected_key__137__code));
                                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_event 
                                     = (1U & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__virtual_event)));
                                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_code 
-                                    = __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__140__code;
+                                    = __Vtask_tb_a2o_integration__DOT__kb__DOT__press_virtual_key__142__code;
                                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__virtual_pressed = 1U;
                                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_down = 1U;
                                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_source = 1U;
@@ -3029,11 +3038,11 @@ void Vtb_a2o_integration___024root___act_comb__TOP__2(Vtb_a2o_integration___024r
                   >> 1U)) & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                              >> 5U)));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_first_repeat_due 
-        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
            & ((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active)) 
               & (0x000001f4U <= ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms))));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_due 
-        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active) 
               & (((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms) 
                  >= ((3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__effective_back_repeat_stage))
@@ -3138,6 +3147,7 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__10(Vtb_a2o_integration___
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__page_idx = 0U;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__on_cmd = 0U;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+        vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0U;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page = 0U;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__have_profile = 0U;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_key = 0U;
@@ -3156,10 +3166,13 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__10(Vtb_a2o_integration___
         } else {
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__have_profile = 0U;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page = 0U;
-            if (vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) {
+            if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) 
+                  | (1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) 
+                 | (3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq)))) {
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
             }
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0U;
         }
         if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page) 
               >= (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages)) 
@@ -3167,14 +3180,20 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__10(Vtb_a2o_integration___
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page = 0U;
         }
         if (((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
-             & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending))) {
-            vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
+             & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) 
+                | (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))))) {
+            if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) 
+                  | (1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) 
+                 | (3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq)))) {
+                vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
+            }
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0U;
         }
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__page_idx 
             = vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page;
         vlSelfRef.__Vdly__tb_a2o_integration__DOT__on_cmd 
-            = (0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
+            = (0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell));
         if (vlSelfRef.tb_a2o_integration__DOT__game_active) {
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__gcell 
                 = (0x0000000fU & ((((IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid) 
@@ -3184,22 +3203,6 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__10(Vtb_a2o_integration___
                                    ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__cmd_count) 
                                       - (IData)(1U))
                                    : (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell)));
-            if (((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_left)) 
-                  & (9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
-                 & (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)))) {
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
-                    = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page) 
-                             - (IData)(1U)));
-            }
-            if (((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_right)) 
-                  & (0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
-                 & ((7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page))) 
-                    < (7U & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages))))) {
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
-                    = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)));
-            }
             if ((((((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
                       & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
                      & (9U > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
@@ -3212,64 +3215,110 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__10(Vtb_a2o_integration___
                     = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page) 
                              - (IData)(1U)));
             }
-            if ((((((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                      & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
-                     & (9U > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
-                    & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                       < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
-                   & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_right)) 
-                  & (2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__gcell_col))) 
-                 & ((7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page))) 
-                    < (7U & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages))))) {
+            if (((((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd) 
+                     & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid)) 
+                    & (9U > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
+                   & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                      < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                  & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_right)) 
+                 & (2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__gcell_col)))) {
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
                     = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)));
             }
-            if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game_confirm_pressed) 
-                  & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending))) 
+            if ((((((IData)(vlSelfRef.tb_a2o_integration__DOT__game_confirm_pressed) 
+                    & (0U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) 
+                   & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending))) 
+                  & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_valid)) 
                  & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid))) {
-                if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+                if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
                     vlSelfRef.__Vdly__tb_a2o_integration__DOT__on_cmd = 1U;
+                } else if ((((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)) 
+                             & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)) 
+                            & (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)))) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
+                        = (7U & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page) 
+                                 - (IData)(1U)));
+                } else if (((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)) 
+                            & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd))) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page 
+                        = (7U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)));
                 } else if (((9U > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)) 
                             & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))) {
                     vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_key 
                         = (0x0000007fU & ((((0U == 
                                              (0x0000001fU 
-                                              & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4)))
+                                              & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))
                                              ? 0U : 
                                             (vlSelfRef.tb_a2o_integration__DOT__cmd_key_b
                                              [(((IData)(6U) 
-                                                + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4)) 
+                                                + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)) 
                                                >> 5U)] 
                                              << ((IData)(0x00000020U) 
                                                  - 
                                                  (0x0000001fU 
-                                                  & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4))))) 
+                                                  & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))) 
                                            | (vlSelfRef.tb_a2o_integration__DOT__cmd_key_b
-                                              [((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4) 
+                                              [((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1) 
                                                 >> 5U)] 
                                               >> (0x0000001fU 
-                                                  & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4)))) 
+                                                  & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))) 
                                           & (- (IData)(
                                                        (0x47U 
-                                                        >= (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4))))));
+                                                        >= (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))));
                     vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_press = 1U;
-                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 1U;
+                    if ((0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__cmd_key2_sel))) {
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__k2_q 
+                            = (0x0000007fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__cmd_key2_sel));
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 1U;
+                    } else {
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 1U;
+                    }
                 }
             }
-            if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_released) 
-                  & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_active)) 
-                 & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending))) {
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+            if (((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_released) 
+                 & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_active))) {
+                if (vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+                } else if ((1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 2U;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt = 0x00045e98U;
+                }
+            }
+            if ((2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) {
+                if ((0U == vlSelfRef.tb_a2o_integration__DOT__game__DOT__gap_cnt)) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_key 
+                        = vlSelfRef.tb_a2o_integration__DOT__game__DOT__k2_q;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_press = 1U;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt = 0x00022f4cU;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 3U;
+                } else {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt 
+                        = (0x000fffffU & (vlSelfRef.tb_a2o_integration__DOT__game__DOT__gap_cnt 
+                                          - (IData)(1U)));
+                }
+            } else if ((3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) {
+                if ((0U == vlSelfRef.tb_a2o_integration__DOT__game__DOT__rel_cnt)) {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0U;
+                } else {
+                    vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt 
+                        = (0x000fffffU & (vlSelfRef.tb_a2o_integration__DOT__game__DOT__rel_cnt 
+                                          - (IData)(1U)));
+                }
             }
         } else {
-            if (vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) {
+            if ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending) 
+                  | (1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq))) 
+                 | (3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq)))) {
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_release = 1U;
-                vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
             }
-            vlSelfRef.__Vdly__tb_a2o_integration__DOT__gcell = 0x0bU;
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__gcell = 0x0aU;
             vlSelfRef.__Vdly__tb_a2o_integration__DOT__on_cmd = 1U;
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending = 0U;
+            vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq = 0U;
         }
     }
 }
@@ -3307,11 +3356,17 @@ void Vtb_a2o_integration___024root___act_comb__TOP__3(Vtb_a2o_integration___024r
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                            : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                               : 0x0aU))
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd))
+                                           ? ((2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 0U
+                                               : ((5U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 3U
+                                                   : 6U))
                                            : (((0x0000000fU 
                                                 & ((IData)(3U) 
                                                    + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
@@ -3320,17 +3375,23 @@ void Vtb_a2o_integration___024root___act_comb__TOP__3(Vtb_a2o_integration___024r
                                                   + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                                : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                    ? 9U
-                                                   : 0x0bU)))));
+                                                   : 0x0aU)))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = (0x0000000fU & ((0U < (0x0000000fU 
                                              & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                                        ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(1U))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)))
+                                           ? ((0U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 2U
+                                               : ((3U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 5U
+                                                   : 8U))
                                            : ((0U < 
                                                (0x0000000fU 
                                                 & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
@@ -3342,8 +3403,8 @@ void Vtb_a2o_integration___024root___act_comb__TOP__3(Vtb_a2o_integration___024r
                                                    ? 
                                                   ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                                    - (IData)(3U))
-                                                   : 0x0bU)
-                                               : 0x0bU))));
+                                                   : 0x0aU)
+                                               : 0x0aU))));
             } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_active) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_down))) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
@@ -3355,46 +3416,48 @@ void Vtb_a2o_integration___024root___act_comb__TOP__3(Vtb_a2o_integration___024r
                                            < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))
                                            ? ((IData)(3U) 
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                                           : ((0U != 
+                                           : ((0U == 
                                                (0x0000000fU 
                                                 & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                               ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 0x0aU
-                                                   : 0x0bU)
-                                               : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 9U
-                                                   : 0x0bU)))
-                                       : ((0U != (0x0000000fU 
-                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                           ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                               ? 0x0aU
-                                               : 0x0bU)
-                                           : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))));
+                                               : ((2U 
+                                                   == 
+                                                   (0x0000000fU 
+                                                    & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                   ? 0x0bU
+                                                   : 0x0aU)))
+                                       : ((0U == (0x0000000fU 
+                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                           ? 9U : (
+                                                   (2U 
+                                                    == 
+                                                    (0x0000000fU 
+                                                     & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                    ? 0x0bU
+                                                    : 0x0aU))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_up) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = ((0U < (0x0000000fU & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                         ? (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(3U)))
-                        : 0x0000000bU);
+                        : 0x0000000aU);
             }
         }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 9U : ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                         ? 9U : 0x0aU));
+        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 9U;
+        }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_right) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 0x0aU : ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                            ? 0x0aU : 9U));
+        if ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0bU;
+        }
     } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_up) 
                 & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid))) {
-        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
-            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0U;
-        } else if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
+        if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
             vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                 = (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np) 
                                   - (IData)(1U)));
@@ -3411,6 +3474,10 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
     __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key__v0 = 0;
     CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key__v0;
     __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key__v0 = 0;
+    CData/*6:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0;
+    __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0 = 0;
+    CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0;
+    __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0 = 0;
     SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_off__v0;
     __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_off__v0 = 0;
     CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_off__v0;
@@ -3553,6 +3620,17 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                                             (0x0000007fU 
                                              & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_byte)));
                         }
+                    } else if ((1U == (IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ki))) {
+                        if ((0x47U >= (0x0000007fU 
+                                       & ((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ci) 
+                                          << 3U)))) {
+                            VL_ASSIGNSEL_WI(72, 8, 
+                                            (0x0000007fU 
+                                             & ((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ci) 
+                                                << 3U)), vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b, 
+                                            (0x0000007fU 
+                                             & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_byte)));
+                        }
                     }
                     if (((0x0000000fU & ((IData)(1U) 
                                          + (IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ki))) 
@@ -3580,6 +3658,12 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__cache__DOT__klen 
                     = ((8U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_byte))
                         ? 8U : (0x0000000fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_byte)));
+                if ((0x47U >= (0x0000007fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ci) 
+                                              << 3U)))) {
+                    VL_ASSIGNSEL_WI(72, 8, (0x0000007fU 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__ci) 
+                                               << 3U)), vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b, 0U);
+                }
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__byte_addr 
                     = (0x000001ffU & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__cache__DOT__coff)));
                 vlSelfRef.__Vdly__tb_a2o_integration__DOT__cache__DOT__state = 0x0aU;
@@ -3729,6 +3813,18 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                             __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key__v0 
                                 = (0x0000007fU & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i);
                             vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key.enqueue(__VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key__v0, (IData)(__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key__v0));
+                        }
+                        if (VL_LIKELY(((0x47U >= (0x0000007fU 
+                                                  & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i))))) {
+                            __VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0 
+                                = ((0x47U >= (0x0000007fU 
+                                              & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i))
+                                    ? vlSelfRef.tb_a2o_integration__DOT__loader__DOT__sh_key2
+                                   [(0x0000007fU & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i)]
+                                    : 0U);
+                            __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0 
+                                = (0x0000007fU & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i);
+                            vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key2.enqueue(__VdlyVal__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0, (IData)(__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__ct_key2__v0));
                         }
                         if (VL_LIKELY(((0x47U >= (0x0000007fU 
                                                   & vlSelfRef.tb_a2o_integration__DOT__loader__DOT__ci_i))))) {
@@ -3901,6 +3997,11 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                                 vlSelfRef.__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 
                                     = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_total;
                                 vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key__v0 = 1U;
+                                vlSelfRef.__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 
+                                    = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key2;
+                                vlSelfRef.__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 
+                                    = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_total;
+                                vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0 = 1U;
                                 vlSelfRef.__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0 
                                     = (0x0000001fU 
                                        & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte));
@@ -3934,10 +4035,20 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                                 = (0x0000007fU & ((IData)(1U) 
                                                   + (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_word)));
                         }
-                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key 
-                            = (0x0000007fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte));
+                        if (vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ki) {
+                            vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2 
+                                = (0x0000007fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte));
+                        } else {
+                            vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key 
+                                = (0x0000007fU & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte));
+                        }
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_wait = 1U;
-                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 7U;
+                        if (((2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_klen)) 
+                             & (~ (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ki)))) {
+                            vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki = 1U;
+                        } else {
+                            vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 7U;
+                        }
                     } else {
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_reason = 3U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 0x0bU;
@@ -3954,12 +4065,13 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                          | (8U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte)))) {
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_reason = 2U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 0x0bU;
-                    } else if ((1U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte))) {
+                    } else if ((2U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte))) {
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_reason = 7U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 0x0bU;
                     } else {
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__val_lane 
                             = (3U & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_lane)));
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki = 0U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__cursor 
                             = (0x000003ffU & ((IData)(1U) 
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__cursor)));
@@ -3968,6 +4080,9 @@ void Vtb_a2o_integration___024root___act_sequent__TOP__14(Vtb_a2o_integration___
                                 = (0x0000007fU & ((IData)(1U) 
                                                   + (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_word)));
                         }
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_klen 
+                            = (3U & (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_byte));
+                        vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2 = 0U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_wait = 1U;
                         vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate = 6U;
                     }
@@ -4215,7 +4330,7 @@ void Vtb_a2o_integration___024root___eval_act(Vtb_a2o_integration___024root* vlS
          | (1ULL & vlSelfRef.__VactTriggered[0U]))) {
         {
             // Inlined CFunc: _act_comb__TOP__0
-            vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2 
+            vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3 
                 = ((0x37edU == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__ms_divider)) 
                    & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                       >> 5U));
@@ -4590,6 +4705,10 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         tb_a2o_integration__DOT__loader__DOT__ct_key[__Vi0] = 0;
     }
+    VlUnpacked<CData/*6:0*/, 72> tb_a2o_integration__DOT__loader__DOT__ct_key2;
+    for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
+        tb_a2o_integration__DOT__loader__DOT__ct_key2[__Vi0] = 0;
+    }
     VlUnpacked<SData/*9:0*/, 72> tb_a2o_integration__DOT__loader__DOT__ct_off;
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         tb_a2o_integration__DOT__loader__DOT__ct_off[__Vi0] = 0;
@@ -4629,8 +4748,6 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_reason 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_reason;
     vlSelfRef.tb_a2o_integration__DOT__pub_toggle = vlSelfRef.__Vdly__tb_a2o_integration__DOT__pub_toggle;
-    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages 
-        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__pub_pages;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_valid 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__pub_valid;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ci 
@@ -4643,8 +4760,14 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_total;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_cmd_off 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_off;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key2 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_key 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_key;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_ki 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_klen 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_klen;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_rec_start 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_rec_start;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_pages 
@@ -4700,11 +4823,17 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     vlSelfRef.tb_a2o_integration__DOT__on_cmd = vlSelfRef.__Vdly__tb_a2o_integration__DOT__on_cmd;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__pending 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__pending;
-    vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page 
-        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__seq 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__seq;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__have_profile 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__have_profile;
     vlSelfRef.tb_a2o_integration__DOT__a2o_key = vlSelfRef.__Vdly__tb_a2o_integration__DOT__a2o_key;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__k2_q 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__k2_q;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__gap_cnt 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__rel_cnt 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt;
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__pt_sync 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cache__DOT__pt_sync;
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__state 
@@ -4816,6 +4945,7 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     vlSelfRef.tb_a2o_integration__DOT__cache__DOT__base 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cache__DOT__base;
     vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key.commit(tb_a2o_integration__DOT__loader__DOT__ct_key);
+    vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key2.commit(tb_a2o_integration__DOT__loader__DOT__ct_key2);
     vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_off.commit(tb_a2o_integration__DOT__loader__DOT__ct_off);
     vlSelfRef.__VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_len.commit(tb_a2o_integration__DOT__loader__DOT__ct_len);
     if (vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_len__v0) {
@@ -4829,6 +4959,10 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     if (vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key__v0) {
         vlSelfRef.tb_a2o_integration__DOT__loader__DOT__sh_key[vlSelfRef.__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key__v0] 
             = vlSelfRef.__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key__v0;
+    }
+    if (vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0) {
+        vlSelfRef.tb_a2o_integration__DOT__loader__DOT__sh_key2[vlSelfRef.__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0] 
+            = vlSelfRef.__VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0;
     }
     if (vlSelfRef.__VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0) {
         vlSelfRef.tb_a2o_integration__DOT__loader__DOT__sh_llen[vlSelfRef.__VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0] 
@@ -4852,6 +4986,12 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__control_latched;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__physical_control 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__physical_control;
+    vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[0U] 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[0U];
+    vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[1U] 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[1U];
+    vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b[2U] 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cmd_key2_b[2U];
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_word 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__val_word;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__shift_latched 
@@ -4923,27 +5063,31 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__back_repeat_stage;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__back_repeat_active;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_bank 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_bank;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__np 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__np;
     vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__multipage;
     vlSelfRef.tb_a2o_integration__DOT__cache_valid 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__cache_valid;
-    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_bank 
-        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__v_bank;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__vstate 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__vstate;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__val_lane 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__val_lane;
+    vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__pub_pages;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d;
-    vlSelfRef.tb_a2o_integration__DOT__gcell = vlSelfRef.__Vdly__tb_a2o_integration__DOT__gcell;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__b1_q 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__b1_q;
     vlSelfRef.tb_a2o_integration__DOT__loader__DOT__b0_q 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__loader__DOT__b0_q;
+    vlSelfRef.tb_a2o_integration__DOT__gcell = vlSelfRef.__Vdly__tb_a2o_integration__DOT__gcell;
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page 
+        = vlSelfRef.__Vdly__tb_a2o_integration__DOT__game__DOT__saved_page;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__game_page 
         = vlSelfRef.__Vdly__tb_a2o_integration__DOT__kb__DOT__game_page;
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__step_elapsed_ms 
@@ -4989,13 +5133,6 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
         tb_a2o_integration__DOT__loader__DOT__pub_lane 
             = vlSelfRef.tb_a2o_integration__DOT__loader__DOT__byte_lane_q;
     }
-    vlSelfRef.tb_a2o_integration__DOT__game__DOT__gcell_col 
-        = (0x0000000fU & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U)));
-    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_4 = (((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                                 & (- (IData)(
-                                                              (9U 
-                                                               > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))))) 
-                                                << 3U);
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__next_back_hold_elapsed_ms 
         = ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms);
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__effective_back_repeat_stage 
@@ -5009,6 +5146,17 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
     tb_a2o_integration__DOT__loader__DOT__val_q = ((IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__v_bank)
                                                     ? vlSelfRef.tb_a2o_integration__DOT__loader__DOT__b1_q
                                                     : vlSelfRef.tb_a2o_integration__DOT__loader__DOT__b0_q);
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__gcell_col 
+        = (0x0000000fU & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U)));
+    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1 = (((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                                 & (- (IData)(
+                                                              (9U 
+                                                               > (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))))) 
+                                                << 3U);
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd 
+        = ((1U < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages)) 
+           & ((0x0000000fU & ((IData)(1U) + (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page))) 
+              < (IData)(vlSelfRef.tb_a2o_integration__DOT__loader__DOT__pub_pages)));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__next_step_elapsed_ms 
         = ((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__step_elapsed_ms);
     vlSelfRef.tb_a2o_integration__DOT__game_active 
@@ -5066,6 +5214,20 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
                                                   (tb_a2o_integration__DOT__loader__DOT__val_q 
                                                    >> 8U)
                                                    : tb_a2o_integration__DOT__loader__DOT__val_q))));
+    vlSelfRef.tb_a2o_integration__DOT__game__DOT__cmd_key2_sel 
+        = (0x000000ffU & ((((0U == (0x0000001fU & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))
+                             ? 0U : (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
+                                     [(((IData)(7U) 
+                                        + (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)) 
+                                       >> 5U)] << ((IData)(0x00000020U) 
+                                                   - 
+                                                   (0x0000001fU 
+                                                    & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))) 
+                           | (vlSelfRef.tb_a2o_integration__DOT__cmd_key2_b
+                              [((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1) 
+                                >> 5U)] >> (0x0000001fU 
+                                            & (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1)))) 
+                          & (- (IData)((0x47U >= (IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_1))))));
     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__direction_press 
         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__active) 
            & ((0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__next_direction)) 
@@ -5141,11 +5303,17 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                            : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                               : 0x0aU))
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__can_page_fwd))
+                                           ? ((2U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 0U
+                                               : ((5U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 3U
+                                                   : 6U))
                                            : (((0x0000000fU 
                                                 & ((IData)(3U) 
                                                    + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) 
@@ -5154,17 +5322,23 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
                                                   + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
                                                : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                    ? 9U
-                                                   : 0x0bU)))));
+                                                   : 0x0aU)))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = (0x0000000fU & ((0U < (0x0000000fU 
                                              & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                                        ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(1U))
-                                       : (((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
-                                           & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
-                                              < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np)))
-                                           ? (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell)
+                                       : ((((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage) 
+                                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
+                                               < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) 
+                                           & (0U != (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__saved_page)))
+                                           ? ((0U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                               ? 2U
+                                               : ((3U 
+                                                   == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
+                                                   ? 5U
+                                                   : 8U))
                                            : ((0U < 
                                                (0x0000000fU 
                                                 & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
@@ -5176,8 +5350,8 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
                                                    ? 
                                                   ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                                    - (IData)(3U))
-                                                   : 0x0bU)
-                                               : 0x0bU))));
+                                                   : 0x0aU)
+                                               : 0x0aU))));
             } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_active) 
                         & (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__navigation_down))) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
@@ -5189,46 +5363,48 @@ void Vtb_a2o_integration___024root___nba_sequent__TOP__0(Vtb_a2o_integration___0
                                            < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))
                                            ? ((IData)(3U) 
                                               + (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                                           : ((0U != 
+                                           : ((0U == 
                                                (0x0000000fU 
                                                 & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                               ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 0x0aU
-                                                   : 0x0bU)
-                                               : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                                   ? 9U
-                                                   : 0x0bU)))
-                                       : ((0U != (0x0000000fU 
-                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
-                                           ? ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
-                                               ? 0x0aU
-                                               : 0x0bU)
-                                           : ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__multipage)
                                                ? 9U
-                                               : 0x0bU))));
+                                               : ((2U 
+                                                   == 
+                                                   (0x0000000fU 
+                                                    & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                   ? 0x0bU
+                                                   : 0x0aU)))
+                                       : ((0U == (0x0000000fU 
+                                                  & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                           ? 9U : (
+                                                   (2U 
+                                                    == 
+                                                    (0x0000000fU 
+                                                     & VL_MODDIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
+                                                    ? 0x0bU
+                                                    : 0x0aU))));
             } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_up) {
                 vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                     = ((0U < (0x0000000fU & VL_DIV_III(4, (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell), (IData)(3U))))
                         ? (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__gcell) 
                                           - (IData)(3U)))
-                        : 0x0000000bU);
+                        : 0x0000000aU);
             }
         }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_left) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 9U : ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                         ? 9U : 0x0aU));
+        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 9U;
+        }
     } else if (vlSelfRef.tb_a2o_integration__DOT__game_nav_right) {
-        vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
-            = ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                ? 0x0aU : ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))
-                            ? 0x0aU : 9U));
+        if ((9U == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0aU;
+        } else if ((0x0aU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
+            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0x0bU;
+        }
     } else if (((IData)(vlSelfRef.tb_a2o_integration__DOT__game_nav_up) 
                 & (IData)(vlSelfRef.tb_a2o_integration__DOT__cache_valid))) {
-        if ((0x0bU == (IData)(vlSelfRef.tb_a2o_integration__DOT__gcell))) {
-            vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell = 0U;
-        } else if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
+        if ((0U < (IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np))) {
             vlSelfRef.tb_a2o_integration__DOT__game__DOT__ncell 
                 = (0x0000000fU & ((IData)(vlSelfRef.tb_a2o_integration__DOT__game__DOT__np) 
                                   - (IData)(1U)));
@@ -5455,7 +5631,7 @@ bool Vtb_a2o_integration___024root___eval_phase__nba(Vtb_a2o_integration___024ro
                            & ((~ ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d) 
                                   >> 1U)) & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                                              >> 5U)));
-                    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2 
+                    vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3 
                         = ((0x37edU == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__ms_divider)) 
                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__joystick) 
                               >> 5U));
@@ -5463,12 +5639,12 @@ bool Vtb_a2o_integration___024root___eval_phase__nba(Vtb_a2o_integration___024ro
                         = ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__joystick_fire_pressed) 
                            & (IData)(vlSelfRef.tb_a2o_integration__DOT__game_active));
                     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_first_repeat_due 
-                        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+                        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
                            & ((~ (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active)) 
                               & (0x000001f4U <= ((IData)(1U) 
                                                  + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms))));
                     vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_due 
-                        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_2) 
+                        = ((IData)(vlSelfRef.__VdfgRegularize_h6e95ff9d_0_3) 
                            & ((IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_repeat_active) 
                               & (((IData)(1U) + vlSelfRef.tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms) 
                                  >= ((3U == (IData)(vlSelfRef.tb_a2o_integration__DOT__kb__DOT__effective_back_repeat_stage))

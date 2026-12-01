@@ -75,14 +75,17 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*3:0*/ tb_a2o_integration__DOT__loader__DOT__v_ci;
         CData/*4:0*/ tb_a2o_integration__DOT__loader__DOT__v_rem;
         CData/*6:0*/ tb_a2o_integration__DOT__loader__DOT__v_key;
+        CData/*6:0*/ tb_a2o_integration__DOT__loader__DOT__v_key2;
+        CData/*1:0*/ tb_a2o_integration__DOT__loader__DOT__v_klen;
+        CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__v_ki;
         CData/*2:0*/ tb_a2o_integration__DOT__loader__DOT__v_reason;
         CData/*6:0*/ tb_a2o_integration__DOT__loader__DOT__v_cmd_total;
         CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__v_req;
+    };
+    struct {
         CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__v_wait;
         CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__pub_valid;
         CData/*3:0*/ tb_a2o_integration__DOT__loader__DOT__pub_pages;
-    };
-    struct {
         CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__byte_ok;
         CData/*0:0*/ tb_a2o_integration__DOT__loader__DOT__have_byte;
         CData/*3:0*/ tb_a2o_integration__DOT__kb__DOT____VlemCall_2__row_last_col;
@@ -140,23 +143,27 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*0:0*/ tb_a2o_integration__DOT__game__DOT__pending;
         CData/*2:0*/ tb_a2o_integration__DOT__game__DOT__saved_page;
         CData/*0:0*/ tb_a2o_integration__DOT__game__DOT__have_profile;
+        CData/*2:0*/ tb_a2o_integration__DOT__game__DOT__seq;
+        CData/*6:0*/ tb_a2o_integration__DOT__game__DOT__k2_q;
+        CData/*0:0*/ tb_a2o_integration__DOT__game__DOT__can_page_fwd;
         CData/*3:0*/ tb_a2o_integration__DOT__game__DOT__ncell;
+    };
+    struct {
         CData/*3:0*/ tb_a2o_integration__DOT__game__DOT__gcell_col;
+        CData/*7:0*/ tb_a2o_integration__DOT__game__DOT__cmd_key2_sel;
         CData/*4:0*/ tb_a2o_integration__DOT__cache__DOT__state;
         CData/*2:0*/ tb_a2o_integration__DOT__cache__DOT__cached_page;
         CData/*4:0*/ tb_a2o_integration__DOT__cache__DOT__nlen;
         CData/*4:0*/ tb_a2o_integration__DOT__cache__DOT__ni;
         CData/*3:0*/ tb_a2o_integration__DOT__cache__DOT__cc;
-    };
-    struct {
         CData/*3:0*/ tb_a2o_integration__DOT__cache__DOT__ci;
         CData/*3:0*/ tb_a2o_integration__DOT__cache__DOT__klen;
         CData/*3:0*/ tb_a2o_integration__DOT__cache__DOT__ki;
         CData/*4:0*/ tb_a2o_integration__DOT__cache__DOT__llen;
         CData/*4:0*/ tb_a2o_integration__DOT__cache__DOT__lj;
         CData/*2:0*/ tb_a2o_integration__DOT__cache__DOT__pt_sync;
-        CData/*0:0*/ __VdfgRegularize_h6e95ff9d_0_2;
-        CData/*6:0*/ __VdfgRegularize_h6e95ff9d_0_4;
+        CData/*6:0*/ __VdfgRegularize_h6e95ff9d_0_1;
+        CData/*0:0*/ __VdfgRegularize_h6e95ff9d_0_3;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__en_r;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__req_s1;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__req_s2;
@@ -177,7 +184,10 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*4:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_rem;
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__val_word;
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_cmd_total;
+        CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_key2;
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_key;
+        CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_ki;
+        CData/*1:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_klen;
         CData/*3:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_pages;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_bank;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__v_req;
@@ -203,6 +213,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__virtual_code;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_down;
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__virtual_key_source;
+    };
+    struct {
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__command;
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__direction;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__first_step_done;
@@ -213,8 +225,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*1:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__back_repeat_stage;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__physical_left_shift;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__physical_control;
-    };
-    struct {
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__joystick_buttons_d;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__physical_right_shift;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__a2o_press;
@@ -223,9 +233,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__page_idx;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__on_cmd;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__pending;
+        CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__seq;
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__saved_page;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__have_profile;
         CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__a2o_key;
+        CData/*6:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__k2_q;
         CData/*3:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__np;
         CData/*0:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__multipage;
         CData/*2:0*/ __Vdly__tb_a2o_integration__DOT__cache__DOT__pt_sync;
@@ -265,6 +277,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*6:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key__v0;
         CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key__v0;
         CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key__v0;
+        CData/*6:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0;
+        CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0;
+    };
+    struct {
+        CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_key2__v0;
         CData/*4:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0;
         CData/*6:0*/ __VdlyDim0__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0;
         CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__sh_llen__v0;
@@ -279,8 +296,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         CData/*0:0*/ __VdlySet__tb_a2o_integration__DOT__loader__DOT__u_bank0__DOT__mem__v0;
         CData/*0:0*/ __VstlFirstIteration;
         CData/*0:0*/ __VstlPhaseResult;
-    };
-    struct {
         CData/*0:0*/ __Vtrigprevexpr___TOP__tb_a2o_integration__DOT__clk_m__0;
         CData/*0:0*/ __Vtrigprevexpr___TOP__tb_a2o_integration__DOT__clk_74a__0;
         CData/*0:0*/ __Vtrigprevexpr___TOP__tb_a2o_integration__DOT__virtual_event__0;
@@ -330,6 +345,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_start__v7;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__pt_len__v7;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_len__v0;
+    };
+    struct {
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_off__v0;
         SData/*9:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__sh_start__v0;
         IData/*31:0*/ tb_a2o_integration__DOT__bridge_addr;
@@ -337,6 +354,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         IData/*31:0*/ tb_a2o_integration__DOT__slot_size;
         VlWide<4>/*127:0*/ tb_a2o_integration__DOT__name_b;
         VlWide<3>/*71:0*/ tb_a2o_integration__DOT__cmd_key_b;
+        VlWide<3>/*71:0*/ tb_a2o_integration__DOT__cmd_key2_b;
         VlWide<36>/*1151:0*/ tb_a2o_integration__DOT__cmd_lbl_b;
         IData/*31:0*/ tb_a2o_integration__DOT__nfail;
         IData/*31:0*/ tb_a2o_integration__DOT__ncheck;
@@ -345,8 +363,6 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         IData/*31:0*/ tb_a2o_integration__DOT__unnamedblk6__DOT__j;
         IData/*31:0*/ tb_a2o_integration__DOT__unnamedblk7__DOT__t;
         IData/*31:0*/ tb_a2o_integration__DOT__unnamedblk8__DOT__e0;
-    };
-    struct {
         IData/*31:0*/ tb_a2o_integration__DOT__unnamedblk8__DOT__t;
         IData/*31:0*/ tb_a2o_integration__DOT__unnamedblk9__DOT__e0;
         IData/*31:0*/ tb_a2o_integration__DOT__loader__DOT__sz_s1;
@@ -365,6 +381,8 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         IData/*31:0*/ tb_a2o_integration__DOT__kb__DOT__next_step_elapsed_ms;
         IData/*31:0*/ tb_a2o_integration__DOT__kb__DOT__next_back_hold_elapsed_ms;
         IData/*31:0*/ tb_a2o_integration__DOT__kb__DOT__next_back_step_elapsed_ms;
+        IData/*19:0*/ tb_a2o_integration__DOT__game__DOT__gap_cnt;
+        IData/*19:0*/ tb_a2o_integration__DOT__game__DOT__rel_cnt;
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__sz_s1;
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__sz_s2;
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__loader__DOT__size_m;
@@ -376,8 +394,11 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__step_elapsed_ms;
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__back_hold_elapsed_ms;
         IData/*31:0*/ __Vdly__tb_a2o_integration__DOT__kb__DOT__back_step_elapsed_ms;
+        IData/*19:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__gap_cnt;
+        IData/*19:0*/ __Vdly__tb_a2o_integration__DOT__game__DOT__rel_cnt;
         VlWide<36>/*1151:0*/ __Vdly__tb_a2o_integration__DOT__cmd_lbl_b;
         VlWide<3>/*71:0*/ __Vdly__tb_a2o_integration__DOT__cmd_key_b;
+        VlWide<3>/*71:0*/ __Vdly__tb_a2o_integration__DOT__cmd_key2_b;
         VlWide<4>/*127:0*/ __Vdly__tb_a2o_integration__DOT__name_b;
         IData/*31:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__u_bank1__DOT__mem__v0;
         IData/*31:0*/ __VdlyVal__tb_a2o_integration__DOT__loader__DOT__u_bank0__DOT__mem__v0;
@@ -390,7 +411,10 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_start;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_len;
         VlUnpacked<CData/*3:0*/, 8> tb_a2o_integration__DOT__loader__DOT__sh_count;
+    };
+    struct {
         VlUnpacked<CData/*6:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_key;
+        VlUnpacked<CData/*6:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_key2;
         VlUnpacked<SData/*9:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_off;
         VlUnpacked<CData/*4:0*/, 72> tb_a2o_integration__DOT__loader__DOT__sh_llen;
         VlUnpacked<SData/*9:0*/, 8> tb_a2o_integration__DOT__loader__DOT__pt_start;
@@ -402,6 +426,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
         VlUnpacked<QData/*63:0*/, 2> __VnbaTriggered;
     };
     VlNBACommitQueue<VlUnpacked<CData/*6:0*/, 72>, false, CData/*6:0*/, 1> __VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key;
+    VlNBACommitQueue<VlUnpacked<CData/*6:0*/, 72>, false, CData/*6:0*/, 1> __VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_key2;
     VlNBACommitQueue<VlUnpacked<SData/*9:0*/, 72>, false, SData/*9:0*/, 1> __VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_off;
     VlNBACommitQueue<VlUnpacked<CData/*4:0*/, 72>, false, CData/*4:0*/, 1> __VdlyCommitQueuetb_a2o_integration__DOT__loader__DOT__ct_len;
     std::string __Vtask_tb_a2o_integration__DOT__chk__4__what;
@@ -413,20 +438,20 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_a2o_integration___024root final {
     std::string __Vtask_tb_a2o_integration__DOT__chk__31__what;
     std::string __Vtask_tb_a2o_integration__DOT__chk__32__what;
     std::string __Vtask_tb_a2o_integration__DOT__chk__37__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__42__what;
     std::string __Vtask_tb_a2o_integration__DOT__chk__44__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__45__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__50__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__57__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__58__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__46__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__47__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__52__what;
     std::string __Vtask_tb_a2o_integration__DOT__chk__59__what;
-    std::string __Vtask_tb_a2o_integration__DOT__load_hex__60__path;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__62__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__65__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__69__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__76__what;
-    std::string __Vtask_tb_a2o_integration__DOT__chk__77__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__60__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__61__what;
+    std::string __Vtask_tb_a2o_integration__DOT__load_hex__62__path;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__64__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__67__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__71__what;
     std::string __Vtask_tb_a2o_integration__DOT__chk__78__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__79__what;
+    std::string __Vtask_tb_a2o_integration__DOT__chk__80__what;
     VlDelayScheduler __VdlySched;
     VlTriggerScheduler __VtrigSched_h11c1d375__0;
     VlTriggerScheduler __VtrigSched_h1831e350__0;

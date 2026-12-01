@@ -51,6 +51,7 @@ module tb_a2o_integration;
 	wire [9:0]  pg_start, pg_len;
 	wire [3:0]  pg_count;
 	wire [6:0]  cmd_key;
+	wire [6:0]  cmd_key2;
 	wire [9:0]  cmd_off;
 	wire [4:0]  cmd_len;
 	wire [7:0]  byte_q;
@@ -66,7 +67,7 @@ module tb_a2o_integration;
 		.reject_reason(reject_reason), .pg_idx(page_idx),
 		.pg_start(pg_start), .pg_len(pg_len), .pg_count(pg_count),
 		.pg_idx_r(pg_idx_r),
-		.cmd_idx(7'd0), .cmd_key(cmd_key), .cmd_off(cmd_off), .cmd_len(cmd_len),
+		.cmd_idx(7'd0), .cmd_key(cmd_key), .cmd_key2(cmd_key2), .cmd_off(cmd_off), .cmd_len(cmd_len),
 		.byte_addr(byte_addr), .byte_q(byte_q), .byte_busy(byte_busy),
 		.pub_toggle(pub_toggle)
 	);
@@ -77,6 +78,7 @@ module tb_a2o_integration;
 	wire [127:0] name_b;
 	wire [3:0]  cmd_count;
 	wire [71:0] cmd_key_b;
+	wire [71:0] cmd_key2_b;
 	wire [44:0] cmd_len_b;
 	wire [1151:0] cmd_lbl_b;
 	wire [2:0]  page_idx;
@@ -102,7 +104,7 @@ module tb_a2o_integration;
 		.byte_busy(byte_busy), .pub_toggle(pub_toggle), .page_idx(page_idx),
 		.pg_start(pg_start), .pg_idx_r(pg_idx_r), .byte_q(byte_q), .byte_addr(byte_addr),
 		.cache_valid(cache_valid), .name_len(name_len), .name_b(name_b),
-		.cmd_count(cmd_count), .cmd_key_b(cmd_key_b), .cmd_len_b(cmd_len_b),
+		.cmd_count(cmd_count), .cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_len_b(cmd_len_b),
 		.cmd_lbl_b(cmd_lbl_b)
 	);
 
@@ -113,6 +115,7 @@ module tb_a2o_integration;
 		.confirm_pressed(game_confirm_pressed), .confirm_released(game_confirm_released),
 		.profile_valid(profile_valid), .page_count(page_count),
 		.cache_valid(cache_valid), .cmd_count(cmd_count), .cmd_key_b(cmd_key_b),
+		.cmd_key2_b(cmd_key2_b),
 		.a2o_key(a2o_key), .a2o_press(a2o_press), .a2o_release(a2o_release),
 		.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd)
 	);
@@ -198,7 +201,7 @@ module tb_a2o_integration;
 		chk(profile_valid == 1, "profile valid");
 		chk(page_count == 4'd2, "page count 2");
 
-		// CMD -> System -> Game (enter at CMD cell 11). Keyboard->System is
+		// CMD -> System -> Game (enter at BACK cell 10). Keyboard->System is
 		// triggered by fire while the CMD key (row0/col14) is focused. The
 		// controller homes the selection at (1,1) on reset/open, so walk
 		// up to row 0, then right across it (one dpad tap = one navigation
@@ -210,14 +213,14 @@ module tb_a2o_integration;
 		chk(commands_page == 1, "CMD->System");
 		tap_fire(); settle(5);
 		chk(game_active == 1 && commands_page == 0, "System->Game");
-		chk(gcell == 4'd11, "enter at CMD");
+		chk(gcell == 4'd10, "enter at BACK");
 
 		// ---- A1: page2 cell8 (9th command) dispatches its own key ----
-		// navigate to Next (cell 10) and page forward
-		dpad(1); settle(5);
-		chk(gcell == 4'd10, "reached Next");
-		dpad(0); settle(10);
-		chk(page_idx == 3'd1, "paged to page2");
+		// navigate to NEXT (cell 11) and page forward with A
+		dpad(0); settle(5);
+		chk(gcell == 4'd11, "reached Next");
+		tap_fire(); settle(10);
+		chk(page_idx == 3'd1, "A on NEXT paged to page2");
 		wait_cache();
 		chk(cmd_count == 4'd9, "page2 has 9 commands");
 		// navigate to cell 8 (row2 col2): from Next, up->last cell (8)

@@ -6,14 +6,15 @@
 // a2o_release). See docs/a2o_v2_plan.md and machine/osk/NOTICE.md.
 //
 // Layout (format v2): a 3 x 3 grid of command cells 0..8 (row-major), then a
-// footer 9=Prev / 10=Next / 11=CMD. Only present entries (cell < np) are
+// footer 9=Prev / 10=Back / 11=Next. Only present entries (cell < np) are
 // reachable. The dispatched key comes from the SAME current-page text cache
 // that supplies the visible label (cmd_key_b), so the highlighted label and
 // the delivered key can never disagree after paging or replacing a profile.
 // A confirm dispatches only while the cache is valid for the selected page
 // and the current published profile; a confirm during a refill is neither
-// queued nor replayed. Prev/Next change the profile page (unavailable on a
-// one-page profile) and never send keys. The last page is remembered within
+// queued nor replayed. A on Prev/Next changes the profile page (unavailable
+// on a one-page profile) and never sends keys; A on Back returns to the
+// main keyboard. The last page is remembered within
 // a profile and reset to page one on replacement.
 module a2o_game_ctrl (
 	input  wire        clk,
@@ -33,6 +34,7 @@ module a2o_game_ctrl (
 	input  wire        cache_valid,
 	input  wire [3:0]  cmd_count,      // commands on the current page (1..9)
 	input  wire [71:0] cmd_key_b,      // 9 x 8-bit keys, cmd c at [8c +: 8]
+	input  wire [71:0] cmd_key2_b,     // 2nd keys; 0 when the cmd has one key
 	// dispatch requests to the canonical controller (single event owner)
 	output reg  [6:0]  a2o_key,
 	output reg         a2o_press,
@@ -44,14 +46,35 @@ module a2o_game_ctrl (
 );
 
 localparam [3:0] CELL_PREV = 4'd9;
-localparam [3:0] CELL_NEXT = 4'd10;
-localparam [3:0] CELL_CMD  = 4'd11;
+localparam [3:0] CELL_BACK = 4'd10;
+localparam [3:0] CELL_NEXT = 4'd11;
+
+// Sequential two-key dispatch (2026-12-01): a confirm on a two-key command
+// sends key1, an imperceptible gap, then key2 held briefly. The guest sees
+// two clean press/release pairs; A is free during the gap and the key2
+// hold. Timings at the 14.318 MHz machine clock: gap ~20 ms, hold ~10 ms.
+localparam [2:0] SEQ_NONE = 3'd0;
+localparam [2:0] SEQ_K1   = 3'd1;   // key1 down, awaiting confirm release
+localparam [2:0] SEQ_GAP  = 3'd2;   // gap countdown
+localparam [2:0] SEQ_K2   = 3'd3;   // key2 down, auto-release countdown
+localparam [19:0] SEQ_GAP_CYCLES  = 20'd286360;  // 20 ms
+localparam [19:0] SEQ_HOLD_CYCLES = 20'd143180;  // 10 ms
 
 reg [3:0] np = 4'd0;          // commands on the current page (1..9, from cache)
 reg       multipage = 1'b0;
 reg       pending = 1'b0;     // a dispatched press awaits its release
 reg [2:0] saved_page = 3'd0;  // last game page within the current profile
 reg       have_profile = 1'b0;
+reg [2:0] seq = SEQ_NONE;       // two-key dispatch state
+reg [19:0] gap_cnt = 20'd0;
+reg [19:0] rel_cnt = 20'd0;
+reg [6:0]  k2_q = 7'd0;         // latched key2 of the in-flight sequence
+
+// Forward-page guard, 4-bit: the old 3-bit test (saved_page + 1) <
+// page_count[2:0] was always false at page_count == 8 (the format max),
+// so a full 8-page profile could not page forward at all.
+wire can_page_fwd = (page_count > 4'd1) &&
+                    ({1'b0, saved_page} + 4'd1 < page_count);
 
 // Present-cell navigation (combinational, default = hold). 3 x 3 grid,
 // row-major; only present cells (cell < np) are reachable.
@@ -62,6 +85,7 @@ wire [3:0] gcell_col = gcell % 4'd3;
 // synthesizer (Quartus 17 rejects "array[.. +: 8][6:0]; range must
 // be the final index" - Verilator accepts it, so sim gates pass).
 wire [7:0] cmd_key_sel = cmd_key_b[8*((gcell < 4'd9) ? gcell : 4'd0) +: 8];
+wire [7:0] cmd_key2_sel = cmd_key2_b[8*((gcell < 4'd9) ? gcell : 4'd0) +: 8];
 always @* begin
 	ncell = gcell;
 	if (gcell < 4'd9) begin
@@ -71,48 +95,57 @@ always @* begin
 			if (nav_right) begin
 				if (gcell_col < 4'd2)
 					ncell = (gcell + 4'd1 < np) ? gcell + 4'd1 :
-					         (multipage ? CELL_PREV : CELL_CMD);
-				else if (multipage && gcell < np)
-					ncell = gcell;   // EAST at the right edge pages forward
+					         (multipage ? CELL_PREV : CELL_BACK);
+				else if (multipage && gcell < np && can_page_fwd)
+					// EAST at the right edge pages forward; land on the left
+					// edge of the NEW page (same row) so continued EAST keeps
+					// walking right across it. (On the last page this branch
+					// is skipped and the old row-wrap below applies.)
+					ncell = (gcell == 4'd2) ? 4'd0 : (gcell == 4'd5) ? 4'd3 : 4'd6;
 				else
 					ncell = (gcell + 4'd3 < np) ? gcell + 4'd3 :
-					         (multipage ? CELL_PREV : CELL_CMD);
+					         (multipage ? CELL_PREV : CELL_BACK);
 			end else if (nav_left) begin
 				if (gcell_col > 4'd0) ncell = gcell - 4'd1;
-				else if (multipage && gcell < np)
-					ncell = gcell;   // WEST at the left edge pages back
+				else if (multipage && gcell < np && saved_page != 3'd0)
+					// WEST at the left edge pages back; land on the right edge
+					// of the NEW page (same row) so continued WEST keeps walking.
+					// (On the first page this branch is skipped and the old
+					// row-walk below applies.)
+					ncell = (gcell == 4'd0) ? 4'd2 : (gcell == 4'd3) ? 4'd5 : 4'd8;
 				else if (gcell_row > 4'd0)
-					ncell = (gcell - 4'd3 < np) ? gcell - 4'd3 : CELL_CMD;
-				else ncell = CELL_CMD;
+					ncell = (gcell - 4'd3 < np) ? gcell - 4'd3 : CELL_BACK;
+				else ncell = CELL_BACK;
 			end else if (nav_down) begin
+				// last row (or wrap from a shorter row) -> footer: col0 -> PREV,
+				// col1 -> BACK, col2 -> NEXT. BACK is the exit on every profile.
 				if (gcell_row < 4'd2)
 					ncell = (gcell + 4'd3 < np) ? gcell + 4'd3 :
-					         (gcell_col ? (multipage ? CELL_NEXT : CELL_CMD)
-					              : (multipage ? CELL_PREV : CELL_CMD));
+					         (gcell_col == 4'd0) ? CELL_PREV :
+					         (gcell_col == 4'd2) ? CELL_NEXT : CELL_BACK;
 				else
-					ncell = gcell_col ? (multipage ? CELL_NEXT : CELL_CMD)
-					           : (multipage ? CELL_PREV : CELL_CMD);
+					ncell = (gcell_col == 4'd0) ? CELL_PREV :
+					         (gcell_col == 4'd2) ? CELL_NEXT : CELL_BACK;
 			end else if (nav_up) begin
 				if (gcell_row > 4'd0) ncell = gcell - 4'd3;
-				else ncell = CELL_CMD;
+				else ncell = CELL_BACK;   // row 0 up -> BACK (quick exit)
 			end
 		end
 	end else begin
-		// footer: Prev(9) / Next(10) / CMD(11). Prev/Next stay focused while
-		// paging; CMD is the mode-cycle key.
+		// footer: Prev(9) / Back(10) / Next(11), left to right. A (confirm)
+		// activates them (clocked block below); left/right just walk.
 		if (nav_left) begin
-			if (gcell == CELL_PREV) ncell = CELL_PREV;      // page back, stay
-			else if (gcell == CELL_NEXT) ncell = CELL_PREV;
-			else ncell = CELL_NEXT;                         // CMD left -> Next
+			if (gcell == CELL_NEXT) ncell = CELL_BACK;
+			else if (gcell == CELL_BACK) ncell = CELL_PREV;
+			// else hold on PREV
 		end else if (nav_right) begin
-			if (gcell == CELL_NEXT) ncell = CELL_NEXT;      // page forward, stay
-			else if (gcell == CELL_PREV) ncell = CELL_NEXT;
-			else ncell = CELL_PREV;                         // CMD right -> Prev
+			if (gcell == CELL_PREV) ncell = CELL_BACK;
+			else if (gcell == CELL_BACK) ncell = CELL_NEXT;
+			// else hold on NEXT
 		end else if (nav_up && cache_valid) begin
-			// CMD (top-right) -> first cell; Prev/Next (bottom) -> last present
-			// cell of the grid (np is 1..9, so np-1 is 0..8).
-			if (gcell == CELL_CMD) ncell = 4'd0;
-			else if (np > 4'd0) ncell = np - 4'd1;
+			// up from any footer cell -> last present grid cell (np is 1..9,
+			// so np-1 is 0..8).
+			if (np > 4'd0) ncell = np - 4'd1;
 		end
 		// nav_down on the footer holds
 	end
@@ -130,20 +163,22 @@ always @(posedge clk) begin
 		np <= 4'd0;
 		multipage <= 1'b0;
 		pending <= 1'b0;
+		seq <= SEQ_NONE;
 		saved_page <= 3'd0;
 		have_profile <= 1'b0;
 		a2o_key <= 7'd0;
 	end else begin
 		if (cache_valid) np <= cmd_count;
 
-		// Profile replacement / eject: reset to page one, drop any pending key.
+		// Profile replacement / eject: reset to page one, drop any pending
+		// key, cancel an in-flight two-key sequence (release the key that is
+		// actually down: key1 in SEQ_K1, key2 in SEQ_K2, none in SEQ_GAP).
 		if (!profile_valid) begin
 			have_profile <= 1'b0;
 			saved_page <= 3'd0;
-			if (pending) begin
-				a2o_release <= 1'b1;
-				pending <= 1'b0;
-			end
+			if (pending || seq == SEQ_K1 || seq == SEQ_K2) a2o_release <= 1'b1;
+			pending <= 1'b0;
+			seq <= SEQ_NONE;
 		end else if (!have_profile) begin
 			have_profile <= 1'b1;
 			saved_page <= 3'd0;
@@ -152,16 +187,18 @@ always @(posedge clk) begin
 			saved_page <= 3'd0;
 
 		// Cache invalid (refetch: profile replacement or page change) while a
-		// key is held: the held key is stale - release it, do not leave it
-		// stuck and do not replay it after the refill.
-		if (!cache_valid && pending) begin
-			a2o_release <= 1'b1;
+		// key is held or a sequence is running: the held key is stale -
+		// release it, do not leave it stuck and do not replay it after the
+		// refill.
+		if (!cache_valid && (pending || seq != SEQ_NONE)) begin
+			if (pending || seq == SEQ_K1 || seq == SEQ_K2) a2o_release <= 1'b1;
 			pending <= 1'b0;
+			seq <= SEQ_NONE;
 		end
 
 		multipage <= (page_count > 4'd1);
 		page_idx <= saved_page;
-		on_cmd <= (gcell == CELL_CMD);
+		on_cmd <= (gcell == CELL_BACK);
 
 		if (game_active) begin
 			// A page change can land focus past a shorter page's command
@@ -171,46 +208,77 @@ always @(posedge clk) begin
 				gcell <= cmd_count - 4'd1;
 			else
 				gcell <= ncell;
-			// Prev / Next page change (only when present).
-			if (multipage && nav_left && gcell == CELL_PREV && saved_page != 3'd0)
-				saved_page <= saved_page - 3'd1;
-			if (multipage && nav_right && gcell == CELL_NEXT &&
-			    (saved_page + 3'd1) < page_count[2:0])
-				saved_page <= saved_page + 3'd1;
 			// EAST/WEST at the grid edges page (owner request 2026-11-30);
-			// footer Prev/Next paging above stays as a second path.
+			// footer Prev/Next are A-activated (confirm branch below).
 			if (multipage && cache_valid && gcell < 4'd9 && gcell < np &&
 			    nav_left && gcell_col == 4'd0 && saved_page != 3'd0)
 				saved_page <= saved_page - 3'd1;
-			if (multipage && cache_valid && gcell < 4'd9 && gcell < np &&
-			    nav_right && gcell_col == 4'd2 &&
-			    (saved_page + 3'd1) < page_count[2:0])
+			if (can_page_fwd && cache_valid && gcell < 4'd9 && gcell < np &&
+			    nav_right && gcell_col == 4'd2)
 				saved_page <= saved_page + 3'd1;
 
 			// Dispatch only while the cache is valid for this page + profile;
-			// a confirm during a refill is neither queued nor replayed.
-			if (confirm_pressed && !pending && cache_valid) begin
-				if (gcell == CELL_CMD) begin
-					on_cmd <= 1'b1;          // request mode cycle (no key)
+			// a confirm during a refill is neither queued nor replayed. A
+			// confirm also waits for a running two-key sequence to finish.
+			if (confirm_pressed && seq == SEQ_NONE && !pending &&
+			    profile_valid && cache_valid) begin
+				if (gcell == CELL_BACK) begin
+					on_cmd <= 1'b1;          // Back -> main keyboard (no key)
+				end else if (gcell == CELL_PREV && multipage &&
+					 saved_page != 3'd0) begin
+					saved_page <= saved_page - 3'd1;   // A pages back, stays
+				end else if (gcell == CELL_NEXT && can_page_fwd) begin
+					saved_page <= saved_page + 3'd1;   // A pages forward, stays
 				end else if (gcell < 4'd9 && gcell < np) begin
-					// key from the SAME cache that supplies the visible label
+					// key from the SAME cache that supplies the visible label;
+					// a two-key command (key2 != 0) runs the SEQ_* sequence
+					// instead of the single pending flag
 					a2o_key <= cmd_key_sel[6:0];
 					a2o_press <= 1'b1;
-					pending <= 1'b1;
+					if (cmd_key2_sel != 8'd0) begin
+						k2_q <= cmd_key2_sel[6:0];
+						seq <= SEQ_K1;
+					end else begin
+						pending <= 1'b1;
+					end
 				end
-				// Prev/Next confirm: no dispatch
 			end
-			if (confirm_released && pending) begin
-				a2o_release <= 1'b1;
-				pending <= 1'b0;
+			if (confirm_released) begin
+				if (pending) begin
+					a2o_release <= 1'b1;
+					pending <= 1'b0;
+				end else if (seq == SEQ_K1) begin
+					// key1 released: imperceptible gap, then key2
+					a2o_release <= 1'b1;
+					seq <= SEQ_GAP;
+					gap_cnt <= SEQ_GAP_CYCLES;
+				end
+				// SEQ_K2 auto-releases on its own; a confirm release during
+				// the key2 hold is deliberately ignored (no double release).
+			end
+			if (seq == SEQ_GAP) begin
+				if (gap_cnt == 20'd0) begin
+					a2o_key <= k2_q;
+					a2o_press <= 1'b1;
+					rel_cnt <= SEQ_HOLD_CYCLES;
+					seq <= SEQ_K2;
+				end else
+					gap_cnt <= gap_cnt - 20'd1;
+			end else if (seq == SEQ_K2) begin
+				if (rel_cnt == 20'd0) begin
+					a2o_release <= 1'b1;
+					seq <= SEQ_NONE;
+				end else
+					rel_cnt <= rel_cnt - 20'd1;
 			end
 		end else begin
-			// Leaving game mode: release any held key, re-enter at CMD.
-			if (pending) begin
+			// Leaving game mode: release any held key, cancel a running
+			// two-key sequence, re-enter at BACK.
+			if (pending || seq == SEQ_K1 || seq == SEQ_K2)
 				a2o_release <= 1'b1;
-				pending <= 1'b0;
-			end
-			gcell <= CELL_CMD;
+			pending <= 1'b0;
+			seq <= SEQ_NONE;
+			gcell <= CELL_BACK;
 			on_cmd <= 1'b1;
 		end
 	end

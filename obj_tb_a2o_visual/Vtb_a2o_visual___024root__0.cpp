@@ -4,7 +4,7 @@
 
 #include "Vtb_a2o_visual__pch.h"
 
-extern const VlWide<36>/*1151:0*/ Vtb_a2o_visual__ConstPool__CONST_hb029ca01_0;
+VL_ATTR_COLD void Vtb_a2o_visual___024root___eval_initial__TOP(Vtb_a2o_visual___024root* vlSelf);
 VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0(Vtb_a2o_visual___024root* vlSelf);
 VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__1(Vtb_a2o_visual___024root* vlSelf);
 VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_visual___024root* vlSelf);
@@ -14,50 +14,7 @@ void Vtb_a2o_visual___024root___eval_initial(Vtb_a2o_visual___024root* vlSelf) {
     Vtb_a2o_visual__Syms* const __restrict vlSymsp VL_ATTR_UNUSED = vlSelf->vlSymsp;
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
-    {
-        // Inlined CFunc: _eval_initial__TOP
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[0U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[1U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[2U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[3U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[0U] = 0x676e7544U;
-        vlSelfRef.tb_a2o_visual__DOT__game_name_b[1U] 
-            = (0x006e6f65U | (0xff000000U & vlSelfRef.tb_a2o_visual__DOT__game_name_b[1U]));
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[0U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[1U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[2U] = 0U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[0U] = 0x41494f4bU;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[1U] 
-            = (0x00004355U | (0xffff0000U & vlSelfRef.tb_a2o_visual__DOT__game_cmd_key_b[1U]));
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_len_b = 0ULL;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_len_b 
-            = (0x0000000014c3196cULL | (0x00001fffc0000000ULL 
-                                        & vlSelfRef.tb_a2o_visual__DOT__game_cmd_len_b));
-        VL_ASSIGN_W(1152, vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b, Vtb_a2o_visual__ConstPool__CONST_hb029ca01_0);
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[0U] = 0x6d696c43U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[1U] = 0x616c2062U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[2U] = 0x72656464U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[4U] = 0x6e65704fU;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[5U] = 0x666f6320U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[6U] 
-            = (0x006e6966U | (0xff000000U & vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[6U]));
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[8U] = 0x72616553U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[9U] 
-            = (0x00006863U | (0xffff0000U & vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[9U]));
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[12U] = 0x61747441U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[13U] 
-            = (0x00006b63U | (0xffff0000U & vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[13U]));
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[16U] = 0x6f6c6e55U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[17U] = 0x63206b63U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[18U] = 0x74736568U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[20U] = 0x74736143U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[21U] = 0x65707320U;
-        vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[22U] 
-            = (0x00006c6cU | (0xffff0000U & vlSelfRef.tb_a2o_visual__DOT__game_cmd_lbl_b[22U]));
-        VL_READMEM_N(true, 8, 8192, 0, "rtl/roms/video2.hex"s
-                     ,  &(vlSelfRef.tb_a2o_visual__DOT__u_font__DOT__font_rom)
-                     , 0, ~0ULL);
-    }
+    Vtb_a2o_visual___024root___eval_initial__TOP(vlSelf);
     Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0(vlSelf);
     Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__1(vlSelf);
     Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__2(vlSelf);
@@ -258,7 +215,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             267);
+                                                             269);
         tb_a2o_visual__DOT__unnamedblk1_4__DOT____Vrepeat3 
             = (tb_a2o_visual__DOT__unnamedblk1_4__DOT____Vrepeat3 
                - (IData)(1U));
@@ -272,7 +229,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             269);
+                                                             271);
         tb_a2o_visual__DOT__unnamedblk1_5__DOT____Vrepeat4 
             = (tb_a2o_visual__DOT__unnamedblk1_5__DOT____Vrepeat4 
                - (IData)(1U));
@@ -294,7 +251,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -311,7 +268,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -325,7 +282,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -349,7 +306,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__0__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -638,7 +595,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -655,7 +612,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -669,7 +626,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -693,7 +650,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__3__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -984,7 +941,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -1001,7 +958,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -1015,7 +972,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -1039,7 +996,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__6__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -1330,7 +1287,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -1347,7 +1304,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -1361,7 +1318,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -1385,7 +1342,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__9__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -1675,7 +1632,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -1692,7 +1649,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -1706,7 +1663,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -1730,7 +1687,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__12__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -2037,7 +1994,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -2054,7 +2011,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -2068,7 +2025,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -2092,7 +2049,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__15__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));
@@ -6286,7 +6243,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             113);
+                                                             114);
         __Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
@@ -6303,7 +6260,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 117);
+                                                                 118);
             __Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                 = (__Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_2__DOT____Vrepeat1 
                    - (IData)(1U));
@@ -6317,7 +6274,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                                  nullptr, 
                                                                  "@(negedge tb_a2o_visual.clk)", 
                                                                  "verilog/tb\\tb_a2o_visual.sv", 
-                                                                 120);
+                                                                 121);
             if (VL_LIKELY((((0x022fU >= (0x000003ffU 
                                          & vlSelfRef.tb_a2o_visual__DOT__x)) 
                             && (0xbfU >= (0x000000ffU 
@@ -6341,7 +6298,7 @@ VlCoroutine Vtb_a2o_visual___024root___eval_initial__TOP__Vtiming__0__0(Vtb_a2o_
                                                              nullptr, 
                                                              "@(negedge tb_a2o_visual.clk)", 
                                                              "verilog/tb\\tb_a2o_visual.sv", 
-                                                             124);
+                                                             125);
         __Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
             = (__Vtask_tb_a2o_visual__DOT__drive_frame__24__tb_a2o_visual__DOT__unnamedblk1_3__DOT____Vrepeat2 
                - (IData)(1U));

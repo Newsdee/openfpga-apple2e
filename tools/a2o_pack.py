@@ -13,10 +13,12 @@ Printable = 0x20..0x7E. Keys additionally allow RETURN=0x0D and ESC=0x1B
 (SPACE is the printable 0x20). Bit 7 is never set - the Apple keyboard path
 supplies its own strobe. The stream must end exactly at the file size.
 
-The format DEFINES a sequence of 1..8 keys per command, but THIS RELEASE
-executes exactly one key per command: the packer and the RTL loader reject
-key_len=2..8 as UNSUPPORTED (they do not accept the profile and silently send
-byte zero). key_len=0 or >8 is malformed. A key byte of 0x0D is the literal
+The format DEFINES a sequence of 1..8 keys per command; THIS RELEASE
+executes at most two per command: key_len=1 sends the key; key_len=2 sends
+the two keys sequentially (key1, an imperceptible gap, then key2 held
+~10 ms). The packer and the RTL loader reject key_len=3..8 as UNSUPPORTED
+(they do not accept the profile and silently send byte zero).
+key_len=0 or >8 is malformed. A key byte of 0x0D is the literal
 Apple RETURN key; it is never appended implicitly.
 
 Author syntax (UTF-8/ASCII text):
@@ -25,9 +27,10 @@ Author syntax (UTF-8/ASCII text):
     Label = k1 k2 ...    one command; the right-hand side is a whitespace-
                          separated key sequence. Each token is a single
                          printable character (case preserved) or a named key:
-                         SPACE, RETURN, ESC. This release supports exactly ONE
-                         key per command; a sequence of 2..8 is rejected as
-                         unsupported.
+                         SPACE, RETURN, ESC. Up to TWO keys per command in
+                         this release (a 2-key command is typed as a
+                         sequential tap sequence); a sequence of 3..8 is
+                         rejected as unsupported.
     # comment            whole-line comments and blank lines are ignored
     (a ';' is an ordinary key character; comments are whole-line '#' only)
 
@@ -141,9 +144,9 @@ def pack(text):
             raise A2OError(lineno, "more than %d commands on page '%s'"
                            % (MAX_CMDS, cur[0].decode()))
         keys = _parse_keyseq(rhs, lineno)
-        if len(keys) > 1:
-            raise A2OError(lineno, "multi-key sequence (%d keys) is not supported "
-                           "in this release; exactly one key per command" % len(keys))
+        if len(keys) > 2:
+            raise A2OError(lineno, "up to two keys per command in this release "
+                           "(%d given); the format reserves key_len 3..8" % len(keys))
         cur[1].append((keys, lb))
 
     if not pages:
@@ -221,10 +224,10 @@ def unpack(data):
             if kl == 0 or kl > MAX_KEYSEQ:
                 raise A2OError(None, "malformed key length %d at offset %d"
                                % (kl, c - 1))
+            if kl > 2:
+                raise A2OError(None, "unsupported key length %d (key_len 3..8 "
+                               "are reserved) at offset %d" % (kl, c - kl))
             keys = take(kl, "key sequence")
-            if kl > 1:
-                raise A2OError(None, "unsupported key length %d (multi-key) at "
-                               "offset %d" % (kl, c - kl))
             for k in keys:
                 if not _key_ok(k):
                     raise A2OError(None, "illegal key 0x%02X at offset %d"

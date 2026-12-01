@@ -17,9 +17,10 @@
 // per format v2 (tools/A2O_README.md): header "A2",2,pages(1..8); per
 // page name_len(1..16)+name+count(1..9); per command key_len(1..8)+
 // K key bytes+label_len(1..16)+label. Printable 0x20..0x7E; keys also
-// 0x0D/0x1B. This release executes exactly one key per command: key_len
-// 2..8 is rejected as UNSUPPORTED (not accepted with byte zero sent);
-// key_len 0 or >8 is malformed. Every read is bounds-checked against the
+// 0x0D/0x1B. Commands may carry ONE or TWO keys (two-key sequences are
+// executed sequentially by a2o_game_ctrl: key1, ~20 ms gap, key2):
+// key_len 0 or >8 is malformed, 3..8 is rejected as UNSUPPORTED (reserved).
+// Every read is bounds-checked against the
 // frozen length BEFORE indexing; the walk must end exactly at the file
 // length. Descriptors land in a shadow
 // cache and are copied to the live cache in one cycle only after full
@@ -59,6 +60,7 @@ module a2o_loader (
     // command descriptor read (synchronous, 1-cycle latency)
     input  wire [6:0]  cmd_idx,        // 0..71 global command index
     output reg  [6:0]  cmd_key,
+    output reg  [6:0]  cmd_key2,       // 2nd key; 0 when key_len == 1
     output reg  [9:0]  cmd_off,        // byte offset of the label
     output reg  [4:0]  cmd_len,        // label length 1..16
     // published-file byte read for the renderer (synchronous, 1-cycle)
@@ -77,7 +79,7 @@ localparam [2:0] RJ_PRINT       = 3'd3;   // non-printable name/label or illegal
 localparam [2:0] RJ_TRUNC       = 3'd4;   // truncated record
 localparam [2:0] RJ_JUNK        = 3'd5;   // trailing bytes after the last page
 localparam [2:0] RJ_SIZE        = 3'd6;   // slot_size > 512
-localparam [2:0] RJ_UNSUPPORTED = 3'd7;   // key_len 2..8 (multi-key, not this release)
+localparam [2:0] RJ_UNSUPPORTED = 3'd7;   // key_len 3..8 (multi-key beyond 2, reserved)
 
 // ------------------------------------------------------------------
 // Capture (clk_74a)
@@ -247,6 +249,9 @@ reg [4:0]  v_rem = 5'd0;
 reg [9:0]  v_rec_start = 10'd0;
 reg [9:0]  v_cmd_off = 10'd0;
 reg [6:0]  v_key = 7'd0;
+reg [6:0]  v_key2 = 7'd0;
+reg [1:0]  v_klen = 2'd1;
+reg        v_ki = 1'b0;
 reg [2:0]  v_reason = RJ_NONE;
 reg [6:0]  v_cmd_total = 7'd0;
 reg        v_req = 1'b0;          // toggle value of the request being serviced
@@ -266,12 +271,14 @@ reg [9:0]  sh_start [0:7];
 reg [9:0]  sh_len   [0:7];
 reg [3:0]  sh_count [0:7];
 reg [6:0]  sh_key [0:71];
+reg [6:0]  sh_key2 [0:71];
 reg [9:0]  sh_off [0:71];
 reg [4:0]  sh_llen [0:71];
 reg [9:0]  pt_start [0:7];
 reg [9:0]  pt_len   [0:7];
 reg [3:0]  pt_count [0:7];
 reg [6:0]  ct_key [0:71];
+reg [6:0]  ct_key2 [0:71];
 reg [9:0]  ct_off [0:71];
 reg [4:0]  ct_len [0:71];
 
@@ -282,6 +289,7 @@ always @(posedge clk_m) begin
     pg_len   <= pt_len[pg_idx];
     pg_count <= pt_count[pg_idx];
     cmd_key  <= ct_key[cmd_idx];
+    cmd_key2 <= ct_key2[cmd_idx];
     cmd_off  <= ct_off[cmd_idx];
     cmd_len  <= ct_len[cmd_idx];
 end
@@ -394,17 +402,20 @@ always @(posedge clk_m) begin
             end
         end
         V_CMD_KEYLEN: begin
-            // v2: key_len byte. This release executes exactly one key per
-            // command: key_len 0 or >8 is malformed, 2..8 is unsupported
-            // (rejected - NOT accepted with byte zero silently sent).
+            // key_len byte: 1 or 2 keys per command (two-key commands are
+            // executed sequentially by a2o_game_ctrl); 0 or >8 malformed,
+            // 3..8 reserved/unsupported (rejected - NOT accepted with byte
+            // zero silently sent).
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if ((val_byte == 8'd0) || (val_byte > 8'd8)) v_reject(RJ_BOUNDS);
-            else if (val_byte > 8'd1) v_reject(RJ_UNSUPPORTED);
+            else if (val_byte > 8'd2) v_reject(RJ_UNSUPPORTED);
             else begin
-                // key_len == 1: read the single key byte next
+                v_klen  <= val_byte[1:0];
+                v_ki    <= 1'b0;
+                v_key2  <= 7'd0;
                 step_byte;
-                vstate <= V_CMD_KEY;
+                vstate  <= V_CMD_KEY;
             end
         end
         V_CMD_KEY: begin
@@ -412,9 +423,13 @@ always @(posedge clk_m) begin
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if (!key_ok) v_reject(RJ_PRINT);
             else begin
-                v_key <= val_byte[6:0];
+                if (v_ki == 1'b0) v_key  <= val_byte[6:0];
+                else              v_key2 <= val_byte[6:0];
                 step_byte;
-                vstate <= V_CMD_LEN;
+                if ((v_klen == 2'd2) && (v_ki == 1'b0))
+                    v_ki <= 1'b1;          // read the second key byte
+                else
+                    vstate <= V_CMD_LEN;
             end
         end
         V_CMD_LEN: begin
@@ -425,6 +440,7 @@ always @(posedge clk_m) begin
                 v_cmd_off <= cursor + 10'd1;
                 v_rem     <= val_byte[4:0];
                 sh_key[v_cmd_total] <= v_key;
+                sh_key2[v_cmd_total] <= v_key2;
                 sh_llen[v_cmd_total] <= val_byte[4:0];
                 step_byte;
                 vstate <= V_CMD_LBL;
@@ -476,9 +492,10 @@ always @(posedge clk_m) begin
                     pt_count[pi_i] <= sh_count[pi_i];
                 end
                 for (ci_i = 0; ci_i < 72; ci_i = ci_i + 1) begin
-                    ct_key[ci_i] <= sh_key[ci_i];
-                    ct_off[ci_i] <= sh_off[ci_i];
-                    ct_len[ci_i] <= sh_llen[ci_i];
+                    ct_key[ci_i]  <= sh_key[ci_i];
+                    ct_key2[ci_i] <= sh_key2[ci_i];
+                    ct_off[ci_i]  <= sh_off[ci_i];
+                    ct_len[ci_i]  <= sh_llen[ci_i];
                 end
                 ack_tgl <= v_req;
                 vstate  <= V_IDLE;

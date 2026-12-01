@@ -12,12 +12,26 @@ It is independent of `.a2k` joy2key profiles — both can be active at once.
    direct load — no reboot, no media eject).
 3. In game, open the keyboard, highlight **CMD**, tap confirm **twice with a
    release between taps**: Keyboard → System → Game. Pick an action, confirm
-   once, return to the game. Exactly one key press is delivered.
+   once, return to the game. A single-key command delivers exactly one key
+   press. A two-key command types both keys in sequence (key1, an
+   imperceptible gap, then key2 held ~10 ms and released).
 4. Without a valid overlay loaded, CMD behaves exactly as before (System page).
 
 ## Author syntax
 
-Plain text, one page per `[Header]`, one command per `Label = key` line:
+Plain text, one page per `[Header]`, one command per `Label = key` line.
+A second, whitespace-separated key makes the command two-key:
+
+```ini
+[Dungeon]
+Climb ladder = K
+Open coffin = O
+Talk to guard = T B        ; two-key: taps T, then B (imperceptible gap)
+```
+
+On the device a two-key command's cell shows the **label only** (no key
+badge) — the on-screen shortcut is hidden when a command uses more than
+one key. The editor's per-command **multi** checkbox toggles this.
 
 ```ini
 [Dungeon]
@@ -61,10 +75,10 @@ Errors report the source line and reason; no partial file is written.
 | Each command | 1+K+1+L | key length K, K key bytes, label length L = 1..16, L printable bytes |
 
 The format DEFINES a key sequence of 1..8 keys per command; **this release
-executes exactly one key per command** — `K=1` is the only accepted value
-(`K=0` or `K>8` is malformed; `K=2..8` is rejected as unsupported, never
-silently truncated). A key byte of `0x0D` is the literal Apple RETURN key;
-it is never appended implicitly.
+executes up to two per command** — `K=1` sends the key, `K=2` sends the two
+keys sequentially (`K=0` or `K>8` is malformed; `K=3..8` is rejected as
+unsupported, never silently truncated). A key byte of `0x0D` is the literal
+Apple RETURN key; it is never appended implicitly.
 
 Printable = `0x20..0x7E`; keys additionally allow `RETURN=0x0D`, `ESC=0x1B`
 (`SPACE` is the printable `0x20`). Bit 7 is never set — the Apple keyboard

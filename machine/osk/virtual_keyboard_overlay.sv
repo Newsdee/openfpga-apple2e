@@ -35,6 +35,7 @@ module virtual_keyboard_overlay #(
 	input  wire [127:0] game_name_b,    // 16 name bytes, byte i at [8i +: 8]
 	input  wire [3:0]  game_cmd_count,   // 1..9
 	input  wire [71:0]  game_cmd_key_b,  // 9 x 8-bit keys, cmd c at [8c +: 8]
+	input  wire [71:0]  game_cmd_key2_b, // 2nd keys; 0 when the cmd has one key
 	input  wire [44:0]  game_cmd_len_b,  // 9 x 5-bit lengths, [5c +: 5]
 	input  wire [1151:0] game_cmd_lbl_b, // 9 cmds x 16 label bytes, [128c + 8j +: 8]
 	output reg  [23:0] rgb_out
@@ -113,6 +114,7 @@ reg on_light_border_pixel;
 reg on_light_lit_pixel;
 reg [7:0] requested_character;
 reg [7:0] game_key_sel;   // selected game command's key byte (split from the
+reg [7:0] game_key2_sel;  // 2nd key of the focused command; 0 = single key
                           // part-select: Quartus 17 rejects a range applied
                           // directly to a variable part-select, Error 10768)
 
@@ -521,16 +523,21 @@ always @(*) begin
 				pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
 			end else if(video_y >= panel_y + 9'd76 && video_y < panel_y + 9'd88) begin
 				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
-				// PREV (cell 9) + NEXT (cell 10) only: the CMD cell (11) lives on
-				// the top-right CMD key (right column), not relocated here.
-				if(video_x >= PANEL_X + 10'd186 && video_x < PANEL_X + 10'd242) begin
-					pixel_col = 4'd0; key_left = PANEL_X + 10'd186; key_width = 8'd56; key_pixel = 1;
-				end else if(video_x >= PANEL_X + 10'd252 && video_x < PANEL_X + 10'd312) begin
-					pixel_col = 4'd1; key_left = PANEL_X + 10'd252; key_width = 8'd60; key_pixel = 1;
+				// Footer: PREV (cell 9) / BACK (cell 10) / NEXT (cell 11),
+				// centered in the well (well x[35,463), center ~249). The
+				// right-column CMD key is decorative on the Game page; exit
+				// is the footer BACK cell.
+				if(video_x >= PANEL_X + 10'd164 && video_x < PANEL_X + 10'd218) begin
+					pixel_col = 4'd0; key_left = PANEL_X + 10'd164; key_width = 8'd54; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd222 && video_x < PANEL_X + 10'd278) begin
+					pixel_col = 4'd1; key_left = PANEL_X + 10'd222; key_width = 8'd56; key_pixel = 1;
+				end else if(video_x >= PANEL_X + 10'd282 && video_x < PANEL_X + 10'd336) begin
+					pixel_col = 4'd2; key_left = PANEL_X + 10'd282; key_width = 8'd54; key_pixel = 1;
 				end
 				selected_pixel = key_pixel &&
 					((game_cell == 4'd9 && pixel_col == 4'd0) ||
-					 (game_cell == 4'd10 && pixel_col == 4'd1));
+					 (game_cell == 4'd10 && pixel_col == 4'd1) ||
+					 (game_cell == 4'd11 && pixel_col == 4'd2));
 			end
 			// Command rows 0-2. Gated on the Y range (not on pixel_row < 3):
 			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
@@ -578,7 +585,9 @@ always @(*) begin
 				pixel_row = 3'd0; pixel_col = 4'd14;
 				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
 				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
-				selected_pixel = (game_cell == 4'd11);
+				// decorative on the Game page (parity with the keyboard page);
+				// the exit is the footer BACK cell, so it is never selected.
+				selected_pixel = 1'b0;
 			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd38 &&
 				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
 				pixel_row = 3'd2; pixel_col = 4'd13;
@@ -785,15 +794,23 @@ always @(*) begin
 							glyph_column = 3'((video_x - key_left - 10'd4) & 7);
 							label_pixel = (glyph_y < 4'd8);
 						end
-					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 && game_cache_valid) begin
-						game_key_sel = game_cmd_key_b[8*gcell +: 8];
-						requested_character = {1'b0, game_key_sel[6:0]};
-						glyph_y = 4'(video_y - key_top - 9'd4);
-						glyph_column = 3'(video_x - badge_left);
-						label_pixel = (glyph_y < 4'd8);
+					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 &&
+						game_cache_valid) begin
+						// two-key commands have NO on-screen key badge (owner rule
+						// 2026-12-01: hide the shortcut when more than one key is used);
+						// the label stands alone; the sequence is authoring-view only.
+						// key2 == 0 means a single-key command.
+						game_key2_sel = game_cmd_key2_b[8*gcell +: 8];
+						if(game_key2_sel == 8'd0) begin
+							game_key_sel = game_cmd_key_b[8*gcell +: 8];
+							requested_character = {1'b0, game_key_sel[6:0]};
+							glyph_y = 4'(video_y - key_top - 9'd4);
+							glyph_column = 3'(video_x - badge_left);
+							label_pixel = (glyph_y < 4'd8);
+						end
 					end
 				end else begin
-					// Footer: PREV (col0), NEXT (col1).
+					// Footer: PREV (col0), BACK (col1), NEXT (col2).
 					text_length = 3'd4;
 					text_left = key_left + 10'd4;
 					if(video_x >= text_left && video_x < text_left + 10'd32) begin
@@ -802,6 +819,9 @@ always @(*) begin
 							requested_character = (pixel_col == 4'd0) ?
 								((text_slot == 4'd0) ? 8'h50 : (text_slot == 4'd1) ? 8'h52 :
 								 (text_slot == 4'd2) ? 8'h45 : 8'h56) :
+								(pixel_col == 4'd1) ?
+								((text_slot == 4'd0) ? 8'h42 : (text_slot == 4'd1) ? 8'h41 :
+								 (text_slot == 4'd2) ? 8'h43 : 8'h4B) :
 								((text_slot == 4'd0) ? 8'h4E : (text_slot == 4'd1) ? 8'h45 :
 								 (text_slot == 4'd2) ? 8'h58 : 8'h54);
 							glyph_y = 4'(video_y - key_top - 9'd2);

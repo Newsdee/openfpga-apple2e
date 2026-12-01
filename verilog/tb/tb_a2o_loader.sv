@@ -38,6 +38,7 @@ module tb_a2o_loader;
     wire [2:0]  pg_idx_r;   // loader's registered descriptor index (port sweep)
     reg  [6:0]  cmd_idx = 7'd0;
     wire [6:0]  cmd_key;
+    wire [6:0]  cmd_key2;
     wire [9:0]  cmd_off;
     wire [4:0]  cmd_len;
     reg  [8:0]  byte_addr = 9'd0;
@@ -178,6 +179,7 @@ module tb_a2o_loader;
         @(posedge clk_m); #1;
         chk(cmd_key == 7'h4B && cmd_off == 10'd10 && cmd_len == 5'd2,
             "golden command descriptor");
+        chk(cmd_key2 == 7'd0, "golden single-key cmd has cmd_key2 == 0");
         readback(12);
         $display("TB: T1 golden done");
 
@@ -244,7 +246,11 @@ module tb_a2o_loader;
         load_reject("verilog/tb/a2o_vec/cnt10.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen0.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen9.hex",    12, 3'd2);
-        load_reject("verilog/tb/a2o_vec/klen2.hex",    12, 3'd7);
+        // key_len 2 is legal now (two-key commands): this fixture's SECOND
+        // key byte is 0x02 (a control char), so it is a PRINT reject, not
+        // UNSUPPORTED. key_len 3..8 remain reserved (klen3/klen8 below).
+        load_reject("verilog/tb/a2o_vec/klen2.hex",    12, 3'd3);
+        load_reject("verilog/tb/a2o_vec/klen3.hex",    13, 3'd7);
         load_reject("verilog/tb/a2o_vec/klen8.hex",    12, 3'd7);
         load_reject("verilog/tb/a2o_vec/llen0.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/llen17.hex",   12, 3'd2);
@@ -318,6 +324,24 @@ module tb_a2o_loader;
         wait_valid(1'b1, 500);
         readback(12);
         $display("TB: T17 reset-window request done");
+
+        // T18 two-key command (2026-12-01): key_len 2 is accepted; both
+        // keys land in the descriptors (cmd_key / cmd_key2)
+        load_hex("verilog/tb/a2o_vec/klen2ok.hex", 13);
+        set_size(13);
+        dma(13);
+        settle();
+        chk(profile_valid && reject_reason == 3'd0, "T18 two-key profile accepted");
+        @(negedge clk_m); pg_idx = 3'd0;
+        @(posedge clk_m); #1;
+        chk(pg_count == 4'd1, "T18 two-key page descriptor");
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h54 && cmd_key2 == 7'h42,
+            "T18 two-key command descriptors (T then B)");
+        chk(cmd_off == 10'd11 && cmd_len == 5'd2, "T18 two-key label descriptor");
+        readback(13);
+        $display("TB: T18 two-key accept done");
 
         $display("TB: A2O-LOADER %s (nfail=%0d checks=%0d)",
                  nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

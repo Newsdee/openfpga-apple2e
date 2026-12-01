@@ -1,5 +1,5 @@
-TB: A2O-RENDER PASS (nfail=0 checks=11)
-- verilog/tb\tb_a2o_render.sv:100: Verilog $finish
+TB: A2O-RENDER PASS (nfail=0 checks=18)
+- verilog/tb\tb_a2o_render.sv:115: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 290ns; walltime 0.000 s; speed 0.000 s/s
+- Verilator: $finish at 297ns; walltime 0.000 s; speed 0.000 s/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 5 MB

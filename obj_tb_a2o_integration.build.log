@@ -1,82 +1,82 @@
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'filtered_ps2_key'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'filtered_ps2_key'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:23:21: ... Location of port declaration
    23 |  output reg  [10:0] filtered_ps2_key = 0,
       |                     ^~~~~~~~~~~~~~~~
                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'shift_latched'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'shift_latched'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:28:21: ... Location of port declaration
    28 |  output reg         shift_latched = 0,
       |                     ^~~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'control_latched'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'control_latched'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:29:21: ... Location of port declaration
    29 |  output reg         control_latched = 0,
       |                     ^~~~~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'caps_latched'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'caps_latched'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:30:21: ... Location of port declaration
    30 |  output reg         caps_latched = 1,
       |                     ^~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'shift_active'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'shift_active'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:31:21: ... Location of port declaration
    31 |  output wire        shift_active,
       |                     ^~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'control_active'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'control_active'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:32:21: ... Location of port declaration
    32 |  output wire        control_active,
       |                     ^~~~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'open_apple'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'open_apple'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:34:21: ... Location of port declaration
    34 |  output reg         open_apple = 0,
       |                     ^~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'closed_apple'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'closed_apple'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:35:21: ... Location of port declaration
    35 |  output reg         closed_apple = 0,
       |                     ^~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'transparency_cycle'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'transparency_cycle'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:36:21: ... Location of port declaration
    36 |  output reg         transparency_cycle = 0,
       |                     ^~~~~~~~~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'overlay_top'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'overlay_top'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:37:21: ... Location of port declaration
    37 |  output reg         overlay_top = 0,
       |                     ^~~~~~~~~~~
-%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:120:30: Instance has missing pin: 'command_reset'
-  120 |  virtual_keyboard_controller kb (
+%Warning-PINMISSING: verilog/tb\tb_a2o_integration.sv:123:30: Instance has missing pin: 'command_reset'
+  123 |  virtual_keyboard_controller kb (
       |                              ^~
                      machine/osk\virtual_keyboard_controller.sv:41:21: ... Location of port declaration
    41 |  output reg         command_reset = 0,
       |                     ^~~~~~~~~~~~~
-%Warning-IMPLICITSTATIC: verilog/tb\tb_a2o_integration.sv:259:8: Variable's lifetime implicitly set to static (IEEE 1800-2023 6.21)
+%Warning-IMPLICITSTATIC: verilog/tb\tb_a2o_integration.sv:262:8: Variable's lifetime implicitly set to static (IEEE 1800-2023 6.21)
                                                                : ... The initializer value will only be set once
                                                                : ... Suggest use 'static' before variable declaration'
-  259 |    int t = 0;
+  262 |    int t = 0;
       |        ^
                          ... For warning description see https://verilator.org/warn/IMPLICITSTATIC?v=5.050
                          ... Use "/* verilator lint_off IMPLICITSTATIC */" and lint_on around source to disable this message.
-%Warning-IMPLICITSTATIC: verilog/tb\tb_a2o_integration.sv:267:12: Variable's lifetime implicitly set to static (IEEE 1800-2023 6.21)
+%Warning-IMPLICITSTATIC: verilog/tb\tb_a2o_integration.sv:270:12: Variable's lifetime implicitly set to static (IEEE 1800-2023 6.21)
                                                                 : ... The initializer value will only be set once
                                                                 : ... Suggest use 'static' before variable declaration'
-  267 |    int e0, t = 0;
+  270 |    int e0, t = 0;
       |            ^
 %Warning-WIDTHEXPAND: machine/osk\virtual_keyboard_controller.sv:274:20: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's CONST '7'h1b' generates 7 bits.
                                                                        : ... note: In instance 'tb_a2o_integration.kb'
@@ -136,28 +136,24 @@
                                                                        : ... note: In instance 'tb_a2o_integration.kb'
   456 |   closed_apple <= selected_col == CMD_TEST;
       |                                ^~
-%Warning-WIDTHTRUNC: src/fpga/core/apple2e\a2o_game_ctrl.v:90:26: Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'gcell_col' generates 4 bits.
-                                                                : ... note: In instance 'tb_a2o_integration.game'
-   90 |               (gcell_col ? (multipage ? CELL_NEXT : CELL_CMD)
-      |                          ^
+%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_game_ctrl.v:187:18: Operator GTE expects 4 bits on the LHS, but LHS's VARREF 'saved_page' generates 3 bits.
+                                                                  : ... note: In instance 'tb_a2o_integration.game'
+  187 |   if (saved_page >= page_count && page_count != 4'd0)
+      |                  ^~
+%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:149:42: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
+                                                                   : ... note: In instance 'tb_a2o_integration.cache'
+  149 |     if (ki == 4'd0) cmd_key_b[8*ci +: 8] <= byte_q[6:0];
+      |                                          ^~
+%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:150:48: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
+                                                                   : ... note: In instance 'tb_a2o_integration.cache'
+  150 |     else if (ki == 4'd1) cmd_key2_b[8*ci +: 8] <= byte_q[6:0];
+      |                                                ^~
+%Warning-WIDTHTRUNC: verilog/tb\tb_a2o_integration.sv:124:53: Input port connection 'joystick' expects 11 bits on the pin connection, but pin connection's VARREF 'joystick' generates 16 bits.
+                                                            : ... note: In instance 'tb_a2o_integration'
+  124 |   .clk(clk_m), .reset(reset_m), .ps2_key(ps2_key), .joystick(joystick),
+      |                                                     ^~~~~~~~
                      ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.050
                      ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
-%Warning-WIDTHTRUNC: src/fpga/core/apple2e\a2o_game_ctrl.v:93:24: Logical operator COND expects 1 bit on the Conditional Test, but Conditional Test's VARREF 'gcell_col' generates 4 bits.
-                                                                : ... note: In instance 'tb_a2o_integration.game'
-   93 |      ncell = gcell_col ? (multipage ? CELL_NEXT : CELL_CMD)
-      |                        ^
-%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_game_ctrl.v:151:18: Operator GTE expects 4 bits on the LHS, but LHS's VARREF 'saved_page' generates 3 bits.
-                                                                  : ... note: In instance 'tb_a2o_integration.game'
-  151 |   if (saved_page >= page_count && page_count != 4'd0)
-      |                  ^~
-%Warning-WIDTHEXPAND: src/fpga/core/apple2e\a2o_text_cache.v:147:42: Operator ASSIGNDLY expects 8 bits on the Assign RHS, but Assign RHS's SEL generates 7 bits.
-                                                                   : ... note: In instance 'tb_a2o_integration.cache'
-  147 |     if (ki == 4'd0) cmd_key_b[8*ci +: 8] <= byte_q[6:0];
-      |                                          ^~
-%Warning-WIDTHTRUNC: verilog/tb\tb_a2o_integration.sv:121:53: Input port connection 'joystick' expects 11 bits on the pin connection, but pin connection's VARREF 'joystick' generates 16 bits.
-                                                            : ... note: In instance 'tb_a2o_integration'
-  121 |   .clk(clk_m), .reset(reset_m), .ps2_key(ps2_key), .joystick(joystick),
-      |                                                     ^~~~~~~~
 make: Entering directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_integration'
 g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o C:/msys64/ucrt64/share/verilator/include/verilated.cpp
 g++ -Os  -I.  -MMD -IC:/msys64/ucrt64/share/verilator/include -IC:/msys64/ucrt64/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o C:/msys64/ucrt64/share/verilator/include/verilated_timing.cpp
@@ -187,5 +183,5 @@ g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_integration__A
 rm Vtb_a2o_integration__ALL.verilator_deplist.tmp
 make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_integration'
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
-- Verilator: Built from 0.301 MB sources in 10 modules, into 0.513 MB in 7 C++ files needing 0.003 MB
-- Verilator: Walltime 25.256 s (elab=0.012, cvt=0.098, bld=25.104); cpu 0.000 s on 4 threads; allocated 31.113 MB
+- Verilator: Built from 0.309 MB sources in 10 modules, into 0.531 MB in 7 C++ files needing 0.003 MB
+- Verilator: Walltime 23.767 s (elab=0.016, cvt=0.186, bld=23.517); cpu 0.000 s on 4 threads; allocated 31.602 MB

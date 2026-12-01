@@ -34,5 +34,5 @@ g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_loader__ALL.a 
 rm Vtb_a2o_loader__ALL.verilator_deplist.tmp
 make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket-a2o/obj_tb_a2o_loader'
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
-- Verilator: Built from 0.115 MB sources in 7 modules, into 0.773 MB in 7 C++ files needing 0.006 MB
-- Verilator: Walltime 33.232 s (elab=0.006, cvt=0.090, bld=33.093); cpu 0.109 s on 4 threads; allocated 25.801 MB
+- Verilator: Built from 0.117 MB sources in 7 modules, into 0.813 MB in 7 C++ files needing 0.006 MB
+- Verilator: Walltime 38.592 s (elab=0.008, cvt=0.181, bld=38.357); cpu 0.000 s on 4 threads; allocated 26.043 MB

@@ -367,6 +367,7 @@ module apple2e_osk #(
         .cache_valid(a2o_cache_valid),
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
+        .cmd_key2_b(a2o_cmd_key2_b),
         .a2o_key(game_key),
         .a2o_press(game_press),
         .a2o_release(game_release),
@@ -481,6 +482,7 @@ module apple2e_osk #(
     wire [127:0] a2o_name_b;      // 16 name bytes, byte i at [8i +: 8]
     wire [3:0]  a2o_cmd_count;    // commands on the page, 1..9
     wire [71:0]  a2o_cmd_key_b;    // 9 x 8-bit keys, cmd c at [8c +: 8]
+    wire [71:0]  a2o_cmd_key2_b;   // 2nd keys; 0 when the cmd has one key
     wire [44:0]  a2o_cmd_len_b;    // 9 x 5-bit lengths, [5c +: 5]
     wire [1151:0] a2o_cmd_lbl_b;   // 9 cmds x 16 label bytes, [128c + 8j +: 8]
     a2o_text_cache a2o_text (
@@ -499,6 +501,7 @@ module apple2e_osk #(
         .name_b(a2o_name_b),
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
+        .cmd_key2_b(a2o_cmd_key2_b),
         .cmd_len_b(a2o_cmd_len_b),
         .cmd_lbl_b(a2o_cmd_lbl_b)
     );
@@ -538,6 +541,7 @@ module apple2e_osk #(
         .game_name_b(a2o_name_b),
         .game_cmd_count(a2o_cmd_count),
         .game_cmd_key_b(a2o_cmd_key_b),
+        .game_cmd_key2_b(a2o_cmd_key2_b),
         .game_cmd_len_b(a2o_cmd_len_b),
         .game_cmd_lbl_b(a2o_cmd_lbl_b),
         .rgb_out(osk_rgb)

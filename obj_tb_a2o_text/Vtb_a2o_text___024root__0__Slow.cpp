@@ -55,6 +55,9 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___eval_static(Vtb_a2o_text___024root* v
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_rec_start = 0U;
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_cmd_off = 0U;
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_key = 0U;
+        vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_key2 = 0U;
+        vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_klen = 1U;
+        vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_ki = 0U;
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_reason = 0U;
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_cmd_total = 0U;
         vlSelfRef.tb_a2o_text__DOT__dut__DOT__v_req = 0U;
@@ -330,6 +333,7 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___ctor_var_reset(Vtb_a2o_text___024root
     vlSelf->tb_a2o_text__DOT__name_len = VL_SCOPED_RAND_RESET_I(5, __VscopeHash, 17778993582372413245ull);
     VL_SCOPED_RAND_RESET_W(128, vlSelf->tb_a2o_text__DOT__name_b, __VscopeHash, 2015036716866523181ull);
     VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_text__DOT__cmd_key_b, __VscopeHash, 4827855618793648665ull);
+    VL_SCOPED_RAND_RESET_W(72, vlSelf->tb_a2o_text__DOT__cmd_key2_b, __VscopeHash, 7702712168670085243ull);
     vlSelf->tb_a2o_text__DOT__cmd_len_b = VL_SCOPED_RAND_RESET_Q(45, __VscopeHash, 7538097080774011137ull);
     VL_SCOPED_RAND_RESET_W(1152, vlSelf->tb_a2o_text__DOT__cmd_lbl_b, __VscopeHash, 10448973533698602625ull);
     vlSelf->tb_a2o_text__DOT____Vcellout__cache__cmd_count = 0;
@@ -357,6 +361,9 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___ctor_var_reset(Vtb_a2o_text___024root
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_text__DOT__dut__DOT__sh_key[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 3291069285823211107ull);
+    }
+    for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
+        vlSelf->tb_a2o_text__DOT__dut__DOT__sh_key2[__Vi0] = VL_SCOPED_RAND_RESET_I(7, __VscopeHash, 3994819653363709580ull);
     }
     for (int __Vi0 = 0; __Vi0 < 72; ++__Vi0) {
         vlSelf->tb_a2o_text__DOT__dut__DOT__sh_off[__Vi0] = VL_SCOPED_RAND_RESET_I(10, __VscopeHash, 16374402760056586144ull);
@@ -409,7 +416,10 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___ctor_var_reset(Vtb_a2o_text___024root
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__val_word = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_cmd_total = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_cmd_off = 0;
+    vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_key2 = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_key = 0;
+    vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_ki = 0;
+    vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_klen = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_rec_start = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_pages = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__dut__DOT__v_len = 0;
@@ -431,6 +441,7 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___ctor_var_reset(Vtb_a2o_text___024root
     vlSelf->__Vdly__tb_a2o_text__DOT__cache__DOT__llen = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__cmd_len_b = 0;
     VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_text__DOT__cmd_key_b);
+    VL_ZERO_RESET_W(72, vlSelf->__Vdly__tb_a2o_text__DOT__cmd_key2_b);
     vlSelf->__Vdly__tb_a2o_text__DOT__cache__DOT__ki = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__cache__DOT__klen = 0;
     vlSelf->__Vdly__tb_a2o_text__DOT__cache__DOT__cc = 0;
@@ -479,6 +490,9 @@ VL_ATTR_COLD void Vtb_a2o_text___024root___ctor_var_reset(Vtb_a2o_text___024root
     vlSelf->__VdlyVal__tb_a2o_text__DOT__dut__DOT__sh_key__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_text__DOT__dut__DOT__sh_key__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_text__DOT__dut__DOT__sh_key__v0 = 0;
+    vlSelf->__VdlyVal__tb_a2o_text__DOT__dut__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlyDim0__tb_a2o_text__DOT__dut__DOT__sh_key2__v0 = 0;
+    vlSelf->__VdlySet__tb_a2o_text__DOT__dut__DOT__sh_key2__v0 = 0;
     vlSelf->__VdlyVal__tb_a2o_text__DOT__dut__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlyDim0__tb_a2o_text__DOT__dut__DOT__sh_llen__v0 = 0;
     vlSelf->__VdlySet__tb_a2o_text__DOT__dut__DOT__sh_llen__v0 = 0;

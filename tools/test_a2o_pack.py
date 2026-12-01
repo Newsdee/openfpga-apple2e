@@ -2,7 +2,8 @@
 """Gate A tests for a2o_pack.py - exact golden bytes, fixtures, boundaries.
 
 Format v2 (2026-11-28 migration): header "A2",2,pages; per page
-1+N+1; per command 1+K+1+L (key length K, this release K=1 only).
+1+N+1; per command 1+K+1+L (key length K; this release K=1..2, K=3..8
+reserved/unsupported).
 
 Run:  python tools/test_a2o_pack.py     (from the repo root; stdlib only)
 """
@@ -86,6 +87,16 @@ check("label-trim", pg[0][1][0][1] == b"Wait / Eat")
 dup = pack("[P]\nA = K\nB = K\n")
 check("duplicate-keys-allowed", len(unpack(dup)[0][1]) == 2)
 
+# --- two-key commands (2026-12-01): K=2 is legal, sequential tap -----------
+two = pack("[P]\nTalk to guard = T B\nSingle = A\n")
+check("two-key-roundtrip", unpack(two)[0][1] ==
+      [([0x54, 0x42], b"Talk to guard"), ([0x41], b"Single")])
+# page hdr 3 + cmd1 (1+2+1+13) + cmd2 (1+1+1+6) = 3 + 17 + 9
+check("two-key-size", len(two) == 4 + 3 + 17 + 9)
+expect_reject("three-keys", "[D]\nUp = K K K\n", 2)
+kf = bytes.fromhex("41320201014401025442027279")
+check("two-key-file-roundtrip", unpack(kf) == [(b"D", [([0x54, 0x42], b"ry")])])
+
 # --- multi-page round trip (8 pages x 6 cmds = max page count) --------------
 big = "".join("[Page%d]\n" % i + "".join("L%d_%d = %c\n" % (i, j, chr(0x41 + j))
                                          for j in range(6)) for i in range(8))
@@ -156,6 +167,7 @@ expect_bad_file("namelen-17", bytes([0x41, 0x32, 0x02, 0x01, 17]) + b"D" * 17 +
 expect_bad_file("cmdcount-0", bytes.fromhex("413202010144") + b"\x00")
 expect_bad_file("cmdcount-10", bytes.fromhex("413202010144") + b"\x0a")
 expect_bad_file("keylen-0", bytes.fromhex("41320201014401") + b"\x00")
+expect_bad_file("keylen-2-ctl", bytes.fromhex("41320201014401024B") + b"\x02\x02Up")
 expect_bad_file("keylen-3", bytes.fromhex("41320201014401") + b"\x03XYZ\x02Up")
 expect_bad_file("high-bit-key-file", bytes.fromhex("41320201014401") + b"\x01\xcb\x02Up")
 expect_bad_file("control-key-file", bytes.fromhex("41320201014401") + b"\x01\x01\x02Up")
