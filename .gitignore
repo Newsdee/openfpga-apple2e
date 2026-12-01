@@ -79,6 +79,8 @@ obj_tb_speaker_i2s.*.log
 # phasor mode-switch unit TB scratch (verilog/tb/run_tb_phasor_modeswitch.sh runs from repo root)
 obj_tb_phasor_modeswitch/
 obj_tb_phasor_modeswitch.*.log
+obj_tb_phasor/
+obj_tb_phasor.*.log
 
 # one-off scratch edit script
 /tools/_m0_sdram_edit.pl

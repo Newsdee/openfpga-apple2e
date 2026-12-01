@@ -193,37 +193,60 @@ module PHASOR(
     wire [7:0] i_psg_l, i_psg_r;
     wire       lirq, rirq;
 
-    via6522 m6522_left(
+    // AppleTini-era 6522 (via6522_v2, ported 2026-12-01 from
+    // appletini-one/hdl/apple/via6522.v): timers step on slow_clock (= the
+    // old `ce` falling slot), and the strobe is gated to that same slot so
+    // write/IRQ actions land on the same posedges as the old via6522's
+    // `wr_strobe && falling`. timer_read_extra_clock tied off (no slot DMA
+    // on this machine); ifr_set/clr_ext reserved for the SSI263
+    // speech-completion IRQ. Timer reset is 0xFFFF (physical 6522), timer
+    // reads return the last slow-clock-captured value (N+1), and Port A/B
+    // readback respects the DDRs.
+    via6522_v2 m6522_left(
         .clk(CLK_14M),
-        .ce(PHASE_ZERO_R),
         .reset(~I_RESET_L),
+        .power_reset(~I_RESET_L),
         .addr(I_ADDR[3:0]),
-        .strobe(via0_strobe),
+        .strobe(via0_strobe & PHASE_ZERO_R),
         .we(via0_we),
         .data_in(I_DATA),
         .data_out(o_data_l),
+        .slow_clock(PHASE_ZERO_R),
+        .timer_read_extra_clock(1'b0),
+        .ifr_set_ext(7'h00),
+        .ifr_clr_ext(7'h00),
         .porta_out(i_psg_l),
         .porta_in(l_porta_in),
         .portb_out(o_pb_l),
         .portb_in(8'hFF),
+        .portb_bus(),
+        .pcr_out(),
+        .ddrb_out(),
         .ca1_in(1'b1), .ca2_out(), .ca2_in(1'b1),
         .cb1_out(), .cb1_in(1'b1), .cb2_out(), .cb2_in(1'b1),
         .irq(lirq)
     );
 
-    via6522 m6522_right(
+    via6522_v2 m6522_right(
         .clk(CLK_14M),
-        .ce(PHASE_ZERO_R),
         .reset(~I_RESET_L),
+        .power_reset(~I_RESET_L),
         .addr(I_ADDR[3:0]),
-        .strobe(via1_strobe),
+        .strobe(via1_strobe & PHASE_ZERO_R),
         .we(via1_we),
         .data_in(I_DATA),
         .data_out(o_data_r),
+        .slow_clock(PHASE_ZERO_R),
+        .timer_read_extra_clock(1'b0),
+        .ifr_set_ext(7'h00),
+        .ifr_clr_ext(7'h00),
         .porta_out(i_psg_r),
         .porta_in(r_porta_in),
         .portb_out(o_pb_r),
         .portb_in(8'hFF),
+        .portb_bus(),
+        .pcr_out(),
+        .ddrb_out(),
         .ca1_in(1'b1), .ca2_out(), .ca2_in(1'b1),
         .cb1_out(), .cb1_in(1'b1), .cb2_out(), .cb2_in(1'b1),
         .irq(rirq)

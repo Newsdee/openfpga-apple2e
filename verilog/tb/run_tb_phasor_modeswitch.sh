@@ -26,7 +26,7 @@ rm -rf obj_tb_phasor_modeswitch
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     --Mdir obj_tb_phasor_modeswitch \
     src/fpga/core/phasor/phasor.v \
-    src/fpga/core/mockingboard/via6522.v \
+    src/fpga/core/phasor/via6522_v2.v \
     src/fpga/core/mockingboard/YM2149.sv \
     verilog/tb/tb_phasor_modeswitch.sv \
     > obj_tb_phasor_modeswitch.build.log 2>&1
