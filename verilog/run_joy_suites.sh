@@ -54,7 +54,7 @@ parity_gate() {
     fi
     echo "=== parity gate: swap replica matches the top's routing"
 
-    # Mode path (steps 2-3). These checks are what stop the suite passing while
+    # Mode path (steps 2-4). These checks are what stop the suite passing while
     # the top still throws away bits 1-2 of the menu value: mode 2 (Fast) and
     # mode 4 (Spring) both have bit0 = 0, so a 1-bit sync silently means
     # Absolute. Assert the whole chain, not just that something is connected.
@@ -76,6 +76,30 @@ parity_gate() {
         return 1
     fi
     echo "=== parity gate: mode chain OK (ext instantiated, WIDTH(3) sync, .mode driven)"
+
+    # Menu <-> RTL coherence. The original defect was exactly this class: the menu
+    # offered a value the hardware could not honour (Fast/Spring aliased to Absolute).
+    # So pin the two lists against each other rather than trusting either alone:
+    # every offered option name must exist, and the COUNT must match the values the
+    # derivative actually decodes (MODE_ABSOLUTE..MODE_SPRING = 5).
+    mj="$HERE/../sd_root/Cores/Newsdee.Apple2e/interact.json"
+    if [ -f "$mj" ]; then
+        nopts=$(tr -d '\r' < "$mj" | awk '
+            /"name": "Joystick Mode"/ {f=1}
+            f && /"value":/           {c++}
+            f && /^        \]$/       {print c; exit}')
+        nspring=$(tr -d '\r' < "$mj" | grep -cE '"name": "Relative (Fast|Ramp|Spring)"')
+        nmode=$(grep -c "^localparam \[2:0\] MODE_" "$S/joystick_input_ext.sv" 2>/dev/null || echo 0)
+        if [ "$nopts" != "5" ] || [ "$nspring" != "3" ]; then
+            echo "PARITY-FAIL: menu offers $nopts options / $nspring relative variants, expected 5 / 3"
+            return 1
+        fi
+        if [ "$nmode" != "5" ]; then
+            echo "PARITY-FAIL: handler decodes $nmode MODE_* values, menu advertises $nopts"
+            return 1
+        fi
+        echo "=== parity gate: menu<->RTL coherent (5 options == 5 decoded modes)"
+    fi
     return 0
 }
 build_run() {
@@ -106,7 +130,7 @@ for t in tb_joystick_input tb_paddle_gameport tb_joy_swap; do
     build_run "$t" "$S/joystick_input.sv" "$S/pdl_timer.v" "tb/$t.sv"
 done
 
-# Response modes (PLAN_JOYSTICK_RELATIVE_MODES steps 2-3): the pinned donor and
+# Response modes (PLAN_JOYSTICK_RELATIVE_MODES steps 2-4): the pinned donor and
 # the derivative run side by side on identical stimulus, so "mode 1 == today's
 # Relative" is a bit-exact comparison against shipping behaviour rather than a
 # restatement of the code under test.

@@ -1480,7 +1480,7 @@ wire [2:0] joy_xcenter_m;
 // Swap paddle X/Y, machine domain (declared here, driven by s_joy_swap below - the
 // same forward-reference style joy_xcenter_m uses).
 wire       joy_swap_m;
-// Joystick Mode (steps 2-3 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md): the
+// Joystick Mode (steps 2-4 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md): the
 // WHOLE 3-bit menu value, synced as one word by s_joy_mode below. The previous
 // sync carried only bit 0, which silently aliased mode 2 (Fast) and mode 4
 // (Spring) back to Absolute, because both have bit0 = 0.
@@ -1504,9 +1504,13 @@ joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .paddle_as_x(1'b0),
     .paddle_as_y(1'b0),
     .x_center(joy_xcenter_m),
-    // 0=Absolute 1=Relative 2=Relative Fast 3=Relative Ramp (4+ reserved: the
-    // derivative decodes them as plain Relative so a stray write is never
-    // undefined). See joystick_input_ext.sv for the per-mode response.
+    // 0=Absolute 1=Relative 2=Relative Fast 3=Relative Ramp 4=Relative Spring
+    // (5+ reserved: the derivative decodes them as plain Relative so a stray
+    // write is never undefined). See joystick_input_ext.sv for the response.
+// Spring (step 4) now exists, so the list offers 0..4. The 3-bit sync was already
+// wide enough: adding a mode value needs NO plumbing change here - which is the
+// payoff of transferring a coherent word instead of per-bit chains. Values 5..7
+// stay undefined by the handler (decoded as plain Relative).
     .mode(joy_mode_m),
     .joy_an(joy_an),
     .joy(joy)

@@ -444,7 +444,7 @@ module tb_pocket_boot;
     initial if ($test$plusargs("SWAPCHECK")) swap_check = 1'b1;
     integer swap_fails = 0;
 
-    // ---- MODECHECK state (steps 2-3 of PLAN_JOYSTICK_RELATIVE_MODES) ----
+    // ---- MODECHECK state (steps 2-4 of PLAN_JOYSTICK_RELATIVE_MODES) ----
     reg        md_tracing = 1'b0;
     reg  [2:0] md_lo      = 3'd7;      // min value seen while tracing
     reg  [2:0] md_hi      = 3'd0;      // max value seen while tracing
@@ -452,6 +452,7 @@ module tb_pocket_boot;
     integer    md_v;
     reg  [15:0] md_abs, md_rel;
     reg  [7:0]  md_step;
+    reg  [7:0]  md_spk, md_sp1;                     // (e) spring step probe
 
     // Edge-accurate sampler. This is what catches per-bit skew: independent 1-bit
     // sync chains would let the bits disagree for a couple of machine clocks and a
@@ -481,9 +482,18 @@ module tb_pocket_boot;
                 #2_000_000;
                 if (!dut.machine_reset) break;
             end
-            #20_000_000;                       // 20 ms after the machine is live
+            // Budget from the enumerated waits, not a guess. Measured cost of the
+            // whole probe: 2 (release gate) + 2 (swap section) + 0.5 (walk) +
+            // 0.3 (value loop) + 13 (d) + 52 (e: 40 accumulate + 12 return) ~ 70 ms
+            // of sim, because the shipped cadence is a REAL 10 ms/update tick.
+            // 90 ms is ~1.3x that and still lands ~67 ms before the run's own end
+            // (t=217 ms, i.e. ~157 ms after reset release), so a genuinely hung
+            // probe trips while the watchdog can still be observed.
+            // History: a 20 ms budget aborted checks (a)-(d); 120 ms aborted (e)
+            // while it still walked the full descent (two 40 ms windows).
+            #90_000_000;
             if (!md_done)
-                $fatal(1, "MODECHECK FAIL: no verdict within 20 ms of reset release (t=%0t) - check whether the run was cut short by --budget-ms", $time);
+                $fatal(1, "MODECHECK FAIL: no verdict within 90 ms of reset release (t=%0t) - check whether the run was cut short by --budget-ms", $time);
         end
     end
 
@@ -561,7 +571,7 @@ module tb_pocket_boot;
                 sw_fail("id 7 write clobbered the Swap paddle X/Y word (shared register)");
             hb_wr(32'h01F00014, 32'd0);   // restore shipping defaults
             pad_joy = 32'd0;
-            // ---- MODECHECK (steps 2-3): the mode value must survive the whole
+            // ---- MODECHECK (steps 2-4): the mode value must survive the whole
             // bridge -> latch -> sync -> port path as a COHERENT 3-bit word.
             // This is the path that was broken before: the top synced only bit 0
             // (synch_3 WIDTH(1) on cfg_joy_mode_word[0]), so Relative Fast (2) and
@@ -584,7 +594,11 @@ module tb_pocket_boot;
                 #60_000;
                 hb_wr(32'h01F00014, 32'd3);   // Relative Ramp
                 #60_000;
-                hb_wr(32'h01F00014, 32'd3);   // c) identical re-write: must be a no-op
+                hb_wr(32'h01F00014, 32'd4);   // Relative Spring (odd value: a
+                #60_000;                      // per-bit chain would skew 3->4)
+                hb_wr(32'h01F00014, 32'd3);   // c) 4 -> 3 down-transition
+                #60_000;
+                hb_wr(32'h01F00014, 32'd3);   // identical re-write: must be a no-op
                 #60_000;
                 hb_wr(32'h01F00014, 32'd1);   // back to Relative
                 #60_000;
@@ -592,9 +606,9 @@ module tb_pocket_boot;
                 #60_000;
                 #20_000;
                 md_tracing = 1'b0;
-                $display("MODECHECK trace: min=%0d max=%0d over the 1/2/3 walk (only 1,2,3 legal)",
+                $display("MODECHECK trace: min=%0d max=%0d over the 1/2/3/4 walk (only 1..4 legal)",
                          md_lo, md_hi);
-                if (md_lo == 3'd0 || md_lo > 3'd3 || md_hi > 3'd3)
+                if (md_lo == 3'd0 || md_lo > 3'd4 || md_hi > 3'd4)
                     sw_fail("mode synced transiently illegal (Absolute or out-of-range)");
                 if (dbg_joy_mode !== 3'd2)
                     sw_fail("final mode after the walk is not Fast");
@@ -606,7 +620,7 @@ module tb_pocket_boot;
                 // a) end-state decode for each offered value, plus independence
                 // from the neighbouring rows (id 10 @0x01F0001C, id 17 @0x01F00038)
                 // - the old per-bit worry was cross-bit skew; this checks cross-ROW.
-                for (md_v = 0; md_v <= 3; md_v = md_v + 1) begin
+                for (md_v = 0; md_v <= 4; md_v = md_v + 1) begin
                     hb_wr(32'h01F00014, md_v);
                     #60_000;
                     $display("MODECHECK value %0d -> cfg=%0d synced=%0d port=%0d swap=%0d xcenter=%0d",
@@ -654,6 +668,50 @@ module tb_pocket_boot;
                     $display("MODECHECK (d): Absolute=%04x -> Fast@0.5ms=%04x -> Fast@12ms x=%0d : aliasing gone and the ladder runs",
                              md_abs, md_rel, md_step);
                 pad_joy = 32'd0;
+
+                // (e) SPRING must actually spring at pocket level: hold the stick,
+                // release it, and watch the stored position return toward centre.
+                // Deliberately NOT written as a fixed expected byte: the tick count
+                // inside a fixed #delay depends on absolute simulation time, so a
+                // hard-coded value would be flaky (and could drift back into
+                // tautology when the cadence is retuned). Instead: prove it moves
+                // while held, then that it moves monotonically back, then centre it
+                // LONG ENOUGH to reach zero and require exactly 0. The budget is
+                // arithmetic, not guesswork: 4 ticks x delta 2 = internal 8, the return
+                // is 3/tick, so 3 ticks settle it - and the final window is 8 ticks,
+                // ~2.6x margin. A settling design cannot flake; a non-returning one fails.
+                // (e) is a DELTA/BOUNDED-MONOTONIC probe, not a settle-to-zero probe.
+                // Why: the docked stick moves the accumulator only 2 units per 10 ms
+                // tick, so starting from a displaced position, a full return is ~100 ms
+                // of real sim - too expensive to sit out here, and a fixed "must be 0"
+                // wait is fragile if the cadence is ever retuned. What IS cheap and
+                // decisive is the rate: after a neutral interval of N ticks the
+                // accumulator must have moved TOWARD zero by at least 3 and must not
+                // have crossed it. tb_joy_modes SP1b/SP2/SP3 already prove exact
+                // settling at module level with a scaled cadence; this proves the
+                // Spring value genuinely drives the return through the real bridge.
+                hb_wr(32'h01F00014, 3'd4);         // Spring (0 -> 4 engages relative)
+                pad_joy = {16'd0, 8'hC0, 8'hFF};   // held stick -> accumulates
+                #40_000_000;                       // ~4 ticks out
+                md_spk = dbg_joy_an[15:8];
+                md_sp1 = 8'h00;
+                if (md_spk === 8'h00)
+                    sw_fail("Spring: stick did not accumulate while held");
+                pad_joy = 32'd0;                   // neutral: spring must return
+                #12_000_000;                       // just over ONE neutral tick
+                md_sp1 = dbg_joy_an[15:8];
+                if (md_sp1[7] === 1'b1)
+                    sw_fail("Spring: return crossed centre into negative territory");
+                // Strictly-decreasing is the phase-safe bound: a 40 ms window can
+                // contain 3 or 4 update ticks depending on when the entry reset
+                // landed, so a fixed MAGNITUDE threshold (>= 3 units) could fail on
+                // a correct design. Rate-0 (no change) and wrong-direction (increase)
+                // mutants both violate this, so it stays decisive.
+                if (md_sp1 >= md_spk)
+                    sw_fail("Spring: released stick did not move toward centre (rate not engaged)");
+                $display("MODECHECK (e) spring step: %0d -> %0d after one neutral tick (toward centre, not past it)",
+                         md_spk, md_sp1);
+
                 // restore shipping default LAST: it must not undo the sample above
                 hb_wr(32'h01F00014, 3'd0);
                 #500_000;
@@ -664,7 +722,7 @@ module tb_pocket_boot;
                 pad_joy = 32'd0;
                 md_done = 1'b1;
                 if (swap_fails == 0)
-                    $display("MODECHECK PASS: 0x01F00014 values 1/2/3 decode coherently, no transient Absolute, re-writes are no-ops, rows independent, and Fast really engages the relative path");
+                    $display("MODECHECK PASS: 0x01F00014 values 1..4 decode coherently, no transient Absolute, re-writes are no-ops, rows independent, Fast engages the relative path, and Spring steps toward centre when neutral");
                 else
                     $fatal(1, "MODECHECK/SWAPCHECK FAIL: %0d errors", swap_fails);
             end

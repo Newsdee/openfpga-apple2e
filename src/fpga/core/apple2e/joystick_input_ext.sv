@@ -38,14 +38,33 @@
 //                well would make Ramp indistinguishable from Relative).
 //                At the proven 10 ms cadence (143182 @ 14.318 MHz) the stages
 //                are 0-0.2 s / 0.2-0.5 s / beyond 0.5 s.
-//   4..7         reserved (Relative Spring is step 4 of the plan, not
-//                implemented here). Decoded as plain Relative so an unexpected
+//   4 Relative Spring - ordinary Relative while an axis is held; once that axis
+//                is NEUTRAL it walks back toward centre at SPRING_RETURN
+//                internal units per update tick, clamped exactly at centre so it
+//                cannot overshoot or oscillate. This is the plan's "holding
+//                position (Relative) vs returning to centre (Spring)" split.
+//                Neutral uses the EXISTING deadband - an axis is neutral exactly
+//                when the donor ladder yields a zero delta for it - so a centred
+//                D-pad with a displaced stick is NOT neutral, and no new
+//                threshold constant is invented that could disagree with it.
+//   5..7         undefined menu values, decoded as plain Relative so a stray
 //                write can never produce an undefined response.
 //
 // RAMP bookkeeping: an axis's counter advances only on update ticks where that
 // axis is actively driven by the d-pad, and resets on release or reversal.
 // Analog-driven ticks never advance it, which is what keeps a docked stick
 // byte-identical to plain Relative.
+//
+// SPRING bookkeeping: X and Y are independent, so releasing one axis of a
+// diagonal returns that axis while the other keeps accumulating. The return
+// REPLACES delta integration on a neutral tick instead of adding to it, which is
+// the plan's "at neutral do not integrate a residual velocity" rule - and the
+// two can never double-count, because a neutral axis has zero delta by
+// definition. The accumulator is shared with the other modes, so switching
+// between Relative variants keeps the held position and Spring simply starts
+// returning from wherever it is. pdl_timer reloads cx/cy only on a paddle read,
+// so a value that changes between reads is normal input, not a hazard: each read
+// arms exactly one one-shot.
 //
 // MODE TRANSITIONS (plan step 3):
 //   - the donor's accumulator reset is keyed on the RISING EDGE into relative,
@@ -86,6 +105,17 @@ localparam [2:0] MODE_ABSOLUTE = 3'd0;
 localparam [2:0] MODE_RELATIVE = 3'd1;
 localparam [2:0] MODE_FAST     = 3'd2;
 localparam [2:0] MODE_RAMP     = 3'd3;
+localparam [2:0] MODE_SPRING   = 3'd4;
+
+// Spring return rate in INTERNAL accumulator units per update tick (the plan's
+// number). Shipped cadence = 143182 cycles = 10.0 ms at 14.318 MHz, and the
+// accumulator saturates at +-254, so a full-throw paddle returns to centre in
+// ceil(254/3) = 85 ticks ~ 0.85 s. The output stage halves it, so successive
+// PDLx reads see a smooth shortening rather than a jump. Direction is NOT taken
+// from here: spring_step() derives it from the accumulator's sign, because a
+// neutral axis has zero delta by definition and so carries no direction of its
+// own. Re-tune against a paddle-reading program, not a number.
+localparam signed [7:0] SPRING_RATE = 8'sd3;   // signed; spring_step extends it
 
 // Ramp stage boundaries, counted in update ticks (see the header for the ms
 // equivalent at the shipped cadence).
@@ -249,6 +279,7 @@ wire y_dir     =  joystick_digital[2] && !joystick_digital[3];
 wire x_hold_now = relative_active && (mode == MODE_RAMP) && x_is_dpad;
 wire y_hold_now = relative_active && (mode == MODE_RAMP) && y_is_dpad;
 
+
 reg [6:0] ramp_x_steps = 7'd0;
 reg [6:0] ramp_y_steps = 7'd0;
 reg       ramp_x_dir   = 1'b0;
@@ -298,6 +329,39 @@ wire signed [3:0] y_mult = (mode == MODE_RAMP) ? (y_is_dpad ? ramp_mult(y_press)
 wire signed [7:0] x_delta = base_x_delta * x_mult;
 wire signed [7:0] y_delta = base_y_delta * y_mult;
 
+// ---- Spring: neutral-axis detection ----
+// Derived from the ladder rather than a new window: an axis is neutral exactly
+// when it produces no delta at all. That already encodes the plan's rule -
+// a held d-pad gives +-3 (not neutral) and a displaced stick gives +-1..6 (not
+// neutral), "a neutral D-pad with a displaced stick is not neutral input" falls
+// straight out of the definition. The effective deadband is the ladder's +-16,
+// NOT the absolute path's ANALOG_DEADZONE=4, because this is the relative path;
+// reusing the ladder's own threshold is the plan's "use the existing dead zone".
+wire x_neutral = (x_delta == 8'sd0);
+wire y_neutral = (y_delta == 8'sd0);
+
+// ---- Spring return step ----
+// Moves one accumulator toward zero by SPRING_RATE, stopping exactly on zero.
+// Both directions are computed in a 10-bit container and only narrowed after the
+// clamp, so the +-256 boundary needs no cast: -256 is stored as 9'sh100 (the
+// donor's own clamp value), and 9'sh100 + 3 = -253 is produced without ever
+// asking a 9-bit signed literal to hold -256.
+function signed [8:0] spring_step;
+	input signed [8:0] acc;
+	input signed [7:0] rate;
+	reg signed [9:0] down, up, rext;
+	begin
+		rext = {{2{rate[7]}}, rate};      // explicit sign extension: an 8-bit
+		                                 // operand widens by the tool itself,
+		                                 // which lints as WIDTHEXPAND here
+		down = {acc[8], acc} - rext;      // toward zero from positive
+		up   = {acc[8], acc} + rext;      // toward zero from negative
+		if (acc > 0)      spring_step = (down <= 10'sd0) ? 9'sd0 : down[8:0];
+		else if (acc < 0) spring_step = (up   >= 10'sd0) ? 9'sd0 : up[8:0];
+		else              spring_step = 9'sd0;
+	end
+endfunction
+
 // donor accumulator shape, widened for the larger delta (max +-24 fits)
 wire signed [9:0] relative_x_next =
 	{relative_x[8], relative_x} + {{2{x_delta[7]}}, x_delta};
@@ -330,11 +394,17 @@ always @(posedge clk) begin
 	end else if(relative_active) begin
 		if(relative_update_counter == RELATIVE_UPDATE_CYCLES - 1) begin
 			relative_update_counter <= 0;
-			// donor clamp, unchanged: +-254/-256 internal, so Fast and Ramp
-			// saturate at the same paddle byte as Relative
-			relative_x <= relative_x_next > 10'sd254 ? 9'sh0FE :
+			// Donor clamp unchanged: +-254/-256 internal, so Fast and Ramp
+			// saturate at the same paddle byte as Relative. A Spring axis that
+			// is NEUTRAL returns toward centre instead of integrating; every
+			// other case is the donor path byte-for-byte.
+			relative_x <= (mode == MODE_SPRING && x_neutral) ?
+					spring_step(relative_x, SPRING_RATE) :
+				relative_x_next > 10'sd254 ? 9'sh0FE :
 				relative_x_next < -10'sd256 ? 9'sh100 : relative_x_next[8:0];
-			relative_y <= relative_y_next > 10'sd254 ? 9'sh0FE :
+			relative_y <= (mode == MODE_SPRING && y_neutral) ?
+					spring_step(relative_y, SPRING_RATE) :
+				relative_y_next > 10'sd254 ? 9'sh0FE :
 				relative_y_next < -10'sd256 ? 9'sh100 : relative_y_next[8:0];
 
 			// ramp duration advances once per update tick, per axis
