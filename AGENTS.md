@@ -313,6 +313,13 @@ harness and then dies in A&S with `Error (10170) ... near text: "'"`:
   self-determined context size the operation.
 - `parameter string`, `logic`/`bit` types, `typedef`, `always_ff/always_comb`,
   multi-dimensional unpacked array ports.
+- **Unnamed generate blocks** (different error code, not 10170): a `for (...) begin`
+  inside a `generate` without a `: name` label parses clean in Verilator but dies in
+  A&S with **Error 10644** "this block requires a name" (hit 2026-12-01 on the
+  `a2o_text_cache.v` static-repack generates; Verilator 5.050 built and passed all
+  five a2o TBs on the same code). Always name generate-for blocks:
+  `for (i = 0; ...) begin : g_x`. Grep touched `.v` for `) begin$` inside
+  generate regions before handing a build to the owner.
 
 Verilator passing is NOT evidence of Quartus parseability. Before handing a
 build to the owner, grep the touched `.v` files for `'(` size-cast patterns
