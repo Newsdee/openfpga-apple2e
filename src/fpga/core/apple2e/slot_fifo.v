@@ -40,7 +40,7 @@ module slot_fifo #(parameter DEPTH = 256) (
     input  wire             overflow_clr,   // level: clear sticky flag (new load generation)
     output wire             full,
     output reg              overflow,     // sticky: wr_en asserted while full
-    output reg  [8:0]       high_water,   // max occupancy seen (0..256)
+    output reg  [8:0]       high_water,   // max occupancy seen (0..511; 9-bit field)
 
     // ---- read side (sdram_ctrl_clk) ----
     input  wire             rd_clk,
@@ -93,6 +93,11 @@ module slot_fifo #(parameter DEPTH = 256) (
             wr_ptr <= wr_ptr_next;
             // high-water: occupancy as seen at write acceptance
             // (wr_ptr_next vs synced read pointer; same-cycle, no NBA lag)
+            // Width note (DEPTH=512, 2026-12-02): the subtraction is PW=10
+            // bits but max REACHABLE occupancy is DEPTH-1 = 511, which fits
+            // the 9-bit field exactly; a full FIFO (512) truncates to 0 in
+            // this snapshot, but the running max already holds 511 from the
+            // previous cycle - diagnostic only, value stays exact.
             if (wr_ptr_next - rd_bin_s > high_water)
                 high_water <= wr_ptr_next - rd_bin_s;
         end

@@ -3,7 +3,7 @@
         "magic": "APF_VER_1",
         "data_slots": [
             {
-                "name": "disk (woz)",
+                "name": "woz",
                 "id": 1,
                 "required": false,
                 "filename": "disk",
@@ -13,7 +13,7 @@
                 "parameters": 9
             },
             {
-                "name": "disk (dsk,do,po)",
+                "name": "dsk, do, po",
                 "id": 5,
                 "required": false,
                 "extensions": [ "dsk", "do", "po" ],
@@ -40,7 +40,7 @@
                 "parameters": 5
             },
             {
-                "name": "Command Overlay",
+                "name": "overlay profile",
                 "id": 4,
                 "required": false,
                 "extensions": [ "a2o" ],

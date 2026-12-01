@@ -78,6 +78,18 @@
         ]
       },
       {
+        "name": "Swap paddle X/Y",
+        "id": 17,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F00038",
+        "value": 1,
+        "value_off": 0
+      },
+      {
         "name": "Paddle X Center",
         "id": 10,
         "type": "list",
@@ -218,57 +230,50 @@
         ]
       },
       {
-        "name": "Mockingboard",
-        "id": 11,
-        "type": "slider_u32",
+        "name": "Sound Mix",
+        "id": 18,
+        "type": "list",
         "enabled": true,
         "persist": true,
         "writeonly": true,
         "defaultval": 0,
-        "address": "0x01F00020",
-        "graphical": {
-          "signed": false,
-          "min": 0,
-          "max": 3,
-          "adjust_small": 1,
-          "adjust_large": 1
-        }
-      },
-      {
-        "name": "Floppy Volume",
-        "id": 13,
-        "type": "slider_u32",
-        "enabled": true,
-        "persist": true,
-        "writeonly": true,
-        "defaultval": 1,
-        "address": "0x01F0002C",
-        "graphical": {
-          "signed": false,
-          "min": 0,
-          "max": 3,
-          "adjust_small": 1,
-          "adjust_large": 1
-        }
-      },
-      {
-        "name": "Beeper Volume",
-        "id": 14,
-        "type": "slider_u32",
-        "enabled": true,
-        "persist": true,
-        "writeonly": true,
-        "defaultval": 1,
-        "address": "0x01F00028",
-        "graphical": {
-          "signed": false,
-          "min": 0,
-          "max": 3,
-          "adjust_small": 1,
-          "adjust_large": 1
-        }
+        "address": "0x01F0003C",
+        "options": [
+          {
+            "value": 0,
+            "name": "Default"
+          },
+          {
+            "value": 1,
+            "name": "Louder Beeper"
+          },
+          {
+            "value": 2,
+            "name": "Beeper only"
+          },
+          {
+            "value": 3,
+            "name": "Quieter Floppy"
+          },
+          {
+            "value": 4,
+            "name": "No Floppy Sound"
+          },
+          {
+            "value": 5,
+            "name": "No HDD sound"
+          },
+          {
+            "value": 6,
+            "name": "No Mockingboard"
+          },
+          {
+            "value": 7,
+            "name": "Mute"
+          }
+        ]
       }
     ],
     "messages": []
   }
-}
+}

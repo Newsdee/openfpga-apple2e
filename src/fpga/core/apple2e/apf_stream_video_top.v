@@ -1593,34 +1593,48 @@ reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Paddle X Center" (0x01F0001C)
 // (no read-back arm - the 01F00xxx wildcard stays in its proven form).  Default 0 =
 // transposition OFF = the current shipping routing.
 reg  [31:0] cfg_joy_swap_word = 32'd0;
-// ---- Mockingboard inslot option (2026-11-18, PLAN_MOCKINGBOARD_PORT) ----
-// "Mockingboard" check (interact.json id 11) @0x01F00020 - a FRESH address
-// (0x01F00018 was the retired HD Write Protect; 0x01F0000C is Fire Keys).
-// Write-only, default 0 = card OFF: $C4x0 reads return empty-slot 0x00, no
-// IRQ/NMI (the card forces both inactive when I_ENA_H=0), and the audio
-// mixer's MB term is gated out (bit-identical to the pre-port mono path).
-reg  [31:0] cfg_mb_word = 32'd0;
-// "Floppy Sound" check (interact.json id 12) @0x01F00024 - the next free
-// slot after the MB's :20 (map: 1C joy-xcenter, 20 MB, 24 free). Default
-// ON (1): synthesized Disk II drive sound mixed into the I2S output
-// (PLAN_FLOPPY_SOUND_PORT_2026-11-19.md). write-only, like cfg_mb_word.
-reg  [31:0] cfg_fs_word = 32'd1;
-// "HDV Sound" check (interact.json id 15) @0x01F00030 - next free slot
-// (map: 24 floppy sound, 28 floppy vol, 2C beeper vol, 30 free). Default
-// OFF (0) per PLAN_HDV_PROCEDURAL_SEEK_SOUND_2026-11-26: procedural HDV
-// seek voice (hdv_seek_sound.sv, preset Q - owner-approved 2026-11-27).
-// write-only, like cfg_fs_word.
-reg  [31:0] cfg_hdv_snd_word = 32'd0;
-// Floppy volume slider (PLAN_AUDIO_VOLUME_BALANCE_2026-11-19.md):
-// 0=off, 1=2x, 2=4x, 3=8x (donor gain ladder x2/x4/x4+boost; default
-// 1 = 2x). Ladder raised one step after hardware feedback (the old
-// 1=1x top of 4x left the drive sound quiet against MB/beeper).
-reg  [31:0] cfg_fsgain_word = 32'd1;
-// Beeper volume slider: 0=OFF, 1=1/4x (default - soft), 2=1/2x,
-// 3=1x (the 0.3.6 baseline beeper) - attenuation ladder, 2026-11-20
-// v2 (user: the beeper must sit BELOW the rail-clamped MB top, so the
-// stops attenuate toward the 0.3.6 level instead of amplifying it).
-reg  [31:0] cfg_spkgain_word = 32'd1;
+// ---- Sound Mix preset (0.4.9, 2026-12-01) ----
+// "Sound Mix" list (interact.json id 18) @0x01F0003C - a FRESH write-only
+// slot (map: 30=retired HDV check, 34=phasor-branch reservation, 38 joy
+// swap, 3C free). ONE 8-value preset replaces the four per-source sound
+// options (retired: slider 0x01F00020 MB / 0x01F00028 floppy vol / 0x01F0002C
+// beeper vol, checks 0x01F00024 floppy on-off [id 12] / 0x01F00030 HDV [id 15];
+// slider 0=off subsumed the id-12 check). The 3-bit value decodes below into
+// the four knobs the audio CDCs already consume, so every per-source ladder
+// is UNCHANGED:
+//   value  name              MB   Flp  Bee  HDD
+//   0      Default            3    3    2    1
+//   1      Louder Beeper      3    3    3    1
+//   2      Beeper only        0    0    3    0
+//   3      Quieter Floppy     3    1    2    1
+//   4      No Floppy Sound    3    0    2    0
+//   5      No HDD sound       3    3    2    0
+//   6      No Mockingboard    0    3    2    1
+//   7      Mute               0    0    0    0
+// MB 0 = card OFF ($C4x0 empty-slot 0x00, no IRQ/NMI, mixer term gated);
+// MB 1/2/3 = x24/x32/x48 (gains in speaker_i2s). Flp 0 = off via the enable
+// gate (donor state resets -> zero-idle rule); 1/2/3 = x2/x4/x8. Bee 0=off,
+// 1=1/4x, 2=1/2x, 3=1x (0.3.6 baseline). HDD 1 = HDV seek voice on.
+reg  [31:0] cfg_sndmix_word = 32'd0;   // default 0 = "Default" preset
+// Per-source knob words - NOW DRIVEN BY THE PRESET DECODE (the old bridge
+// arms 0x01F00020/24/28/2C/30 are gone; nothing external writes them).
+// Reset values keep pre-boot audio sane; the decode overwrites them on
+// the first clk_74a edge. Ladders as before (see the CDC comments below).
+reg  [31:0] cfg_mb_word      = 32'd0;  // [1:0] MB volume: 0 off, 1 x24, 2 x32, 3 x48
+reg  [31:0] cfg_fs_word      = 32'd1;  // [0] floppy sound on/off
+reg  [31:0] cfg_hdv_snd_word = 32'd0;  // [0] HDV seek sound on/off
+reg  [31:0] cfg_fsgain_word  = 32'd1;  // [1:0] floppy gain: 0 off, 1 2x, 2 4x, 3 8x
+reg  [31:0] cfg_spkgain_word = 32'd1;  // [1:0] beeper gain: 0 off, 1 1/4x, 2 1/2x, 3 1x
+// Sound Mix decode (74a domain) - table above; constants per preset, so
+// the synch_3 CDCs on the knob latches see a stable change once per edit.
+wire [2:0] sm_val = cfg_sndmix_word[2:0];
+wire [1:0] sm_mb  = (sm_val == 3'd2 || sm_val == 3'd6 || sm_val == 3'd7) ? 2'd0 : 2'd3;
+wire [1:0] sm_flp = (sm_val == 3'd2 || sm_val == 3'd4 || sm_val == 3'd7) ? 2'd0
+           : (sm_val == 3'd3) ? 2'd1 : 2'd3;
+wire [1:0] sm_bee = (sm_val == 3'd1 || sm_val == 3'd2) ? 2'd3
+           : (sm_val == 3'd7) ? 2'd0 : 2'd2;
+wire        sm_hdd = (sm_val == 3'd0 || sm_val == 3'd1 || sm_val == 3'd3
+                      || sm_val == 3'd6);
 // Combined "HDD" option (0x01F00010, 0.3.5): merges "Boot Media" (0/1/2) and
 // the retired "HD Write Protect" (0x01F00018) into one 5-value word - "Floppy"
 // takes the HD off the bus, so write-protect is moot there:
@@ -1648,28 +1662,24 @@ always @(posedge clk_74a) begin
     // (same safe pattern - no read-back arm; the 01F00xxx wildcard stays proven).
     if (bridge_wr && bridge_addr == 32'h01F0001C)
         cfg_joy_xcenter_word <= bridge_wr_data;
-    // Mockingboard inslot (PLAN_MOCKINGBOARD_PORT_2026-11-18.md): 0=off 1=on.
-    // write-only (same safe pattern as above - no read-back arm).
-    if (bridge_wr && bridge_addr == 32'h01F00020)
-        cfg_mb_word <= bridge_wr_data;
-    // Floppy Sound on/off (default ON - cfg_fs_word inits to 1).
-    // write-only (same safe pattern; no read-back arm).
-    if (bridge_wr && bridge_addr == 32'h01F00024)
-        cfg_fs_word <= bridge_wr_data;
-    // Floppy volume slider (0=off, 1=2x, 2=4x, 3=8x). write-only.
-    if (bridge_wr && bridge_addr == 32'h01F00028)
-        cfg_fsgain_word <= bridge_wr_data;
-    // Beeper volume slider (0=off, 1=1/4x default, 2=1/2x, 3=1x). write-only.
-    if (bridge_wr && bridge_addr == 32'h01F0002C)
-        cfg_spkgain_word <= bridge_wr_data;
-    // HDV Sound on/off (default OFF - cfg_hdv_snd_word inits to 0).
-    // write-only (same safe pattern; no read-back arm).
-    if (bridge_wr && bridge_addr == 32'h01F00030)
-        cfg_hdv_snd_word <= bridge_wr_data;
+    // Sound Mix preset (0.4.9): the single 8-value option (id 18) drives
+    // all four audio knobs via the sm_* decode (table in the declaration
+    // comments). write-only (same safe pattern as every 01F00xxx row - no
+    // read-back arm). The retired 0x01F00020/24/28/2C/30 slots now fall
+    // through to the wildcard (absorbed).
+    if (bridge_wr && bridge_addr == 32'h01F0003C)
+        cfg_sndmix_word <= bridge_wr_data;
     // Swap paddle X/Y (step 1 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).
     // write-only (same safe pattern as every 01F00xxx row above).
     if (bridge_wr && bridge_addr == 32'h01F00038)
         cfg_joy_swap_word <= bridge_wr_data;
+    // Sound Mix -> per-source knob latches: flushed every clk_74a cycle
+    // from the decode (replaces the five retired bridge arms above).
+    cfg_mb_word      <= {30'd0, sm_mb};
+    cfg_fs_word      <= {31'd0, sm_flp != 2'd0};
+    cfg_fsgain_word  <= {30'd0, sm_flp};
+    cfg_spkgain_word <= {30'd0, sm_bee};
+    cfg_hdv_snd_word <= {31'd0, sm_hdd};
 end
 // ---- Combined HDD decode (74a domain) ----
 // media (2 bits, feeds the existing media_m sync): 0/1->00, 2->01, 3/4->10,
@@ -2569,7 +2579,8 @@ sdram_storage #(.FP_EN(FP_DIAG)) stor (
 wire        m_cpu_we;    // apple2 CPU_WE (was unconnected)
 
 // ---- Mockingboard option CDC (74a -> 14.318, PLAN_MOCKINGBOARD_PORT) ----
-// Option word [1:0] (interact.json slider_u32 @0x01F00020, NO mask -
+// Option word [1:0] (Sound Mix preset, id 18 @0x01F0003C - was the
+// slider_u32 @0x01F00020, NO mask -
 // mask bits are LEFT UNTOUCHED, so a mask here would have blocked the
 // slider's own bits; 2026-11-19 hardware found this):
 //   00 = off, 01 = 1x, 10 = 2x, 11 = 3x (gains x24/x32/x48 in speaker_i2s).
@@ -2589,7 +2600,7 @@ wire        fs_en_m;
 synch_3 #(.WIDTH(1)) u_fs_en_sync (
     .i(cfg_fs_word[0]), .o(fs_en_m), .clk(clk_core_14318)
 );
-// Floppy volume slider CDC (74a -> 14.318): 0=off, 1=1x, 2=2x, 3=4x.
+// Floppy volume (Sound Mix preset) CDC (74a -> 14.318): 0=off, 1=1x, 2=2x, 3=4x.
 // The donor's scale_gain ladder is x1/x2/x4 for gain 0/1/2 and gain 3
 // FALLS THROUGH to x1 (no mute), so slider 0 = OFF via the enable gate
 // (donor enable=0 resets its state -> exact zero output, zero-idle rule)
@@ -2598,7 +2609,7 @@ wire [1:0] fs_gain_m;
 synch_3 #(.WIDTH(2)) u_fs_gain_sync (
     .i(cfg_fsgain_word[1:0]), .o(fs_gain_m), .clk(clk_core_14318)
 );
-// Floppy volume slider -> donor gain (2 bits: 0=x1 1=x2 2=x4, and the
+// Floppy volume (preset) -> donor gain (2 bits: 0=x1 1=x2 2=x4, and the
 // donor's own 3 FALLS THROUGH to x1 - there is no mute; 0=off is done by
 // the enable gate below). Slider mapping (2026-11-19 ladder raise):
 //   0 -> off (en gated)   1 -> donor x2   2 -> donor x4
@@ -2609,7 +2620,7 @@ wire [1:0] fs_gain_donor = (fs_gain_m == 2'd1) ? 2'd1
                             : 2'd0;
 wire        fs_eff_en_m = fs_en_m & (fs_gain_m != 2'd0);
 wire        fs_boost_m  = (fs_gain_m == 2'd3);   // x8 top stop
-// Beeper volume slider CDC (74a -> 14.318): 0=off, 1=1/4x (default -
+// Beeper volume (Sound Mix preset) CDC (74a -> 14.318): 0=off, 1=1/4x (default -
 // soft), 2=1/2x, 3=1x (0.3.6 baseline) - gain stage in speaker_i2s.
 wire [1:0] spk_gain_m;
 synch_3 #(.WIDTH(2)) u_spk_gain_sync (

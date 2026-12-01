@@ -203,7 +203,14 @@ module sdram_storage (
     // write pointer from lapping the read pointer (no write-when-full /
     // read-when-empty), so a same-address same-cycle read+write never occurs.
     // Kept visible (not suppressed) as a guard if the FIFO gating ever changes.
-    slot_fifo #(.DEPTH(256)) sf0 (
+    // Hardened 2026-12-02 (placement lottery): the 00:27 Sound-Mix build's
+    // reflow lost the WOZ/DSK load margin - the host streams faster than the
+    // store drains and a full FIFO DROPS writes (no backpressure), so the
+    // 4MB WOZ / 143KB DSK loads failed readback-verify while 16-byte .a2k
+    // and small .a2o loads (under the old 256-word absorption) kept working.
+    // 512 doubles burst absorption (AW lookup already covers 512; do NOT
+    // use 1024 - it has no AW entry and would silently degrade to 64).
+    slot_fifo #(.DEPTH(512)) sf0 (
         .wr_clk    ( clk_74a ),
         .rst       ( sdram_path_rst ),
         .wr_en     ( fifo_wr_en ),
@@ -231,7 +238,11 @@ module sdram_storage (
     wire        store_busy_i, load_drained_i, store_timeout_i;
     wire [23:0] words_received_i, words_committed_i;
 
-    disk_store #(.TIMEOUT_CYCLES(4096)) dst0 (
+    // TIMEOUT_CYCLES 16384 (was 4096): per-word-op watchdog, hardened
+    // 2026-12-02 with the FIFO depth - a placement that lengthens any
+    // store path must not flip a valid load to FAIL (same lottery as
+    // above; 16384 fits the 16-bit timeout_cnt).
+    disk_store #(.TIMEOUT_CYCLES(16384)) dst0 (
         .clk              ( ctrl_clk ),
         .rst_n            ( ~sdram_path_rst ),
         .fifo_empty       ( fifo_empty ),
