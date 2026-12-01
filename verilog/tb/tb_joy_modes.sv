@@ -17,6 +17,7 @@
 // the parity comparison meaningless. Gating is covered separately (see below).
 //
 // Coverage:
+//   SP Spring     see the SP1..SP6 cases below
 //   P  parity     donor(Relative) == ext(mode 1), every tick, over random input
 //   F  Fast       twice the per-step delta, same clamp, no position scaling
 //   R  Ramp       d-pad-only x1/x2/x4 at steps 20/50, per axis independently
@@ -24,6 +25,11 @@
 //   T  transitions  between relative variants preserve position, clear the ramp;
 //                   from Absolute centring is unchanged; identical writes are no-ops
 //   Z  release    the ramp restarts on release and on reversal
+//   SP Spring     while held == ordinary Relative; a NEUTRAL axis returns to centre
+//                   at 3 internal units/tick from BOTH signs, monotonically,
+//                   clamped exactly at zero (never overshoots or oscillates);
+//                   per-axis independence on a diagonal; and a neutral d-pad with
+//                   a DISPLACED stick must NOT be treated as neutral
 //
 `timescale 1ns/10ps
 module tb_joy_modes;
@@ -63,6 +69,7 @@ module tb_joy_modes;
     integer fails = 0;
     integer i, j;
     integer moved = 0;        // coverage: did the paddle actually travel?
+    integer prev, cur, xh, yh, held; // Spring tracking locals
 
     // wait for n update ticks of the EXT module (the counter wraps on the same
     // cycle in both modules because both are clocked and released together)
@@ -351,9 +358,205 @@ module tb_joy_modes;
         // tb_pocket_boot, which drives a real 0x01F00014 bridge write.
         ck(sx(joy_an_ext), j + 6, "T3 repeated same-value writes do not restart the ramp");
 
+        // ---------------------------------------------- SP: Spring
+        $display("SP: Spring - relative while held, returns to centre when neutral");
+
+        // SP1: while HELD, Spring must be byte-identical to ordinary Relative
+        // (the plan: "start with ordinary Relative movement while held").
+        both_reset("SP1");
+        joy_dig = 16'h0001; set_mode(3'd1, 1);
+        for (i = 1; i <= 8; i = i + 1) tick;
+        j = sx(joy_an_ext);
+        both_reset("SP2");
+        joy_dig = 16'h0001; set_mode(3'd4, 1);
+        for (i = 1; i <= 8; i = i + 1) tick;
+        ck(sx(joy_an_ext), j, "SP1 Spring while held != ordinary Relative");
+        $display("   SP1 held 8 ticks: Relative=%0d Spring=%0d (must match)", j, sx(joy_an_ext));
+
+        // SP1b: the STOP-AT-CENTRE clamp needs a displacement that is NOT a
+        // multiple of the return rate. D-pad delta is 3 and the rate is 3, so a
+        // d-pad-driven return lands exactly on zero (24 -> 21 -> ... -> 3 -> 0)
+        // and cannot distinguish a clamped step from an unclamped one - a mutation
+        // deleting the clamp PASSED the whole SP suite (found 2026-11-30). A stick
+        // deflection of +100 sits in the '>96' band = delta 5, so 5 ticks give
+        // internal 25, and the return walks 25 -> 22 -> ... -> 4 -> 1 -> [0 | -2].
+        // Only the clamp stops it at 0; without it the axis overshoots negative.
+        both_reset("SP1b");
+        joy_ana = 16'h0064; set_mode(3'd4, 1);       // +100 on X -> delta 5/tick
+        for (i = 1; i <= 5; i = i + 1) tick;         // internal 25 -> out 12
+        if (sx(joy_an_ext) !== 12)
+            $display("   SP1b note: internal at release is %0d (needs %0d)", sx(joy_an_ext), 12);
+        joy_ana = 16'h0000;                          // neutral -> spring must return
+        prev = sx(joy_an_ext);
+        for (i = 1; i <= 12; i = i + 1) begin
+            tick;
+            cur = sx(joy_an_ext);
+            if (cur > prev) begin
+                fails = fails + 1;
+                $display("F SP1b: not monotonic at tick %0d (%0d -> %0d)", i, prev, cur);
+            end
+            if (cur < 0) begin
+                fails = fails + 1;
+                $display("F SP1b: OVERSHOT past centre at tick %0d (%0d) - the stop-at-zero clamp is missing", i, cur);
+            end
+            prev = cur;
+        end
+        ck(sx(joy_an_ext), 0, "SP1b did not settle at centre from a non-multiple displacement");
+        $display("   SP1b odd displacement (internal 25) returned to exactly 0, no overshoot");
+
+        // SP7: the PLAN'S PAIRING CLAUSE ("check Spring monotonically reaches
+        // center from either sign, WHILE ORDINARY RELATIVE REMAINS FIXED over the
+        // same neutral interval"). Without this, a bug that springs in EVERY
+        // relative mode would still pass SP1b/SP2/SP3 - the contrast is what makes
+        // Spring a mode rather than a global behaviour change.
+        both_reset("SP7");
+        joy_dig = 16'h0001; set_mode(3'd1, 1);        // plain Relative
+        for (i = 1; i <= 8; i = i + 1) tick;
+        j = sx(joy_an_ext);
+        joy_dig = 16'h0000;                           // same neutral interval
+        for (i = 1; i <= 12; i = i + 1) tick;
+        ck(sx(joy_an_ext), j, "SP7 plain Relative must HOLD position when released");
+        $display("   SP7 pairing: Relative holds %0d through 12 neutral ticks (Spring returns over the same window)", j);
+
+        // SP2: release -> monotonic return from the POSITIVE side, 3 internal
+        // units/tick, landing exactly on centre and staying there.
+        both_reset("SP3");
+        joy_dig = 16'h0001; set_mode(3'd4, 1);
+        for (i = 1; i <= 8; i = i + 1) tick;
+        joy_dig = 16'h0000;                      // release: axis becomes neutral
+        $display("   SP2 return from +: ");
+        prev = sx(joy_an_ext);
+        if (prev <= 0) begin
+            fails = fails + 1;
+            $display("F SP2: not displaced before release (%0d)", prev);
+        end
+        for (i = 1; i <= 20; i = i + 1) begin
+            tick;
+            cur = sx(joy_an_ext);
+            if (cur > prev) begin
+                fails = fails + 1;
+                $display("F SP2: not monotonic at tick %0d (%0d -> %0d)", i, prev, cur);
+            end
+            if (cur < 0) begin
+                fails = fails + 1;
+                $display("F SP2: OVERSHOT past centre at tick %0d (%0d)", i, cur);
+            end
+            prev = cur;
+        end
+        ck(sx(joy_an_ext), 0, "SP2 did not settle exactly at centre");
+        // and it must STAY at centre (no oscillation)
+        tick; tick; tick;
+        ck(sx(joy_an_ext), 0, "SP2 left centre after settling (oscillation)");
+
+        // SP3: same from the NEGATIVE side (left). -256 is the donor's clamp and
+        // is not representable as a signed 9-bit literal, so this path also
+        // proves the return step never needs such a literal.
+        // Convention: [0]=right [1]=left [2]=up [3]=down. An earlier draft
+        // pressed 16'h0002 (LEFT, an X input) while asserting on Y and correctly
+        // failed with "Y not displaced" - the axis bug was in the test.
+        both_reset("SP4");
+        joy_dig = 16'h0008; set_mode(3'd4, 1);          // down -> Y negative
+        for (i = 1; i <= 8; i = i + 1) tick;
+        joy_dig = 16'h0000;
+        prev = sy(joy_an_ext);
+        if (prev >= 0) begin
+            fails = fails + 1;
+            $display("F SP3: Y not displaced before release (%0d)", prev);
+        end
+        for (i = 1; i <= 20; i = i + 1) begin
+            tick;
+            cur = sy(joy_an_ext);
+            if (cur < prev) begin
+                fails = fails + 1;
+                $display("F SP3: not monotonic toward centre at tick %0d (%0d -> %0d)", i, prev, cur);
+            end
+            if (cur > 0) begin
+                fails = fails + 1;
+                $display("F SP3: overshot past centre (Y) at tick %0d (%0d)", i, cur);
+            end
+            prev = cur;
+        end
+        ck(sy(joy_an_ext), 0, "SP3 Y did not settle at centre");
+
+        // SP4: per-axis independence on a diagonal - release X only. X returns
+        // while Y keeps its held position (it is NOT neutral).
+        both_reset("SP5");
+        joy_dig = 16'h0005; set_mode(3'd4, 1);      // right + up
+        for (i = 1; i <= 8; i = i + 1) tick;
+        xh = sx(joy_an_ext); yh = sy(joy_an_ext);
+        joy_dig = 16'h0004;                          // release X, still holding up
+        tick; tick; tick;
+        if (sx(joy_an_ext) >= xh) begin
+            fails = fails + 1;
+            $display("F SP4: released X did not start returning (%0d -> %0d)", xh, sx(joy_an_ext));
+        end
+        if (sy(joy_an_ext) <= yh) begin
+            fails = fails + 1;
+            $display("F SP4: Y did not keep accumulating while X returned (%0d -> %0d)", yh, sy(joy_an_ext));
+        end
+        $display("   SP4 diagonal: X %0d -> %0d (returning), Y %0d -> %0d (still driven)",
+                 xh, sx(joy_an_ext), yh, sy(joy_an_ext));
+
+        // SP5: the plan's negative case. A neutral d-pad with a DISPLACED stick is
+        // NOT neutral input, so the accumulator must keep moving with the stick
+        // ladder and must NOT be spring-pulled toward centre.
+        both_reset("SP6");
+        joy_ana = 16'h0064; set_mode(3'd4, 1);       // stick deflected, no d-pad
+        for (i = 1; i <= 6; i = i + 1) tick;
+        j = sx(joy_an_ext);
+        if (j <= 0) begin
+            fails = fails + 1;
+            $display("F SP5: displaced stick did not drive Spring (%0d)", j);
+        end
+        // hold the SAME displaced stick and assert no return happens: the value
+        // must keep rising, never step down toward zero
+        for (i = 1; i <= 6; i = i + 1) begin
+            tick;
+            if (sx(joy_an_ext) < j) begin
+                fails = fails + 1;
+                $display("F SP5: spring pulled a DISPLACED stick axis back (%0d -> %0d)", j, sx(joy_an_ext));
+            end
+            j = sx(joy_an_ext);
+        end
+        // now centre the stick: THAT is neutral, and it must return
+        joy_ana = 16'h0000;
+        for (i = 1; i <= 20; i = i + 1) tick;
+        ck(sx(joy_an_ext), 0, "SP5 did not return once the stick was actually centred");
+        $display("   SP5 displaced stick is not neutral (held, then returned after centring)");
+
+        // SP6: switching INTO Spring must not teleport the paddle: position
+        // preserved from Relative, then it returns only once neutral.
+        both_reset("SP7");
+        joy_dig = 16'h0001; set_mode(3'd1, 1);
+        for (i = 1; i <= 8; i = i + 1) tick;
+        j = sx(joy_an_ext);
+        set_mode(3'd4, 1);                            // Relative -> Spring, still held
+        if (sx(joy_an_ext) != j) begin
+            fails = fails + 1;
+            $display("F SP6: entering Spring teleported the held position (%0d -> %0d)", j, sx(joy_an_ext));
+        end
+        tick;                                          // still held -> keeps drifting out
+        held = sx(joy_an_ext);
+        if (held < j) begin
+            fails = fails + 1;
+            $display("F SP6: Spring did not keep Relative motion while held (%0d -> %0d)", j, held);
+        end
+        // Compare against the value AT RELEASE, not the pre-transition j: Spring
+        // legitimately accumulated one more step first, so an assertion against j
+        // can be satisfied by a stalled accumulator (found 2026-11-30: 13 -> 12
+        // reads as "no return" when compared to 12).
+        joy_dig = 16'h0000;
+        tick;
+        if (sx(joy_an_ext) >= held) begin
+            fails = fails + 1;
+            $display("F SP6: after entering Spring, release did not start return (%0d -> %0d)", held, sx(joy_an_ext));
+        end
+        $display("   SP6 Relative->Spring: held %0d -> drifted %0d -> returning %0d (position preserved, then returned)",
+                 j, held, sx(joy_an_ext));
+
         // ---------------------------------------------- verdict
         if (fails == 0)
-            $display("JOY MODES PASS: donor parity for Absolute/Relative, Fast 2x-per-step with donor clamp, Ramp x1/x2/x4 at steps 20/50 per axis, stick untouched in Ramp, release/reversal restart, transitions preserve position");
+            $display("JOY MODES PASS: donor parity for Absolute/Relative, Fast 2x-per-step with donor clamp, Ramp x1/x2/x4 at steps 20/50 per axis, stick untouched in Ramp, release/reversal restart, transitions preserve position, Spring holds-while-driven + monotonic return to centre from both signs + stop-at-centre clamp + diagonal independence + displaced-stick-is-not-neutral + Relative-holds-by-contrast");
         else
             $fatal(1, "JOY MODES FAIL: %0d errors", fails);
         $finish;

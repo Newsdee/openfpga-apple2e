@@ -112,17 +112,24 @@ paddles:
   quadruple). Releasing or reversing restarts that axis's ramp, and each axis is tracked
   on its own. The analog stick keeps its six existing speed bands unchanged, so a docked
   stick behaves exactly like plain Relative.
+- **Relative Spring** - moves like plain Relative while you hold a direction, but a
+  released direction eases back to centre instead of staying where you left it (about a
+  second from full deflection). Choose it for games that expect a real paddle to return,
+  such as flight or driving titles. Each axis returns on its own, so releasing one side of
+  a diagonal leaves the other untouched. An axis only counts as released when BOTH the
+  d-pad and the stick are centred - a lightly-held stick is input, not idle.
 
-All four modes share one accumulator, so moving between the Relative modes keeps the
-paddle where it is; only switching back to Absolute re-centres it. Paddle reads use the
-classic one-shot interval timer, so both paddle and digital games work in every mode.
-(Relative Spring, which walks the paddle back toward centre when you let go, is planned
-and is deliberately not offered in the menu until it exists.)
+Relative, Fast, Ramp and Spring share one accumulator, so switching between them keeps
+the paddle exactly where it is; switching back to Absolute re-centres it immediately.
+The real difference is what happens when you LET GO: Relative, Fast and Ramp hold the
+last position, while Spring returns toward centre - that distinction is the whole reason
+both options exist. Paddle reads use the classic one-shot interval timer, so paddle and
+digital games alike work in every mode.
 
 **Swap paddle X/Y** (Core Settings) exchanges the two paddle channels, so a game that
 expects steering on the channel your stick moves sideways can read the other one
 instead. It swaps the finished values just before they reach the paddle timer, so it
-applies to **Absolute and Relative alike**, to the d-pad and the analog stick, and on
+applies to **Absolute and every Relative mode alike**, to the d-pad and the analog stick, and on
 both handheld and dock. It is a transpose, not a rotation: the stored paddle position
 and the calibration do not change, only which Apple II paddle channel each axis
 arrives on. Keyboard mappings (DPad Keys / Fire Keys), joy2key and the on-screen
@@ -136,8 +143,8 @@ The Pocket's **Core Settings** menu (the core's "OSD") exposes these options:
 |---|---|
 | **Reboot on load** | Reset the machine when the core loads. On / Off (default **On**). |
 | **Boot Media** | What the machine boots from, **plus** the hard disk's write state, in one pick: **Both, read-only** (default) · **Both, write** · **Floppy (no HD)** · **HDD, read-only** · **HDD, write**. |
-| **Joystick Mode** | **Absolute** (snap to the extremes) / **Relative** (paddle accumulator) / **Relative Fast** (twice the step) / **Relative Ramp** (d-pad accelerates while held). |
-| **Swap paddle X/Y** | Exchange the two paddle channels (On / Off). Applies to both joystick modes; transposes the routing, does not move the stored position. |
+| **Joystick Mode** | **Absolute** (snap to the extremes) / **Relative** (paddle accumulator) / **Relative Fast** (twice the step) / **Relative Ramp** (d-pad accelerates while held) / **Relative Spring** (released directions ease back to centre). |
+| **Swap paddle X/Y** | Exchange the two paddle channels (On / Off). Applies to every joystick mode; transposes the routing, does not move the stored position. |
 | **Color Preset** | NTSC //e · Old TV · AppleWin · Muted Sharp · Monochrome · Green · Amber. |
 | **DPad Keys** | Map the d-pad to keys — Off / Cursor keys / IJKL / IJMK / A·Z·left·right — for joy2key profiles. |
 | **Fire Keys** | Map the face buttons to keys — Off / U·O / Space·Return. |
