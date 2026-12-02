@@ -9,9 +9,11 @@ Format v2 (packed byte stream, file order, 512 bytes MAXIMUM, no padding):
     command  1+K+1+L : key length K (1..8), K key bytes, label length L (1..16),
                        L printable ASCII bytes
 
-Printable = 0x20..0x7E. Keys additionally allow RETURN=0x0D and ESC=0x1B
-(SPACE is the printable 0x20). Bit 7 is never set - the Apple keyboard path
-supplies its own strobe. The stream must end exactly at the file size.
+Printable = 0x20..0x7E. Keys additionally allow the 32 control codes
+0x00-0x1F (IIe Ctrl codes; an IIe Ctrl+<key> produces exactly these bytes).
+0x00 (NUL) is legal as the FIRST key only - key2 == 0 marks "no second
+key". Bit 7 is never set - the Apple keyboard path supplies its own strobe.
+The stream must end exactly at the file size.
 
 The format DEFINES a sequence of 1..8 keys per command; THIS RELEASE
 executes at most two per command: key_len=1 sends the key; key_len=2 sends
@@ -68,7 +70,9 @@ def _printable(b):
 
 
 def _key_ok(b):
-    return _printable(b) or b in (0x0D, 0x1B)
+    # control codes 0x00-0x1F (IIe Ctrl codes) are legal keys; 0x00 is
+    # rejected in the second-key position (it marks "no second key")
+    return b <= 0x1F or _printable(b)
 
 
 def _parse_keyseq(rhs, lineno):
@@ -88,12 +92,24 @@ def _parse_keyseq(rhs, lineno):
     for tok in tokens:
         if tok.upper() in NAMED_KEYS:
             keys.append(NAMED_KEYS[tok.upper()])
+        elif len(tok) == 2 and tok[0] == '^':
+            # caret notation: ^C = Ctrl+C = 0x03; ^@ = NUL (first key only)
+            c = tok[1].upper()
+            if c == '@':
+                keys.append(0)
+            elif 'A' <= c <= 'Z':
+                keys.append(ord(c) & 0x1F)
+            else:
+                raise A2OError(lineno, "key token '%s' must be ^A-^Z or ^@" % tok)
         elif len(tok) == 1:
             try:
                 key = tok.encode("ascii")[0]
             except UnicodeEncodeError:
                 raise A2OError(lineno, "key '%s' must be printable ASCII "
                                "or SPACE/RETURN/ESC" % tok)
+            if key < 0x20:
+                raise A2OError(lineno, "key is a raw control byte 0x%02X - "
+                               "use caret notation (e.g. ^C for Ctrl+C)" % key)
             if not _key_ok(key):
                 raise A2OError(lineno, "key '%s' is not a printable ASCII char "
                                "or SPACE/RETURN/ESC" % tok)
@@ -101,6 +117,9 @@ def _parse_keyseq(rhs, lineno):
         else:
             raise A2OError(lineno, "key token '%s' must be one printable char "
                            "or SPACE/RETURN/ESC" % tok)
+    if len(keys) > 1 and keys[1] == 0:
+        raise A2OError(lineno, "'@' as second key is illegal - 0x00 (NUL) "
+                       "marks 'no second key'")
     return keys
 
 
@@ -228,10 +247,14 @@ def unpack(data):
                 raise A2OError(None, "unsupported key length %d (key_len 3..8 "
                                "are reserved) at offset %d" % (kl, c - kl))
             keys = take(kl, "key sequence")
-            for k in keys:
+            for i, k in enumerate(keys):
                 if not _key_ok(k):
                     raise A2OError(None, "illegal key 0x%02X at offset %d"
                                    % (k, c - 1))
+                if i == 1 and k == 0:
+                    raise A2OError(None, "key2 = 0x00 marks 'no second key'; "
+                                   "NUL is illegal in the second-key position "
+                                   "at offset %d" % (c - 1))
             ll = take(1, "label length")[0]
             if not 1 <= ll <= MAX_NAME:
                 raise A2OError(None, "label length %d out of range 1..16 at offset %d"

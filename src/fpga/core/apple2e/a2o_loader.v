@@ -17,7 +17,10 @@
 // per format v2 (tools/A2O_README.md): header "A2",2,pages(1..8); per
 // page name_len(1..16)+name+count(1..9); per command key_len(1..8)+
 // K key bytes+label_len(1..16)+label. Printable 0x20..0x7E; keys also
-// 0x0D/0x1B. Commands may carry ONE or TWO keys (two-key sequences are
+// accept the 32 control codes 0x00-0x1F (an IIe Ctrl+<key> produces exactly
+// these bytes, e.g. Ctrl+C = 0x03; the key path is a raw 7-bit passthrough
+// to the K bus). 0x00 (NUL) is legal as the FIRST key only - key2 == 0 is
+// the format's "no second key" marker and is rejected positionally. Commands may carry ONE or TWO keys (two-key sequences are
 // executed sequentially by a2o_game_ctrl: key1, ~20 ms gap, key2):
 // key_len 0 or >8 is malformed, 3..8 is rejected as UNSUPPORTED (reserved).
 // Every read is bounds-checked against the
@@ -295,7 +298,13 @@ always @(posedge clk_m) begin
 end
 
 wire byte_ok = (val_byte >= 8'h20) && (val_byte <= 8'h7E);
-wire key_ok  = byte_ok || (val_byte == 8'h0D) || (val_byte == 8'h1B);
+// 2026-12-02: keys also accept the 32 control codes 0x00-0x1F - an IIe
+// Ctrl+<key> produces exactly these bytes (Ctrl+C = 0x03) and the key
+// path is a raw 7-bit passthrough (a2o_game_ctrl -> virtual_code -> K
+// bus), so they reach the CPU as genuine Ctrl codes. 0x00 (NUL) is legal
+// as the FIRST key only: key2 == 0 is the "no second key" marker and is
+// rejected positionally in V_CMD_KEY.
+wire key_ok  = (val_byte <= 8'h1F) || byte_ok;
 wire have_byte = (cursor < v_len);   // bounds BEFORE every byte consumption
 
 // advance the byte cursor by one (word/lane walk)
@@ -422,6 +431,7 @@ always @(posedge clk_m) begin
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if (!key_ok) v_reject(RJ_PRINT);
+            else if ((v_ki == 1'b1) && (val_byte == 8'h00)) v_reject(RJ_PRINT); // NUL = "no second key" marker
             else begin
                 if (v_ki == 1'b0) v_key  <= val_byte[6:0];
                 else              v_key2 <= val_byte[6:0];

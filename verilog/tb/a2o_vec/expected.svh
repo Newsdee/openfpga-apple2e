@@ -119,3 +119,43 @@ localparam logic [4:0] REGR_LEN [0:10] = '{
     5'hc, 5'hb, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4, 5'h4};
 localparam int REGR_NP = 2;
 localparam int REGR_NC = 11;
+localparam int KEYCTRL_PGS_N = 1;
+localparam logic [9:0] KEYCTRL_PGS [0:0] = '{
+    10'h4};
+localparam int KEYCTRL_PGL_N = 1;
+localparam logic [9:0] KEYCTRL_PGL [0:0] = '{
+    10'h8};
+localparam int KEYCTRL_PGC_N = 1;
+localparam logic [3:0] KEYCTRL_PGC [0:0] = '{
+    4'h1};
+localparam int KEYCTRL_KEY_N = 1;
+localparam logic [6:0] KEYCTRL_KEY [0:0] = '{
+    7'h1};
+localparam int KEYCTRL_OFF_N = 1;
+localparam logic [9:0] KEYCTRL_OFF [0:0] = '{
+    10'ha};
+localparam int KEYCTRL_LEN_N = 1;
+localparam logic [4:0] KEYCTRL_LEN [0:0] = '{
+    5'h2};
+localparam int KEYCTRL_NP = 1;
+localparam int KEYCTRL_NC = 1;
+localparam int KEYNUL_PGS_N = 1;
+localparam logic [9:0] KEYNUL_PGS [0:0] = '{
+    10'h4};
+localparam int KEYNUL_PGL_N = 1;
+localparam logic [9:0] KEYNUL_PGL [0:0] = '{
+    10'h8};
+localparam int KEYNUL_PGC_N = 1;
+localparam logic [3:0] KEYNUL_PGC [0:0] = '{
+    4'h1};
+localparam int KEYNUL_KEY_N = 1;
+localparam logic [6:0] KEYNUL_KEY [0:0] = '{
+    7'h0};
+localparam int KEYNUL_OFF_N = 1;
+localparam logic [9:0] KEYNUL_OFF [0:0] = '{
+    10'ha};
+localparam int KEYNUL_LEN_N = 1;
+localparam logic [4:0] KEYNUL_LEN [0:0] = '{
+    5'h2};
+localparam int KEYNUL_NP = 1;
+localparam int KEYNUL_NC = 1;

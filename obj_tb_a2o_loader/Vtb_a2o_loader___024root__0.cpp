@@ -951,92 +951,96 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
     __Vtask_tb_a2o_loader__DOT__chk__277__cond = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__278__cond;
     __Vtask_tb_a2o_loader__DOT__chk__278__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__279__n;
-    __Vtask_tb_a2o_loader__DOT__load_reject__279__n = 0;
-    CData/*2:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__279__reason;
-    __Vtask_tb_a2o_loader__DOT__load_reject__279__reason = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__281__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__281__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__282__n;
-    __Vtask_tb_a2o_loader__DOT__dma__282__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__282__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__282__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__284__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__284__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__285__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__285__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__287__n;
-    __Vtask_tb_a2o_loader__DOT__readback__287__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__288__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__288__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_ok__289__n;
-    __Vtask_tb_a2o_loader__DOT__load_ok__289__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__291__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__291__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__292__n;
-    __Vtask_tb_a2o_loader__DOT__dma__292__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__292__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__292__nw = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__293__timeout_us;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__timeout_us = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__293__t;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__t = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__294__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__294__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__280__n;
+    __Vtask_tb_a2o_loader__DOT__readback__280__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__281__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__281__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_ok__282__n;
+    __Vtask_tb_a2o_loader__DOT__load_ok__282__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__284__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__284__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__285__n;
+    __Vtask_tb_a2o_loader__DOT__dma__285__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__285__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__285__nw = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__286__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__286__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__287__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__287__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__289__n;
+    __Vtask_tb_a2o_loader__DOT__readback__289__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__290__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__290__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__292__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__292__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__293__n;
+    __Vtask_tb_a2o_loader__DOT__dma__293__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__293__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__293__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__295__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__295__cond = 0;
     IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__296__n;
     __Vtask_tb_a2o_loader__DOT__readback__296__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__296__unnamedblk3__DOT__i;
     __Vtask_tb_a2o_loader__DOT__readback__296__unnamedblk3__DOT__i = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__297__cond;
     __Vtask_tb_a2o_loader__DOT__chk__297__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__299__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__299__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__300__n;
-    __Vtask_tb_a2o_loader__DOT__dma__300__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__300__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__300__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__302__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__302__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__303__n;
-    __Vtask_tb_a2o_loader__DOT__readback__303__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__298__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__298__n = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__299__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__299__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__300__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__300__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__301__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__301__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__302__n;
+    __Vtask_tb_a2o_loader__DOT__dma__302__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__302__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__302__nw = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__303__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__303__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__t = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__304__cond;
     __Vtask_tb_a2o_loader__DOT__chk__304__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__305__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__305__n = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__306__timeout_us;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__timeout_us = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__306__t;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__t = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__307__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__307__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__305__n;
+    __Vtask_tb_a2o_loader__DOT__readback__305__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__306__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__306__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i = 0;
     IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__308__n;
     __Vtask_tb_a2o_loader__DOT__set_size__308__n = 0;
     IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__309__n;
@@ -1045,154 +1049,230 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
     __Vtask_tb_a2o_loader__DOT__dma__309__unnamedblk2__DOT__w = 0;
     IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__309__nw;
     __Vtask_tb_a2o_loader__DOT__dma__309__nw = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__310__timeout_us;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__timeout_us = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__310__t;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__t = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__311__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__311__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__312__n;
-    __Vtask_tb_a2o_loader__DOT__readback__312__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__313__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__313__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__315__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__315__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__316__n;
-    __Vtask_tb_a2o_loader__DOT__dma__316__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__316__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__316__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__318__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__318__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__319__n;
-    __Vtask_tb_a2o_loader__DOT__dma__319__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__319__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__319__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__311__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__311__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__312__n;
+    __Vtask_tb_a2o_loader__DOT__dma__312__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__312__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__312__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__314__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__314__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__315__n;
+    __Vtask_tb_a2o_loader__DOT__readback__315__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__316__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__316__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__317__np;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__np = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__317__nc;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__nc = 0;
+    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__egs;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egs.atDefault() = 0;
+    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__egl;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egl.atDefault() = 0;
+    VlQueue<CData/*3:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__egc;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egc.atDefault() = 0;
+    VlQueue<CData/*6:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__ek;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__ek.atDefault() = 0;
+    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__eo;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__eo.atDefault() = 0;
+    VlQueue<CData/*4:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__317__el;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__el.atDefault() = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__318__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__318__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__319__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__319__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__320__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__320__cond = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__321__cond;
     __Vtask_tb_a2o_loader__DOT__chk__321__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__322__n;
-    __Vtask_tb_a2o_loader__DOT__readback__322__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__322__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__322__cond = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__323__cond;
     __Vtask_tb_a2o_loader__DOT__chk__323__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__324__np;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__np = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__324__nc;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__nc = 0;
-    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__egs;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egs.atDefault() = 0;
-    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__egl;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egl.atDefault() = 0;
-    VlQueue<CData/*3:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__egc;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egc.atDefault() = 0;
-    VlQueue<CData/*6:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__ek;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__ek.atDefault() = 0;
-    VlQueue<SData/*9:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__eo;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__eo.atDefault() = 0;
-    VlQueue<CData/*4:0*/> __Vtask_tb_a2o_loader__DOT__check_desc__324__el;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__el.atDefault() = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__324__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__324__cond = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__325__cond;
     __Vtask_tb_a2o_loader__DOT__chk__325__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__326__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__326__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__326__n;
+    __Vtask_tb_a2o_loader__DOT__readback__326__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__327__cond;
     __Vtask_tb_a2o_loader__DOT__chk__327__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__328__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__328__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__329__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__329__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__328__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__328__n = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__329__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__329__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__t = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__330__cond;
     __Vtask_tb_a2o_loader__DOT__chk__330__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__331__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__331__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__332__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__332__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__333__n;
-    __Vtask_tb_a2o_loader__DOT__readback__333__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__334__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__334__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__335__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__335__n = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__336__timeout_us;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__timeout_us = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__336__t;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__t = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__337__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__337__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__339__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__339__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__340__n;
-    __Vtask_tb_a2o_loader__DOT__dma__340__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__340__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__340__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__342__timeout_us;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__timeout_us = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__342__t;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__t = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__332__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__332__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__333__n;
+    __Vtask_tb_a2o_loader__DOT__dma__333__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__333__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__333__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__335__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__335__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__336__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__336__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__337__n;
+    __Vtask_tb_a2o_loader__DOT__readback__337__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__338__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__338__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__340__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__340__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__341__n;
+    __Vtask_tb_a2o_loader__DOT__dma__341__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__341__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__341__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__343__cond;
     __Vtask_tb_a2o_loader__DOT__chk__343__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__344__n;
-    __Vtask_tb_a2o_loader__DOT__readback__344__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__344__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__344__cond = 0;
     CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__345__cond;
     __Vtask_tb_a2o_loader__DOT__chk__345__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__347__n;
-    __Vtask_tb_a2o_loader__DOT__set_size__347__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__348__n;
-    __Vtask_tb_a2o_loader__DOT__dma__348__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w;
-    __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__348__nw;
-    __Vtask_tb_a2o_loader__DOT__dma__348__nw = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
-    __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__350__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__350__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__351__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__351__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__352__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__352__cond = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__353__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__353__cond = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__354__n;
-    __Vtask_tb_a2o_loader__DOT__readback__354__n = 0;
-    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i;
-    __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i = 0;
-    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__355__cond;
-    __Vtask_tb_a2o_loader__DOT__chk__355__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__346__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__346__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__347__n;
+    __Vtask_tb_a2o_loader__DOT__readback__347__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__348__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__348__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_ok__349__n;
+    __Vtask_tb_a2o_loader__DOT__load_ok__349__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__351__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__351__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__352__n;
+    __Vtask_tb_a2o_loader__DOT__dma__352__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__352__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__352__nw = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__353__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__353__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__354__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__354__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__356__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__356__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__357__n;
+    __Vtask_tb_a2o_loader__DOT__readback__357__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__358__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__358__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_ok__359__n;
+    __Vtask_tb_a2o_loader__DOT__load_ok__359__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__361__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__361__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__362__n;
+    __Vtask_tb_a2o_loader__DOT__dma__362__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__362__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__362__nw = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__363__timeout_us;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__timeout_us = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__wait_valid__363__t;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__t = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__364__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__364__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__366__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__366__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__367__n;
+    __Vtask_tb_a2o_loader__DOT__readback__367__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__368__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__368__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__369__n;
+    __Vtask_tb_a2o_loader__DOT__load_reject__369__n = 0;
+    CData/*2:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__369__reason;
+    __Vtask_tb_a2o_loader__DOT__load_reject__369__reason = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__371__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__371__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__372__n;
+    __Vtask_tb_a2o_loader__DOT__dma__372__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__372__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__372__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__374__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__374__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__375__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__375__cond = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__376__n;
+    __Vtask_tb_a2o_loader__DOT__load_reject__376__n = 0;
+    CData/*2:0*/ __Vtask_tb_a2o_loader__DOT__load_reject__376__reason;
+    __Vtask_tb_a2o_loader__DOT__load_reject__376__reason = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i;
+    __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__set_size__378__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__378__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__379__n;
+    __Vtask_tb_a2o_loader__DOT__dma__379__n = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w;
+    __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__dma__379__nw;
+    __Vtask_tb_a2o_loader__DOT__dma__379__nw = 0;
+    IData/*31:0*/ __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0;
+    __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__381__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__381__cond = 0;
+    CData/*0:0*/ __Vtask_tb_a2o_loader__DOT__chk__382__cond;
+    __Vtask_tb_a2o_loader__DOT__chk__382__cond = 0;
     // Body
     tb_a2o_loader__DOT__unnamedblk1_2__DOT____Vrepeat1 = 0x0000000aU;
     while (VL_LTS_III(32, 0U, tb_a2o_loader__DOT__unnamedblk1_2__DOT____Vrepeat1)) {
@@ -5284,7 +5364,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__194__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__load_reject__195__reason = 3U;
+    __Vtask_tb_a2o_loader__DOT__load_reject__195__reason = 2U;
     __Vtask_tb_a2o_loader__DOT__load_reject__195__n = 0x0000000cU;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__195__path = "verilog/tb/a2o_vec/klen2.hex"s;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__196__path 
@@ -6276,9 +6356,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__250__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__load_reject__251__reason = 3U;
-    __Vtask_tb_a2o_loader__DOT__load_reject__251__n = 0x0000000cU;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__251__path = "verilog/tb/a2o_vec/keyctrl.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_reject__251__reason = 4U;
+    __Vtask_tb_a2o_loader__DOT__load_reject__251__n = 0x0000000aU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__251__path = "verilog/tb/a2o_vec/trunc10.hex"s;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__252__path 
         = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__251__path;
     __Vtask_tb_a2o_loader__DOT__load_hex__252__unnamedblk1__DOT__i = 0U;
@@ -6401,8 +6481,8 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     __Vtask_tb_a2o_loader__DOT__load_reject__258__reason = 4U;
-    __Vtask_tb_a2o_loader__DOT__load_reject__258__n = 0x0000000aU;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__258__path = "verilog/tb/a2o_vec/trunc10.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_reject__258__n = 4U;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__258__path = "verilog/tb/a2o_vec/trunc4.hex"s;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__259__path 
         = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__258__path;
     __Vtask_tb_a2o_loader__DOT__load_hex__259__unnamedblk1__DOT__i = 0U;
@@ -6525,8 +6605,8 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     __Vtask_tb_a2o_loader__DOT__load_reject__265__reason = 4U;
-    __Vtask_tb_a2o_loader__DOT__load_reject__265__n = 4U;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__265__path = "verilog/tb/a2o_vec/trunc4.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_reject__265__n = 0x00000028U;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__265__path = "verilog/tb/a2o_vec/truncmid.hex"s;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__266__path 
         = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__265__path;
     __Vtask_tb_a2o_loader__DOT__load_hex__266__unnamedblk1__DOT__i = 0U;
@@ -6648,9 +6728,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__271__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__load_reject__272__reason = 4U;
-    __Vtask_tb_a2o_loader__DOT__load_reject__272__n = 0x00000028U;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__272__path = "verilog/tb/a2o_vec/truncmid.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_reject__272__reason = 5U;
+    __Vtask_tb_a2o_loader__DOT__load_reject__272__n = 0x0000000dU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__272__path = "verilog/tb/a2o_vec/junk.hex"s;
     vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__273__path 
         = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__272__path;
     __Vtask_tb_a2o_loader__DOT__load_hex__273__unnamedblk1__DOT__i = 0U;
@@ -6772,148 +6852,24 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                      , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__278__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__load_reject__279__reason = 5U;
-    __Vtask_tb_a2o_loader__DOT__load_reject__279__n = 0x0000000dU;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__279__path = "verilog/tb/a2o_vec/junk.hex"s;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__280__path 
-        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__279__path;
-    __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i))))) {
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__279__path = "verilog/tb/a2o_vec/exact512.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i))))) {
             vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i)] = 0xaaU;
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i)] = 0xaaU;
         }
-        __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__280__unnamedblk1__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__279__unnamedblk1__DOT__i);
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__280__path
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__279__path
                  ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
                  , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__281__n = __Vtask_tb_a2o_loader__DOT__load_reject__279__n;
-    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)");
-    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)", 
-                                                         "verilog/tb\\tb_a2o_loader.sv", 
-                                                         87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__281__n;
-    __Vtask_tb_a2o_loader__DOT__dma__282__n = __Vtask_tb_a2o_loader__DOT__load_reject__279__n;
-    __Vtask_tb_a2o_loader__DOT__dma__282__nw = VL_DIVS_III(32, 
-                                                           ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__282__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__282__nw)) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)");
-        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             77);
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
-        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w));
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w)))
-                   ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w))]
-                   : 0U) << 0x00000018U) | (((0x0200U 
-                                              >= (0x000003ffU 
-                                                  & ((IData)(1U) 
-                                                     + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w))))
-                                              ? vlSelfRef.tb_a2o_loader__DOT__img
-                                             [(0x000003ffU 
-                                               & ((IData)(1U) 
-                                                  + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w)))]
-                                              : 0U) 
-                                            << 0x00000010U)) 
-               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w))))
-                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                    [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w)))]
-                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
-                                                  & ((IData)(3U) 
-                                                     + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w))))
-                                      ? vlSelfRef.tb_a2o_loader__DOT__img
-                                     [(0x000003ffU 
-                                       & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w)))]
-                                      : 0U)));
-        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)");
-        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             81);
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__282__unnamedblk2__DOT__w);
-    }
-    __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
-                                                             "@(posedge tb_a2o_loader.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_loader.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             103);
-        __Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__283__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
-    }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__284__what = "reject kept previous profile valid"s;
-    __Vtask_tb_a2o_loader__DOT__chk__284__cond = vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid;
-    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
-                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__284__cond)))))) {
-        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
-                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__284__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__285__what
-                  ,"reject_reason=%0d exp %0d",2, '#',3,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason
-                  , '#',3,(IData)(__Vtask_tb_a2o_loader__DOT__load_reject__279__reason));
-    __Vtask_tb_a2o_loader__DOT__chk__285__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__load_reject__279__reason));
-    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
-                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__285__cond)))))) {
-        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
-                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__285__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__286__path = "verilog/tb/a2o_vec/exact512.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i))))) {
-            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i)] = 0xaaU;
-        }
-        __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__286__unnamedblk1__DOT__i);
-    }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__286__path
-                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
-                 , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__readback__287__n = 0x00000200U;
-    __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__287__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__280__n = 0x00000200U;
+    __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__280__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -6922,7 +6878,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -6934,9 +6890,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__288__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__281__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -6953,11 +6909,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__288__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__281__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -6967,41 +6923,41 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__288__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__281__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__288__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__281__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__287__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__280__unnamedblk3__DOT__i);
     }
     VL_WRITEF_NX("TB: T7-T12 rejects done\n",0);
-    __Vtask_tb_a2o_loader__DOT__load_ok__289__n = 0x00000058U;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__289__path = "verilog/tb/a2o_vec/repl_a.hex"s;
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__290__path 
-        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__289__path;
-    __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i))))) {
+    __Vtask_tb_a2o_loader__DOT__load_ok__282__n = 0x00000058U;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__282__path = "verilog/tb/a2o_vec/repl_a.hex"s;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__283__path 
+        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__282__path;
+    __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i))))) {
             vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i)] = 0xaaU;
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i)] = 0xaaU;
         }
-        __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__290__unnamedblk1__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__283__unnamedblk1__DOT__i);
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__290__path
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__283__path
                  ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
                  , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__291__n = __Vtask_tb_a2o_loader__DOT__load_ok__289__n;
+    __Vtask_tb_a2o_loader__DOT__set_size__284__n = __Vtask_tb_a2o_loader__DOT__load_ok__282__n;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7009,14 +6965,14 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__291__n;
-    __Vtask_tb_a2o_loader__DOT__dma__292__n = __Vtask_tb_a2o_loader__DOT__load_ok__289__n;
-    __Vtask_tb_a2o_loader__DOT__dma__292__nw = VL_DIVS_III(32, 
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__284__n;
+    __Vtask_tb_a2o_loader__DOT__dma__285__n = __Vtask_tb_a2o_loader__DOT__load_ok__282__n;
+    __Vtask_tb_a2o_loader__DOT__dma__285__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__292__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__292__nw)) {
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__285__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__285__nw)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7026,36 +6982,36 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              77);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w));
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_loader__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_loader__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_loader__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
@@ -7065,16 +7021,16 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              81);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__292__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__285__unnamedblk2__DOT__w);
     }
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__timeout_us = 0x000001f4U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v = 1U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__293__t = 0U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__timeout_us = 0x000001f4U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v = 1U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__286__t = 0U;
     while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v)) 
-            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__293__t, 
-                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__293__timeout_us)))) {
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__286__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__286__timeout_us)))) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7082,27 +7038,27 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              94);
-        __Vtask_tb_a2o_loader__DOT__wait_valid__293__t 
-            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__293__t);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__286__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__286__t);
     }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__294__what
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__287__what
                   ,"profile_valid=%0b expected %0b",2
                   , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
-                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v));
-    __Vtask_tb_a2o_loader__DOT__chk__294__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__293__expect_v));
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__287__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__286__expect_v));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__294__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__287__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__294__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__287__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7110,9 +7066,190 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              103);
-        __Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__295__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        __Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__288__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
+    }
+    __Vtask_tb_a2o_loader__DOT__readback__289__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__289__n)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             108);
+        vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i);
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             110);
+        co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                             nullptr, 
+                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                             111);
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__290__what
+                      ,"byte[%0d]=%02x expected %02x",3
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i
+                      , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                               ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                  >> 0x00000018U)
+                                               : ((1U 
+                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                   ? 
+                                                  (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                   >> 0x00000010U)
+                                                   : 
+                                                  ((2U 
+                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                    ? 
+                                                   (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                    >> 8U)
+                                                    : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
+                      , '#',8,((0x0200U >= (0x000003ffU 
+                                            & __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i))
+                                ? vlSelfRef.tb_a2o_loader__DOT__img
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i)]
+                                : 0U));
+        __Vtask_tb_a2o_loader__DOT__chk__290__cond 
+            = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                   >> 0x00000018U) : 
+                               ((1U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                    >> 0x00000010U)
+                                 : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                     ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                        >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i))
+                    ? vlSelfRef.tb_a2o_loader__DOT__img
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i)]
+                    : 0U));
+        vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                                + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__290__cond)))))) {
+            vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                                   + vlSelfRef.tb_a2o_loader__DOT__nfail);
+            VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__290__what)
+                         , '#',64,VL_TIME_UNITED_Q(1000));
+        }
+        __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__289__unnamedblk3__DOT__i);
+    }
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__291__path = "verilog/tb/a2o_vec/repl_b.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__291__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__291__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__292__n = 0x00000058U;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__292__n;
+    __Vtask_tb_a2o_loader__DOT__dma__293__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__dma__293__nw = VL_DIVS_III(32, 
+                                                           ((IData)(3U) 
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__293__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__293__nw)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             77);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w));
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w)))
+                   ? vlSelfRef.tb_a2o_loader__DOT__img
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w))]
+                   : 0U) << 0x00000018U) | (((0x0200U 
+                                              >= (0x000003ffU 
+                                                  & ((IData)(1U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w))))
+                                              ? vlSelfRef.tb_a2o_loader__DOT__img
+                                             [(0x000003ffU 
+                                               & ((IData)(1U) 
+                                                  + 
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w)))]
+                                              : 0U) 
+                                            << 0x00000010U)) 
+               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w))))
+                     ? vlSelfRef.tb_a2o_loader__DOT__img
+                    [(0x000003ffU & ((IData)(2U) + 
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w)))]
+                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
+                                                  & ((IData)(3U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w))))
+                                      ? vlSelfRef.tb_a2o_loader__DOT__img
+                                     [(0x000003ffU 
+                                       & ((IData)(3U) 
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w)))]
+                                      : 0U)));
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             81);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
+        __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__293__unnamedblk2__DOT__w);
+    }
+    __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             103);
+        __Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__294__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__295__what = "same-size replacement accepted"s;
+    __Vtask_tb_a2o_loader__DOT__chk__295__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  & (0U 
+                                                     == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason)));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__295__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__295__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
     }
     __Vtask_tb_a2o_loader__DOT__readback__296__n = 0x00000058U;
     __Vtask_tb_a2o_loader__DOT__readback__296__unnamedblk3__DOT__i = 0U;
@@ -7187,21 +7324,8 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
         __Vtask_tb_a2o_loader__DOT__readback__296__unnamedblk3__DOT__i 
             = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__296__unnamedblk3__DOT__i);
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__298__path = "verilog/tb/a2o_vec/repl_b.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i))))) {
-            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i)] = 0xaaU;
-        }
-        __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__298__unnamedblk1__DOT__i);
-    }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__298__path
-                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
-                 , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__299__n = 0x00000058U;
+    VL_WRITEF_NX("TB: T13 same-size replacement done\n",0);
+    __Vtask_tb_a2o_loader__DOT__set_size__298__n = 0U;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7209,14 +7333,55 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__299__n;
-    __Vtask_tb_a2o_loader__DOT__dma__300__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__dma__300__nw = VL_DIVS_III(32, 
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__298__n;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__timeout_us = 0x000000c8U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v = 0U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__299__t = 0U;
+    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__299__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__299__timeout_us)))) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             94);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__299__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__299__t);
+    }
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__300__what
+                  ,"profile_valid=%0b expected %0b",2
+                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__300__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__299__expect_v));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__300__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__300__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__set_size__301__n = 0x00000058U;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__301__n;
+    __Vtask_tb_a2o_loader__DOT__dma__302__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__dma__302__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__300__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__300__nw)) {
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__302__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__302__nw)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7226,36 +7391,36 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              77);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w));
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_loader__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_loader__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_loader__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
@@ -7265,40 +7430,45 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              81);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__300__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__302__unnamedblk2__DOT__w);
     }
-    __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__timeout_us = 0x000001f4U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v = 1U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__303__t = 0U;
+    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__303__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__303__timeout_us)))) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
                                                              nullptr, 
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
-                                                             103);
-        __Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__301__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-               - (IData)(1U));
+                                                             94);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__303__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__303__t);
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__302__what = "same-size replacement accepted"s;
-    __Vtask_tb_a2o_loader__DOT__chk__302__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  & (0U 
-                                                     == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason)));
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__304__what
+                  ,"profile_valid=%0b expected %0b",2
+                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__304__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__303__expect_v));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__302__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__304__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__302__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__304__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__readback__303__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__303__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__305__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__305__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -7307,7 +7477,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7319,9 +7489,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__304__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__306__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -7338,11 +7508,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__304__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__306__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -7352,65 +7522,38 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__304__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__306__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__304__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__306__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__303__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__305__unnamedblk3__DOT__i);
     }
-    VL_WRITEF_NX("TB: T13 same-size replacement done\n",0);
-    __Vtask_tb_a2o_loader__DOT__set_size__305__n = 0U;
-    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)");
-    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)", 
-                                                         "verilog/tb\\tb_a2o_loader.sv", 
-                                                         87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__305__n;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__timeout_us = 0x000000c8U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v = 0U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__306__t = 0U;
-    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v)) 
-            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__306__t, 
-                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__306__timeout_us)))) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
-                                                             "@(posedge tb_a2o_loader.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_loader.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             94);
-        __Vtask_tb_a2o_loader__DOT__wait_valid__306__t 
-            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__306__t);
+    VL_WRITEF_NX("TB: T14 eject/reload done\n",0);
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__307__path = "verilog/tb/a2o_vec/golden.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__307__unnamedblk1__DOT__i);
     }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__307__what
-                  ,"profile_valid=%0b expected %0b",2
-                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
-                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v));
-    __Vtask_tb_a2o_loader__DOT__chk__307__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__306__expect_v));
-    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
-                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__307__cond)))))) {
-        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
-                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__307__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    __Vtask_tb_a2o_loader__DOT__set_size__308__n = 0x00000058U;
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__307__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__308__n = 0x0000000cU;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7419,7 +7562,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
     vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__308__n;
-    __Vtask_tb_a2o_loader__DOT__dma__309__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__dma__309__n = 0x0000000cU;
     __Vtask_tb_a2o_loader__DOT__dma__309__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
                                                             + __Vtask_tb_a2o_loader__DOT__dma__309__n), (IData)(4U));
@@ -7477,127 +7620,21 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
         __Vtask_tb_a2o_loader__DOT__dma__309__unnamedblk2__DOT__w 
             = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__309__unnamedblk2__DOT__w);
     }
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__timeout_us = 0x000001f4U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v = 1U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__310__t = 0U;
-    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v)) 
-            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__310__t, 
-                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__310__timeout_us)))) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
-                                                             "@(posedge tb_a2o_loader.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_loader.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             94);
-        __Vtask_tb_a2o_loader__DOT__wait_valid__310__t 
-            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__310__t);
-    }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__311__what
-                  ,"profile_valid=%0b expected %0b",2
-                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
-                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v));
-    __Vtask_tb_a2o_loader__DOT__chk__311__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__310__expect_v));
-    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
-                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__311__cond)))))) {
-        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
-                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
-        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__311__what)
-                     , '#',64,VL_TIME_UNITED_Q(1000));
-    }
-    __Vtask_tb_a2o_loader__DOT__readback__312__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__312__n)) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
-                                                             "@(negedge tb_a2o_loader.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(negedge tb_a2o_loader.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             108);
-        vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i);
-        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
-                                                             "@(posedge tb_a2o_loader.clk_m)");
-        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(posedge tb_a2o_loader.clk_m)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             110);
-        co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
-                                             nullptr, 
-                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                             111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__313__what
-                      ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i
-                      , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                               ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                                  >> 0x00000018U)
-                                               : ((1U 
-                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                                   ? 
-                                                  (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                                   >> 0x00000010U)
-                                                   : 
-                                                  ((2U 
-                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                                    ? 
-                                                   (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                                    >> 8U)
-                                                    : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
-                      , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i))
-                                ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i)]
-                                : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__313__cond 
-            = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                   >> 0x00000018U) : 
-                               ((1U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                    >> 0x00000010U)
-                                 : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
-                                     ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
-                                        >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i))
-                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i)]
-                    : 0U));
-        vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
-                                                + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__313__cond)))))) {
-            vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
-                                                   + vlSelfRef.tb_a2o_loader__DOT__nfail);
-            VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__313__what)
-                         , '#',64,VL_TIME_UNITED_Q(1000));
-        }
-        __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__312__unnamedblk3__DOT__i);
-    }
-    VL_WRITEF_NX("TB: T14 eject/reload done\n",0);
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__314__path = "verilog/tb/a2o_vec/golden.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i))))) {
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__310__path = "verilog/tb/a2o_vec/dungeon.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i))))) {
             vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i)] = 0xaaU;
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i)] = 0xaaU;
         }
-        __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__314__unnamedblk1__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__310__unnamedblk1__DOT__i);
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__314__path
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__310__path
                  ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
                  , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__315__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__set_size__311__n = 0x00000058U;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7605,14 +7642,14 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__315__n;
-    __Vtask_tb_a2o_loader__DOT__dma__316__n = 0x0000000cU;
-    __Vtask_tb_a2o_loader__DOT__dma__316__nw = VL_DIVS_III(32, 
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__311__n;
+    __Vtask_tb_a2o_loader__DOT__dma__312__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__dma__312__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__316__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__316__nw)) {
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__312__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__312__nw)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -7622,36 +7659,36 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              77);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w));
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_loader__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_loader__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_loader__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
@@ -7661,93 +7698,12 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              81);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__316__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__312__unnamedblk2__DOT__w);
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__317__path = "verilog/tb/a2o_vec/dungeon.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i))))) {
-            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i)] = 0xaaU;
-        }
-        __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__317__unnamedblk1__DOT__i);
-    }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__317__path
-                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
-                 , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__318__n = 0x00000058U;
-    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)");
-    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_a2o_loader.clk_74a)", 
-                                                         "verilog/tb\\tb_a2o_loader.sv", 
-                                                         87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__318__n;
-    __Vtask_tb_a2o_loader__DOT__dma__319__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__dma__319__nw = VL_DIVS_III(32, 
-                                                           ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__319__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__319__nw)) {
-        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)");
-        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             77);
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
-        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w));
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w)))
-                   ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w))]
-                   : 0U) << 0x00000018U) | (((0x0200U 
-                                              >= (0x000003ffU 
-                                                  & ((IData)(1U) 
-                                                     + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w))))
-                                              ? vlSelfRef.tb_a2o_loader__DOT__img
-                                             [(0x000003ffU 
-                                               & ((IData)(1U) 
-                                                  + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w)))]
-                                              : 0U) 
-                                            << 0x00000010U)) 
-               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w))))
-                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                    [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w)))]
-                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
-                                                  & ((IData)(3U) 
-                                                     + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w))))
-                                      ? vlSelfRef.tb_a2o_loader__DOT__img
-                                     [(0x000003ffU 
-                                       & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w)))]
-                                      : 0U)));
-        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)");
-        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
-                                                             nullptr, 
-                                                             "@(negedge tb_a2o_loader.clk_74a)", 
-                                                             "verilog/tb\\tb_a2o_loader.sv", 
-                                                             81);
-        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__319__unnamedblk2__DOT__w);
-    }
-    __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7755,27 +7711,27 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              103);
-        __Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__320__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        __Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__313__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__321__what = "busy replacement valid"s;
-    __Vtask_tb_a2o_loader__DOT__chk__321__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__314__what = "busy replacement valid"s;
+    __Vtask_tb_a2o_loader__DOT__chk__314__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
                                                   & (1U 
                                                      == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_pages)));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__321__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__314__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__321__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__314__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__readback__322__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__322__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__315__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__315__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -7784,7 +7740,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7796,9 +7752,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__323__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__316__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -7815,11 +7771,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__323__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__316__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -7829,55 +7785,55 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__323__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__316__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__323__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__316__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__322__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__315__unnamedblk3__DOT__i);
     }
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__el 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__el 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_LEN);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__eo 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__eo 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_OFF);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__ek 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__ek 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_KEY);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egc 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egc 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_PGC);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egl 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egl 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_PGL);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__egs 
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__egs 
         = VL_CVT_UNPACK_TO_Q(vlSelfRef.tb_a2o_loader__DOT__DUNGEON_PGS);
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__nc = 6U;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__np = 1U;
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__325__what
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__nc = 6U;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__np = 1U;
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__318__what
                   ,"page_count=%0d exp %0d",2, '#',4,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_pages
-                  , '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__np);
-    __Vtask_tb_a2o_loader__DOT__chk__325__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_pages) 
+                  , '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__np);
+    __Vtask_tb_a2o_loader__DOT__chk__318__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_pages) 
                                                   == 
                                                   (0x0000000fU 
-                                                   & __Vtask_tb_a2o_loader__DOT__check_desc__324__np));
+                                                   & __Vtask_tb_a2o_loader__DOT__check_desc__317__np));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__325__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__318__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__325__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__318__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p = 0U;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p, __Vtask_tb_a2o_loader__DOT__check_desc__324__np)) {
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p = 0U;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p, __Vtask_tb_a2o_loader__DOT__check_desc__317__np)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -7886,7 +7842,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              127);
         vlSelfRef.tb_a2o_loader__DOT__pg_idx = (7U 
-                                                & __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p);
+                                                & __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7898,60 +7854,60 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              128);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__326__what
-                      ,"pg%0d start=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__319__what
+                      ,"pg%0d start=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p
                       , '#',10,(IData)(vlSelfRef.tb_a2o_loader__DOT__pg_start)
-                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__324__egs.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
-        __Vtask_tb_a2o_loader__DOT__chk__326__cond 
+                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__317__egs.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
+        __Vtask_tb_a2o_loader__DOT__chk__319__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__pg_start) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__egs.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__egs.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__326__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__319__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__326__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__319__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__327__what
-                      ,"pg%0d len=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__320__what
+                      ,"pg%0d len=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p
                       , '#',10,(IData)(vlSelfRef.tb_a2o_loader__DOT__pg_len)
-                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__324__egl.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
-        __Vtask_tb_a2o_loader__DOT__chk__327__cond 
+                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__317__egl.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
+        __Vtask_tb_a2o_loader__DOT__chk__320__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__pg_len) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__egl.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__egl.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__327__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__320__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__327__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__320__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__328__what
-                      ,"pg%0d count=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__321__what
+                      ,"pg%0d count=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p
                       , '#',4,(IData)(vlSelfRef.tb_a2o_loader__DOT__pg_count)
-                      , '#',4,__Vtask_tb_a2o_loader__DOT__check_desc__324__egc.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
-        __Vtask_tb_a2o_loader__DOT__chk__328__cond 
+                      , '#',4,__Vtask_tb_a2o_loader__DOT__check_desc__317__egc.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
+        __Vtask_tb_a2o_loader__DOT__chk__321__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__pg_count) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__egc.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__egc.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__328__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__321__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__328__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__321__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk4__DOT__p);
+        __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk4__DOT__p);
     }
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c = 0U;
-    __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c, __Vtask_tb_a2o_loader__DOT__check_desc__324__nc)) {
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c = 0U;
+    __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c, __Vtask_tb_a2o_loader__DOT__check_desc__317__nc)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -7960,7 +7916,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              134);
         vlSelfRef.tb_a2o_loader__DOT__cmd_idx = (0x0000007fU 
-                                                 & __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c);
+                                                 & __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -7972,57 +7928,57 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              135);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__329__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__322__what
                       ,"cmd%0d key=%02x exp %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c
                       , '#',7,(IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key)
-                      , '#',7,__Vtask_tb_a2o_loader__DOT__check_desc__324__ek.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
-        __Vtask_tb_a2o_loader__DOT__chk__329__cond 
+                      , '#',7,__Vtask_tb_a2o_loader__DOT__check_desc__317__ek.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
+        __Vtask_tb_a2o_loader__DOT__chk__322__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__ek.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__ek.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__329__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__322__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__329__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__322__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__330__what
-                      ,"cmd%0d off=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__323__what
+                      ,"cmd%0d off=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c
                       , '#',10,(IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_off)
-                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__324__eo.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
-        __Vtask_tb_a2o_loader__DOT__chk__330__cond 
+                      , '#',10,__Vtask_tb_a2o_loader__DOT__check_desc__317__eo.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
+        __Vtask_tb_a2o_loader__DOT__chk__323__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_off) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__eo.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__eo.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__330__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__323__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__330__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__323__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__331__what
-                      ,"cmd%0d len=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__324__what
+                      ,"cmd%0d len=%0d exp %0d",3, '~',32,__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c
                       , '#',5,(IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_len)
-                      , '#',5,__Vtask_tb_a2o_loader__DOT__check_desc__324__el.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
-        __Vtask_tb_a2o_loader__DOT__chk__331__cond 
+                      , '#',5,__Vtask_tb_a2o_loader__DOT__check_desc__317__el.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
+        __Vtask_tb_a2o_loader__DOT__chk__324__cond 
             = ((IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_len) 
-               == __Vtask_tb_a2o_loader__DOT__check_desc__324__el.at(__Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c));
+               == __Vtask_tb_a2o_loader__DOT__check_desc__317__el.at(__Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__331__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__324__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__331__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__324__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__check_desc__324__unnamedblk5__DOT__c);
+        __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__check_desc__317__unnamedblk5__DOT__c);
     }
     VL_WRITEF_NX("TB: T15 busy replacement done\n",0);
     vlSelfRef.tb_a2o_loader__DOT__reset_m = 1U;
@@ -8053,21 +8009,21 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
             = (tb_a2o_loader__DOT__unnamedblk1_5__DOT____Vrepeat4 
                - (IData)(1U));
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__332__what = "profile survives guest reset"s;
-    __Vtask_tb_a2o_loader__DOT__chk__332__cond = vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__325__what = "profile survives guest reset"s;
+    __Vtask_tb_a2o_loader__DOT__chk__325__cond = vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid;
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__332__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__325__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__332__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__325__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__readback__333__n = 0x00000058U;
-    __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__333__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__326__n = 0x00000058U;
+    __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__326__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -8076,7 +8032,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8088,9 +8044,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__334__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__327__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -8107,11 +8063,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__334__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__327__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -8121,24 +8077,24 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__334__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__327__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__334__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__327__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__333__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__326__unnamedblk3__DOT__i);
     }
     VL_WRITEF_NX("TB: T16 reset survival done\n",0);
-    __Vtask_tb_a2o_loader__DOT__set_size__335__n = 0U;
+    __Vtask_tb_a2o_loader__DOT__set_size__328__n = 0U;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -8146,14 +8102,14 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__335__n;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__timeout_us = 0x000000c8U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v = 0U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__336__t = 0U;
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__328__n;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__timeout_us = 0x000000c8U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v = 0U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__329__t = 0U;
     while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v)) 
-            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__336__t, 
-                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__336__timeout_us)))) {
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__329__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__329__timeout_us)))) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8161,22 +8117,22 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              94);
-        __Vtask_tb_a2o_loader__DOT__wait_valid__336__t 
-            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__336__t);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__329__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__329__t);
     }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__337__what
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__330__what
                   ,"profile_valid=%0b expected %0b",2
                   , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
-                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v));
-    __Vtask_tb_a2o_loader__DOT__chk__337__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__336__expect_v));
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__330__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__329__expect_v));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__337__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__330__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__337__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__330__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     vlSelfRef.tb_a2o_loader__DOT__reset_m = 1U;
@@ -8193,21 +8149,21 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
             = (tb_a2o_loader__DOT__unnamedblk1_6__DOT____Vrepeat5 
                - (IData)(1U));
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__338__path = "verilog/tb/a2o_vec/golden.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i))))) {
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__331__path = "verilog/tb/a2o_vec/golden.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i))))) {
             vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i)] = 0xaaU;
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i)] = 0xaaU;
         }
-        __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__338__unnamedblk1__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__331__unnamedblk1__DOT__i);
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__338__path
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__331__path
                  ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
                  , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__339__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__set_size__332__n = 0x0000000cU;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -8215,14 +8171,14 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__339__n;
-    __Vtask_tb_a2o_loader__DOT__dma__340__n = 0x0000000cU;
-    __Vtask_tb_a2o_loader__DOT__dma__340__nw = VL_DIVS_III(32, 
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__332__n;
+    __Vtask_tb_a2o_loader__DOT__dma__333__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__dma__333__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__340__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__340__nw)) {
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__333__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__333__nw)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -8232,36 +8188,36 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              77);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w));
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_loader__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_loader__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_loader__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
@@ -8271,12 +8227,12 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              81);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__340__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__333__unnamedblk2__DOT__w);
     }
-    __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8284,18 +8240,18 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              103);
-        __Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__341__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        __Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__334__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
     vlSelfRef.tb_a2o_loader__DOT__reset_m = 0U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__timeout_us = 0x000001f4U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v = 1U;
-    __Vtask_tb_a2o_loader__DOT__wait_valid__342__t = 0U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__timeout_us = 0x000001f4U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v = 1U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__335__t = 0U;
     while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v)) 
-            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__342__t, 
-                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__342__timeout_us)))) {
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__335__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__335__timeout_us)))) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8303,28 +8259,28 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              94);
-        __Vtask_tb_a2o_loader__DOT__wait_valid__342__t 
-            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__342__t);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__335__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__335__t);
     }
-    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__343__what
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__336__what
                   ,"profile_valid=%0b expected %0b",2
                   , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
-                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v));
-    __Vtask_tb_a2o_loader__DOT__chk__343__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
-                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__342__expect_v));
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__336__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__335__expect_v));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__343__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__336__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__343__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__336__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__readback__344__n = 0x0000000cU;
-    __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__344__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__337__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__337__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -8333,7 +8289,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8345,9 +8301,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__345__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__338__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -8364,11 +8320,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__345__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__338__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -8378,38 +8334,38 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__345__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__338__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__345__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__338__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__344__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__337__unnamedblk3__DOT__i);
     }
     VL_WRITEF_NX("TB: T17 reset-window request done\n",0);
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__346__path = "verilog/tb/a2o_vec/klen2ok.hex"s;
-    __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i = 0U;
-    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i)) {
-        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i))))) {
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__339__path = "verilog/tb/a2o_vec/klen2ok.hex"s;
+    __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i))))) {
             vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
-                                               & __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i)] = 0xaaU;
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i)] = 0xaaU;
         }
-        __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__346__unnamedblk1__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__339__unnamedblk1__DOT__i);
     }
-    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__346__path
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__339__path
                  ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
                  , 0, ~0ULL);
-    __Vtask_tb_a2o_loader__DOT__set_size__347__n = 0x0000000dU;
+    __Vtask_tb_a2o_loader__DOT__set_size__340__n = 0x0000000dU;
     Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                          "@(negedge tb_a2o_loader.clk_74a)");
     co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -8417,14 +8373,14 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                          "@(negedge tb_a2o_loader.clk_74a)", 
                                                          "verilog/tb\\tb_a2o_loader.sv", 
                                                          87);
-    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__347__n;
-    __Vtask_tb_a2o_loader__DOT__dma__348__n = 0x0000000dU;
-    __Vtask_tb_a2o_loader__DOT__dma__348__nw = VL_DIVS_III(32, 
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__340__n;
+    __Vtask_tb_a2o_loader__DOT__dma__341__n = 0x0000000dU;
+    __Vtask_tb_a2o_loader__DOT__dma__341__nw = VL_DIVS_III(32, 
                                                            ((IData)(3U) 
-                                                            + __Vtask_tb_a2o_loader__DOT__dma__348__n), (IData)(4U));
-    __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w = 0U;
-    __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__348__nw)) {
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__341__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__341__nw)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
         co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
@@ -8434,36 +8390,36 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              77);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
         vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
-            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w));
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w));
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
-            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w)))
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w)))
                    ? vlSelfRef.tb_a2o_loader__DOT__img
-                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w))]
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w))]
                    : 0U) << 0x00000018U) | (((0x0200U 
                                               >= (0x000003ffU 
                                                   & ((IData)(1U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w))))
                                               ? vlSelfRef.tb_a2o_loader__DOT__img
                                              [(0x000003ffU 
                                                & ((IData)(1U) 
                                                   + 
-                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w)))]
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w)))]
                                               : 0U) 
                                             << 0x00000010U)) 
                | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
-                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w))))
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w))))
                      ? vlSelfRef.tb_a2o_loader__DOT__img
                     [(0x000003ffU & ((IData)(2U) + 
-                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w)))]
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w)))]
                      : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
                                                   & ((IData)(3U) 
                                                      + 
-                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w))))
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w))))
                                       ? vlSelfRef.tb_a2o_loader__DOT__img
                                      [(0x000003ffU 
                                        & ((IData)(3U) 
-                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w)))]
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w)))]
                                       : 0U)));
         Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_74a)");
@@ -8473,12 +8429,12 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              81);
         vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
-        __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__348__unnamedblk2__DOT__w);
+        __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__341__unnamedblk2__DOT__w);
     }
-    __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
-    __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
-    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+    __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8486,21 +8442,21 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "@(posedge tb_a2o_loader.clk_m)", 
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              103);
-        __Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
-            = (__Vtask_tb_a2o_loader__DOT__settle__349__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+        __Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__342__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
                - (IData)(1U));
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__350__what = "T18 two-key profile accepted"s;
-    __Vtask_tb_a2o_loader__DOT__chk__350__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__343__what = "T18 two-key profile accepted"s;
+    __Vtask_tb_a2o_loader__DOT__chk__343__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
                                                   & (0U 
                                                      == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason)));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__350__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__343__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__350__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__343__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
@@ -8521,16 +8477,16 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_loader.sv", 
                                          336);
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__351__what = "T18 two-key page descriptor"s;
-    __Vtask_tb_a2o_loader__DOT__chk__351__cond = (1U 
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__344__what = "T18 two-key page descriptor"s;
+    __Vtask_tb_a2o_loader__DOT__chk__344__cond = (1U 
                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__pg_count));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__351__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__344__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__351__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__344__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
     Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
@@ -8551,38 +8507,38 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
     co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
                                          nullptr, "verilog/tb\\tb_a2o_loader.sv", 
                                          339);
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__352__what = "T18 two-key command descriptors (T then B)"s;
-    __Vtask_tb_a2o_loader__DOT__chk__352__cond = ((0x54U 
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__345__what = "T18 two-key command descriptors (T then B)"s;
+    __Vtask_tb_a2o_loader__DOT__chk__345__cond = ((0x54U 
                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key)) 
                                                   & (0x42U 
                                                      == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key2)));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__352__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__345__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__352__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__345__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__353__what = "T18 two-key label descriptor"s;
-    __Vtask_tb_a2o_loader__DOT__chk__353__cond = ((0x000bU 
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__346__what = "T18 two-key label descriptor"s;
+    __Vtask_tb_a2o_loader__DOT__chk__346__cond = ((0x000bU 
                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_off)) 
                                                   & (2U 
                                                      == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_len)));
     vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                             + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__353__cond)))))) {
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__346__cond)))))) {
         vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                + vlSelfRef.tb_a2o_loader__DOT__nfail);
         VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__353__what)
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__346__what)
                      , '#',64,VL_TIME_UNITED_Q(1000));
     }
-    __Vtask_tb_a2o_loader__DOT__readback__354__n = 0x0000000dU;
-    __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i = 0U;
-    __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i = 0U;
-    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__354__n)) {
+    __Vtask_tb_a2o_loader__DOT__readback__347__n = 0x0000000dU;
+    __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__347__n)) {
         Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
                                                              "@(negedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
@@ -8591,7 +8547,7 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                              "verilog/tb\\tb_a2o_loader.sv", 
                                                              108);
         vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
-                                                   & __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i);
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i);
         Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
                                                              "@(posedge tb_a2o_loader.clk_m)");
         co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
@@ -8603,9 +8559,9 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                              nullptr, 
                                              "verilog/tb\\tb_a2o_loader.sv", 
                                              111);
-        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__355__what
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__348__what
                       ,"byte[%0d]=%02x expected %02x",3
-                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i
                       , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                                   >> 0x00000018U)
@@ -8622,11 +8578,11 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                                     >> 8U)
                                                     : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
                       , '#',8,((0x0200U >= (0x000003ffU 
-                                            & __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i))
+                                            & __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i))
                                 ? vlSelfRef.tb_a2o_loader__DOT__img
-                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i)]
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i)]
                                 : 0U));
-        __Vtask_tb_a2o_loader__DOT__chk__355__cond 
+        __Vtask_tb_a2o_loader__DOT__chk__348__cond 
             = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                    >> 0x00000018U) : 
@@ -8636,23 +8592,758 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
                                  : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
                                      ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
                                         >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
-               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i))
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i))
                     ? vlSelfRef.tb_a2o_loader__DOT__img
-                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i)]
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i)]
                     : 0U));
         vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
                                                 + vlSelfRef.tb_a2o_loader__DOT__ncheck);
-        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__355__cond)))))) {
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__348__cond)))))) {
             vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
                                                    + vlSelfRef.tb_a2o_loader__DOT__nfail);
             VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
-                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__355__what)
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__348__what)
                          , '#',64,VL_TIME_UNITED_Q(1000));
         }
-        __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i 
-            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__354__unnamedblk3__DOT__i);
+        __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__347__unnamedblk3__DOT__i);
     }
-    VL_WRITEF_NX("TB: T18 two-key accept done\nTB: A2O-LOADER %s (nfail=%0d checks=%0d)\n",3
+    VL_WRITEF_NX("TB: T18 two-key accept done\n",0);
+    __Vtask_tb_a2o_loader__DOT__load_ok__349__n = 0x0000000cU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__349__path = "verilog/tb/a2o_vec/keyctrl.hex"s;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__350__path 
+        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__349__path;
+    __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__350__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__350__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__351__n = __Vtask_tb_a2o_loader__DOT__load_ok__349__n;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__351__n;
+    __Vtask_tb_a2o_loader__DOT__dma__352__n = __Vtask_tb_a2o_loader__DOT__load_ok__349__n;
+    __Vtask_tb_a2o_loader__DOT__dma__352__nw = VL_DIVS_III(32, 
+                                                           ((IData)(3U) 
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__352__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__352__nw)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             77);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w));
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w)))
+                   ? vlSelfRef.tb_a2o_loader__DOT__img
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w))]
+                   : 0U) << 0x00000018U) | (((0x0200U 
+                                              >= (0x000003ffU 
+                                                  & ((IData)(1U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w))))
+                                              ? vlSelfRef.tb_a2o_loader__DOT__img
+                                             [(0x000003ffU 
+                                               & ((IData)(1U) 
+                                                  + 
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w)))]
+                                              : 0U) 
+                                            << 0x00000010U)) 
+               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w))))
+                     ? vlSelfRef.tb_a2o_loader__DOT__img
+                    [(0x000003ffU & ((IData)(2U) + 
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w)))]
+                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
+                                                  & ((IData)(3U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w))))
+                                      ? vlSelfRef.tb_a2o_loader__DOT__img
+                                     [(0x000003ffU 
+                                       & ((IData)(3U) 
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w)))]
+                                      : 0U)));
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             81);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
+        __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__352__unnamedblk2__DOT__w);
+    }
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__timeout_us = 0x000001f4U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v = 1U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__353__t = 0U;
+    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__353__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__353__timeout_us)))) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             94);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__353__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__353__t);
+    }
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__354__what
+                  ,"profile_valid=%0b expected %0b",2
+                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__354__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__353__expect_v));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__354__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__354__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             103);
+        __Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__355__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         351);
+    vlSelfRef.tb_a2o_loader__DOT__pg_idx = 0U;
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                         "@(posedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         352);
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_loader.sv", 
+                                         352);
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         353);
+    vlSelfRef.tb_a2o_loader__DOT__cmd_idx = 0U;
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                         "@(posedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         354);
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_loader.sv", 
+                                         354);
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__356__what = "T19 Ctrl+A descriptor (0x01)"s;
+    __Vtask_tb_a2o_loader__DOT__chk__356__cond = ((1U 
+                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key)) 
+                                                  & (0U 
+                                                     == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key2)));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__356__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__356__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__readback__357__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__357__n)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             108);
+        vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i);
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             110);
+        co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                             nullptr, 
+                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                             111);
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__358__what
+                      ,"byte[%0d]=%02x expected %02x",3
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i
+                      , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                               ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                  >> 0x00000018U)
+                                               : ((1U 
+                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                   ? 
+                                                  (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                   >> 0x00000010U)
+                                                   : 
+                                                  ((2U 
+                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                    ? 
+                                                   (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                    >> 8U)
+                                                    : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
+                      , '#',8,((0x0200U >= (0x000003ffU 
+                                            & __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i))
+                                ? vlSelfRef.tb_a2o_loader__DOT__img
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i)]
+                                : 0U));
+        __Vtask_tb_a2o_loader__DOT__chk__358__cond 
+            = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                   >> 0x00000018U) : 
+                               ((1U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                    >> 0x00000010U)
+                                 : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                     ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                        >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i))
+                    ? vlSelfRef.tb_a2o_loader__DOT__img
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i)]
+                    : 0U));
+        vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                                + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__358__cond)))))) {
+            vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                                   + vlSelfRef.tb_a2o_loader__DOT__nfail);
+            VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__358__what)
+                         , '#',64,VL_TIME_UNITED_Q(1000));
+        }
+        __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__357__unnamedblk3__DOT__i);
+    }
+    __Vtask_tb_a2o_loader__DOT__load_ok__359__n = 0x0000000cU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__359__path = "verilog/tb/a2o_vec/keynul.hex"s;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__360__path 
+        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_ok__359__path;
+    __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__360__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__360__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__361__n = __Vtask_tb_a2o_loader__DOT__load_ok__359__n;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__361__n;
+    __Vtask_tb_a2o_loader__DOT__dma__362__n = __Vtask_tb_a2o_loader__DOT__load_ok__359__n;
+    __Vtask_tb_a2o_loader__DOT__dma__362__nw = VL_DIVS_III(32, 
+                                                           ((IData)(3U) 
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__362__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__362__nw)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             77);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w));
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w)))
+                   ? vlSelfRef.tb_a2o_loader__DOT__img
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w))]
+                   : 0U) << 0x00000018U) | (((0x0200U 
+                                              >= (0x000003ffU 
+                                                  & ((IData)(1U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w))))
+                                              ? vlSelfRef.tb_a2o_loader__DOT__img
+                                             [(0x000003ffU 
+                                               & ((IData)(1U) 
+                                                  + 
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w)))]
+                                              : 0U) 
+                                            << 0x00000010U)) 
+               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w))))
+                     ? vlSelfRef.tb_a2o_loader__DOT__img
+                    [(0x000003ffU & ((IData)(2U) + 
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w)))]
+                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
+                                                  & ((IData)(3U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w))))
+                                      ? vlSelfRef.tb_a2o_loader__DOT__img
+                                     [(0x000003ffU 
+                                       & ((IData)(3U) 
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w)))]
+                                      : 0U)));
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             81);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
+        __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__362__unnamedblk2__DOT__w);
+    }
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__timeout_us = 0x000001f4U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v = 1U;
+    __Vtask_tb_a2o_loader__DOT__wait_valid__363__t = 0U;
+    while ((((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+             != (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v)) 
+            & VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__wait_valid__363__t, 
+                         VL_MULS_III(32, (IData)(0x000003e8U), __Vtask_tb_a2o_loader__DOT__wait_valid__363__timeout_us)))) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             94);
+        __Vtask_tb_a2o_loader__DOT__wait_valid__363__t 
+            = ((IData)(0x00000046U) + __Vtask_tb_a2o_loader__DOT__wait_valid__363__t);
+    }
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__364__what
+                  ,"profile_valid=%0b expected %0b",2
+                  , '#',1,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid
+                  , '#',1,(IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v));
+    __Vtask_tb_a2o_loader__DOT__chk__364__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__wait_valid__363__expect_v));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__364__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__364__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             103);
+        __Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__365__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         358);
+    vlSelfRef.tb_a2o_loader__DOT__cmd_idx = 0U;
+    Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                         "@(posedge tb_a2o_loader.clk_m)");
+    co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_a2o_loader.clk_m)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         359);
+    co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                         nullptr, "verilog/tb\\tb_a2o_loader.sv", 
+                                         359);
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__366__what = "T19 NUL legal as first key (0x00)"s;
+    __Vtask_tb_a2o_loader__DOT__chk__366__cond = (0U 
+                                                  == (IData)(vlSelfRef.tb_a2o_loader__DOT__cmd_key));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__366__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__366__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__readback__367__n = 0x0000000cU;
+    __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i, __Vtask_tb_a2o_loader__DOT__readback__367__n)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972c9f__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972c9f__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             108);
+        vlSelfRef.tb_a2o_loader__DOT__byte_addr = (0x000001ffU 
+                                                   & __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i);
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             110);
+        co_await vlSelfRef.__VdlySched.delay(0x00000000000003e8ULL, 
+                                             nullptr, 
+                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                             111);
+        VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__368__what
+                      ,"byte[%0d]=%02x expected %02x",3
+                      , '~',32,__Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i
+                      , '#',8,(0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                               ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                  >> 0x00000018U)
+                                               : ((1U 
+                                                   == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                   ? 
+                                                  (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                   >> 0x00000010U)
+                                                   : 
+                                                  ((2U 
+                                                    == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                                    ? 
+                                                   (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                                    >> 8U)
+                                                    : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q))))
+                      , '#',8,((0x0200U >= (0x000003ffU 
+                                            & __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i))
+                                ? vlSelfRef.tb_a2o_loader__DOT__img
+                               [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i)]
+                                : 0U));
+        __Vtask_tb_a2o_loader__DOT__chk__368__cond 
+            = ((0x000000ffU & ((0U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                   >> 0x00000018U) : 
+                               ((1U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                 ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                    >> 0x00000010U)
+                                 : ((2U == (IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_lane))
+                                     ? (vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q 
+                                        >> 8U) : vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_q)))) 
+               == ((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i))
+                    ? vlSelfRef.tb_a2o_loader__DOT__img
+                   [(0x000003ffU & __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i)]
+                    : 0U));
+        vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                                + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+        if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__368__cond)))))) {
+            vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                                   + vlSelfRef.tb_a2o_loader__DOT__nfail);
+            VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                         , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__368__what)
+                         , '#',64,VL_TIME_UNITED_Q(1000));
+        }
+        __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__readback__367__unnamedblk3__DOT__i);
+    }
+    __Vtask_tb_a2o_loader__DOT__load_reject__369__reason = 3U;
+    __Vtask_tb_a2o_loader__DOT__load_reject__369__n = 0x0000000dU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__369__path = "verilog/tb/a2o_vec/key2nul.hex"s;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__370__path 
+        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__369__path;
+    __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__370__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__370__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__371__n = __Vtask_tb_a2o_loader__DOT__load_reject__369__n;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__371__n;
+    __Vtask_tb_a2o_loader__DOT__dma__372__n = __Vtask_tb_a2o_loader__DOT__load_reject__369__n;
+    __Vtask_tb_a2o_loader__DOT__dma__372__nw = VL_DIVS_III(32, 
+                                                           ((IData)(3U) 
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__372__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__372__nw)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             77);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w));
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w)))
+                   ? vlSelfRef.tb_a2o_loader__DOT__img
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w))]
+                   : 0U) << 0x00000018U) | (((0x0200U 
+                                              >= (0x000003ffU 
+                                                  & ((IData)(1U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w))))
+                                              ? vlSelfRef.tb_a2o_loader__DOT__img
+                                             [(0x000003ffU 
+                                               & ((IData)(1U) 
+                                                  + 
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w)))]
+                                              : 0U) 
+                                            << 0x00000010U)) 
+               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w))))
+                     ? vlSelfRef.tb_a2o_loader__DOT__img
+                    [(0x000003ffU & ((IData)(2U) + 
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w)))]
+                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
+                                                  & ((IData)(3U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w))))
+                                      ? vlSelfRef.tb_a2o_loader__DOT__img
+                                     [(0x000003ffU 
+                                       & ((IData)(3U) 
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w)))]
+                                      : 0U)));
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             81);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
+        __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__372__unnamedblk2__DOT__w);
+    }
+    __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             103);
+        __Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__373__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__374__what = "reject kept previous profile valid"s;
+    __Vtask_tb_a2o_loader__DOT__chk__374__cond = vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid;
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__374__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__374__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__375__what
+                  ,"reject_reason=%0d exp %0d",2, '#',3,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason
+                  , '#',3,(IData)(__Vtask_tb_a2o_loader__DOT__load_reject__369__reason));
+    __Vtask_tb_a2o_loader__DOT__chk__375__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__load_reject__369__reason));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__375__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__375__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    __Vtask_tb_a2o_loader__DOT__load_reject__376__reason = 3U;
+    __Vtask_tb_a2o_loader__DOT__load_reject__376__n = 0x0000000cU;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__376__path = "verilog/tb/a2o_vec/keydel.hex"s;
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__377__path 
+        = vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_reject__376__path;
+    __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i = 0U;
+    __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i = 0U;
+    while (VL_GTES_III(32, 0x00000200U, __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i)) {
+        if (VL_LIKELY(((0x0200U >= (0x000003ffU & __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i))))) {
+            vlSelfRef.tb_a2o_loader__DOT__img[(0x000003ffU 
+                                               & __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i)] = 0xaaU;
+        }
+        __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__load_hex__377__unnamedblk1__DOT__i);
+    }
+    VL_READMEM_N(true, 8, 513, 0, vlSelfRef.__Vtask_tb_a2o_loader__DOT__load_hex__377__path
+                 ,  &(vlSelfRef.tb_a2o_loader__DOT__img)
+                 , 0, ~0ULL);
+    __Vtask_tb_a2o_loader__DOT__set_size__378__n = __Vtask_tb_a2o_loader__DOT__load_reject__376__n;
+    Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)");
+    co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_a2o_loader.clk_74a)", 
+                                                         "verilog/tb\\tb_a2o_loader.sv", 
+                                                         87);
+    vlSelfRef.tb_a2o_loader__DOT__slot_size = __Vtask_tb_a2o_loader__DOT__set_size__378__n;
+    __Vtask_tb_a2o_loader__DOT__dma__379__n = __Vtask_tb_a2o_loader__DOT__load_reject__376__n;
+    __Vtask_tb_a2o_loader__DOT__dma__379__nw = VL_DIVS_III(32, 
+                                                           ((IData)(3U) 
+                                                            + __Vtask_tb_a2o_loader__DOT__dma__379__n), (IData)(4U));
+    __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w = 0U;
+    __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w = 0U;
+    while (VL_LTS_III(32, __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w, __Vtask_tb_a2o_loader__DOT__dma__379__nw)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             77);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 1U;
+        vlSelfRef.tb_a2o_loader__DOT__bridge_addr = 
+            ((IData)(0x01f20000U) + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w));
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr_data 
+            = (((((0x0200U >= (0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w)))
+                   ? vlSelfRef.tb_a2o_loader__DOT__img
+                  [(0x000003ffU & VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w))]
+                   : 0U) << 0x00000018U) | (((0x0200U 
+                                              >= (0x000003ffU 
+                                                  & ((IData)(1U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w))))
+                                              ? vlSelfRef.tb_a2o_loader__DOT__img
+                                             [(0x000003ffU 
+                                               & ((IData)(1U) 
+                                                  + 
+                                                  VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w)))]
+                                              : 0U) 
+                                            << 0x00000010U)) 
+               | ((((0x0200U >= (0x000003ffU & ((IData)(2U) 
+                                                + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w))))
+                     ? vlSelfRef.tb_a2o_loader__DOT__img
+                    [(0x000003ffU & ((IData)(2U) + 
+                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w)))]
+                     : 0U) << 8U) | ((0x0200U >= (0x000003ffU 
+                                                  & ((IData)(3U) 
+                                                     + 
+                                                     VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w))))
+                                      ? vlSelfRef.tb_a2o_loader__DOT__img
+                                     [(0x000003ffU 
+                                       & ((IData)(3U) 
+                                          + VL_MULS_III(32, (IData)(4U), __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w)))]
+                                      : 0U)));
+        Vtb_a2o_loader___024root____VbeforeTrig_h6344d524__0(vlSelf, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)");
+        co_await vlSelfRef.__VtrigSched_h6344d524__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(negedge tb_a2o_loader.clk_74a)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             81);
+        vlSelfRef.tb_a2o_loader__DOT__bridge_wr = 0U;
+        __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w 
+            = ((IData)(1U) + __Vtask_tb_a2o_loader__DOT__dma__379__unnamedblk2__DOT__w);
+    }
+    __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0U;
+    __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 = 0x000007d0U;
+    while (VL_LTS_III(32, 0U, __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0)) {
+        Vtb_a2o_loader___024root____VbeforeTrig_h31972cde__0(vlSelf, 
+                                                             "@(posedge tb_a2o_loader.clk_m)");
+        co_await vlSelfRef.__VtrigSched_h31972cde__0.trigger(0U, 
+                                                             nullptr, 
+                                                             "@(posedge tb_a2o_loader.clk_m)", 
+                                                             "verilog/tb\\tb_a2o_loader.sv", 
+                                                             103);
+        __Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+            = (__Vtask_tb_a2o_loader__DOT__settle__380__tb_a2o_loader__DOT__unnamedblk1_1__DOT____Vrepeat0 
+               - (IData)(1U));
+    }
+    vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__381__what = "reject kept previous profile valid"s;
+    __Vtask_tb_a2o_loader__DOT__chk__381__cond = vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_valid;
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__381__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__381__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    VL_SFORMAT_NX(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__382__what
+                  ,"reject_reason=%0d exp %0d",2, '#',3,vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason
+                  , '#',3,(IData)(__Vtask_tb_a2o_loader__DOT__load_reject__376__reason));
+    __Vtask_tb_a2o_loader__DOT__chk__382__cond = ((IData)(vlSelfRef.tb_a2o_loader__DOT__dut__DOT__pub_reason) 
+                                                  == (IData)(__Vtask_tb_a2o_loader__DOT__load_reject__376__reason));
+    vlSelfRef.tb_a2o_loader__DOT__ncheck = ((IData)(1U) 
+                                            + vlSelfRef.tb_a2o_loader__DOT__ncheck);
+    if (VL_UNLIKELY(((1U & (~ (IData)(__Vtask_tb_a2o_loader__DOT__chk__382__cond)))))) {
+        vlSelfRef.tb_a2o_loader__DOT__nfail = ((IData)(1U) 
+                                               + vlSelfRef.tb_a2o_loader__DOT__nfail);
+        VL_WRITEF_NX("TB: FAIL %s (t=%0t)\n",3, 'T',-9
+                     , 'S',&(vlSelfRef.__Vtask_tb_a2o_loader__DOT__chk__382__what)
+                     , '#',64,VL_TIME_UNITED_Q(1000));
+    }
+    VL_WRITEF_NX("TB: T19 Ctrl keys done\nTB: A2O-LOADER %s (nfail=%0d checks=%0d)\n",3
                  , '#',32,((0U == vlSelfRef.tb_a2o_loader__DOT__nfail)
                             ? 0x50415353U : 0x4641494cU)
                  , '~',32,vlSelfRef.tb_a2o_loader__DOT__nfail
@@ -8660,6 +9351,6 @@ VlCoroutine Vtb_a2o_loader___024root___eval_initial__TOP__Vtiming__2(Vtb_a2o_loa
     if (VL_UNLIKELY(((0U == vlSelfRef.tb_a2o_loader__DOT__nfail)))) {
         VL_WRITEF_NX("TB: A2O-LOADER PASS\n",0);
     }
-    VL_FINISH_MT("verilog/tb\\tb_a2o_loader.sv", 349, "");
+    VL_FINISH_MT("verilog/tb\\tb_a2o_loader.sv", 369, "");
     co_return;
 }

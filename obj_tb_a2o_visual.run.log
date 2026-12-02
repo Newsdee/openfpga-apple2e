@@ -16,5 +16,5 @@ TB: A2O-VISUAL PASS (nfail=0 checks=12)
 TB: A2O-VISUAL DONE
 - verilog/tb\tb_a2o_visual.sv:419: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 106ms; walltime 5.176 s; speed 20.386 ms/s
+- Verilator: $finish at 106ms; walltime 5.418 s; speed 19.474 ms/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 6 MB

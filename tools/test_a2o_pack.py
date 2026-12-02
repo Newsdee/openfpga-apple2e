@@ -44,6 +44,16 @@ def expect_bad_file(name, data):
     check(name, False, "(accepted, expected reject)")
 
 
+def expect_ok_file(name, data, want=None):
+    try:
+        got = unpack(data)
+    except A2OError as e:
+        check(name, False, "(rejected: %s)" % e.reason)
+        return
+    check(name, want is None or got == want,
+          ("(got %s)" % (got,)) if want is not None else "")
+
+
 # --- exact 12-byte golden: one page 'D', key K labelled 'Up' ----------------
 # 41 32 02 01 | 01 44 01 | 01 4B 02 55 70
 GOLDEN = bytes.fromhex("41320201014401014b025570")
@@ -167,10 +177,19 @@ expect_bad_file("namelen-17", bytes([0x41, 0x32, 0x02, 0x01, 17]) + b"D" * 17 +
 expect_bad_file("cmdcount-0", bytes.fromhex("413202010144") + b"\x00")
 expect_bad_file("cmdcount-10", bytes.fromhex("413202010144") + b"\x0a")
 expect_bad_file("keylen-0", bytes.fromhex("41320201014401") + b"\x00")
-expect_bad_file("keylen-2-ctl", bytes.fromhex("41320201014401024B") + b"\x02\x02Up")
+# --- Ctrl codes (2026-12-02): binary keys accept 0x00-0x1F -----------------
+# caret notation in .txt; raw control bytes rejected there; NUL legal as
+# first key only (0x00 as key2 marks "no second key"); 0x7F still outside.
+check("caret-text-packs-0x03",
+      pack("[D]\nUp = ^C\n") == bytes.fromhex("413202010144010103025570"))
+expect_ok_file("ctrl-key-file", bytes.fromhex("41320201014401") + b"\x01\x01\x02Up",
+               [(b"D", [([0x01], b"Up")])])
+expect_ok_file("ctrl-key2-file", bytes.fromhex("41320201014401024b") + b"\x02\x02Up",
+               [(b"D", [([0x4B, 0x02], b"Up")])])
+expect_bad_file("keylen-2-nul", bytes.fromhex("41320201014401024b") + b"\x00\x02Up")
+expect_bad_file("keydel-file", bytes.fromhex("41320201014401") + b"\x01\x7f\x02Up")
 expect_bad_file("keylen-3", bytes.fromhex("41320201014401") + b"\x03XYZ\x02Up")
 expect_bad_file("high-bit-key-file", bytes.fromhex("41320201014401") + b"\x01\xcb\x02Up")
-expect_bad_file("control-key-file", bytes.fromhex("41320201014401") + b"\x01\x01\x02Up")
 expect_bad_file("labellen-0", bytes.fromhex("413202010144014b00"))
 expect_bad_file("nonprintable-label", bytes.fromhex("413202010144014b02") + b"\x01p")
 expect_bad_file("nonprintable-pagename", bytes.fromhex("41320201") + b"\x01" +

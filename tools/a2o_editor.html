@@ -202,12 +202,16 @@
       <h2>Key (one per command)</h2>
       <div class="kb" id="kb"></div>
       <div class="customrow">
-        <input type="text" id="customkey" maxlength="1" placeholder="Aa"
-               title="Type any single printable ASCII character">
-        <span class="hint" style="margin:0">or type any single printable character here</span>
+        <input type="text" id="customkey" maxlength="2" placeholder="Aa / ^C"
+               title="One printable character, or ^C for the Ctrl code">
+        <span class="hint" style="margin:0">or type a character / ^C (Ctrl code) here</span>
       </div>
       <p class="hint">Select a command row (highlighted <span style="color:var(--sel)">&#9632;</span>),
-         then click a key. <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
+         then pick a key &mdash; click one below, or just <b>type it on your physical
+         keyboard</b> (letters, SPACE, RETURN, ESC; DEL/BACKSPACE clears the targeted
+         key; hold <b>Ctrl</b> and type a letter/number for the IIe Ctrl code &mdash;
+         Ctrl+C &rarr; 0x03, and the numbers row doubles as QWERTYUIOP, like the
+         real IIe). <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
          every other key is its literal character (case matters: <b>k</b> &ne; <b>K</b>).
          A command takes <b>one or two keys</b>: tick <b>multi</b> on the row for a
          two-key command (the second key is typed right after the first with an
@@ -252,7 +256,9 @@ const NAMED_KEYS = { 'SPACE': 0x20, 'RETURN': 0x0D, 'ESC': 0x1B };
 const KEY_NAMES  = { 0x20: 'SPACE', 0x0D: 'RETURN', 0x1B: 'ESC' };
 
 function printable(b){ return b >= 0x20 && b <= 0x7E; }
-function keyOk(b){ return printable(b) || b === 0x0D || b === 0x1B; }
+// Keys: printable, or any of the 32 control codes 0x00-0x1F (IIe Ctrl
+// codes, e.g. 0x03 = Ctrl+C) - mirrors the a2o_loader key_ok set.
+function keyOk(b){ return b <= 0x1F || printable(b); }
 
 class A2OError extends Error {}
 
@@ -283,7 +289,7 @@ function pack(pages){
         throw new A2OError(`command '${cm.label}' has no key (one printable char, SPACE, RETURN or ESC required)`);
       if (cm.multi){
         if (!cm.key2 || !keyOk(cm.key2))
-          throw new A2OError(`multi-key command '${cm.label}' has no second key`);
+          throw new A2OError(`multi-key command '${cm.label}' has no second key (0x00/NUL marks "no second key")`);
         out.push(2, cm.key, cm.key2, lb.length, ...lb);
       } else out.push(1, cm.key, lb.length, ...lb);
     }
@@ -349,8 +355,8 @@ function unpack(data){
 }
 
 // ---- author-text parser : mirror of a2o_pack.py pack() ----------------
-// [Page] / Label = key / # comments / blank lines; exactly one key per
-// command (2..8 tokens rejected as unsupported, same as the packer).
+// [Page] / Label = key [key2] / # comments / blank lines; one or two keys
+// per command (3..8 tokens rejected as unsupported, same as the packer).
 function parseText(text){
   const pages = []; let cur = null;
   const lines = text.split(/\r?\n/);
@@ -390,8 +396,18 @@ function parseText(text){
       const up = tok.toUpperCase();
       let k;
       if (up in NAMED_KEYS) k = NAMED_KEYS[up];
+      else if (tok.length === 2 && tok[0] === '^'){
+        const c = up[1];
+        if (c === '@') k = 0;
+        else if (c >= 'A' && c <= 'Z') k = c.charCodeAt(0) & 0x1F;
+        else throw new A2OError(`line ${lineno}: key token '${tok}' must be ^A-^Z or ^@`);
+        if (k === 0)
+          throw new A2OError(`line ${lineno}: 0x00 (NUL) can't be typed in this editor (0 = empty key); hand-write the .a2o`);
+      }
       else if (tok.length === 1){
         const b = utf8(tok)[0];
+        if (b < 0x20)
+          throw new A2OError(`line ${lineno}: control key must use caret notation (e.g. ^C), got raw byte 0x${hex(b)}`);
         if (!keyOk(b))
           throw new A2OError(`line ${lineno}: key '${tok}' is not a printable ASCII char or SPACE/RETURN/ESC`);
         k = b;
@@ -421,8 +437,17 @@ function keyChar(k){
   if (k === 0) return '\u2014';
   const n = { 0x0D: '\u23CE', 0x1B: '\u238B', 0x20: '\u2423' };
   if (n[k] !== undefined) return n[k];
+  if (k >= 0x01 && k <= 0x1A) return '^' + String.fromCharCode(k | 0x40);
   if (k >= 0x20 && k < 0x7F) return String.fromCharCode(k);
   return '0x' + hex(k);
+}
+
+// .txt token for a key byte (mirror of a2o_pack.py: caret notation for the
+// control codes; RETURN/ESC keep their historic names)
+function keyTok(b){
+  if (KEY_NAMES[b]) return KEY_NAMES[b];
+  if (b <= 0x1F) return '^' + (b === 0 ? '@' : String.fromCharCode(b | 0x40));
+  return String.fromCharCode(b);
 }
 
 // ---- model + UI --------------------------------------------------------
@@ -510,6 +535,15 @@ function render(){
         kc2.addEventListener('click', e => { e.stopPropagation(); selP = pi; selC = ci; selTarget = 2; render(); });
         rowParts.push(kc2);
       }
+      const rm = document.createElement('button');
+      rm.className = 'mv'; rm.textContent = '\u00d7'; rm.title = 'Remove this command (frees the cell)';
+      rm.addEventListener('click', e => {
+        e.stopPropagation();
+        pg.cmds.splice(ci, 1);
+        if (selP === pi) selC = Math.min(selC, Math.max(0, pg.cmds.length - 1));
+        render();
+      });
+      rowParts.push(rm);
       row.append(...rowParts);
       cmdList.appendChild(row);
     });
@@ -648,6 +682,16 @@ const ROWS = [
    ['<', 0x3C, 'symb'], ['>', 0x3E, 'symb'], ['=', 0x3D, 'symb'], ['~', 0x7E, 'symb'],
    ['`', 0x60, 'symb'], ['{', 0x7B, 'symb'], ['}', 0x7D, 'symb'], ['|', 0x7C, 'symb'],
    [':', 0x3A, 'symb'], ['"', 0x22, 'symb']],
+  // IIe Ctrl codes (2026-12-02): ^A-^Z = 0x01-0x1A; the numbers row of the
+  // IIe keyboard doubles as QWERTYUIOP under Ctrl, which the caret names
+  // match (Ctrl+1 = ^Q = 0x11, etc.). NUL (^@) is not a UI-settable key.
+  [['^A',0x01,'symb'],['^B',0x02,'symb'],['^C',0x03,'symb'],['^D',0x04,'symb'],
+   ['^E',0x05,'symb'],['^F',0x06,'symb'],['^G',0x07,'symb'],['^H',0x08,'symb'],
+   ['^I',0x09,'symb'],['^J',0x0A,'symb'],['^K',0x0B,'symb'],['^L',0x0C,'symb'],
+   ['^M',0x0D,'symb'],['^N',0x0E,'symb'],['^O',0x0F,'symb'],['^P',0x10,'symb'],
+   ['^Q',0x11,'symb'],['^R',0x12,'symb'],['^S',0x13,'symb'],['^T',0x14,'symb'],
+   ['^U',0x15,'symb'],['^V',0x16,'symb'],['^W',0x17,'symb'],['^X',0x18,'symb'],
+   ['^Y',0x19,'symb'],['^Z',0x1A,'symb']],
 ];
 function buildKb(){
   const kb = $('#kb');
@@ -677,9 +721,20 @@ function buildKb(){
     if (!s) return;
     const cm = pages[selP] && pages[selP].cmds[selC];
     if (!cm){ setStatus('Select a command row first.', true); e.target.value = ''; return; }
-    const b = utf8(s)[0];
+    let b;
+    if (s.length === 2 && s[0] === '^'){
+      const c = s[1].toUpperCase();
+      if (c === '@') b = 0;
+      else if (c >= 'A' && c <= 'Z') b = c.charCodeAt(0) & 0x1F;
+      else { setStatus(`use ^A-^Z or ^@ for Ctrl codes (got '${s}')`, true); return; }
+    } else if (s.length === 1) b = utf8(s)[0];
+    else return;
+    if (b === 0){
+      setStatus('0x00 (NUL) can\'t be set in this editor - the key field uses 0 as "empty" (the core format accepts NUL as a first key; hand-write the .a2o).', true);
+      return;
+    }
     if (!keyOk(b)){
-      setStatus(`key '${s}' is not a printable ASCII char or SPACE/RETURN/ESC`, true);
+      setStatus(`key '${s}' is not a legal key`, true);
       return;
     }
     const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
@@ -720,7 +775,8 @@ $('#savetxt').addEventListener('click', () => {
   for (const pg of pages){
     L.push('[' + pg.name + ']');
     for (const cm of pg.cmds)
-      L.push(cm.label + ' = ' + (KEY_NAMES[cm.key] || String.fromCharCode(cm.key)));
+      L.push(cm.label + ' = ' + keyTok(cm.key) +
+           (cm.multi ? ' ' + keyTok(cm.key2) : ''));
     L.push('');
   }
   download(new TextEncoder().encode(L.join('\n')), fnameBase() + '.txt');
@@ -771,6 +827,55 @@ $('#reset').addEventListener('click', () => {
   selP = 0; selC = 0; selTarget = 1;
   clearStatus();
   render();
+});
+
+// ---- direct typing: with a command cell selected (and no text field
+// focused), physical-keyboard input assigns the key to the targeted slot.
+// Printable char / SPACE / RETURN / ESC assign; DEL/BACKSPACE clears.
+// (Ctrl/Shift-codes are NOT in the current .a2o key space - see below.)
+document.addEventListener('keydown', e => {
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
+  const cm = pages[selP] && pages[selP].cmds[selC];
+  if (!cm) return;
+  if (e.ctrlKey && !e.metaKey && !e.altKey){
+    // Ctrl + <letter/number> = the IIe Ctrl code: byte = key & 0x1F (the
+    // numbers row doubles as QWERTYUIOP under Ctrl, exactly like the IIe).
+    let code = 0;
+    if (e.key.length === 1) code = e.key.charCodeAt(0) & 0x1F;
+    else if (e.key === 'Enter') code = 0x0D;
+    else return; // let other Ctrl combos behave normally
+    e.preventDefault();
+    const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
+    if (code === 0){
+      setStatus('0x00 (NUL) can\'t be set in this editor - the key field uses 0 as "empty" (the core format accepts NUL as a first key; hand-write the .a2o).', true);
+      return;
+    }
+    if (slot === 2) { cm.multi = true; cm.key2 = code; }
+    else cm.key = code;
+    render();
+    setStatus('Assigned ' + (cm.label || '(untitled)') + ' = Ctrl+' + String.fromCharCode(code | 0x40) + ' (0x' + hex(code) + ')');
+    return;
+  }
+  if (e.key === 'Backspace' || e.key === 'Delete'){
+    if (selTarget === 2 && cm.multi) { cm.multi = false; cm.key2 = 0; selTarget = 1; }
+    else cm.key = 0;
+    e.preventDefault(); render();
+    setStatus('Cleared the key for ' + (cm.label || '(untitled)') + '.');
+    return;
+  }
+  let code = 0, name = '';
+  if (e.key === 'Enter'){ code = 0x0D; name = 'RETURN'; }
+  else if (e.key === 'Escape'){ code = 0x1B; name = 'ESC'; }
+  else if (e.key.length === 1){
+    const b = utf8(e.key)[0];
+    if (keyOk(b)){ code = b; name = (b >= 0x20 && b <= 0x7e) ? e.key : 'SPACE'; }
+    else return;
+  } else return;
+  e.preventDefault();
+  if (selTarget === 2 && cm.multi) cm.key2 = code; else cm.key = code;
+  render();
+  setStatus('Assigned ' + (cm.label || '(untitled)') + ' = ' + name + ' (0x' + hex(code) + ')');
 });
 
 buildKb();

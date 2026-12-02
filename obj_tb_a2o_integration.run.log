@@ -2,5 +2,5 @@ TB: A2O-INTEGRATION PASS (nfail=0 checks=21)
 TB: A2O-INTEGRATION PASS
 - verilog/tb\tb_a2o_integration.sv:290: Verilog $finish
 - S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
-- Verilator: $finish at 76us; walltime 0.009 s; speed 8.966 ms/s
+- Verilator: $finish at 76us; walltime 0.007 s; speed 10.847 ms/s
 - Verilator: cpu 0.000 s on 1 threads; allocated 5 MB

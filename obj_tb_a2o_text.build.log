@@ -1,8 +1,8 @@
 %Warning-PINMISSING: verilog/tb\tb_a2o_text.sv:36:13: Instance has missing pin: 'cmd_key2'
    36 |  a2o_loader dut (
       |             ^~~
-                     src/fpga/core/apple2e\a2o_loader.v:63:24: ... Location of port declaration
-   63 |     output reg  [6:0]  cmd_key2,        
+                     src/fpga/core/apple2e\a2o_loader.v:66:24: ... Location of port declaration
+   66 |     output reg  [6:0]  cmd_key2,        
       |                        ^~~~~~~~
                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
@@ -91,5 +91,5 @@ g++    verilated.o verilated_timing.o verilated_threads.o Vtb_a2o_text__ALL.a   
 rm Vtb_a2o_text__ALL.verilator_deplist.tmp
 make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket/obj_tb_a2o_text'
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
-- Verilator: Built from 0.154 MB sources in 8 modules, into 0.647 MB in 6 C++ files needing 0.003 MB
-- Verilator: Walltime 16.813 s (elab=0.034, cvt=0.138, bld=16.582); cpu 0.000 s on 4 threads; allocated 24.406 MB
+- Verilator: Built from 0.155 MB sources in 8 modules, into 0.648 MB in 6 C++ files needing 0.003 MB
+- Verilator: Walltime 16.416 s (elab=0.012, cvt=0.092, bld=16.272); cpu 0.000 s on 4 threads; allocated 24.355 MB

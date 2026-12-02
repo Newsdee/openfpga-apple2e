@@ -246,10 +246,10 @@ module tb_a2o_loader;
         load_reject("verilog/tb/a2o_vec/cnt10.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen0.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen9.hex",    12, 3'd2);
-        // key_len 2 is legal now (two-key commands): this fixture's SECOND
-        // key byte is 0x02 (a control char), so it is a PRINT reject, not
-        // UNSUPPORTED. key_len 3..8 remain reserved (klen3/klen8 below).
-        load_reject("verilog/tb/a2o_vec/klen2.hex",    12, 3'd3);
+        // key_len 2 is legal (two-key commands, see klen2ok/T18). This
+        // fixture's two key bytes (0x4B then 0x02) are now LEGAL, so the
+        // reject moves to the label_len that follows (0x55 out of range).
+        load_reject("verilog/tb/a2o_vec/klen2.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen3.hex",    13, 3'd7);
         load_reject("verilog/tb/a2o_vec/klen8.hex",    12, 3'd7);
         load_reject("verilog/tb/a2o_vec/llen0.hex",    12, 3'd2);
@@ -257,7 +257,7 @@ module tb_a2o_loader;
         load_reject("verilog/tb/a2o_vec/badname.hex",  12, 3'd3);
         load_reject("verilog/tb/a2o_vec/badlabel.hex", 12, 3'd3);
         load_reject("verilog/tb/a2o_vec/keyhigh.hex",  12, 3'd3);
-        load_reject("verilog/tb/a2o_vec/keyctrl.hex",  12, 3'd3);
+        // keyctrl (0x01) moved to T19: control codes are legal keys now.
         load_reject("verilog/tb/a2o_vec/trunc10.hex",  10, 3'd4);
         load_reject("verilog/tb/a2o_vec/trunc4.hex",    4, 3'd4);
         load_reject("verilog/tb/a2o_vec/truncmid.hex", 40, 3'd4);
@@ -342,6 +342,26 @@ module tb_a2o_loader;
         chk(cmd_off == 10'd11 && cmd_len == 5'd2, "T18 two-key label descriptor");
         readback(13);
         $display("TB: T18 two-key accept done");
+
+        // T19 Ctrl keys (2026-12-02): the 32 control codes 0x00-0x1F are
+        // legal keys (an IIe Ctrl+<key> produces exactly these bytes);
+        // 0x00 (NUL) is legal as the FIRST key only (key2==0 marks "no
+        // second key"); 0x7F remains outside the key space.
+        load_ok("verilog/tb/a2o_vec/keyctrl.hex", 12);
+        @(negedge clk_m); pg_idx = 3'd0;
+        @(posedge clk_m); #1;
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h01 && cmd_key2 == 7'd0, "T19 Ctrl+A descriptor (0x01)");
+        readback(12);
+        load_ok("verilog/tb/a2o_vec/keynul.hex", 12);
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h00, "T19 NUL legal as first key (0x00)");
+        readback(12);
+        load_reject("verilog/tb/a2o_vec/key2nul.hex", 13, 3'd3); // NUL as key2
+        load_reject("verilog/tb/a2o_vec/keydel.hex",  12, 3'd3); // 0x7F (DEL)
+        $display("TB: T19 Ctrl keys done");
 
         $display("TB: A2O-LOADER %s (nfail=%0d checks=%0d)",
                  nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

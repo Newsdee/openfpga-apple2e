@@ -985,4 +985,4 @@ rm Vtb_a2o_visual__ALL.verilator_deplist.tmp
 make: Leaving directory 'E:/MiSTer/Apple-II_FPGAdev/apple2e-pocket/obj_tb_a2o_visual'
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
 - Verilator: Built from 0.183 MB sources in 4 modules, into 4.432 MB in 19 C++ files needing 0.003 MB
-- Verilator: Walltime 50.220 s (elab=0.016, cvt=3.688, bld=46.335); cpu 0.000 s on 4 threads; allocated 76.277 MB
+- Verilator: Walltime 50.224 s (elab=0.019, cvt=3.366, bld=46.660); cpu 0.000 s on 4 threads; allocated 76.008 MB

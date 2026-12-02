@@ -47,7 +47,14 @@ Cast spell = C
 - Split is at the **first** `=`; surrounding whitespace is trimmed; label and
   key case are preserved. Different labels may send the same key.
 - Key: one printable ASCII character (case matters: `k` ≠ `K`), or a named
-  key `SPACE`, `RETURN`, `ESC`.
+  key `SPACE`, `RETURN`, `ESC`, or a **Ctrl code in caret notation**
+  `^A`-`^Z` (e.g. `^C` = Ctrl+C = `0x03`). The IIe has no separate Ctrl key
+  — Ctrl+<letter> produces exactly these control bytes (the numbers row
+  doubles as QWERTYUIOP under Ctrl, so `Ctrl+1` = `^Q`). `^@` (NUL) may be
+  the first key only: `0x00` as the second key marks "no second key" and is
+  rejected. In `a2o_editor.html` a Ctrl code is set by holding **Ctrl** and
+  typing the key, via the `^A`-`^Z` row, or the custom box (`^C`); NUL is
+  not representable in the editor (its key field uses 0 = empty).
 - Limits (rejected, never truncated): 1..8 pages, 1..9 commands per page,
   page names and labels 1..16 printable ASCII chars, **512 bytes packed max**.
 
@@ -80,9 +87,12 @@ keys sequentially (`K=0` or `K>8` is malformed; `K=3..8` is rejected as
 unsupported, never silently truncated). A key byte of `0x0D` is the literal
 Apple RETURN key; it is never appended implicitly.
 
-Printable = `0x20..0x7E`; keys additionally allow `RETURN=0x0D`, `ESC=0x1B`
-(`SPACE` is the printable `0x20`). Bit 7 is never set — the Apple keyboard
-path supplies its own strobe. The parser must end **exactly** at the file
+Printable = `0x20..0x7E`; keys additionally allow the 32 control codes
+`0x00..0x1F` (IIe Ctrl codes — an IIe Ctrl+<key> produces exactly these
+bytes and the key path is a raw 7-bit passthrough to the K bus). `0x00`
+(NUL) is legal as the FIRST key only: `key2 == 0` is the format's "no second
+key" marker. Bit 7 is never set — the Apple keyboard path supplies its own
+strobe. The parser must end **exactly** at the file
 size; trailing junk, truncation, out-of-range counts/lengths and non-printable
 bytes all reject the whole file (game commands disabled, never stale ones).
 
