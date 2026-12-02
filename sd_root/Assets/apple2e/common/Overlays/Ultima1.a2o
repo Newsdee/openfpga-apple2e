@@ -1,4 +1,4 @@
-A2	OverworldAAttackB
-Board shipC
-Cast spellDDropEEnterFFireTravelGGetKKlimbLLookOOpenRReady weaponSSearchSocialTTalkUUnlockWWear / wieldXXitYYellI	InventorySystem 
-Wait / EatQSave & QuitZStats
+A2	Overworld	AAttackEEnterIInformC
+Cast spellZZtats Pass Time/EatRWReady WeaponRAReady ArmorRSReady SpellDungeon	KKlimbOOpen CoffinGUnlock cellLLookXeXitIInformRWReady WeaponRSReady SpellRAReady ArmorTown	G
+Get objectD	Drop itemWInformTBBuyTSSellTTransactUUnlock cellSStealIInformSystem 
+Wait / EatQSave & QuitZStatsTransportationBBoard / MountFFire WeaponXeXit / DismountIInformH	HyperjumpZStatsVView Change Pass Time or Eat
