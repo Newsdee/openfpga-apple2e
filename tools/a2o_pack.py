@@ -37,8 +37,11 @@ Author syntax (UTF-8/ASCII text):
     (a ';' is an ordinary key character; comments are whole-line '#' only)
 
 Usage:
-    python a2o_pack.py profile.txt [-o profile.a2o]
+    python a2o_pack.py profile.ini [-o profile.a2o]
     python a2o_pack.py --unpack profile.a2o      (inspect/verify a packed file)
+
+The authoring file is .ini (INI-style: [Page] headers, Label = key lines);
+legacy .txt files with the same content still load.
 
 Rejects rather than truncates; reports source line, reason and packed size.
 No partial output is written on failure. Dependency-free (stdlib only).
@@ -292,7 +295,7 @@ def main():
         data = pack(text)
         out = args.output
         if out is None:
-            out = (args.input[:-4] if args.input.lower().endswith(".txt")
+            out = (args.input[:-4] if args.input.lower().endswith((".txt", ".ini"))
                    else args.input) + ".a2o"
         with open(out, "wb") as f:
             f.write(data)

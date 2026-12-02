@@ -61,14 +61,14 @@ Cast spell = C
 Pack with the MSYS2 UCRT64 python (stdlib only):
 
 ```bash
-/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py MyGame.txt      # -> MyGame.a2o
+/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py MyGame.ini      # -> MyGame.a2o
 /c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py --unpack MyGame.a2o
 /c/msys64/ucrt64/bin/python.exe tools/test_a2o_pack.py            # format gate tests
 ```
 
 No python? Open `tools/a2o_editor.html` in a browser (no dependencies, works
-offline): build pages/commands visually, load existing `.a2o`/`.txt`, save
-`.a2o` or `.txt`. Its packer is a port of `a2o_pack.py` and rejects exactly
+offline): build pages/commands visually, load existing `.a2o`/`.ini`, save
+`.a2o` or `.ini`. Its packer is a port of `a2o_pack.py` and rejects exactly
 what the core rejects.
 
 Errors report the source line and reason; no partial file is written.
@@ -107,9 +107,9 @@ validator is tested against the same literal bytes.
 
 ## Fixtures
 
-- `sd_root/Assets/apple2e/common/Overlays/Dungeon.txt` → `Dungeon.a2o`
+- `sd_root/Assets/apple2e/common/Overlays/Dungeon.ini` → `Dungeon.a2o`
   (88 bytes; the plan's first-playable fixture, 6 commands, one page).
-- `sd_root/Assets/apple2e/common/Overlays/Ultima1.txt` → `Ultima1.a2o`
+- `sd_root/Assets/apple2e/common/Overlays/Ultima1.ini` → `Ultima1.a2o`
   (239 bytes; 21 commands over 4 pages, ≤6 per page, includes
   `Wait / Eat = SPACE`, `Save & Quit = Q`, `Stats = Z`). Command letters
   follow the Ultima I reference card — owner to confirm the exact list.
