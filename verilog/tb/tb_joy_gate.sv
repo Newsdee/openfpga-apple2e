@@ -5,9 +5,12 @@
 // SAME gating wires the top uses (joy_enable = ~osk_visible, the gated
 // step clock, the face-X centre override) and verifies:
 //   T1 OSK off:  d-pad relative accumulation runs
-//   T2 OSK on:   the accumulator FREEZES (not zeroed) while visible
+//   T2 OSK on:   the accumulator FREEZES (not zeroed) while visible, and
+//                the PDL/direction path reads CENTRE (2026-12-03 fix: a held
+//                d-pad must not keep steering the game while typing - Space
+//                Quest 2 report)
 //   T3 OSK on:  the fire-button contribution to GAMEPORT is gated
-//   T4 OSK on:  the face-X centre override is gated (no override)
+//   T4 OSK on:  PDL/direction reads centre regardless of face-X
 //   T5 OSK off: accumulation resumes from the frozen value; the
 //               centre override works
 //
@@ -83,7 +86,7 @@ module tb_joy_gate;
         .joy_an(joy_an),
         .joy(joy)
     );
-    wire [15:0] joy_an_eff = (joy[6] & joy_enable) ? 16'h0000 : joy_an;
+    wire [15:0] joy_an_eff = (!joy_enable || joy[6]) ? 16'h0000 : joy_an;
 
     always #5 clk = ~clk;   // 100 MHz
 
@@ -142,6 +145,7 @@ module tb_joy_gate;
         // ...but the module clock is gated, so no steps are applied
         check(joy_an[15:8] == x0, "T2 accumulator frozen while OSK visible");
         check(osk_visible == 1'b1, "T2 OSK still visible");
+        check(joy_an_eff == 16'h0000, "T2 PDL/direction reads centre while OSK visible (d-pad held)");
         $display("T2: frozen at %0d", x0);
 
         // ---- T3: fire button gated while OSK visible --------------------
@@ -150,11 +154,11 @@ module tb_joy_gate;
         check(joy[4] == 1'b1, "T3 joy[4] live from face A");
         check((joy[4] & joy_enable) == 1'b0, "T3 GAMEPORT fire contribution gated");
 
-        // ---- T4: centre override gated while OSK visible ----------------
+        // ---- T4: PDL/direction centre while OSK visible ----------------
         key = 32'h0000_8040;   // start + face X
         repeat (10) @(posedge clk);
         check(joy[6] == 1'b1, "T4 joy[6] live from face X");
-        check(joy_an_eff == joy_an, "T4 centre override inert while OSK visible");
+        check(joy_an_eff == 16'h0000, "T4 PDL/direction reads centre while OSK visible");
 
         // ---- T5: OSK off -> resume + override works ---------------------
         // The OSK toggles on PRESS edges: release start, wait for the
@@ -178,7 +182,7 @@ module tb_joy_gate;
 
         // ---- verdict -----------------------------------------------------
         if (fails == 0)
-            $display("JOY GATE PASS: accumulate, freeze-on-OSK, gated fire/centre, resume");
+            $display("JOY GATE PASS: accumulate, freeze-on-OSK, PDL-centre-on-OSK, gated fire, resume");
         else
             $fatal(1, "JOY GATE FAIL: %0d errors", fails);
         $finish;

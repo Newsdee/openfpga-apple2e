@@ -156,6 +156,8 @@ rm -rf "$obj"
     "$M/rom.v" \
     "$M/apple2_font_rom.v" \
     "$S/joystick_input.sv" \
+    "$S/a2o_game_ctrl.v" \
+    "$S/a2o_text_cache.v" \
     "tb/tb_joy_gate.sv" ) >"$log" 2>&1
 vr=$?
 if [ $vr -ne 0 ] || grep -qE "%Error" "$log"; then

@@ -1525,7 +1525,14 @@ joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .joy(joy)
 );
 // centre override + the one-shot interval timer (donor P1 block)
-wire [15:0] joy_an_eff = (joy[6] & joy_enable) ? 16'h0000 : joy_an;
+// 2026-12-03 (Space Quest 2 report): while the OSK is visible (joy_enable=0)
+// the machine's PDL/direction must read CENTRE, not the frozen state - with
+// the old freeze behaviour a held d-pad kept steering the game while typing
+// (the d-pad reaches the machine ONLY through this PDL path; the discrete
+// fire bits are already joy_enable-masked in the GAMEPORT list below).
+// The OSK itself consumes the live pad directly (cont1_key), so typing is
+// unaffected.
+wire [15:0] joy_an_eff = (!joy_enable || joy[6]) ? 16'h0000 : joy_an;
 // ---- Y-axis PDL polarity fix (2026-10-25, found in hardware: "down goes up") ----
 // Real Apple II 555 PDL time convention: left/up = SHORT duration, right/down
 // = LONG duration. The donor joy_an Y (up=+127 / down=-127 in absolute mode)
