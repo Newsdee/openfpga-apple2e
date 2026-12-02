@@ -2278,9 +2278,13 @@ if ($test$plusargs("HDV_BOOT_FLOPPY")) hdv_boot_floppy = 1'b1;
                 $fatal(1, "TB: J2K a2k reload -> seen=%b code=%02h, expected 47", jk_seen, jk_code);
             $display("TB: J2K a2k byte-change reload OK (47) t_ms=%0.3f", $time/1e6);
             // size -> 0: remount without a file, presets return.
-            // Presence latches once per entry-1 size sample = one full
-            // datatable scan = 4 ticks x 221us = 884us, so wait a full
-            // scan plus margin before expecting the preset burst.
+            // Presence latches once per a2k size sample = one full
+            // datatable scan. The scan covers FIVE slots (2 address
+            // words each) x 221us = 2.21 ms (it grew from 4 slots when
+            // the a2o entry was added, b3b7591 - the old 2ms wait below
+            // was tuned to the 884us 4-slot scan and raced the latch),
+            // so wait a full scan plus margin before expecting the
+            // preset burst.
             hb_wr(32'hF800_200C, 32'd0);
             // read the size word back through the bridge to prove the write
             // landed in the datatable RAM before trusting the latch.
@@ -2295,7 +2299,7 @@ if ($test$plusargs("HDV_BOOT_FLOPPY")) hdv_boot_floppy = 1'b1;
                     $fatal(1, "TB: J2K a2k size readback -> word3=%0d, expected 0 (write did not land)", rb);
                 $display("TB: J2K a2k size word readback 0 OK t_ms=%0.3f", $time/1e6);
             end
-            #2_000_000;
+            #4_000_000;   // > one full 5-slot scan (2.21ms) + margin
             // still both Custom, file gone -> off again (dpad AND face).
             j2k_press(32'd1, jk_code, jk_seen);
             if (jk_seen)
