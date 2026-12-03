@@ -36,6 +36,10 @@ module ssi263_native_source #(
     output logic               source_valid,
     output logic               source_busy
 );
+    // Quartus 17 cannot parse a unary minus directly in front of a SystemVerilog
+    // cast (-24'(expr)); precompute the constant instead (bit-identical for the
+    // actual VOICE_TRIM_Q16 value, which fits the 24-bit signed target).
+    localparam signed [23:0] VOICE_TRIM_NEG_24 = -VOICE_TRIM_Q16;
     typedef struct packed {
         logic [31:0] analog_codes;
         logic [14:0] voice_left;
@@ -225,7 +229,7 @@ module ssi263_native_source #(
                     4'd8: begin
                         q <= finished;
                         voice_drive <= !powered_down_q && finished.voice_count != 4'd15 ?
-                                       -24'(VOICE_TRIM_Q16) : 24'sd0;
+                                       VOICE_TRIM_NEG_24 : 24'sd0;
                         fric_drive <= powered_down_q ? 18'sd0 :
                                       finished.noise_bit ? 18'sd301 : -18'sd301;
                         event_phase <= phase_q;
