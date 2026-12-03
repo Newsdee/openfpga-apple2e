@@ -1339,8 +1339,10 @@ wire ntsc_vbl_aligned = vbl_align_pipe[VBL_ALIGN];
 // (HIRES + DHIRES + COL80 ON) reads HGR80_MODE=0 / COL80=1 (measured,
 // verilog/edge_probe/run_dhgr16.out), so it kept the +6 and stayed shifted
 // left. The donor assigns the early/720 grid to EARLY_VIDEO =
-// COL80 | (HIRES_MODE & DHIRES_MODE) (machine/apple2.v:451), which covers
-// DHGR-16, the quirk state, and 80-col text. Using it here also gives the
+// COL80 | (HIRES_MODE & DHIRES_MODE & ~TEXT_MODE) (machine/apple2.v:451), which covers
+// DHGR-16, the quirk state, and 80-col text. (The ~TEXT_MODE gate, 2026-12-03: a guest that
+// leaves HIRES + DHIRES set while in 40-col text - e.g. the NCST demo - must not arm the early
+// grid, or the window skips this delay and the text shifts right.) Using it here also gives the
 // donor's exported EARLY_VIDEO flag a Pocket consumer: on MiSTer its only
 // user is vga_controller ("shifts its window 7 samples left when set"),
 // which is dead code at use_composite=1.
@@ -3155,8 +3157,15 @@ disk_ii_woz woz (
 // + TMAP guard, but the 0.4.4 single-block transport - isolates whether the
 // burst transport or the ported controller breaks the disk-load path on
 // hardware. sd_buff_addr is 14-bit at the top; the single-block transport
-// consumes [8:0] only and [13:9] read as 0 (byte-exact 0.4.4 transport
-// behavior).
+// consumes [8:0] only and [13:9] are tied to block 0 (byte-exact 0.4.4
+// transport behavior).
+// Explicit tie-off: [13:9] is the controller's sd_buff_blk (BRAM block
+// index, woz_floppy_controller rd_blk_index). The transport drives only
+// [8:0], so without this assign the upper bits are undriven and merely
+// resolve to 0 by sim/synthesis default (latent hazard, expert review
+// 2026-12-03). Single-block transport: block 0.
+assign woz_sd_buff_addr[13:9] = 5'd0;
+
 sdram_woz_transport woz_tr (
     .clk            ( clk_core_14318 ),
     .rst_n          ( ~sdram_path_rst ),
