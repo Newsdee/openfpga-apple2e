@@ -93,6 +93,43 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
 - **ROM**: 512 bytes — M10K or LUTRAM; `$readmemh` from a repo file (Quartus
   path `rtl`-relative convention + Verilator sim copy, per repo ROM rules).
 
+## Dry-run results (2026-12-03, Step 0 complete)
+
+- 15 files copied to `src/fpga/core/phasor/ssi/` (sha256-verified vs
+  appletini-one @ a336cfc), qsf entries added, calibration TB ported to
+  `verilog/ssi263/` (`run_tb_ssi263.sh`, `--binary --timing`).
+- **TB fabric clock = 133.33 MHz** (`#7.5`): the xck_ce min-spacing (62)
+  only passes every raw Q3 edge when the raw period (fabric/2cpu) > 62,
+  i.e. fabric >= ~127 MHz for NTSC. config.txt `fabric_hz` must match.
+- TB constraint: **one stimulus event per cycle** (two events on the same
+  cycle $fatals "missed trace event").
+- Verilator hierarchical refs work, including generate scope
+  (`sockets[N].voice.bus_wrapper_i.native_engine_i...`).
+- **Audio generation verified** (synthetic trace, both sockets): 4,260/7,200
+  nonzero samples, peak +/-12,603, onset ~54 ms after the restart phone
+  write. Mechanical gates all pass (bus write acceptance, XCK edge count
+  exact at 306,900, 7,200 = 48 kHz x 150 ms, no unknowns/faults).
+- **Engine power model (learned by diagnosis, not documented in the
+  AppleTini docs):**
+  - CTTRAMP (reg 3) decode: `[7]` = POWER-DOWN (1 = off/muted; the AP
+    resets powered-down), `[6:4]` = articulation, `[3:0]` = ampct target
+    (0 = amplitude-control zero = source muted).
+  - The backend starts on a DURPHON write only while the ampct target is 0
+    (`start_backend` gated on `ctrl_art_amp_q & CONTROL_MASK == 0`).
+  - A NEW phone write after the ampct target is set restarts the stored
+    amplitude ("brief restart overshoot while VA rises" - matches the
+    AppleTini amp-zero-hold calibration test comment).
+  - Working synthetic sequence (both sockets): CTTRAMP 0x80 (power off) ->
+    DURPHON 0x80 -> INFLECT 111 -> RATEINF 0x8E -> reg4 231 -> CTTRAMP
+    0x7C (power on + ampct target 12) -> DURPHON 14 (restart).
+  - Controller debug taps (phone/phone_valid/duration_left/amplitude_left/
+    filter_frequency/powered_down/pw3) + engine top (ampct_zero via
+    controller input, audio_valid/busy/fault/tick_done) are the right
+    diagnosis path; a silent engine shows `pd=0 pw3=0 ampct0=1 avld=1
+    audio=0` (powered on, publishing zeros).
+- Full physical-calibration replay (G1) still blocked on the tester
+  package `SSI263-CAL-PAL-01.zip` (not in the AppleTini repo).
+
 ## Open items to verify at start
 
 1. **Q3/PHI0 exposure**: `ssi263_xck_ce` needs `q3_raw` (+ `phi0` for
@@ -112,16 +149,14 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
 
 ## Implementation steps
 
-### Step 0 — dry run (no card wiring)
-1. Deepen/verify the AppleTini clone; record the SHA in this file.
-2. Copy the 14 modules + ROM to `src/fpga/core/phasor/ssi/`; qsf entries;
-   Verilator sim copies. No instantiation yet.
-3. Port `tb_ssi263_calibration.sv` to `verilog/tb/` (+ runner script per the
-   repo's harness conventions: native make, TMP export, `--binary` for
-   pure-TB, make shim) and run it against the ported modules.
-   **Gate G1: calibration trace passes at module level.**
-4. Quartus A&S on the copied-but-uninstantiated files (parse/elaboration
-   proof; mixed-language binding if any).
+### Step 0 — dry run (no card wiring) — DONE 2026-12-03 (see results above)
+1. ~~Deepen/verify the AppleTini clone~~ verified: origin/main = a336cfc.
+2. ~~Copy the 14 modules + ROM~~ done (15 files, sha256-verified).
+3. ~~Port the calibration TB~~ done (`verilog/ssi263/`); synthetic-trace
+   audio generation verified. **G1 (physical trace) still pending the
+   tester package.**
+4. **REMAINING: Quartus A&S on the copied-but-uninstantiated files**
+   (parse/elaboration proof).
 
 ### Step 1 — engine bring-up in isolation
 1. Instantiate one `ssi263_bus_wrapper` (SSI263_TYPE=2, HAS_SC01=0,
