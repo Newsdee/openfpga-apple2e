@@ -1,15 +1,20 @@
 # phasor/ - Pocket-local Phasor-compatible slot-4 sound card
 
 `phasor.v` is a **Pocket-local** module (not a verbatim import). It is
-built from the two byte-pinned building blocks in `../mockingboard/`
-(`via6522.v`, `YM2149.sv`) plus Pocket-local glue for the Phasor card
-model (PLAN_PHASOR_SLOT4_2026-11-29).
+built from the building blocks in this folder (`via6522_v2.v`,
+`YM2149.sv`) plus Pocket-local glue for the Phasor card model
+(PLAN_PHASOR_SLOT4_2026-11-29). Since 2026-12-02 the Phasor is the
+UNCONDITIONAL slot-4 card (the legacy `MOCKINGBOARD` card was removed;
+`YM2149.sv` moved here from the deleted `../mockingboard/` folder).
 
 ## Provenance
 
-- **Building blocks:** `via6522.v` and `YM2149.sv` are the same byte-pinned
-  donor files used by the legacy `MOCKINGBOARD` card (see
-  `../mockingboard/NOTICE.md`). No new third-party chip logic is imported.
+- **Building blocks:** `YM2149.sv` is the byte-pinned donor file formerly
+  shared with the removed `MOCKINGBOARD` card (MikeJ / Sorgelig, per its
+  header; sha256-pinned at `47bc1c7e7209dcb406ace197fa7b43dc20fa93ff11113c024bd789cc3d410675`).
+  `via6522_v2.v` is the AppleTini-era 6522 (ported from appletini-one;
+  timer reset 0xFFFF, N+1 slow-clock-captured timer reads, DDRA-aware
+  Port A readback, `ifr_set/clr_ext` ports reserved for SSI263 speech IRQ).
 - **Card model reference:** the mode-switch encoding, VIA address aliases,
   PSG chip-select / address-latch / data-phase readback, and interrupt
   combination follow the Appletini openFPGA card

@@ -3,10 +3,9 @@
 # gate (tb_phasor_modeswitch.sv). Pure self-driving TB: verilator --binary
 # --timing; CWD must be the apple2e-pocket repo root.
 #
-# NOTE: the legacy MOCKINGBOARD card is NOT instantiated by this TB (its
-# source file's directory entry is currently unreachable on this host), so
-# mockingboard.v is not in the source list; the expected legacy Port-B value
-# (0x00) is derived from the via6522 reset state instead.
+# NOTE: this TB instantiates only the PHASOR card (the legacy MOCKINGBOARD
+# card was removed 2026-12-02); the expected Port-B readback values are
+# derived from the via6522_v2 reset state.
 #
 # Exits 0 iff the sim exits 0 and prints PHASOR-MODESWITCH ALL CHECKS PASSED.
 # Full simulator output is retained in obj_tb_phasor_modeswitch.run.log.
@@ -27,7 +26,7 @@ rm -rf obj_tb_phasor_modeswitch
     --Mdir obj_tb_phasor_modeswitch \
     src/fpga/core/phasor/phasor.v \
     src/fpga/core/phasor/via6522_v2.v \
-    src/fpga/core/mockingboard/YM2149.sv \
+    src/fpga/core/phasor/YM2149.sv \
     verilog/tb/tb_phasor_modeswitch.sv \
     > obj_tb_phasor_modeswitch.build.log 2>&1
 rc=$?

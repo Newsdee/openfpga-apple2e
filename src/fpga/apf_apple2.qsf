@@ -779,9 +779,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/woz/woz_floppy_controller.sv
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_storage.v
 set_global_assignment -name VERILOG_FILE core/apple2e/apple2e_sdram_pll.v
 set_global_assignment -name VERILOG_FILE core/apple2e/devkey_uart.v
-set_global_assignment -name VERILOG_FILE core/mockingboard/mockingboard.v
-set_global_assignment -name VERILOG_FILE core/mockingboard/via6522.v
-set_global_assignment -name SYSTEMVERILOG_FILE core/mockingboard/YM2149.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/phasor/YM2149.sv
 set_global_assignment -name VERILOG_FILE core/phasor/phasor.v
 set_global_assignment -name VERILOG_FILE core/phasor/via6522_v2.v
 set_global_assignment -name SYSTEMVERILOG_FILE core/sound/floppy_sound.sv
@@ -860,5 +858,5 @@ set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spiclk
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spimiso
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spimosi
 set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS ON
-set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp

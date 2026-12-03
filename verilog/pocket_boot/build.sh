@@ -125,9 +125,9 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/src/fpga/core/sound/floppy_sound.sv" \
     "$ROOT/src/fpga/core/sound/hdv_seek_sound.sv" \
     "$ROOT/src/fpga/ip/debug_key.v" \
-    "$ROOT/src/fpga/core/mockingboard/mockingboard.v" \
-    "$ROOT/src/fpga/core/mockingboard/YM2149.sv" \
-    "$ROOT/src/fpga/core/mockingboard/via6522.v" \
+    "$ROOT/src/fpga/core/phasor/phasor.v" \
+    "$ROOT/src/fpga/core/phasor/YM2149.sv" \
+    "$ROOT/src/fpga/core/phasor/via6522_v2.v" \
     "$ROOT/src/fpga/core/woz/disk_ii_rom.v" \
     "$ROOT/src/fpga/core/hdd.v" \
     "$ROOT/src/fpga/core/hdd_rom.v" \

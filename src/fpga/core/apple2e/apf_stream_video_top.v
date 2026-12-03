@@ -1589,7 +1589,9 @@ reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Paddle X Center" (0x01F0001C)
 // 0x01F00000,04,08,0C,10,14,1C,20,24,28,2C,30; 0x01F00018 is the retired HD Write
 // Protect (dead) and 0x01F00024 is the retired "Floppy Sound" row (id 12) whose
 // latch IS still live, so neither may be reused.  The in-flight phasor branch takes
-// 0x01F00034 / id 16 ("Slot 4 Card"), so this uses the next free slot.  write-only
+// 0x01F00034 / id 16 is the RETIRED "Slot 4 Card" slot (removed 2026-12-02
+// when the Phasor became the unconditional slot-4 card; the address is
+// dead - never reused).  write-only
 // (no read-back arm - the 01F00xxx wildcard stays in its proven form).  Default 0 =
 // transposition OFF = the current shipping routing.
 reg  [31:0] cfg_joy_swap_word = 32'd0;
@@ -1602,17 +1604,17 @@ reg  [31:0] cfg_joy_swap_word = 32'd0;
 // slider 0=off subsumed the id-12 check). The 3-bit value decodes below into
 // the four knobs the audio CDCs already consume, so every per-source ladder
 // is UNCHANGED:
-//   value  name              MB   Flp  Bee  HDD
+//   value  name              P4   Flp  Bee  HDD
 //   0      Default            3    3    2    1
 //   1      Louder Beeper      3    3    3    1
 //   2      Beeper only        0    0    3    0
 //   3      Quieter Floppy     3    1    2    1
 //   4      No Floppy Sound    3    0    2    0
 //   5      No HDD sound       3    3    2    0
-//   6      No Mockingboard    0    3    2    1
+//   6      No Phasor          0    3    2    1
 //   7      Mute               0    0    0    0
-// MB 0 = card OFF ($C4x0 empty-slot 0x00, no IRQ/NMI, mixer term gated);
-// MB 1/2/3 = x24/x32/x48 (gains in speaker_i2s). Flp 0 = off via the enable
+// P4 0 = slot-4 card DISCONNECTED ($C4x0 empty-slot 0x00, no IRQ, mixer
+// term gated); P4 1/2/3 = x24/x32/x48 (gains in speaker_i2s). Flp 0 = off via the enable
 // gate (donor state resets -> zero-idle rule); 1/2/3 = x2/x4/x8. Bee 0=off,
 // 1=1/4x, 2=1/2x, 3=1x (0.3.6 baseline). HDD 1 = HDV seek voice on.
 reg  [31:0] cfg_sndmix_word = 32'd0;   // default 0 = "Default" preset
@@ -1635,13 +1637,6 @@ wire [1:0] sm_bee = (sm_val == 3'd1 || sm_val == 3'd2) ? 2'd3
            : (sm_val == 3'd7) ? 2'd0 : 2'd2;
 wire        sm_hdd = (sm_val == 3'd0 || sm_val == 3'd1 || sm_val == 3'd3
                       || sm_val == 3'd6);
-// "Slot 4 Card" model option (PLAN_PHASOR_SLOT4_2026-11-29) @0x01F00034 -
-// selects the slot-4 card model: 0=Mockingboard (legacy, default - the
-// shipping 2xVIA+2xPSG card, left->IRQ right->NMI) and 1=Phasor (4xPSG,
-// $C0C0-$C0CF mode switch, both VIAs onto IRQ). Independent of the Sound
-// Mix preset (0x01F0003C) which drives the per-source audio latches.
-// write-only, like cfg_sndmix_word.
-reg  [31:0] cfg_card_word = 32'd0;
 // Combined "HDD" option (0x01F00010, 0.3.5): merges "Boot Media" (0/1/2) and
 // the retired "HD Write Protect" (0x01F00018) into one 5-value word - "Floppy"
 // takes the HD off the bus, so write-protect is moot there:
@@ -1676,10 +1671,6 @@ always @(posedge clk_74a) begin
     // through to the wildcard (absorbed).
     if (bridge_wr && bridge_addr == 32'h01F0003C)
         cfg_sndmix_word <= bridge_wr_data;
-    // Slot 4 Card model (PLAN_PHASOR_SLOT4_2026-11-29): 0=Mockingboard
-    // (default) 1=Phasor. write-only (same safe pattern; no read-back arm).
-    if (bridge_wr && bridge_addr == 32'h01F00034)
-        cfg_card_word <= bridge_wr_data;
     // Swap paddle X/Y (step 1 of PLAN_JOYSTICK_RELATIVE_MODES_2026-11-30.md).
     // write-only (same safe pattern as every 01F00xxx row above).
     if (bridge_wr && bridge_addr == 32'h01F00038)
@@ -2589,31 +2580,21 @@ sdram_storage #(.FP_EN(FP_DIAG)) stor (
 //   IMG_MOUNTED/IMG_SIZE (mount = rising edge; eject = zero-size event).
 wire        m_cpu_we;    // apple2 CPU_WE (was unconnected)
 
-// ---- Mockingboard option CDC (74a -> 14.318, PLAN_MOCKINGBOARD_PORT) ----
-// Option word [1:0] (Sound Mix preset, id 18 @0x01F0003C - was the
-// slider_u32 @0x01F00020, NO mask -
-// mask bits are LEFT UNTOUCHED, so a mask here would have blocked the
-// slider's own bits; 2026-11-19 hardware found this):
-//   00 = off, 01 = 1x, 10 = 2x, 11 = 3x (gains x24/x32/x48 in speaker_i2s).
-// A transient while the user drags the slider is at worst a few ms of the
+// ---- Slot-4 (Phasor) audio option CDC (74a -> 14.318) ----
+// Option word [1:0] (the Sound Mix preset's P4 column, id 18 @0x01F0003C):
+//   00 = card disconnected, 01/10/11 = x24/x32/x48 gain (speaker_i2s).
+// A transient while the user edits the preset is at worst a few ms of the
 // card briefly on/off + a gain flip - harmless.
 wire [1:0] mb_opt_m;
 synch_3 #(.WIDTH(2)) u_mb_opt_sync (
     .i(cfg_mb_word[1:0]), .o(mb_opt_m), .clk(clk_core_14318)
 );
-wire mb_inslot_m = (mb_opt_m != 2'd0);   // card on (1x/2x/3x)
+// slot-4 (Phasor) audio + presence: 00 = card DISCONNECTED ($C4x0 reads
+// empty-slot 0x00, no IRQ, mixer term gated), 01/10/11 = x24/x32/x48 gain
+// (the Sound Mix preset's P4 column; the card is the only slot-4 card).
+wire mb_inslot_m = (mb_opt_m != 2'd0);   // card connected (gain x24/x32/x48)
 wire [1:0] mb_gain_m = mb_opt_m;          // raw option value for speaker_i2s
-                                           // (00 off, 01 x24, 10 x32, 11 x48)
-// Slot 4 Card model option CDC (74a -> 14.318, PLAN_PHASOR_SLOT4):
-// 0=Mockingboard (legacy, default) 1=Phasor. Independent of the MB
-// enable+gain slider above; the model only selects which card is active.
-wire card_phasor_m;
-synch_3 #(.WIDTH(1)) u_card_sync (
-    .i(cfg_card_word[0]), .o(card_phasor_m), .clk(clk_core_14318)
-);
-// Which slot-4 card is active (the MB enable+gain slider gates both):
-wire mb_active_m     = mb_inslot_m & ~card_phasor_m;  // legacy MOCKINGBOARD
-wire phasor_active_m = mb_inslot_m &  card_phasor_m;  // new PHASOR card
+                                           // (00 disconnected, 01 x24, 10 x32, 11 x48)
 // Floppy Sound option CDC (74a -> 14.318): default ON (cfg_fs_word inits 1);
 // enable=0 zeros the donor's outputs AND its internal state, so off is
 // exactly "no drive sound" (zero-idle rule).
@@ -2647,66 +2628,35 @@ wire [1:0] spk_gain_m;
 synch_3 #(.WIDTH(2)) u_spk_gain_sync (
     .i(cfg_spkgain_word[1:0]), .o(spk_gain_m), .clk(clk_core_14318)
 );
-// Slot-4 Mockingboard (Model A clone: 2x 6522 + 2x AY-3-8910, 6 stereo
-// channels). The donor is byte-identical (src/fpga/core/mockingboard/,
-// see its NOTICE.md); the bus contract was verified signal-by-signal
-// against the MiSTer apple2_top.v instantiation. IO space only
-// ($C4x0 = IO_SELECT[4]); I_RW_L = 1:read 0:write = ~m_cpu_we. OE is
-// NOT ENA-gated inside the donor, so the PD mux below selects on the
-// slot+option bits, not on mb_oe (a disabled card never reaches PD).
-wire [7:0]  mb_data;
-wire        mb_oe;
-wire        mb_irq_n, mb_nmi_n;      // forced inactive high when off (donor)
-wire [9:0]  mb_audio_l, mb_audio_r;  // 10-bit sample sums -> speaker_i2s mix
-// Slot-4 interrupt merge (PLAN_PHASOR_SLOT4): the legacy model keeps
-// left-VIA->IRQ / right-VIA->NMI; the Phasor model combines both VIAs onto
-// IRQ and never drives NMI. A disabled card (both I_ENA_H=0) forces all four
-// inactive, so the merge is safe with no extra gating.
-wire        irq_slot4 = card_phasor_m ? phasor_irq_n : mb_irq_n;
-wire        nmi_slot4 = card_phasor_m ? 1'b1 : mb_nmi_n;
-MOCKINGBOARD mb_4 (
-    .CLK_14M     ( clk_core_14318 ),
-    .PHASE_ZERO  ( m_pz ),
-    .PHASE_ZERO_R( m_pzr ),
-    .PHASE_ZERO_F( m_pzf ),
-    .I_RESET_L   ( ~machine_reset ),  // soft reset + cold reboot reset the card
-    .I_ENA_H     ( mb_active_m ),     // active only in the legacy model
-    .I_ADDR      ( m_addr[7:0] ),
-    .I_DATA      ( m_ram_di ),
-    .O_DATA      ( mb_data ),
-    .OE          ( mb_oe ),
-    .I_RW_L      ( ~m_cpu_we ),
-    .I_IOSEL_L   ( ~m_io_sel[4] | ~mb_active_m ),
-    .O_IRQ_L     ( mb_irq_n ),
-    .O_NMI_L     ( mb_nmi_n ),
-    .O_AUDIO_L   ( mb_audio_l ),
-    .O_AUDIO_R   ( mb_audio_r )
-);
-// Slot-4 Phasor card (PLAN_PHASOR_SLOT4_2026-11-29): 2x 6522 + 4x AY-3-8910
-// (12 channels). Active only in the Phasor model (phasor_active_m); its
-// $C0C0-$C0CF device-select mode switch and 4-PSG native decode are inert
-// otherwise. Both VIAs combine onto IRQ; NMI is never driven (the top-level
-// forces it inactive in this model). See core/phasor/NOTICE.md.
+// Slot-4 Phasor card (2x 6522 + 4x YM2149, 12 channels) - THE slot-4 card
+// (the legacy MOCKINGBOARD was removed 2026-12-02; the card is now
+// unconditional). IO space only ($C4x0 = IO_SELECT[4]); I_RW_L = 1:read
+// 0:write = ~m_cpu_we. Connected when the Sound Mix P4 value is nonzero
+// (mb_inslot_m); value 0 disconnects it ($C4x0 reads empty-slot 0x00, no
+// IRQ, the mixer term is gated - "off by disconnecting"). Both VIAs combine
+// onto IRQ; NMI is never driven. See core/phasor/NOTICE.md.
 wire [7:0]  phasor_data;
 wire        phasor_oe;
-wire        phasor_irq_n, phasor_nmi_n;
+wire        phasor_irq_n;
 wire [9:0]  phasor_audio_l, phasor_audio_r;
+wire        irq_slot4 = phasor_irq_n;
+wire        nmi_slot4 = 1'b1;
 PHASOR phasor_4 (
     .CLK_14M     ( clk_core_14318 ),
     .PHASE_ZERO  ( m_pz ),
     .PHASE_ZERO_R( m_pzr ),
     .PHASE_ZERO_F( m_pzf ),
-    .I_RESET_L   ( ~machine_reset ),
-    .I_ENA_H     ( phasor_active_m ),  // active only in the Phasor model
+    .I_RESET_L   ( ~machine_reset ),  // soft reset + cold reboot reset the card
+    .I_ENA_H     ( mb_inslot_m ),     // connected when the P4 audio value != 0
     .I_ADDR      ( m_addr[7:0] ),
     .I_DATA      ( m_ram_di ),
     .O_DATA      ( phasor_data ),
     .OE          ( phasor_oe ),
     .I_RW_L      ( ~m_cpu_we ),
     .O_IRQ_L     ( phasor_irq_n ),
-    .O_NMI_L     ( phasor_nmi_n ),
-    .I_IOSEL_L   ( ~m_io_sel[4]  | ~phasor_active_m ),
-    .I_DEVSEL_L  ( ~m_dev_sel[4] | ~phasor_active_m ),
+    .O_NMI_L     ( ),                 // never driven (both VIAs combine onto IRQ)
+    .I_IOSEL_L   ( ~m_io_sel[4] | ~mb_inslot_m ),
+    .I_DEVSEL_L  ( ~m_dev_sel[4] | ~mb_inslot_m ),
     .O_AUDIO_L   ( phasor_audio_l ),
     .O_AUDIO_R   ( phasor_audio_r )
 );
@@ -3085,14 +3035,12 @@ wire hdv_retry_cold = hdv_load_act && !hdv_state_act && !hdv_fcnt_edge &&
 // plays on actual floppy activity) and the HDV seek sound cannot
 // coexist with the indicator (it clears on the first fetch).
 wire        m_spk_g = hdv_load_act ? 1'b0 : m_spk;
-// Slot-4 audio (the card model option selects which card's sums feed the
-// mixer; HD-loading mutes both). The Phasor card's native 6-channel sums are
-// already right-shifted to the 10-bit ceiling (max 765), so the existing
-// stereo sample crossing and gain/mute in speaker_i2s are unchanged.
-wire [9:0]  sel4_audio_l = card_phasor_m ? phasor_audio_l : mb_audio_l;
-wire [9:0]  sel4_audio_r = card_phasor_m ? phasor_audio_r : mb_audio_r;
-wire [9:0]  mb_l_g  = hdv_load_act ? 10'd0 : sel4_audio_l;
-wire [9:0]  mb_r_g  = hdv_load_act ? 10'd0 : sel4_audio_r;
+// Slot-4 audio (Phasor sums feed the mixer; HD-loading mutes them). The
+// card's native 6-channel sums are already right-shifted to the 10-bit
+// ceiling (max 765), so the existing stereo sample crossing and gain/mute in
+// speaker_i2s are unchanged (the P4 gain column gates the term at 0).
+wire [9:0]  mb_l_g  = hdv_load_act ? 10'd0 : phasor_audio_l;
+wire [9:0]  mb_r_g  = hdv_load_act ? 10'd0 : phasor_audio_r;
 
 // SIM_TAP top-level report (harness builds): heartbeat every ~200 ms +
 // MOUNT_RISE / ACT edges. Complements the overlay tap (which sees only
@@ -3160,13 +3108,10 @@ reboot_ctl woz_reboot (
 // slot-6 WOZ floppy. For Both/HDD (hd_off_m=0) the wiring is bit-identical
 // to the pre-gate form.
 wire sel7_live = (m_dev_sel[7] | m_io_sel[7]) & ~hd_off_m;
-// Slot 4 = Mockingboard (IO only, $C4x0). The windows never overlap, so
-// the mux order is for form; HDD keeps top priority as before.
+// Slot 4 = Phasor (IO only, $C4x0). The windows never overlap, so the mux
+// order is for form; HDD keeps top priority as before.
 wire sel4_live = m_io_sel[4] & mb_inslot_m;
-// Slot 4 = Mockingboard (legacy) or Phasor (IO only, $C4x0), selected by the
-// card model option. The windows never overlap, so the mux order is for form;
-// HDD keeps top priority as before.
-wire [7:0]  sel4_data = card_phasor_m ? phasor_data : mb_data;
+wire [7:0]  sel4_data = phasor_data;
 wire [7:0]  m_pd_mux = sel7_live ? hdd_dout :
                        sel4_live ? sel4_data :
                        (m_dev_sel[6] | m_io_sel[6]) ? woz_dout : 8'h00;

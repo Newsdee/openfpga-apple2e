@@ -273,31 +273,11 @@
           },
           {
             "value": 6,
-            "name": "No Mockingboard"
+            "name": "No Phasor"
           },
           {
             "value": 7,
             "name": "Mute"
-          }
-        ]
-      },
-      {
-        "name": "Slot 4 Card",
-        "id": 16,
-        "type": "list",
-        "enabled": true,
-        "persist": true,
-        "writeonly": true,
-        "defaultval": 0,
-        "address": "0x01F00034",
-        "options": [
-          {
-            "value": 0,
-            "name": "Mockingboard"
-          },
-          {
-            "value": 1,
-            "name": "Phasor"
           }
         ]
       }

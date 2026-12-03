@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# run_tb_phasor.sh - build + run the slot-4 PHASOR dual-card gate
-# (tb_phasor.sv): legacy MOCKINGBOARD card vs PHASOR card (compat-mode
+# run_tb_phasor.sh - build + run the slot-4 PHASOR card gate
+# (tb_phasor.sv): PHASOR card (compat-mode
 # oracle) + native-mode register behavior + four-note milestone.
 # Pure self-driving TB: verilator --binary --timing; CWD must be the
 # apple2e-pocket repo root.
 #
-# The MB card uses the legacy via6522 (mockingboard folder); the Phasor
-# card uses via6522_v2 (AppleTini-era 6522, core/phasor/via6522_v2.v).
+# The card uses via6522_v2 (AppleTini-era 6522, core/phasor/via6522_v2.v)
+# + YM2149 (core/phasor/YM2149.sv). The legacy MOCKINGBOARD card was
+# removed 2026-12-02 (the Phasor is the unconditional slot-4 card).
 #
 # Exits 0 iff the sim exits 0 and prints PHASOR TB ALL CHECKS PASSED.
 # Full simulator output is retained in obj_tb_phasor.run.log.
@@ -25,9 +26,7 @@ rm -rf obj_tb_phasor
 "$Q/verilator_bin.exe" --binary --timing -j 4 --top tb_phasor \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     --Mdir obj_tb_phasor \
-    src/fpga/core/mockingboard/mockingboard.v \
-    src/fpga/core/mockingboard/via6522.v \
-    src/fpga/core/mockingboard/YM2149.sv \
+    src/fpga/core/phasor/YM2149.sv \
     src/fpga/core/phasor/phasor.v \
     src/fpga/core/phasor/via6522_v2.v \
     verilog/tb/tb_phasor.sv \

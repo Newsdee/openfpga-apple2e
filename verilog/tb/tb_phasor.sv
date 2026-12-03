@@ -1,23 +1,20 @@
-// tb_phasor.sv - Phasor slot-4 card gate (PLAN_PHASOR_SLOT4_2026-11-29).
+// tb_phasor.sv - Phasor slot-4 card gate (PLAN_PHASOR_SLOT4_2026-11-29;
+// the legacy MOCKINGBOARD card was removed 2026-12-02 - the Phasor is the
+// unconditional slot-4 card, so this is a single-card gate).
 //
-// Drives the legacy MOCKINGBOARD card and the new PHASOR card with identical
-// Pocket bus cycles and compares them (acceptance #1). Then proves the native
-// register behavior (acceptance #2): mode entry via reads and writes, reset to
-// compatibility, both/neither VIA selected, PSG address/read/write sequences,
-// and independent readback from all four chips. Finally programs four distinct
-// notes (one per PSG) and verifies they play continuously (acceptance #3 /
-// first milestone).
+// Proves the native register behavior: mode entry via reads and writes, reset
+// to compatibility, both/neither VIA selected, PSG address/read/write
+// sequences, and independent readback from all four chips. Then programs four
+// distinct notes (one per PSG) and verifies they play continuously.
 //
 // Clocking model: a pure 2-phase PHI0 (the TB's contract for the phase
 // qualifiers): PHASE_ZERO toggles every clock, PHASE_ZERO_R = ~PHASE_ZERO,
 // PHASE_ZERO_F = PHASE_ZERO. The VIA acts on PHASE_ZERO_R, the PSG on
 // PHASE_ZERO_F - exactly the donor's own internal split.
 //
-// Interrupt note: the legacy card wires left-VIA->IRQ and right-VIA->NMI; the
-// Phasor card combines both VIAs onto IRQ and never drives NMI. So the
-// IRQ/NMI comparison is by design (the Phasor card's IRQ is the OR of both
-// VIAs; its NMI stays inactive). The CPU-visible reads, timer counts, and
-// L/R samples must match in compat mode.
+// Interrupt note: the card combines both VIAs onto IRQ and never drives NMI
+// (the top-level wires NMI inactive). T1i/T1j verify the combined IRQ and the
+// permanently-inactive NMI.
 
 `timescale 1ns / 1ps
 
@@ -51,32 +48,9 @@ module tb_phasor;
     reg         devsel_l = 1'b1;   // device-select (low = $C000-$C0FF)
 
     // ------------------------------------------------------------------
-    // DUTs
+    // DUT
     // ------------------------------------------------------------------
-    // Legacy card (the shipping reference / test oracle).
-    wire [7:0]  mb_data;
-    wire        mb_oe, mb_irq_n, mb_nmi_n;
-    wire [9:0]  mb_audio_l, mb_audio_r;
-    MOCKINGBOARD mb_dut (
-        .CLK_14M     ( clk_14m ),
-        .PHASE_ZERO  ( PHASE_ZERO ),
-        .PHASE_ZERO_R( PHASE_ZERO_R ),
-        .PHASE_ZERO_F( PHASE_ZERO_F ),
-        .I_ADDR      ( addr ),
-        .I_DATA      ( data ),
-        .O_DATA      ( mb_data ),
-        .OE          ( mb_oe ),
-        .I_RW_L      ( rw_l ),
-        .O_IRQ_L     ( mb_irq_n ),
-        .O_NMI_L     ( mb_nmi_n ),
-        .I_IOSEL_L   ( iosel_l ),
-        .I_RESET_L   ( rst_l ),
-        .I_ENA_H     ( ena_h ),
-        .O_AUDIO_L   ( mb_audio_l ),
-        .O_AUDIO_R   ( mb_audio_r )
-    );
-
-    // Candidate card (Phasor model).
+    // The slot-4 card (Phasor: 2x 6522 + 4x YM2149).
     wire [7:0]  ps_data;
     wire        ps_oe, ps_irq_n, ps_nmi_n;
     wire [9:0]  ps_audio_l, ps_audio_r;
@@ -127,18 +101,16 @@ module tb_phasor;
         end
     endtask
 
-    // One VIA register read from both cards (strobe the address, sample the
-    // data_out at the next falling slot).
-    task mb_r(input [7:0] a, output [7:0] d_mb, output [7:0] d_ps);
+    // One VIA register read (strobe the address, sample the data_out at the
+    // next falling slot).
+    task mb_r(input [7:0] a, output [7:0] d_ps);
         integer k;
-        reg [7:0] tmp_mb, tmp_ps;
+        reg [7:0] tmp_ps;
         begin
             @(negedge clk_14m);
             addr = a; rw_l = 1'b1; iosel_l = 1'b0;
             for (k = 0; k < 3; k = k + 1) @(negedge clk_14m);
-            tmp_mb = mb_data;
             tmp_ps = ps_data;
-            d_mb = tmp_mb;
             d_ps = tmp_ps;
             iosel_l = 1'b1;
         end
@@ -161,7 +133,7 @@ module tb_phasor;
 
     // ------------------------------------------------------------------
     integer i, k;
-    reg [7:0] rd_mb, rd_ps;
+    reg [7:0] rd_ps;
     integer audio_transitions = 0;
     reg last_audio_hi;
 
@@ -174,16 +146,13 @@ module tb_phasor;
         // T0: power-up, ENA=0 -> guaranteed-quiet guarantees (both cards)
         // ================================================================
         repeat (10) @(negedge clk_14m);
-        check("T0a legacy irq inactive with ENA=0",   mb_irq_n === 1'b1);
-        check("T0b legacy nmi inactive with ENA=0",   mb_nmi_n === 1'b1);
-        check("T0c legacy audio silent with ENA=0",   mb_audio_l === 10'd0 && mb_audio_r === 10'd0);
-        check("T0d phasor irq inactive with ENA=0",   ps_irq_n === 1'b1);
-        check("T0e phasor nmi inactive with ENA=0",   ps_nmi_n === 1'b1);
-        check("T0f phasor audio silent with ENA=0",   ps_audio_l === 10'd0 && ps_audio_r === 10'd0);
+        check("T0a irq inactive with ENA=0",   ps_irq_n === 1'b1);
+        check("T0b nmi inactive with ENA=0",   ps_nmi_n === 1'b1);
+        check("T0c audio silent with ENA=0",   ps_audio_l === 10'd0 && ps_audio_r === 10'd0);
 
         // ================================================================
-        // T1: reset release + enable; program a left-channel note on both
-        // cards identically and compare the CPU-visible reads and audio.
+        // T1: reset release + enable; program a left-channel note and verify
+        // the CPU-visible reads and audio.
         // ================================================================
         rst_l = 1'b1;
         repeat (8) @(negedge clk_14m);
@@ -201,38 +170,32 @@ module tb_phasor;
         // let the tracker-less raw sum settle into a running square wave
         repeat (400) @(negedge clk_14m);
 
-        // ---- T1a: both cards produce the same 0<->255 left-channel note ----
-        last_audio_hi = (mb_audio_l >= 10'd128);
+        // ---- T1a: the 0<->255 left-channel note (psg0) ----
+        last_audio_hi = (ps_audio_l >= 10'd128);
         audio_transitions = 0;
         for (i = 0; i < 640; i = i + 1) begin
-            if ((mb_audio_l >= 10'd128) != last_audio_hi)
+            if ((ps_audio_l >= 10'd128) != last_audio_hi)
                 audio_transitions = audio_transitions + 1;
-            last_audio_hi = (mb_audio_l >= 10'd128);
+            last_audio_hi = (ps_audio_l >= 10'd128);
             @(negedge clk_14m);
         end
-        check("T1a legacy audio toggles (>=30 edges in 640 clocks)",
+        check("T1a audio toggles (>=30 edges in 640 clocks)",
               audio_transitions >= 30);
-        check("T1b legacy high level == 255 (vol 15 AY table)",
-              mb_audio_l === 10'd255 || mb_audio_l === 10'd0);
-        // The Phasor card in compat mode must produce the same left-channel
-        // note (psg0) and the same right-channel silence (psg1 idle).
-        check("T1c phasor compat left audio matches legacy level",
+        check("T1b high level == 255 (vol 15 YM table)",
               ps_audio_l === 10'd255 || ps_audio_l === 10'd0);
-        check("T1d phasor compat right channel silent",
+        check("T1c compat right channel silent (psg1 idle)",
               ps_audio_r === 10'd0);
 
-        // ---- T1e: CPU-visible reads match in compat mode ----
+        // ---- T1d: CPU-visible reads in compat mode ----
         mb_w(8'h03, 8'h5A);   // left VIA DDRA = 0x5A
-        mb_r(8'h03, rd_mb, rd_ps);
-        check("T1e legacy DDRA readback", rd_mb === 8'h5A);
-        check("T1f phasor compat DDRA readback matches legacy", rd_ps === rd_mb);
-        mb_r(8'h0B, rd_mb, rd_ps);   // ACR was never written
-        check("T1g ACR reads 0x00 after reset (both cards)",
-              rd_mb === 8'h00 && rd_ps === 8'h00);
+        mb_r(8'h03, rd_ps);
+        check("T1d compat DDRA readback", rd_ps === 8'h5A);
+        mb_r(8'h0B, rd_ps);    // ACR was never written
+        check("T1e ACR reads 0x00 after reset", rd_ps === 8'h00);
 
-        // ---- T1h: right-VIA-only NMI (legacy feature) ----
-        // Program the right VIA's timer A to fire and mask it; the legacy
-        // card asserts NMI (right VIA), the Phasor card asserts IRQ (both).
+        // ---- T1f: right-VIA timer -> combined IRQ ----
+        // Program the right VIA's timer A to fire and mask it; the card
+        // asserts IRQ (both VIAs combined) and never drives NMI.
         // Right-VIA register map (addr[7]=1): 0x8B=ACR, 0x84/0x85=TIMER1
         // LO/HI (writing HI loads+starts the timer; the 0x8C/0x8D LATCH
         // regs only update the latch and clear the flag), 0x8E=IER, 0x8F=IFR.
@@ -241,9 +204,8 @@ module tb_phasor;
         mb_w(8'h85, 8'h00);   // right TIMER1_HI = 0: load + start
         mb_w(8'h8E, 8'hC0);   // right IER: OR-set the timer A mask (bit 6)
         repeat (20) @(negedge clk_14m);
-        check("T1h legacy right-VIA NMI asserts",      mb_nmi_n === 1'b0);
-        check("T1i phasor right-VIA IRQ asserts (combined)", ps_irq_n === 1'b0);
-        check("T1j phasor NMI stays inactive (no NMI in this model)", ps_nmi_n === 1'b1);
+        check("T1f right-VIA timer IRQ asserts (combined)", ps_irq_n === 1'b0);
+        check("T1g NMI stays inactive (never driven)",      ps_nmi_n === 1'b1);
         // clear the right-VIA flag and unmask
         mb_w(8'h8F, 8'h40);   // right IFR: clear the timer A flag
         mb_w(8'h8E, 8'h40);   // right IER: AND-clear the timer A mask (bit 6)
@@ -418,7 +380,7 @@ module tb_phasor;
         // left-VIA access (addr[7]=0) reads the left VIA; the secondary PSGs
         // are not addressable (psg0/psg1 only).
         mb_w(8'h03, 8'h5A);   // left VIA DDRA (compat: A7=0)
-        mb_r(8'h03, rd_mb, rd_ps);
+        mb_r(8'h03, rd_ps);
         check("T4a compat DDRA readback after reset", rd_ps === 8'h5A);
 
         // ================================================================
