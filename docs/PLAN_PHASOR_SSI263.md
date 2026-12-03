@@ -162,8 +162,13 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
 3. ~~Port the calibration TB~~ done (`verilog/ssi263/`); synthetic-trace
    audio generation verified. **G1 (physical trace) still pending the
    tester package.**
-4. **REMAINING: Quartus A&S on the copied-but-uninstantiated files**
-   (parse/elaboration proof).
+4. ~~Quartus A&S on the copied-but-uninstantiated files~~ **DONE 2026-12-03
+   23:32 (post c16acb1):** full compile clean. A&S successful (all 14 units
+   elaborate); fit 14,922/18,480 ALM (81%), 17,164 regs - +38 ALM vs the
+   Phase 2 baseline (uninstantiated dead code, as expected); STA worst
+   +0.358 ns (PLL counter), TNS 0.000 all domains; RBF 1,843,000 B
+   sha256 bfe10a87.... NOT staged to K: (functionally identical to the
+   shipping Phase 2 build - SSI code present but not wired in).
 
 ### Step 1 — engine bring-up in isolation
 1. Instantiate one `ssi263_bus_wrapper` (SSI263_TYPE=2, HAS_SC01=0,
