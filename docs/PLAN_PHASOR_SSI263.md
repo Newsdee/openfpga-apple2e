@@ -127,6 +127,13 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
     controller input, audio_valid/busy/fault/tick_done) are the right
     diagnosis path; a silent engine shows `pd=0 pw3=0 ampct0=1 avld=1
     audio=0` (powered on, publishing zeros).
+- **Quartus 17 parse fix (c16acb1):** a unary minus directly in front of a
+  SystemVerilog cast (`-24'(expr)`, native_source:228) is Error 10170.
+  The other ~40 cast expressions (`25'($signed(...))` etc.) and unsized `'0`
+  fill literals parse fine - only the minus-cast combination is unsupported.
+  Fixed with a `localparam` (bit-identical, harness-verified same audio).
+  Remaining A&S warnings are harmless upstream attributes Quartus ignores:
+  `rom_style`, `use_dsp`, `ASYNC_REG`.
 - Full physical-calibration replay (G1) still blocked on the tester
   package `SSI263-CAL-PAL-01.zip` (not in the AppleTini repo).
 
