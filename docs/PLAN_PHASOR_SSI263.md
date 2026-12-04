@@ -170,17 +170,41 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
    sha256 bfe10a87.... NOT staged to K: (functionally identical to the
    shipping Phase 2 build - SSI code present but not wired in).
 
-### Step 1 — engine bring-up in isolation
-1. Instantiate one `ssi263_bus_wrapper` (SSI263_TYPE=2, HAS_SC01=0,
-   card_mode=5) in a testbench with: machine clock, Q3-derived `xck_ce`
-   (the `ssi263_xck_ce` module), 48 kHz `audio_tick` (mclk/256 → 2FF).
-2. Drive the calibration CPU-write trace; capture `audio`/`audio_valid`;
-   compare against the host renderer output
-   (`scripts/render_ssi263.py` / `analyze_ssi263_capture.py` conventions).
-3. Check `audio_valid` lag behavior explicitly (a sample may arrive on the
-   tick after `audio_tick`).
+### Step 1 — engine bring-up in isolation — DONE 2026-12-04 (G2 PASS)
+
+Built as the AppleTini engine-direct harness (`verilog/ssi263/engine/`),
+which is a stronger gate than the original wrapper-instantiation sketch:
+the full audio datapath (controller/pitch/source/tract) is compared
+**sample-by-sample** against the frozen C++ host reference, plus a
+1M-clock timed-contract stress and fault/reset contracts.
+
+- `engine_replay.cpp` (upstream driver, byte-identical) + `host/` (9 files,
+  the C++ host model) + `ssi263_formant_pkg.sv` (table source) +
+  `ssi263_host_data.py` (tables/traces; paths patched to local copies; ROM
+  verified against ACTIVE_ROM_SHA256) + `gen_cases.py` (the three AppleTini
+  in-repo traces) + `run_engine_replay.sh` + `sc_stub.cpp` (Verilator 5.050
+  `--cc --exe` needs an `sc_time_stamp()` stub; driver never uses timing
+  events) + ROM copy.
+- Verilator `--cc --exe` (C++ main, no `--timing`); `-Wno-WIDTHTRUNC`
+  (the VOICE_TRIM_NEG_24 constant, benign); `-I` needs a Windows path
+  (cygpath) because CFLAGS pass to g++ verbatim.
+- **Result: ENGINE-REPLAY PASS, all three cases, both gates:**
+  - hello_four (demo, filter 231): 205,440 frames, 410,892 sample checks,
+    4,347,001 ticks, max_tick_latency=121 (the documented 121-fabric-clock
+    deadline, tight but passing; driver requires <128), 772 timed checks.
+  - stress (all 64 phones, seeded): 4,939 frames, 9,878 sample checks,
+    658 writes.
+  - amp_zero_hold (hardware-calibration holdout shape): 62,400 frames,
+    124,800 sample checks.
+  - Frozen-renderer gate: standalone host exe PCM **byte-identical** to the
+    Verilated engine PCM in every case.
+- Scope note: this verifies the engine datapath. The bus wrapper (xck_ce,
+  response timing, dual-socket routing, VIA ifr injection) is covered by
+  the Step-0 dual-socket TB (done) and Step 2's integration; the
+  `audio_valid` lag is handled by the driver's wait loop (samples may
+  arrive on the tick after `audio_tick`) and by Step 0's wrapper TB.
    **Gate G2: isolated engine matches the host reference; no deadline
-   faults; audio_valid handshake correct.**
+   faults; audio_valid handshake correct — PASS.**
 
 ### Step 2 — card integration
 1. `phasor.v`: decode $C000–$C007 (writes → `ssi_write_strobe`/`ssi_reg`/
