@@ -160,12 +160,15 @@ module ssi263_ifr_cdc #(
             end
 
             // Publish for exactly one machine clock, one cycle after capture.
+            // The masks DEFAULT TO ZERO and are driven only on the publish
+            // cycle. Leaving them latched was a real bug the harness caught:
+            // a stuck-high ifr_set[1] makes the VIA's set-wins rule suppress the
+            // CA1 clear forever, so the flag could never be dismissed even
+            // though ifr_valid itself was correctly a single pulse.
             ifr_valid <= cap_q;
-            if (cap_q) begin
-                ifr_set  <= payload_q[13:7];
-                ifr_clr  <= payload_q[6:0];
-                ifr_sock <= payload_q[15:14];
-            end
+            ifr_set   <= cap_q ? payload_q[13:7] : 7'd0;
+            ifr_clr   <= cap_q ? payload_q[6:0]  : 7'd0;
+            ifr_sock  <= cap_q ? payload_q[15:14] : 2'b00;
         end
     end
 

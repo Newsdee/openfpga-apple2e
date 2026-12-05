@@ -159,6 +159,83 @@ period) but cannot shorten a high Q3 — and the exact match to the independent
 equation solve shows these tie-offs reproduce production cadence.
 
 
+## 3b. Milestone 2 (card write mailbox + IFR channel) — COMPLETE, PASSING (2026-12-04)
+
+Production `src/fpga/core/phasor/ssi/ssi263_card.sv` (two `ssi263_voice` engines +
+shared `ssi263_xck_ce` on the fabric clock) plus the extracted
+`ssi263_ifr_cdc.sv`, gated by `verilog/ssi263/tb_ssi263_card.sv` +
+`run_tb_ssi263_card.sh`. Result: **57 checks, 0 errors**, deterministic over two
+runs. Committed `a2826dd` (checkpoint) + the closing commit; **no pre-existing file
+was modified** by either.
+
+**Write gate** — compared against *actual engine delivery* observed at the card's
+fabric-side engine bus (`dbg_write_*`), never the mailbox's own acceptance claim:
+single, dual-select (one delivery, socket mask `2'b11`), **120 back-to-back writes
+at maximum legal rate**, and all 6 sub-cycle phase offsets — all exact in count,
+order, socket mask, register and data.
+
+**IFR gate** — set-then-clear stays two ordered records; both sockets on one fabric
+edge coalesce into one record; a burst within capacity is lossless and in order; an
+over-capacity burst **reports** `overflow` rather than hiding the loss; reset with a
+record in flight leaves no stale record and no stale IRQ, and the channel works
+after release; `ifr_valid` is exactly one machine clock.
+
+**Real path proven end-to-end**: an actual engine completion (114,941 machine
+clocks after a `DURPHON`+`RATE=0xF0`+power-on sequence) crosses the channel, sets
+the real `via6522_v2` CA1 flag (`IFR` reads `1000_0010`), asserts IRQ, and is
+dismissed by a PORTA read.
+
+### Two real RTL bugs the harness caught (both in my new code, not the ported engine)
+
+1. **Inverted "still owed" compare** in the staging logic (`==` where `!=` was
+   needed) killed the channel after exactly one record. Symptom: I1's second record
+   and I3's burst never arrived.
+2. **`ifr_set`/`ifr_clr` were latched, never returned to zero.** They were written
+   only on the publish cycle, so after the first record `ifr_set[1]` stayed high
+   forever. The VIA's set-wins rule (line 206) then **permanently suppressed the
+   CA1 clear** — IRQ asserted correctly, `ifr_valid` was a correct single pulse, yet
+   the flag could never be dismissed. Fixed by defaulting the masks to zero and
+   driving them only on the publish cycle.
+
+Bug 2 is the important lesson for later CDC work: **a pulse-like event output must
+be actively zeroed when idle.** A `valid` signal that is correctly one-cycle does
+not prove the accompanying payload is, and a consumer with priority logic (here
+set-wins) can turn a stuck payload into a silent permanent failure that a naive
+"did the event fire" check passes.
+
+Two **testbench** bugs also cost a cycle each and are worth remembering:
+`via6522_v2.reset` is **active-high** and was left asserted for the whole run (made
+R1 look like "the flag never set"), and `overflow` is sticky-with-no-clear, so the
+per-test checks now count rising edges and compare deltas rather than testing level.
+
+### My two wrong hypotheses, recorded so nobody re-tests them
+
+The first `CARD_M2_FAIL` diagnosis was "a DURPHON write starts a second phoneme
+whose completion re-asserts CA1 and races the PORTA check". Reordering R1 changed
+nothing — **disproven**. The instrumentation that found the truth was counting
+`ifr_valid` pulses in a window (`pulses=0`, `stages=00`, `ovf_total=0`), which
+immediately localised the fault to a stuck payload rather than a traffic race.
+Lesson: when a check contradicts itself, add the counter that distinguishes the
+two candidate causes instead of guessing again.
+
+### Scope of the M2 result
+
+- `HAS_SC01=0` means the engines **never** assert `via_ifr_clr`, so the
+  set/clr ordering contract is proven by driving `ssi263_ifr_cdc` directly (the
+  same production module, not a model). An integration test that produces a real
+  `clr` needs the Votrax path or another source of clears.
+- `ssi263_stereo_mixer` is **not** instantiated in the card; the card publishes two
+  16-bit mono streams + valids. Rationale: the brief lists the card as "two engines
+  + shared xck_ce + CDC" and M2 gates nothing on audio timing. **Open decision** —
+  if you want the mixer inside the card, say so now and M3's held-stereo-pair I2S
+  crossing lands there.
+- The brief's thin integration test through the **real card decode** is still owed:
+  `PHASOR` has no fabric-clock or Q3 input, so it cannot run until Step 2 adds
+  those ports. Direct wrapper stimulus proves the CDC, not the decode.
+- No Quartus involvement: both new files are simulation-only so far and neither is
+  in the project source list yet.
+
+
 ## 4. Key decisions (do not re-litigate)
 
 - **SSI-263 primary clock = `sdram_ctrl_clk`** (133.119993 MHz, zero-phase
@@ -266,6 +343,14 @@ equation solve shows these tie-offs reproduce production cadence.
   loaded from `ss_wdata[18]` only on `ss_wren`.
 - `src/fpga/core/phasor/ssi/ssi263_xck_ce.sv` — the XCK converter (2FF +
   8-sample filter + 62-clock min-spacing + `rise_pending_q` deferral).
+- `src/fpga/core/phasor/ssi/ssi263_card.sv` — **production dual-socket card**
+  (two `ssi263_voice` + shared `ssi263_xck_ce` + the CDC). Milestone 2; not yet
+  instantiated by `phasor.v` (that is Step 2) and not yet in the Quartus source
+  list. `VERIFY_TAPS(1)` exposes the fabric-side engine bus for the transaction
+  check; production builds use the default 0.
+- `src/fpga/core/phasor/ssi/ssi263_ifr_cdc.sv` — the ordered IFR event channel
+  (held slot + skid + toggle crossing), extracted so the ordering contract is
+  unit-testable; see §3b and `docs/EXPERT_REVIEW_SSI263_M1_M2.md` Q1/Q2/Q4.
 - `src/fpga/core/phasor/ssi/ssi263_stereo_mixer.sv` — 16-bit mono in, 18-bit
   L/R out.
 - `verilog/ssi263/` — Step 0 harness (`tb_ssi263_calibration.sv`,
@@ -276,6 +361,11 @@ equation solve shows these tie-offs reproduce production cadence.
   Milestone-1 Q3-gate harness (PASS 2026-12-04, see §3; UNTRACKED — commit it)**.
   Measurement is by `always @(negedge …)` taps on top-level nets only, with the
   harness rules of §3 documented in the file header.
+- `verilog/ssi263/tb_ssi263_card.sv` + `run_tb_ssi263_card.sh` — the
+  Milestone-2 card harness (PASS 2026-12-04, 57 checks, see §3b).
+- `docs/EXPERT_REVIEW_SSI263_M1_M2.md` — the review request submitted for
+  Milestones 1-2, with the six open questions (buffer depth, quasi-static payload
+  read, overflow semantics, module boundary, dead deferral path, coverage gaps).
 - `docs/PLAN_PHASOR_SSI263.md`, `docs/SSI263_CLOCK_DOMAIN_REVIEW.md` (v3),
   `docs/SSI263_DUALSOCKET_HARNESS_BRIEF.md` (v2).
 
@@ -291,9 +381,9 @@ equation solve shows these tie-offs reproduce production cadence.
    - **`machine_ce` pause/resume** and **`ss_wdata[18]` savestate load of `Q3`** —
      the brief requires these tested separately from normal cadence; the current
      harness ties `machine_ce=1`, `ss_wren=0`.
-3. **Milestone 2** — `ssi263_card.sv` wrapper write-mailbox + IFR ordered-event
-   channel tests (transaction check + IFR check, set-then-clear, simultaneous,
-   reset-in-flight; thin integration test through the real card decode + VIA).
+3. ~~**Milestone 2**~~ — **DONE 2026-12-04, 57 checks / 0 errors (§3b)**, except
+   its thin integration test through the **real card decode**, which is blocked on
+   Step 2 giving `PHASOR` a fabric clock + Q3 input.
 4. **Milestone 3** — per-socket PCM parity vs the frozen C++ model on the new
    schedule; mixed next-frame I2S check.
 5. **Step 2 card integration** — `$C000–$C007` decode in `phasor.v`, two
@@ -322,6 +412,12 @@ equation solve shows these tie-offs reproduce production cadence.
   with the doc update.
 - **SSI-263 deferral path is untested** — live Q3 never reaches the 62-clock floor
   (§3); needs directed stimulus.
+- **`overflow` has no clear path** (§3b) — a lost IFR event latches until reset and
+  nothing reports it to the CPU. Decide the contract before Step 2.
+- **Mixer placement is an open decision** (§3b) — `ssi263_stereo_mixer` is not
+  inside `ssi263_card.sv`; the card publishes two 16-bit mono streams.
+- **Real-`clr` integration test still owed** (§3b) — with `HAS_SC01=0` no engine can
+  assert `via_ifr_clr`, so the ordering contract is proven by driving the channel.
 - **G1 calibration package** `SSI263-CAL-PAL-01.zip` — not in the repo; user
   searching.
 - **Native right-channel audio** (D3 address fix) — `tb_phasor` has 5 known
@@ -333,13 +429,28 @@ equation solve shows these tie-offs reproduce production cadence.
 - **Fit progression**: 16,172 (88%) → 15,692 (85%) → 14,884 (81%) Phase 2 →
   16,178 (88%) DEVKEY_DIAG → 14,922 (81%) SSI uninstantiated.
 
-## 9. Reproduce the current Q3-gate run (expected PASS)
+## 9. Reproduce the gates (both expected PASS)
+
+**Milestone 2 - card CDC** (~2 min build, ~1 s sim; 57 checks):
+
+```bash
+cd /e/MiSTer/Apple-II_FPGAdev/apple2e-pocket-ssi263
+bash verilog/ssi263/run_tb_ssi263_card.sh 2>&1 | tail -35
+# full output: verilog/ssi263/build/run_card.log
+```
+
+If it exits `rc=127` with no output, that is the host-AV kill of the freshly
+linked PE: re-run (the runner rebuilds and relinks, producing a new hash).
+
+**Milestone 1 - live Q3 gate:**
 
 ```bash
 cd /e/MiSTer/Apple-II_FPGAdev/apple2e-pocket-ssi263
 bash verilog/ssi263/run_tb_ssi263_q3gate.sh 2>&1 | tail -32
 # full output: verilog/ssi263/build/run_q3gate.log
 ```
+
+## 9a. Milestone 1 expected output
 
 Expected tail (deterministic; runner exits 0 and prints `TB-RESULT: PASS`):
 

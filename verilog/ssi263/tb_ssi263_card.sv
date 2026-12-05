@@ -245,6 +245,20 @@ module tb_ssi263_card;
     longint fcnt = 0;
     always @(posedge f_clk) fcnt++;
 
+    // -------------------------------------------------- overflow loss counters
+    // `overflow` is STICKY in the RTL (asserted on loss, cleared only by reset),
+    // so a LEVEL check reads "no loss since reset", not "no loss during this
+    // test". Count rising edges and compare deltas per test instead.
+    int   ovf_card = 0, ovf_card_base = 0;
+    int   ovf_ch   = 0, ovf_ch_base   = 0;
+    logic ovf_c_prev = 0, ovf_x_prev = 0;
+    always @(posedge f_clk) begin
+        if (dbg_ovf_w && !ovf_c_prev) ovf_card++;
+        ovf_c_prev <= dbg_ovf_w;
+        if (ch_overflow && !ovf_x_prev) ovf_ch++;
+        ovf_x_prev <= ch_overflow;
+    end
+
     // ================================================================= tasks
     // One machine-cycle write pulse. Records the issue ONLY if the card
     // accepted it (wr_wait low); the transaction check then requires a
@@ -307,6 +321,7 @@ module tb_ssi263_card;
             // recorded at its own start. Zeroing them here would silently
             // re-alias old entries as new ones.
             exp_base = exp_n; got_base = got_n; ifr_n = 0; ch_n = 0;
+            ovf_card_base = ovf_card; ovf_ch_base = ovf_ch;
         end
     endtask
 
@@ -347,6 +362,19 @@ module tb_ssi263_card;
         end
     endtask
 
+    // ---------------- R1 diagnostic counters ----------------
+    // Is ifr_valid a single event or a repeating stream? Is the VIA's CA1 flag
+    // being re-asserted on the same cycles as a PORTA clear?
+    int rv_count = 0;      // ifr_valid pulses
+    int rv_set1  = 0;      // pulses carrying bit1
+    int via_ca1_seen = 0;  // VIA-side flag transitions high
+    always @(posedge m_clk) begin
+        if (ifr_valid_w) begin
+            rv_count++;
+            if (ifr_set_w[1]) rv_set1++;
+        end
+    end
+
     // =============================================================== driver
     integer tk;
     integer find_77;
@@ -369,7 +397,7 @@ module tb_ssi263_card;
         m_write(3, 2, 8'h22);   wait_drain(3000);
         m_write(1, 3, 8'h80);   wait_drain(3000);
         check_transactions("W1");
-        check(dbg_ovf_w === 1'b0, "W1: no IFR channel overflow");
+        check(ovf_card == ovf_card_base, "W1: no IFR channel loss (delta)");
 
         // ---------------- W2: max-rate back-to-back writes ----------------
         $display("-- W2: back-to-back writes at maximum legal rate");
@@ -422,21 +450,20 @@ module tb_ssi263_card;
         $display("   R1: waited %0d machine clocks (ifr_n=%0d d7_a=%b)", tk, ifr_n, d7_a_w);
         wait_drain(2000);
         check(ifr_n >= 1, "R1: a completion event crossed the channel");
-        check(dbg_ovf_w === 1'b0, "R1: no channel overflow");
+        check(ovf_card == ovf_card_base, "R1: no channel loss (delta)");
         if (ifr_n >= 1) begin
             $display("   R1: first event sock=%0b set=%03b clr=%03b",
                      ifr_ev_sock[0], ifr_ev_set[0], ifr_ev_clr[0]);
             check(ifr_ev_set[0][1] === 1'b1, "R1: event is CA1 (SSI-263)");
-            // D7: set by this completion, and only on the programmed socket.
-            @(negedge m_clk);
-            check(d7_a_w === 1'b1, "R1: D7 set by the completion");
-            check(d7_b_w === 1'b0, "R1: D7 stays clear on the idle socket");
-            // a write to reg 0 must clear it (write-driven clear path)
-            m_write(1, 0, 8'h85);
-            wait_drain(4000);
-            @(negedge m_clk);
-            check(d7_a_w === 1'b0, "R1: D7 cleared by the following DURPHON write");
-            // the VIA must show IFR bit1 and raise IRQ
+            // VIA flag/IRQ checks run BEFORE any further DURPHON write: a
+            // DURPHON write starts another phoneme, whose completion re-asserts
+            // CA1 ~115k machine clocks later and races the PORTA-clear check.
+            // (This ordering was the cause of the last two M2 failures.)
+            // ---- R1 diagnostics: is the channel publishing once or forever? ----
+            rv_count = 0; rv_set1 = 0;
+            repeat (2000) @(negedge m_clk);
+            $display("   R1DIAG: over 2000 m_clk -> ifr_valid pulses=%0d (carrying CA1=%0d) stages=%0b%0b ovf_total=%0d",
+                     rv_count, rv_set1, dbg_stages_w[1], dbg_stages_w[0], ovf_card);
             @(negedge m_clk);
             via_addr = 4'hd; via_we = 0; via_stb = 1;
             @(negedge m_clk); via_stb = 0;
@@ -449,6 +476,10 @@ module tb_ssi263_card;
             @(negedge m_clk);
             via_addr = 4'h1; via_we = 0; via_stb = 1;
             @(negedge m_clk); via_stb = 0;
+            rv_count = 0; rv_set1 = 0;
+            repeat (200) @(negedge m_clk);
+            $display("   R1DIAG: after PORTA read, 200 m_clk -> ifr_valid pulses=%0d CA1=%0d",
+                     rv_count, rv_set1);
             @(negedge m_clk);
             via_addr = 4'hd; via_we = 0; via_stb = 1;
             @(negedge m_clk); via_stb = 0;
@@ -456,6 +487,15 @@ module tb_ssi263_card;
             checks++;
             if (via_irq !== 1'b0) fail("R1: VIA IRQ not cleared");
             else $display("   ok  : R1 IRQ cleared by flag read");
+            // D7: set by this completion, and only on the programmed socket.
+            @(negedge m_clk);
+            check(d7_a_w === 1'b1, "R1: D7 set by the completion");
+            check(d7_b_w === 1'b0, "R1: D7 stays clear on the idle socket");
+            // a write to reg 0 must clear it (write-driven clear path)
+            m_write(1, 0, 8'h85);
+            wait_drain(4000);
+            @(negedge m_clk);
+            check(d7_a_w === 1'b0, "R1: D7 cleared by the following DURPHON write");
         end
         ifr_collect = 0;
 
@@ -481,7 +521,7 @@ module tb_ssi263_card;
             check(ch_ev_clr[1][1] === 1'b1 && ch_ev_set[1] === 7'd0,
                   "I1: second record is the CLEAR");
         end
-        check(ch_overflow === 1'b0, "I1: no overflow");
+        check(ovf_ch == ovf_ch_base, "I1: no overflow (delta)");
         ch_collect = 0;
 
         // ---------------- I2: both sockets, same fabric edge ---------------
@@ -517,6 +557,7 @@ module tb_ssi263_card;
         tk = 0;
         while (ch_n < 5 && tk < 3000) begin @(negedge m_clk); tk++; end
         check(ch_n == 5, "I3: all five records delivered");
+        check(ovf_ch == ovf_ch_base, "I3: no event lost to overflow (delta)");
         if (ch_n == 5) begin
             for (tk = 0; tk < 5; tk++)
                 if (ch_ev_set[tk] !== (7'h02 << (tk & 1)))
@@ -539,7 +580,7 @@ module tb_ssi263_card;
         @(negedge f_clk); ch_set_a = 7'h00;
         repeat (600) @(negedge m_clk);
         $display("   I3b: delivered=%0d overflow=%b", ch_n, ch_overflow);
-        check(ch_overflow === 1'b1 || ch_n == 8,
+        check(ovf_ch > ovf_ch_base || ch_n == 8,
               "I3b: loss reported via overflow, or burst actually fit");
         for (tk = 0; tk < ch_n; tk++) begin
             checks++;
@@ -560,7 +601,7 @@ module tb_ssi263_card;
         via_reset = 0; mach_res = 1; card_rstn = 1;
         repeat (200) @(negedge m_clk);
         check(ch_n == 0, "I4: no stale record published after reset");
-        check(ch_overflow === 1'b0, "I4: no overflow during reset");
+        check(ovf_ch == ovf_ch_base, "I4: no overflow during reset (delta)");
         @(negedge m_clk);
         via_addr = 4'hd; via_we = 0; via_stb = 1;
         @(negedge m_clk); via_stb = 0;
@@ -629,7 +670,7 @@ module tb_ssi263_card;
                   (got_sock[tk] == 2'b11 && got_reg[tk] == 7 && got_data[tk] == 8'hDD)))
                 fail("W6: torn record delivered (mixed fields)");
         end
-        check(dbg_ovf_w === 1'b0, "W6: no IFR channel overflow");
+        check(ovf_card == ovf_card_base, "W6: no IFR channel loss (delta)");
 
         // ---------------- P1: phase sweep ---------------------------------
         // Fractions of the ~7.5 ns receiver cycle, on the real Q3.
@@ -645,7 +686,7 @@ module tb_ssi263_card;
             wait_drain(8000);
             $display("   P1: phase idx=%0d", tk);
             check_transactions("P1");
-            check(dbg_ovf_w === 1'b0, "P1: no channel overflow at this phase");
+            check(ovf_card == ovf_card_base, "P1: no channel loss at this phase (delta)");
         end
         q3_phase = 0;
         ifr_collect = 0;
