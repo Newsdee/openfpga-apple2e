@@ -350,8 +350,13 @@ module tb_ssi263_card;
                 i++;
             end
             checks++;
-            if (!ok) $display("   FAIL: transaction check (%s)", name);
-            else     $display("   ok  : %s transactions exact (%0d writes, order+mask+reg+data)",
+            // Expert review finding 1: this used to PRINT the failure without
+            // incrementing errors, so the gate could report PASS on corrupted
+            // transactions. Every comparison must be able to fail the run.
+            if (!ok) begin
+                errors++;
+                $display("   FAIL: transaction check (%s)", name);
+            end else     $display("   ok  : %s transactions exact (%0d writes, order+mask+reg+data)",
                               name, n_e);
         end
     endtask
@@ -396,6 +401,16 @@ module tb_ssi263_card;
         m_write(2, 1, 8'h11);   wait_drain(3000);
         m_write(3, 2, 8'h22);   wait_drain(3000);
         m_write(1, 3, 8'h80);   wait_drain(3000);
+        // Negative control (expert review: "deliberately corrupt one expected
+        // transaction and verify the complete runner returns failure"). Run with
+        // +NEGCTRL. Placement matters: it must be AFTER the m_writes (which append
+        // the expectations) and BEFORE the check. Corrupting here, rather than at
+        // test start, is what makes the control real - exp_data[exp_base] before
+        // the writes is the next free slot and would simply be overwritten.
+        if ($test$plusargs("NEGCTRL")) begin
+            exp_data[exp_base] = exp_data[exp_base] ^ 8'hFF;
+            $display("   NEGCTRL: corrupted exp_data[exp_base=%0d]", exp_base);
+        end
         check_transactions("W1");
         check(ovf_card == ovf_card_base, "W1: no IFR channel loss (delta)");
 
@@ -455,6 +470,8 @@ module tb_ssi263_card;
             $display("   R1: first event sock=%0b set=%03b clr=%03b",
                      ifr_ev_sock[0], ifr_ev_set[0], ifr_ev_clr[0]);
             check(ifr_ev_set[0][1] === 1'b1, "R1: event is CA1 (SSI-263)");
+            check(ifr_ev_sock[0] == 2'b01,
+                  "R1: socket-A completion reports {B,A}=01 (convention control)");
             // VIA flag/IRQ checks run BEFORE any further DURPHON write: a
             // DURPHON write starts another phoneme, whose completion re-asserts
             // CA1 ~115k machine clocks later and races the PORTA-clear check.
@@ -518,6 +535,7 @@ module tb_ssi263_card;
                      ch_ev_set[0], ch_ev_clr[0], ch_ev_set[1], ch_ev_clr[1]);
             check(ch_ev_set[0][1] === 1'b1 && ch_ev_clr[0] === 7'd0,
                   "I1: first record is the SET");
+            check(ch_ev_sock[0] == 2'b01, "I1: {B,A} convention - set_a only -> 2'b01");
             check(ch_ev_clr[1][1] === 1'b1 && ch_ev_set[1] === 7'd0,
                   "I1: second record is the CLEAR");
         end
@@ -538,6 +556,25 @@ module tb_ssi263_card;
         if (ch_n >= 1) begin
             $display("   I2: rec0 sock=%0b set=%03b", ch_ev_sock[0], ch_ev_set[0]);
             check(ch_ev_sock[0] == 2'b11, "I2: sock mask reports both sockets");
+        end
+        ch_collect = 0;
+
+        // -------- I2b: B-only control, pins the {B,A} bit order ----------
+        // I1 (A-only -> 2'b01) and I2 (both -> 2'b11) cannot by themselves tell
+        // {A,B} from {B,A}; this is the case that does.
+        $display("-- I2b: socket B alone -> sock bit1 set (B is the high bit)");
+        ch_collect = 1; reset_lists();
+        @(negedge f_clk);
+        ch_set_b = 7'h02;
+        @(negedge f_clk);
+        ch_set_b = 7'h00;
+        tk = 0;
+        while (ch_n == 0 && tk < 500) begin @(negedge m_clk); tk++; end
+        repeat (20) @(negedge m_clk);
+        check(ch_n == 1, "I2b: exactly one record");
+        if (ch_n >= 1) begin
+            $display("   I2b: rec0 sock=%0b set=%03b", ch_ev_sock[0], ch_ev_set[0]);
+            check(ch_ev_sock[0] == 2'b10, "I2b: {B,A} convention - set_b only -> 2'b10");
         end
         ch_collect = 0;
 

@@ -63,7 +63,12 @@ module ssi263_ifr_cdc #(
     logic [RW-1:0] rec_new;
     assign ev_a     = (set_a != 7'd0) || (clr_a != 7'd0);
     assign ev_b     = (set_b != 7'd0) || (clr_b != 7'd0);
-    assign rec_new  = { {ev_a, ev_b}, (set_a | set_b), (clr_a | clr_b) };
+    // Socket field is {B,A} to match the write interface (card wr_sock): bit 0
+    // = socket A. The original construction was {ev_a,ev_b}, which is the OPPOSITE
+    // convention - the expert review caught it, and my R1 log proved it (a
+    // socket-A completion reported sock=10). Nothing consumed ifr_sock yet, so the
+    // bug was latent rather than live.
+    assign rec_new  = { {ev_b, ev_a}, (set_a | set_b), (clr_a | clr_b) };
     assign have_new = ev_a || ev_b;
 
     logic [RW-1:0] held_q, skid_q;

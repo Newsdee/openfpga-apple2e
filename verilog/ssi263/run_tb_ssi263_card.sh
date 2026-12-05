@@ -66,7 +66,7 @@ if [ "$rc" != 0 ]; then
     exit 1
 fi
 echo "link ok"
-( cd "$MDIR" && ./Vtb_ssi263_card.exe ) 2>&1 | tee verilog/ssi263/build/run_card.log
+( cd "$MDIR" && ./Vtb_ssi263_card.exe ${SIM_ARGS:-} ) 2>&1 | tee verilog/ssi263/build/run_card.log
 rc=${PIPESTATUS[0]}
 if [ "$rc" = 0 ] && grep -q "CARD_M2_PASS" verilog/ssi263/build/run_card.log; then
     echo "TB-RESULT: PASS"

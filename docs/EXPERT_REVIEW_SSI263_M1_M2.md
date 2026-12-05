@@ -215,3 +215,41 @@ as written.
 6. Re-verify M1+M2, then Step 2 decode integration and audio (mixer stays outside the card; stagger
    voice-valids so a mixed old/new stereo pair cannot be published).
 
+## 8. Fix progress (2026-12-05)
+
+**Item 1 DONE - the gate is now self-proving.** `check_transactions_at` increments
+`errors` on a failed comparison (it previously only printed). The runner forwards
+`SIM_ARGS` to the sim. Negative control verified end to end:
+
+```
+SIM_ARGS="+NEGCTRL" bash verilog/ssi263/run_tb_ssi263_card.sh
+   NEGCTRL: corrupted exp_data[exp_base=0]
+   W1: mismatch at 0 exp{s=1 r=0 d=7a} got{s=1 r=0 d=85}
+=== M2 SUMMARY: checks=61 errors=1 ===
+CARD_M2_FAIL errors=1 checks=61
+TB-RESULT: FAIL
+```
+
+Placement of the corruption mattered: it must be **after** the writes that append
+the expectations and before the check. My first attempt put it at test start, where
+`exp_data[exp_base]` is still the next free slot and the corruption would simply
+have been overwritten - a negative control that silently passes, which is worse than
+no control because it manufactures confidence.
+
+**Item 2 DONE for the convention.** `rec_new` is now `{ {ev_b, ev_a}, ... }` =
+`{B,A}`, matching `wr_sock`. Pinned by tests rather than by comment: I1 A-only ->
+`2'b01`, new **I2b** B-only -> `2'b10` (the case that distinguishes `{A,B}` from
+`{B,A}`; I1 + I2 alone cannot), I2 both -> `2'b11`, and R1's real socket-A
+completion -> `2'b01`. Result **61 checks, 0 errors**, plus the normal run
+re-verified as PASS.
+
+**Item 2 REMAINING:** the reviewer asked for **two independently checked VIAs**.
+The card still does not route by `ifr_sock` - there is no consumer before Step 2 -
+so per-socket *routing* is unproven even though the encoding now is. Deferred with
+the Step 2 decode integration.
+
+**Items 3, 4, 5 NOT STARTED.** Configuration coherence across the 2FF'd mode/PCR
+vectors, the independent-reset replay path, and the handshake-derived capacity
+bound are all still open, in that order. Q1's verdict stands: probability is not an
+acceptable losslessness argument.
+
