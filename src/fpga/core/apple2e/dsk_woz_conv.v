@@ -104,9 +104,9 @@ module dsk_woz_conv #(
     output reg  [2:0]  fault_code,     // sticky: 1 = write stall/timeout
     output reg  [5:0]  dbg_track,      // progress: track being converted
     output reg  [2:0]  dbg_detect,     // detect outcome:
-                                       // 0=n/a 1=no signature (DOS default)
-                                       // 2=boot-sig ProDOS 3=VDH-at-0x400 ProDOS
-                                       // 4=VDH-at-DOS-offsets (DOS confirmed)
+                                       // 0=n/a 1=no evidence (DOS default)
+                                       // 2=boot sig only (default stands)
+                                       // 3=VDH-at-0x400 ProDOS 4=VDH-at-DOS-offsets (DOS confirmed)
     output wire [3:0]  dbg_state,      // 2026-11-28 serial diag: current ps
                                        // (0=IDLE 6=DETECT 1=PREFIX 2=TSTART
                                        //  3=STREAM 4=PAD 5=CRC) - REVERT
@@ -533,27 +533,30 @@ module dsk_woz_conv #(
             // ==========================================================
             // P_DETECT: read source word 0 and check for the standard
             // ProDOS boot-block signature (bytes 01 38 B0 03). Found ->
-            // the file is ProDOS-ordered; force ord_l=1 regardless of the
-            // slot (a DOS-order file provably cannot contain the signature
-            // at word 0 - see the port comment). Not found -> keep the
-            // slot's order (custom-format disks like MiniReplay carry no
-            // ProDOS boot blocks; the explicit slot choice is the only
-            // remaining authority).
+            // VDH directory evidence decides the order (2026-12-05: the
+            // ProDOS boot signature CANNOT - the boot block sits at file
+            // block 0 in BOTH order permutations, so a DOS-ordered ProDOS
+            // image carries the same word-0 signature; the old sig-first
+            // priority broke ID2/MousePaint. See
+            // docs/TASK_prodos_dsk_import_findings_2026-12-05). Not found
+            // -> keep the slot's order (custom-format disks like MiniReplay
+            // carry no ProDOS boot blocks; the explicit slot choice is the
+            // only remaining authority).
             P_DETECT: begin
                 if (det_step == 3'd5) begin
-                    // decide: priority boot-sig > VDH@PO > VDH@DO > default.
+                    // decide: priority VDH@DO > VDH@PO > default.
                     // Default keeps ord_l = the order_prodos input (storage
                     // now always drives DO: single merged raw slot, owner
                     // accepted the no-evidence .po cost 2026-11-29; see
                     // PLAN_RAW_SLOT_UNIFY_2026-11-29).
-                    if (sig_po || vdh_po_ok) begin
-                        ord_l      <= 1'b1;
-                        dbg_detect <= sig_po ? 3'd2 : 3'd3;
-                    end else if (vdh_do_ok) begin
+                    if (vdh_do_ok) begin
                         ord_l      <= 1'b0;
                         dbg_detect <= 3'd4;
+                    end else if (vdh_po_ok) begin
+                        ord_l      <= 1'b1;
+                        dbg_detect <= 3'd3;
                     end else begin
-                        dbg_detect <= 3'd1;   // no signature: default stands
+                        dbg_detect <= sig_po ? 3'd2 : 3'd1;  // default stands
                     end
                     det_done_l <= 1'b1;       // diagnostics sticky
                     ps         <= P_PREFIX;

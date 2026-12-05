@@ -58,10 +58,18 @@ const wozDos = encode(dos, 'dos');
 const wozPo = encode(po, 'prodos');
 if (!wozDos.equals(wozPo)) throw Error('marker: DOS-order and ProDOS-order WOZ differ');
 
-// Detection-override fixture: a DOS-layout source whose word 0 carries the
-// standard ProDOS boot signature (01 38 B0 03). The RTL detect pre-pass
-// must FORCE ProDOS order for it, so the expected WOZ is the ProDOS-order
-// encoding of the patched source (differs from its DOS-order encoding).
+// Detection fixtures. 2026-12-05 policy change (TASK_prodos_dsk_import_
+// findings): the ProDOS boot signature is diagnostic-only - the boot block
+// sits at file block 0 in BOTH order permutations, so a DOS-ordered ProDOS
+// image carries it too (ID2/MousePaint class). VDH directory evidence
+// decides; the signature alone keeps the slot default.
+//  forced:     DOS-layout source + signature at word 0, no VDH anywhere
+//              -> default stands (DOS for a DO slot); expected = the
+//              DOS-order encoding of the patched source.
+//  vdhdo_sig:  forced + valid VDH at the DOS-order location (0xB00)
+//              -> DOS encoding (dbg_detect 4). The ID2/MousePaint case.
+//  vdhpo_sig:  forced + valid VDH at the PO-order location (0x400)
+//              -> ProDOS encoding (dbg_detect 3).
 const forced = Buffer.from(dos);
 Buffer.from([0x01, 0x38, 0xb0, 0x03]).copy(forced, 0);
 const wozForced = encode(forced, 'prodos');
@@ -76,6 +84,7 @@ fs.writeFileSync(path.join(outdir, 'marker_src_prodos.hex'), wordsHex(po));
 fs.writeFileSync(path.join(outdir, 'marker_woz.hex'), wordsHex(wozDos));
 fs.writeFileSync(path.join(outdir, 'marker_src_forced.hex'), wordsHex(forced));
 fs.writeFileSync(path.join(outdir, 'marker_woz_forced.hex'), wordsHex(wozForced));
+fs.writeFileSync(path.join(outdir, 'marker_woz_forceddos.hex'), wordsHex(wozForcedDos));
 
 // VDH-detect fixtures (no boot signature; synthetic volume directory header,
 // standard ProDOS layout: storage/namelen at block+4, entry length at +0x23):
@@ -103,6 +112,21 @@ fs.writeFileSync(path.join(outdir, 'marker_woz_vdhpo.hex'), wordsHex(wozVdhPo));
 fs.writeFileSync(path.join(outdir, 'marker_src_vdhdo.hex'), wordsHex(vdhdo));
 fs.writeFileSync(path.join(outdir, 'marker_woz_vdhdo.hex'), wordsHex(wozVdhDo));
 
+// Signature + VDH fixtures: the boot signature must not override the VDH
+// evidence (ID2/MousePaint class = sig + DO-location VDH -> DOS order).
+const vdhdoSig = makeVdh(Buffer.from(forced), 0xb00);
+const vdhpoSig = makeVdh(Buffer.from(forced), 0x400);
+const wozVdhDoSig = encode(vdhdoSig, 'dos');
+const wozVdhPoSig = encode(vdhpoSig, 'prodos');
+if (encode(vdhdoSig, 'prodos').equals(wozVdhDoSig))
+  throw Error('vdhdo_sig fixture does not discriminate orders');
+if (encode(vdhpoSig, 'dos').equals(wozVdhPoSig))
+  throw Error('vdhpo_sig fixture does not discriminate orders');
+fs.writeFileSync(path.join(outdir, 'marker_src_vdhdo_sig.hex'), wordsHex(vdhdoSig));
+fs.writeFileSync(path.join(outdir, 'marker_woz_vdhdo_sig.hex'), wordsHex(wozVdhDoSig));
+fs.writeFileSync(path.join(outdir, 'marker_src_vdhpo_sig.hex'), wordsHex(vdhpoSig));
+fs.writeFileSync(path.join(outdir, 'marker_woz_vdhpo_sig.hex'), wordsHex(wozVdhPoSig));
+
 // poasdos: the ProDOS-layout source converted in DOS order - the 0.4.8-r2
 // raw-slot-unification case G golden (tb_dsk_storage: a remembered legacy
 // slot-6 replay must behave exactly like slot 5, i.e. no-evidence source
@@ -111,7 +135,9 @@ const wozPoAsDos = encode(po, 'dos');
 if (wozPoAsDos.equals(wozPo)) throw Error('poasdos fixture does not discriminate orders');
 fs.writeFileSync(path.join(outdir, 'marker_woz_poasdos.hex'), wordsHex(wozPoAsDos));
 console.log(`marker: ${wozDos.length} bytes, CRC ${wozDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} -> ${outdir}`);
-console.log(`forced: CRC ${wozForced.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (ProDOS-order encoding of the patched DOS source)`);
+console.log(`forced: CRC ${wozForcedDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (sig-only fixture: default stands -> DOS-order encode of the patched source, dbg_detect 2)`);
 console.log(`vdhpo:  CRC ${wozVdhPo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect ProDOS-order encode, dbg_detect 3)`);
 console.log(`vdhdo:  CRC ${wozVdhDo.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (expect DOS-order encode, dbg_detect 4)`);
+console.log(`vdhdo_sig: CRC ${wozVdhDoSig.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (sig + DO-location VDH -> DOS encode, dbg_detect 4)`);
+console.log(`vdhpo_sig: CRC ${wozVdhPoSig.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (sig + PO-location VDH -> ProDOS encode, dbg_detect 3)`);
 console.log(`poasdos: CRC ${wozPoAsDos.readUInt32LE(8).toString(16).toUpperCase().padStart(8, '0')} (DOS-order encode of the ProDOS-layout source, expect dbg_detect 1)`);

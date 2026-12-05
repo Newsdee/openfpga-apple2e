@@ -391,7 +391,7 @@ module sdram_storage (
     wire        conv_busy_c, conv_done_c, conv_aborted_c, conv_fault_c;
     wire [2:0]  conv_fault_code_c;
     wire [5:0]  conv_dbg_track_c;
-    wire [2:0]  conv_dbg_detect_c;   // 0=n/a 1=default 2=boot-sig PO 3=VDH PO 4=VDH DO
+    wire [2:0]  conv_dbg_detect_c;   // 0=n/a 1=no evidence (DO default) 2=boot sig only (default stands) 3=VDH PO 4=VDH DO
     wire [3:0]  conv_dbg_state_c;    // 2026-11-28 serial diag (REVERT)
     wire        cv_rd_req_c, cv_rd_done_c, cv_wr_req_c, cv_wr_done_c;
     wire        cv_wr_busy_c;
