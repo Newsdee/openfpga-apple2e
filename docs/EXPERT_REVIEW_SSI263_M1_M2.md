@@ -180,3 +180,38 @@ freshly linked PE — just re-run.
 - Suggested checks when you look at synthesis: `ASYNC_REG` survival on
   `q3_sync1_q`/`q3_sync2_q`, and whether the payload buses get the constraints
   decided in Q2.
+
+## 6. TRIAGE - all four findings VERIFIED against the code (2026-12-05, read-only)
+
+| # | claim | verdict | evidence |
+|---|---|---|---|
+| 1 | txn checker prints FAIL without failing the gate | **TRUE** | `tb_ssi263_card.sv:353` prints only; `checks++` runs, `errors++` does not. Verdict is `errors==0 && checks>=20` (line 696) and the runner greps only for `CARD_M2_PASS`. |
+| 2 | IFR socket bits reversed vs the write interface | **TRUE, latent** | `ssi263_ifr_cdc.sv:66` builds `{ev_a,ev_b}` -> `ifr_sock[1]=A`; `ssi263_card.sv:77` declares `wr_sock` as `{B,A}` (bit0=A). The module header (line 23) says `{B,A}`, so the comment contradicts the code. R1 proves it: a socket-A completion logged `sock=10`. No test asserts individual IFR bits (only `2b11`, lines 417/540), and nothing consumes `ifr_sock` until Step 2. |
+| 3 | config crossing is not coherent | **TRUE** | `ssi263_card.sv:131` 2FFs the whole byte (`cfg_pcr_q <= via_pcr; cfg_pcr_s <= cfg_pcr_q`) = one synchroniser per bit, so a multi-bit change can present a transient intermediate value. `ssi263_bus_wrapper.sv:348-351` then ACTS on `card_mode` plus `via_pcr[0]` to reroute a pending D7 -> a transient can mis-reroute. |
+| 4 | reset safety only proven for simultaneous reset | **TRUE** | my own I4 comment says "then reset both domains together". `ssi263_ifr_cdc.sv`: `req_tog_q` resets under `f_rstn` (89), `ack_tog_q` under `m_rstn` (141) - independent. Machine-only reset with `req_tog_q=1` leaves `req_m1/m2` cleared, so after release the difference is re-detected and the payload recaptures -> replay. |
+
+Nuance on #1: every transaction check printed `ok` in the passing run, so the recorded M2 numbers are
+not falsified - but the gate was never self-proving, so it must not be quoted as a PASS until it fails
+on a deliberately corrupted expectation.
+
+Also accepted: my drain-rate figure (one record per ~9.3 fabric clocks) is a clock ratio, not the
+handshake round trip, so Q1 capacity is UNPROVEN until the real bound is derived from the FSM. The P1
+sweep moves Q3 sub-cycles only, never the machine/fabric clock phase, and the W2 "maximum legal rate"
+is a cooperative requester gated on `wr_wait`, not a real-bus timing proof. Q4 and Q5 answers accepted
+as written.
+
+## 7. Fix order (expert disposition, adopted)
+
+1. Make the verdict real: every comparison must fail the gate; add a negative control (corrupt one
+   expected transaction, confirm `CARD_M2_FAIL` end to end through `run_tb_ssi263_card.sh`).
+2. Pick ONE socket convention (`{B,A}` = the write interface) and fix `rec_new`; add A-only / B-only /
+   both assertions against **two independently checked VIAs**, not a single VIA fed the raw mask.
+3. Define configuration ordering: transfer mode/PCR coherently (ordered control channel or coherent
+   handshake), state its ordering vs writes, completions and reset, and give each voice its own PCR.
+4. Specify coordinated channel reset/flush incl. assert/release skew; keep it separate from SSI263AP
+   warm-reset semantics - do not reset the engines merely to simplify the mailbox.
+5. Prove IFR capacity from the handshake bound (enumerate events from both completions, mode reroute
+   and control ops); keep two slots only if the bound supports it. Probability is not acceptable.
+6. Re-verify M1+M2, then Step 2 decode integration and audio (mixer stays outside the card; stagger
+   voice-valids so a mixed old/new stereo pair cannot be published).
+
