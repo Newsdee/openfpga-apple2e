@@ -2,10 +2,15 @@
 
 Handover for a fresh agent. Covers the Phasor slot-4 card work and the SSI-263
 speech integration, the current branch/commit state, what is done, what is in
-progress, the immediate next step (the Q3-gate measurement bug), and the
-load-bearing gotchas. Read `apple2e-pocket/AGENTS.md` and the two SSI-263 docs
+progress, the immediate next step (**Milestone 2: the `ssi263_card.sv` wrapper —
+write mailbox + IFR ordered-event channel**), and the load-bearing gotchas. Read
+`apple2e-pocket/AGENTS.md` and the two SSI-263 docs
 (`docs/PLAN_PHASOR_SSI263.md`, `docs/SSI263_CLOCK_DOMAIN_REVIEW.md` v3,
 `docs/SSI263_DUALSOCKET_HARNESS_BRIEF.md` v2) before editing.
+
+> **2026-12-04 update:** Milestone 1 is **COMPLETE and PASSING**. The Q3-gate
+> measurement bug was a broken *ruler* in the harness, not a DUT fault; the
+> expert's predicted cadence was confirmed exactly. Details in §3.
 
 ## 1. Repository / worktree state
 
@@ -13,7 +18,7 @@ load-bearing gotchas. Read `apple2e-pocket/AGENTS.md` and the two SSI-263 docs
 |---|---|---|---|
 | `apple2e-pocket` | `main` | `80a06af` | clean (EARLY_VIDEO NCST fix committed) |
 | `apple2e-pocket-phasor` | `feature/phasor-only-newvia` | `d86c865` | Phase 2 committed (Mockingboard removed, Phasor unconditional) |
-| `apple2e-pocket-ssi263` | `feature/phasor-ssi263` | `91224aa`→`3abcb01` | **active worktree** — SSI-263 Steps 0-1 done, clock-domain confirmed, brief v2, Q3-gate harness written (measurement bug open) |
+| `apple2e-pocket-ssi263` | `feature/phasor-ssi263` | `3abcb01`→`65a1d31` | **active worktree** — SSI-263 Steps 0-1 done, clock-domain confirmed, brief v2, **Milestone 1 Q3 gate PASS (2026-12-04, uncommitted)** |
 
 - `appletini-one` = AppleTini reference (shallow clone @ `a336cfc`).
 - Remote `origin` = `https://github.com/Newsdee/openfpga-apple2e.git`.
@@ -25,7 +30,8 @@ load-bearing gotchas. Read `apple2e-pocket/AGENTS.md` and the two SSI-263 docs
 fix) → `21cda40`/`d9cccdb` (Step 0 complete) → `f47fc23` (Step 1 G2) →
 `f48eba1` (clock-domain v1) → `22ade17` (v2) → `4f2f414` (v3, expert
 confirmed) → `91224aa` (dual-socket brief v1) → `3abcb01` (brief v2, expert
-corrections).
+corrections) → `65a1d31` (this handover). Milestone 1 PASS + the harness + the
+AGENTS.md gotchas are **uncommitted** working-tree changes on top of `65a1d31`.
 
 ## 2. What is done
 
@@ -52,8 +58,15 @@ corrections).
   use the live timing generator, not a captured trace; audio handoff is 18-bit
   L/R after the mixer; phase sweep = fractions of a receiver cycle; PCM ref =
   frozen C++ model on the new schedule; recommended order).
+- **Milestone 1 — live Q3 gate PASS** (2026-12-04, uncommitted): production
+  `timing_generator` + `ssi263_xck_ce` measured over one full frame; the expert's
+  cadence prediction is confirmed exactly (period 7 mc ×33,725 / 9 mc ×261, high
+  dwell 4, low dwell 3 / 5, zero other values), no Q3 rise is lost
+  (34,058 rises = 34,058 enables), and `min_enable_gap` = 65 ≥ 62. The reported
+  "measurement bug" was a static block-scope initialiser in the old harness, not a
+  DUT fault — full write-up in §3.
 
-## 3. What is in progress — Milestone 1 (live Q3 gate)
+## 3. Milestone 1 (live Q3 gate) — COMPLETE, PASSING (2026-12-04)
 
 The first dual-socket-harness milestone: instantiate the **production
 `timing_generator`** (14.311905 MHz machine clock) + **production
@@ -61,51 +74,90 @@ The first dual-socket-harness milestone: instantiate the **production
 interval/dwell histograms, input-rise vs emitted-enable counts, and the minimum
 enable spacing (must be ≥ 62).
 
-- **Harness written**: `verilog/ssi263/tb_ssi263_q3gate.sv` + runner
-  `verilog/ssi263/run_tb_ssi263_q3gate.sh` (compiles
-  `machine/timing_generator.v` + `ssi263_xck_ce.sv` + the TB; `--binary
-  --timing`; two async clock generators at the exact shipping frequencies).
-- **It builds, links, and runs** (Verilator 5.050, 2.65 s, 2.22 M fabric
-  cycles).
-- **Result (run 2026-12-03)**:
-  ```
-  q3_rise_count=34022  xck_enable_count=34021
-  min_enable_gap=1  (must be >= 62)
-  rise_gap_hist / high_dwell_hist / low_dwell_hist / enable_gap_hist: all = gap 1
-  ```
-- **Interpretation**:
-  - `q3_rise_count=34022` over 2.22 M fabric cycles = **once per ~65.3 fabric
-    cycles**, which **matches the expert's ~65.1 prediction**. So the Q3
-    rising-edge *detection* (and the live timing_generator + xck_ce
-    instantiation) is working.
-  - But **every gap/dwell histogram bin is 1** and `min_enable_gap=1`. That is
-    a **measurement bug, not a real result** — a real Q3 has ~65-fabric-clock
-    gaps, not 1. The counts (34,022 / 34,021) are sane; the *spacing*
-    arithmetic is wrong.
-- **Likely causes to check (in order)**:
-  1. **Hierarchical-ref staleness** — `wire q3_sync2 = xck.q3_sync2_q;` taps an
-     *internal* xck_ce register. Verilator 5.050 `--binary --timing` is known
-     to freeze/misread `dut.<internal reg>` (see the AGENTS.md HDV-bridge
-     gotcha: "hierarchical refs can be frozen … verify through output ports,
-     not internal counters"). The `q3_sync2` tap may not track the real
-     register even though the *count* happens to look right. **Fix: expose the
-     measurement signals as real output ports** (a `dbg` variant of the xck_ce,
-     or measure the timing_generator's `Q3` output net directly, which is a
-     top-level net, not an internal reg).
-  2. **Gap arithmetic** — confirm `clk_cycle`/`last_rise` are the same
-     iteration space and that `last_rise` is only updated on a detected rise.
-     (The all-1s histogram suggests `clk_cycle - last_rise` is collapsing to 1;
-     check whether `clk_cycle` is actually advancing per fabric cycle in the
-     `--timing` build, or whether the `#1` after `@(posedge clk)` is aliasing.)
-  3. **`xck_ce` is a 1-cycle pulse** (source line 74 `xck_ce <= 1'b1`, default
-     `1'b0` line 64), so the enable-gap histogram should be ~65, not 1 — same
-     root cause as (1)/(2).
-- **Next step (this is the immediate task)**: fix the Q3-gate measurement so
-  the gap/dwell histograms show the real ~65/~37/~28-fabric-clock spacing and
-  `min_enable_gap ≥ 62`, then confirm the expert's prediction (912 repeat /
-  129×7+1×9 / high 4 / low 3-5 machine clocks ≈ 65.1/83.7/37.2/27.9-46.5
-  fabric clocks). Do **not** trust the internal-reg tap; use top-level nets or
-  a debug port.
+**Result: the expert's predicted cadence is confirmed exactly, and the converter
+loses no edges.** Reproduce with §9; the gate prints `Q3GATE_PASS` and the runner
+exits 0. Measured over one full frame (2,218,329 fabric clocks ≈ 238,500 machine
+clocks), post-drain window:
+
+| Measurement | Prediction (machine clocks) | Measured | Verdict |
+|---|---|---|---|
+| Rise period | 129×7 + 1×9 (per 912 repeat) | 7: 33,725 / 9: 261 / other: **0** | ratio 0.00768 vs predicted 1/130 = 0.00769 |
+| High dwell | 4 | 4: 33,986 / other: **0** | exact |
+| Low dwell | 3, with 5 once per repeat | 3: 33,725 / 5: 261 / other: **0** | `low5 == period9` exactly |
+| Input rises vs enables | equal (no lost edges) | 34,058 machine-tap = 34,058 fabric-tap = 34,058 enables | exact |
+| `min_enable_gap` | ≥ 62 fabric clocks | **65** (max 84, violations 0) | pass |
+
+Fabric-domain spacing/dwell, quantised at the 9.30117 ratio (the ±1 bands are the
+machine-clock prediction sampled on the 133.12 MHz receiver clock): rise spacing
+65/66 (7 mc = 65.106) and 83/84 (9 mc = 83.711); high dwell 37/38 (37.20); low
+dwell 27/28 (27.90) and 46/47 (46.51). Measured fabric/machine cycle ratio 9.3014
+vs 9.30117 theoretical — both clock generators run at the exact shipping
+frequencies.
+
+**The `min_enable_gap` is 65, not 62**: the nominal Q3 interval never approaches
+the converter's floor, so the `rise_pending_q` deferral path is *unused* in normal
+operation. The 62-clock cases seen in an early run were startup transient, now
+excluded by the post-drain window. Consequence for later milestones: the deferral
+path needs its own directed stimulus — the live Q3 cadence will never exercise it.
+
+### What the "measurement bug" actually was
+
+It was a **broken ruler, not a broken DUT**. Two independent harness defects, both
+silent:
+
+1. **Static block-scope variable with an initialiser inside a `--timing` process**
+   (the real cause). The old TB computed each gap as
+   `longint g = clk_cycle - last_rise;` *inside* a nested `begin/end`. A variable
+   declared in an unnamed procedural block has **static** lifetime, so that
+   initialiser runs once at time 0 → `g = 0 − (−1) = 1` forever. Verilator 5.050
+   does not re-evaluate it and does not warn. Result: every histogram collapsed
+   into bin 1 and `min_enable_gap` reported 1, while the event *counts* stayed
+   correct — which is exactly why the run looked like a DUT timing failure. Proved
+   with a minimal standalone probe: the same expression as
+   `automatic longint g = ...` histograms 65 correctly.
+2. **The `q3_sync2` hierarchical tap into `xck.q3_sync2_q`** was not the cause (the
+   internal `ssi263_xck_ce` registers track fine), but it was removed anyway —
+   measuring a DUT's private synchroniser state is the wrong contract; the correct
+   signals are the top-level `Q3` and `xck_ce` nets.
+
+The earlier "hierarchical refs can be frozen" theory is therefore **disproven for
+this case**. It stays a valid general caution, and the new harness obeys it, but it
+was not what produced the all-1s histogram.
+
+### Harness rules now encoded in the TB
+
+`verilog/ssi263/tb_ssi263_q3gate.sv` documents, and the repo `AGENTS.md` gained
+matching gotchas (2026-12-04):
+
+- Tap only **top-level nets**; no hierarchical references into DUT internals.
+- **No block-scoped variable with an initialiser** inside any process — module-scope
+  temporaries (`d_rise`, `d_hi`, `d_lo`, `d_en`) assigned with plain statements.
+- Measurement in **`always @(negedge …)` blocks**, not an `initial` +
+  `@(posedge clk)` + `#1` loop, so a mis-stepped iteration space cannot masquerade
+  as data. Negedge sampling gives half-cycle margin on the asynchronous `Q3` and
+  reads the posedge-registered `xck_ce` while stable.
+- Every quality check is gated to the **post-drain window** (4,000 fabric clocks:
+  2FF + 8-sample filter + first spacing countdown), so startup transient cannot
+  fail the gate — and pre-drain events are counted and reported separately, never
+  silently dropped.
+- Clock half-periods are **numeric literals** (`#34.936`, `#3.7560`): a real-valued
+  delay expression in a `forever` clock generator makes Verilator 5.050 abort with
+  `%Error-DIDNOTCONVERGE … Inactive region did not converge`.
+- Both clock domains are reported side by side, and the checks compare against the
+  machine-clock prediction **directly** rather than only through fabric-domain
+  quantisation.
+
+**Scope of this result** (do not over-read it): the harness ties the video inputs
+to 0 and never asserts `ss_wren`, so it proves the Q3 cadence under normal cadence
+only. `HBLANK`/`VBLANK`/`GR1`/`GR2`/`SEGA-C`/`VIDEO_ADDRESS` are connected but
+unobserved, and `H` (`reg [6:0]`) / `V` (`reg [8:0]`) free-run from `RASRISE1`
+without forming a representative raster. `machine_ce` pause/resume and the
+`ss_wdata[18]` savestate load of `Q3` are **separate** tests still owed, per the
+brief's own instruction. `RAS_N_PRE` reads `H0`/`COLOR_REF` only through its
+`(~RAS_N & … & H0 & PHI0)` terms, so they can move when `RAS_N` rises (the Q3 low
+period) but cannot shorten a high Q3 — and the exact match to the independent
+equation solve shows these tie-offs reproduce production cadence.
+
 
 ## 4. Key decisions (do not re-litigate)
 
@@ -167,8 +219,22 @@ enable spacing (must be ≥ 62).
   `rm <exe> && make && <exe>` in one command; run the important tests first.
   If every fresh PE dies at creation (Phase-2 block), fall back to
   `verilator --lint-only -sv` and document the re-run command.
-- **Hierarchical refs can be frozen** under `--binary --timing` (see §3).
-  Verify through output ports / top-level nets, not internal regs.
+- **Hierarchical refs can be frozen** under `--binary --timing`. Verify through
+  output ports / top-level nets, not internal regs. Still a valid caution, but it
+  was **not** the Q3-gate cause — see §3.
+- **Never declare a variable with an initialiser inside a procedural block**
+  (2026-12-04, the actual Q3-gate bug). An unnamed `begin/end` block variable has
+  **static** lifetime, so `longint g = a - b;` runs once at time 0 and every later
+  read is stale; Verilator 5.050 neither warns nor errors. Symptom: plausible event
+  **counts** with every spacing pinned to one small constant. Prefer module-scope
+  temporaries with plain assignments, or `automatic`. The general rule: if a
+  measurement contradicts itself, **doubt the ruler** — cross-check the same
+  quantity a second way (`$realtime`, an independent posedge counter, the other
+  clock domain) before believing a timing failure. Full write-up: §3 and
+  `AGENTS.md`.
+- **Real-valued delay expressions in a clock generator abort the build**:
+  `forever #(500.0/F_MHZ)` → `%Error-DIDNOTCONVERGE … Inactive region did not
+  converge`. Use numeric-literal half-periods.
 - **`$time` units**: ns in expressions, ps in `%0t` (×1000). Keep window
   constants in ns.
 - **EOL**: HEAD blobs are LF; `core.autocrlf=true`. After editing, `tr -cd
@@ -207,43 +273,55 @@ enable spacing (must be ≥ 62).
 - `verilog/ssi263/engine/` — Step 1 harness (`engine_replay.cpp`, `host/`,
   `gen_cases.py`, `run_engine_replay.sh`, `sc_stub.cpp`, ROM).
 - `verilog/ssi263/tb_ssi263_q3gate.sv` + `run_tb_ssi263_q3gate.sh` — **the
-  Milestone-1 Q3-gate harness (measurement bug open, see §3)**.
+  Milestone-1 Q3-gate harness (PASS 2026-12-04, see §3; UNTRACKED — commit it)**.
+  Measurement is by `always @(negedge …)` taps on top-level nets only, with the
+  harness rules of §3 documented in the file header.
 - `docs/PLAN_PHASOR_SSI263.md`, `docs/SSI263_CLOCK_DOMAIN_REVIEW.md` (v3),
   `docs/SSI263_DUALSOCKET_HARNESS_BRIEF.md` (v2).
 
 ## 7. Immediate next steps (priority order)
 
-1. **Fix the Q3-gate measurement** (§3): stop trusting the internal-reg
-   hierarchical tap; expose `q3_sync2`/`xck_ce` as top-level nets or a debug
-   port, verify `clk_cycle` advances per fabric cycle, and re-run. Target: gap
-   histograms at ~65/~37/~28 fabric clocks, `min_enable_gap ≥ 62`, rise count
-   == enable count. Confirm or disprove the expert's prediction.
-2. **Milestone 2** — `ssi263_card.sv` wrapper write-mailbox + IFR ordered-event
+1. ~~**Fix the Q3-gate measurement**~~ — **DONE 2026-12-04**, `Q3GATE_PASS`, the
+   expert's prediction confirmed exactly (§3). The bug was the harness ruler, not
+   the DUT.
+2. **Milestone 1 follow-ups** (small, and the gate currently cannot reach them):
+   - **Directed deferral test** for `rise_pending_q` / the 62-clock floor: the live
+     Q3 cadence gives `min_enable_gap` 65 and **never** exercises deferral, so only
+     injected glitch/early-edge stimulus can prove that path.
+   - **`machine_ce` pause/resume** and **`ss_wdata[18]` savestate load of `Q3`** —
+     the brief requires these tested separately from normal cadence; the current
+     harness ties `machine_ce=1`, `ss_wren=0`.
+3. **Milestone 2** — `ssi263_card.sv` wrapper write-mailbox + IFR ordered-event
    channel tests (transaction check + IFR check, set-then-clear, simultaneous,
    reset-in-flight; thin integration test through the real card decode + VIA).
-3. **Milestone 3** — per-socket PCM parity vs the frozen C++ model on the new
+4. **Milestone 3** — per-socket PCM parity vs the frozen C++ model on the new
    schedule; mixed next-frame I2S check.
-4. **Step 2 card integration** — `$C000–$C007` decode in `phasor.v`, two
+5. **Step 2 card integration** — `$C000–$C007` decode in `phasor.v`, two
    `ssi263_bus_wrapper` instances, VIA `ifr` wiring, `speaker_i2s` 18-bit L/R
    mix, `card_enabled` gating, Q3 wiring (`m_clk2m` → `xck_ce` in the
    `sdram_ctrl_clk` domain).
-5. **Step 3 (fit)** — Quartus compile after integration; check the ALM budget
+6. **Step 3 (fit)** — Quartus compile after integration; check the ALM budget
    (currently 14,922/18,480 with uninstantiated SSI; expect a jump when wired
    in).
-6. **Step 4 (HW)** — hardware verification of speech audio through I2S.
-7. **Remove the `[DBG]` TEMP DEBUG `$display` block** from `phasor.v` before
+7. **Step 4 (HW)** — hardware verification of speech audio through I2S.
+8. **Remove the `[DBG]` TEMP DEBUG `$display` block** from `phasor.v` before
    shipping.
-8. **Rebuild the shipping bitstream** (`DEVKEY_DIAG=0`) and stage to K:.
-9. **Phase-2 merge to main** — rebase onto main tip, merge, version bump, tag.
-10. **G1 physical-calibration replay** — needs the `SSI263-CAL-PAL-01.zip`
+9. **Rebuild the shipping bitstream** (`DEVKEY_DIAG=0`) and stage to K:.
+10. **Phase-2 merge to main** — rebase onto main tip, merge, version bump, tag.
+11. **G1 physical-calibration replay** — needs the `SSI263-CAL-PAL-01.zip`
     tester artifact (user is looking for it); if unavailable, regenerate the
     calibration from scratch.
-11. **NCST fix HW A/B** — compile main (with `80a06af`), verify NCST.dsk text
+12. **NCST fix HW A/B** — compile main (with `80a06af`), verify NCST.dsk text
     aligns; regression-check 80-col text / DHGR / HGR.
 
 ## 8. Open items / known issues
 
-- **Q3-gate measurement bug** (§3) — the immediate blocker for Milestone 1.
+- ~~**Q3-gate measurement bug** (§3)~~ — **RESOLVED 2026-12-04**; Milestone 1
+  passes and the prediction is confirmed. The Q3 harness files are **uncommitted**
+  (`verilog/ssi263/tb_ssi263_q3gate.sv`, `run_tb_ssi263_q3gate.sh`) — commit them
+  with the doc update.
+- **SSI-263 deferral path is untested** — live Q3 never reaches the 62-clock floor
+  (§3); needs directed stimulus.
 - **G1 calibration package** `SSI263-CAL-PAL-01.zip` — not in the repo; user
   searching.
 - **Native right-channel audio** (D3 address fix) — `tb_phasor` has 5 known
@@ -255,10 +333,32 @@ enable spacing (must be ≥ 62).
 - **Fit progression**: 16,172 (88%) → 15,692 (85%) → 14,884 (81%) Phase 2 →
   16,178 (88%) DEVKEY_DIAG → 14,922 (81%) SSI uninstantiated.
 
-## 9. Reproduce the current Q3-gate run
+## 9. Reproduce the current Q3-gate run (expected PASS)
 
 ```bash
 cd /e/MiSTer/Apple-II_FPGAdev/apple2e-pocket-ssi263
-bash verilog/ssi263/run_tb_ssi263_q3gate.sh 2>&1 | tail -40
+bash verilog/ssi263/run_tb_ssi263_q3gate.sh 2>&1 | tail -32
 # full output: verilog/ssi263/build/run_q3gate.log
 ```
+
+Expected tail (deterministic; runner exits 0 and prints `TB-RESULT: PASS`):
+
+```
+Q3GATE_REPORT fabric=133.119993 MHz  machine=14.311905 MHz  ratio=9.30117
+  window: 2218329 fabric cycles (~238500 machine clocks = one frame)
+  measured: machine posedges=238926  fabric posedges=2222348  ratio=9.3014
+  Q3 rises machine-tap=34058  fabric-tap=34058  xck_ce enables=34058 (gaps sampled=34057, pre-drain=61)
+   rise period (mc) : 7:33725 9:261
+   HIGH dwell (mc)  : 4:33986
+   LOW dwell (mc)   : 3:33725 5:261
+   rise spacing     : 65:30034 66:3701 83:75 84:186
+   HIGH dwell       : 37:27007 38:6990
+   LOW dwell        : 27:3235 28:30500 46:129 47:132
+   xck_ce spacing   : 65:30035 66:3700 83:75 84:186
+   min_enable_gap=65 (must be >= 62)  max_enable_gap=84  violations=0
+Q3GATE_PASS min_enable_gap=65 rises=34058 enables=34058  7mc:33725 9mc:261 high4:33986 low3:33725 low5:261
+TB-RESULT: PASS
+```
+
+The run takes ~2 s of sim plus a ~100 s Verilator build. If a future edit makes the
+histograms collapse to one bin again, read §3 first — the ruler has failed before.

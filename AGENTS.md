@@ -427,6 +427,30 @@ Environment facts (all previously cost time; see workspace-root `AGENTS.md`):
   unconnected `word_op_start`). After adding/removing a DUT port:
   `grep -l "<module> " verilog/tb/*.sv`, wire the port in each, and check the
   build log for `%Warning-PINMISSING`.
+- **A `--timing` measurement loop silently fabricates its own results** (2026-12-04,
+  cost a full mis-diagnosis of the Q3 gate). Two rules, both from the same bug:
+  - **Never declare a variable with an initialiser inside a procedural block.** A
+    variable declared in an unnamed `begin/end` has STATIC lifetime, so
+    `longint g = a - b;` executes its initialiser ONCE at time 0 and every later
+    read returns that stale value. Verilator 5.050 neither warns nor errors. In the
+    Q3 harness this pinned every gap to `0 - (-1) = 1` while the event *counts*
+    stayed correct, so the run looked like a failing DUT instead of a broken
+    ruler. Declare temporaries at module scope and assign them with a plain
+    statement (or mark the block `automatic`); a minimal probe of the *fixed*
+    shape is the cheapest way to prove a histogram.
+  - **Tap with `always @(negedge clk)` blocks, not an `initial` + `@(posedge clk)`
+    + `#1` loop.** A structural tap cannot mis-step its own iteration space, and
+    negedge sampling gives half-cycle margin on asynchronous inputs while reading
+    posedge-registered outputs while they are stable.
+  - Diagnostic signature to remember: **event counts plausible but every spacing
+    equal to a small constant** means the ruler is broken, not the DUT. Cross-check
+    the same quantity a second way (`$realtime` windows, an independent posedge
+    counter, the other clock domain) before believing any timing failure.
+- **Real-valued delay expressions in a clock generator abort the build**: a
+  `forever #(500.0/F_MHZ)` produces `%Error-DIDNOTCONVERGE ... Inactive region did
+  not converge` under `--binary --timing` (2026-12-04). Write half-periods as
+  numeric literals (`#34.936`, `#3.7560`); a probe with 266,241 posedges per 2 ms
+  confirms literal delays give the exact 133.119993 MHz.
 - **Host AV kills freshly linked C++ exes.** Chain `rm <exe> && make && <exe>` in
   one command and run the most important tests first. If a one-line probe compile
   exits 1 with no output and no stderr, the AV block is active: stop retrying, fall
