@@ -74,6 +74,10 @@
           {
             "value": 4,
             "name": "Relative Spring"
+          },
+          {
+            "value": 5,
+            "name": "Mouse"
           }
         ]
       },
@@ -278,6 +282,30 @@
           {
             "value": 7,
             "name": "Mute"
+          }
+        ]
+      },
+      {
+        "name": "Mouse Slot",
+        "id": 19,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F00040",
+        "options": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "Slot 4 (sound card off)"
+          },
+          {
+            "value": 2,
+            "name": "Slot 5"
           }
         ]
       }

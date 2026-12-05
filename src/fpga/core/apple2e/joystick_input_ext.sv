@@ -94,9 +94,17 @@ module joystick_input_ext #(
 	input  wire        paddle_as_x,
 	input  wire        paddle_as_y,
 	input  wire  [2:0] x_center,
-	input  wire  [2:0] mode,          // 0=Absolute 1=Relative 2=Fast 3=Ramp
+	input  wire  [2:0] mode,          // 0=Absolute 1=Relative 2=Fast 3=Ramp 4=Spring 5=Mouse
 	output wire [15:0] joy_an,
-	output wire  [7:0] joy
+	output wire  [7:0] joy,
+	// ---- Mouse mode (PLAN_MOUSE_2026-12-05, step 4) ----
+	// One pulse + signed delta pair per relative update tick while
+	// mode==MODE_MOUSE and the delta is non-zero. Consumed by
+	// apple_mouse_in.sv (gamepad Mouse mode path); the paddle accumulator
+	// keeps running in this mode exactly as in the other relative variants.
+	output reg        mouse_tick,
+	output reg  signed [8:0] mouse_dx,
+	output reg  signed [8:0] mouse_dy
 );
 
 localparam integer RELATIVE_UPDATE_BITS = $clog2(RELATIVE_UPDATE_CYCLES);
@@ -106,6 +114,7 @@ localparam [2:0] MODE_RELATIVE = 3'd1;
 localparam [2:0] MODE_FAST     = 3'd2;
 localparam [2:0] MODE_RAMP     = 3'd3;
 localparam [2:0] MODE_SPRING   = 3'd4;
+localparam [2:0] MODE_MOUSE    = 3'd5;   // gamepad emulates the mouse (Ramp response)
 
 // Spring return rate in INTERNAL accumulator units per update tick (the plan's
 // number). Shipped cadence = 143182 cycles = 10.0 ms at 14.318 MHz, and the
@@ -121,6 +130,14 @@ localparam signed [7:0] SPRING_RATE = 8'sd3;   // signed; spring_step extends it
 // equivalent at the shipped cadence).
 localparam [6:0] RAMP_STAGE1 = 7'd20;
 localparam [6:0] RAMP_STAGE2 = 7'd50;
+// MODE_MOUSE profile (hardware feedback 2026-12-05: "ramps up a little
+// too fast, slow motion is difficult - have to light tap"): the pointer
+// needs a finer minimum and a gentler climb than arcade paddle Ramp.
+// Stage thresholds doubled (x1 for 400 ms, x2 to 1 s, x4 after) and the
+// d-pad base dropped +-3 -> +-1 in this mode only (see base_*_delta_m
+// below). Full speed is 1/3 of RAMP's (4/tick vs 12/tick).
+localparam [6:0] RAMP_STAGE1_MOUSE = 7'd40;
+localparam [6:0] RAMP_STAGE2_MOUSE = 7'd80;
 
 // ---------------------------------------------------------------------------
 // donor verbatim begins
@@ -276,8 +293,8 @@ wire y_is_dpad = (joystick_digital[2] && !joystick_digital[3]) ||
 wire x_dir     =  joystick_digital[0] && !joystick_digital[1];  // 1 = positive
 wire y_dir     =  joystick_digital[2] && !joystick_digital[3];
 
-wire x_hold_now = relative_active && (mode == MODE_RAMP) && x_is_dpad;
-wire y_hold_now = relative_active && (mode == MODE_RAMP) && y_is_dpad;
+wire x_hold_now = relative_active && ((mode == MODE_RAMP) || (mode == MODE_MOUSE)) && x_is_dpad;
+wire y_hold_now = relative_active && ((mode == MODE_RAMP) || (mode == MODE_MOUSE)) && y_is_dpad;
 
 
 reg [6:0] ramp_x_steps = 7'd0;
@@ -296,12 +313,17 @@ wire y_restart  = y_hold_now && ((ramp_y_steps == 7'd0) || (y_dir != ramp_y_dir)
 // silently reversing the paddle instead of speeding it up.
 function signed [3:0] ramp_mult;
 	input [6:0] steps;
+	input [6:0] s1;
+	input [6:0] s2;
 	begin
-		if (steps <= RAMP_STAGE1)      ramp_mult = 4'sd1;
-		else if (steps <= RAMP_STAGE2) ramp_mult = 4'sd2;
-		else                                ramp_mult = 4'sd4;
+		if (steps <= s1)      ramp_mult = 4'sd1;
+		else if (steps <= s2) ramp_mult = 4'sd2;
+		else                  ramp_mult = 4'sd4;
 	end
 endfunction
+// Per-mode stage thresholds: Mouse ramps 2x slower than the paddle Ramp.
+wire [6:0] ramp_stage1 = (mode == MODE_MOUSE) ? RAMP_STAGE1_MOUSE : RAMP_STAGE1;
+wire [6:0] ramp_stage2 = (mode == MODE_MOUSE) ? RAMP_STAGE2_MOUSE : RAMP_STAGE2;
 
 // Ramp multiplies a d-pad-driven axis only (stick stays x1); Fast multiplies
 // everything by 2; plain Relative and the reserved values are x1.
@@ -316,18 +338,27 @@ endfunction
 // of a reversed throw (caught by tb_joy_modes Z-reversal, 2026-11-30).
 wire [6:0] x_press = x_continue ? ((ramp_x_steps == 7'h7F) ? 7'h7F : (ramp_x_steps + 7'd1)) : 7'd1;
 wire [6:0] y_press = y_continue ? ((ramp_y_steps == 7'h7F) ? 7'h7F : (ramp_y_steps + 7'd1)) : 7'd1;
-wire signed [3:0] x_mult = (mode == MODE_RAMP) ? (x_is_dpad ? ramp_mult(x_press) : 4'sd1)
+// ---- Mouse-mode base (2026-12-05 hardware feedback) ----
+// Pointer work: the d-pad base drops +-3 -> +-1 in MODE_MOUSE (the card's
+// single-step packet, the finest motion it can deliver). Stick-driven
+// deltas and every other mode keep the donor ladder untouched.
+wire mouse_x = (mode == MODE_MOUSE) && x_is_dpad;
+wire mouse_y = (mode == MODE_MOUSE) && y_is_dpad;
+wire signed [4:0] base_x_delta_m = mouse_x ? (x_dir ? 5'sd1 : -5'sd1) : base_x_delta;
+wire signed [4:0] base_y_delta_m = mouse_y ? (y_dir ? 5'sd1 : -5'sd1) : base_y_delta;
+
+wire signed [3:0] x_mult = (mode == MODE_RAMP || mode == MODE_MOUSE) ? (x_is_dpad ? ramp_mult(x_press, ramp_stage1, ramp_stage2) : 4'sd1)
                      : (mode == MODE_FAST)    ? 4'sd2
                      :                          4'sd1;
-wire signed [3:0] y_mult = (mode == MODE_RAMP) ? (y_is_dpad ? ramp_mult(y_press) : 4'sd1)
+wire signed [3:0] y_mult = (mode == MODE_RAMP || mode == MODE_MOUSE) ? (y_is_dpad ? ramp_mult(y_press, ramp_stage1, ramp_stage2) : 4'sd1)
                      : (mode == MODE_FAST)    ? 4'sd2
                      :                          4'sd1;
 
 // signed x signed: both operands declared signed, so a negative base delta
 // scales correctly (a mixed signed/unsigned product would silently go
 // unsigned and truncate -3*4 to +116 in an 8-bit container).
-wire signed [7:0] x_delta = base_x_delta * x_mult;
-wire signed [7:0] y_delta = base_y_delta * y_mult;
+wire signed [7:0] x_delta = base_x_delta_m * x_mult;
+wire signed [7:0] y_delta = base_y_delta_m * y_mult;
 
 // ---- Spring: neutral-axis detection ----
 // Derived from the ladder rather than a new window: an axis is neutral exactly
@@ -432,6 +463,26 @@ always @(posedge clk) begin
 		relative_update_counter <= 0;
 		ramp_x_steps <= 0;
 		ramp_y_steps <= 0;
+	end
+end
+
+// ---- Mouse mode capture (PLAN_MOUSE step 4) ----
+// One clk-wide pulse + signed delta pair on the relative update tick, only
+// while mode==MODE_MOUSE and the delta is non-zero. x_delta/y_delta are the
+// same values the accumulator consumes (the paddle keeps working in this
+// mode); the converter strobes the card exactly on mouse_tick.
+always @(posedge clk) begin
+	if (reset || (mode != MODE_MOUSE) || !relative_active
+		|| (relative_update_counter
+		    != RELATIVE_UPDATE_CYCLES - 1)
+		|| ((x_delta == 8'sd0) && (y_delta == 8'sd0))) begin
+		mouse_tick <= 1'b0;
+	end else begin
+		mouse_tick <= 1'b1;
+		// explicit sign extension (an 8-bit signed -> 9-bit assignment widens
+		// by the tool itself, which lints as WIDTHEXPAND)
+		mouse_dx   <= {x_delta[7], x_delta};
+		mouse_dy   <= {y_delta[7], y_delta};
 	end
 end
 

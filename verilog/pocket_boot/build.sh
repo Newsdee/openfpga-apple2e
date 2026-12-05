@@ -94,6 +94,7 @@ verilator_bin --cc --timing -j 4 \
     "$VERILOG/tb/tb_dram_model.sv" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_video_top.v" \
     "$ROOT/src/fpga/core/apple2e/woz_status_overlay.v" \
+    "$ROOT/src/fpga/core/apple2e/apple_mouse_in.sv" \
     "$ROOT/src/fpga/core/apple2e/a2o_text_cache.v" \
     "$ROOT/src/fpga/core/apple2e/a2o_game_ctrl.v" \
     "$ROOT/src/fpga/core/apple2e/a2o_loader.v" \
@@ -129,6 +130,15 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/src/fpga/core/mockingboard/mockingboard.v" \
     "$ROOT/src/fpga/core/mockingboard/YM2149.sv" \
     "$ROOT/src/fpga/core/mockingboard/via6522.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_rom.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_mcu_rom.v" \
+    "$ROOT/src/fpga/core/mouse/pia6821.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_regs.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_ctrl.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_alu.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jtframe_6805mcu.v" \
     "$ROOT/src/fpga/core/woz/disk_ii_rom.v" \
     "$ROOT/src/fpga/core/hdd.v" \
     "$ROOT/src/fpga/core/hdd_rom.v" \
@@ -163,7 +173,8 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/machine/video/composite_decoder_q17.sv" \
     "$ROOT/machine/video/vga_controller.v" \
     "$VERILOG/stubs/altera_pll_sim.v" \
-    "$VERILOG/stubs/altsyncram_sim.v"
+    "$VERILOG/stubs/altsyncram_sim.v" \
+    -I"$ROOT/src/fpga/core/mouse/jt6805"
 
 # --cc generates the model only; build the model libs, then link the exe
 # with the user main (pocket_main.cpp provides main() + sc_time_stamp()).
