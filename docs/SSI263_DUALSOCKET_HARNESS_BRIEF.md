@@ -1,9 +1,9 @@
 # SSI-263 Dual-Socket Harness — Approach Brief
 
-**For expert review.** Companion to `SSI263_CLOCK_DOMAIN_REVIEW.md` (v3,
-architecture confirmed). This brief covers the **next step**: building the
-dual-socket harness that proves the Pocket integration (real Q3, LRCK,
-ordered-event CDC, PCM) before any Quartus run.
+**For expert review. v2 — incorporates the expert review of v1 (Q3 source,
+phase sweep, PCM reference, audio handoff, module boundary, and the
+recommended order).** Companion to `SSI263_CLOCK_DOMAIN_REVIEW.md` (v3,
+architecture confirmed).
 
 ## Context
 
@@ -15,106 +15,129 @@ zero-phase **133.12 MHz `sdram_ctrl_clk`**. The remaining work is the
 engines) with the **real Pocket Q3** and **LRCK**, feeding the same ordered
 events and comparing PCM.
 
+## v1 → v2 corrections (per expert review)
+
+1. **Q3 does not depend on display mode.** The `timing_generator` equations
+   show Q3 depends on the phase registers and, indirectly, the horizontal
+   counter's low bit (`H0`). `TEXT_MODE`, hires, 80-column, and `VID7` affect
+   *other* outputs; they do **not** feed back into the Q3 path. (v1 wrongly
+   implied a video-mode-dependent Q3.)
+2. **`ss_wdata[18]` is a savestate write, not an ordinary reset.** The Q3
+   load from `ss_wdata[18]` happens on a savestate write (`ss_wren`), not on
+   reset. Normal cadence starts from zero-initialized phase registers.
+3. **Use the live timing generator, not a captured trace.** Instantiate the
+   production `timing_generator` + production `ssi263_xck_ce` in the first
+   test. **No display-mode matrix or permanent captured trace is needed.** One
+   full-machine trace is useful later as an independent wiring check.
+4. **Audio handoff is 18-bit L/R after the mixer, not 16-bit.** Each voice
+   emits signed **16-bit mono**; the existing `ssi263_stereo_mixer` accepts the
+   two mono samples and publishes signed **18-bit L/R** (headroom for the
+   final mix). The crossing is **133.12 MHz → I2S audio domain** (not "→
+   machine"). If the boundary is after the mixer, **carry 18-bit L/R**.
+
 ## Approach
 
-Three parts, in order:
+### Milestone 1 — live Q3 gate (cheapest falsifiable result first)
 
-1. **Integration RTL.** A focused module (proposed `ssi263_card.sv`) wrapping
-   the two `ssi263_voice` instances + shared `ssi263_xck_ce`, with the
-   confirmed CDC:
-   - **Write mailbox** (machine → 133.12 MHz): held-data req/ack, one ordered
-     transaction (`{socket_mask, reg, data}`); the source holds off until the
-     ack returns (round trip, not just acceptance).
-   - **IFR ordered event channel** (133.12 MHz → machine): records
-     `{socket, set_mask, clear_mask}`, applied one machine clock, flags left
-     in the VIA; one-entry ack mailbox or small async FIFO.
-   - **Audio handoff** (133.12 MHz → machine): `audio_tick` from one polarity
-     of synchronized LRCK (once per stereo frame); a held, acknowledged
-     stereo pair for the next complete I2S frame; mute/zero on disable/reset.
-   - `ssi_d7` / `direct_irq` as levels (2FF to the machine domain).
-   - Note: the `ssi263_voice.audio` port is **`signed [15:0]`** (16-bit) with
-     a separate `audio_valid` — the handoff carries a 16-bit signed pair, not
-     the signed-18 the plan doc sketched.
+Instantiate the **production `timing_generator`** (`CLK_14M` = the shipping
+**14.311905 MHz** machine clock, `PALMODE` = NTSC, video inputs tied to fixed
+values since they don't reach Q3, `ss_wren` = 0, `machine_ce` = 1) and the
+**production `ssi263_xck_ce`** (on the 133.12 MHz fabric, `q3_raw` = the
+generator's `Q3`). Run a full frame and report, in 133.12 MHz receiver
+samples:
 
-2. **Real Q3 capture.** Capture the actual `CLK_2M` (= Q3) waveform from a
-   full-machine Verilator run, over a complete video frame, at the shipping
-   **14.311905 MHz** machine PLL setting. Save it as a trace for replay and
-   for measuring the shortest raw-Q3 intervals and level-holds (the Q3 gate).
+- the **rising-edge spacing** histogram,
+- the **high** and **low dwell** histograms,
+- **input rises vs emitted enables after drain** (no lost edges),
+- the **minimum output spacing** (must be ≥ 62).
 
-3. **Dual-socket harness.** Instantiate the integration, drive the **real Q3
-   trace** + **LRCK** (48 kHz) + the **same ordered events** as the reference,
-   with varied relative starting phases. Check the gates and compare PCM.
+This is a **concrete prediction to disprove**, from the expert's independent
+equation cross-check (not a Verilator result):
 
-### Gates
+| Steady-state measurement | Prediction (machine clocks) |
+|---|---:|
+| Repeating interval | 912 |
+| Rising-edge spacing | 129 intervals of 7; one of 9 |
+| High dwell | 4 |
+| Low dwell | 3 normally; 5 once per repeat |
+
+At 14.311905 MHz machine / 133.12 MHz fabric that predicts a **shortest rise
+interval of ≈ 65.1 fabric clocks** and **shortest dwell of ≈ 27.9** — the
+exceptional interval is *longer*, not shorter. `machine_ce` pause/resume and
+savestate load are tested **separately** from normal cadence.
+
+### Milestone 2 — wrapper write / IFR tests
+
+The `ssi263_card.sv` wrapper (below) write mailbox and IFR ordered-event
+channel, tested with:
+- **Transaction check:** record every legal write issued by the machine-side
+  stimulus and compare with *actual engine delivery* — socket mask, register,
+  data, order, count. **Do not** count only writes the mailbox says it
+  accepted (that hides a dropped write while busy).
+- **IFR check:** events delivered losslessly and in order — set-then-clear
+  (two events), simultaneous set/clear (VIA set-wins), reset-with-event-in-
+  flight (no stale IRQ after release). One IFR record must represent **both
+  sockets firing on the same fast edge**, or the source retains both until
+  serialized.
+- **Dual-select write, immediate D7 read, same-edge IFR set/clear** through the
+  **real card decode + VIA** (a thin integration test — direct wrapper
+  stimulus alone cannot prove these reach the CPU correctly).
+
+### Milestone 3 — per-socket PCM parity
+
+Replay the verified engine-side event timeline into the **frozen C++ model
+driven by the new schedule** (not the old Step-1 PCM file) and require **exact
+signed samples per socket and frame**. Then check the **mixed pair at the
+specified next I2S frame**. No best-fit audio alignment or arbitrary sample
+tolerance. The two checks (transaction, PCM) stay **separate** so a broken CDC
+cannot make its own golden result.
+
+### Phase sweep (applies to all milestones)
+
+Shifting Q3 by an **integer** number of 133.12 MHz cycles does **not** change
+where its edge falls *within* the receiver cycle. Vary **fractions of a
+receiver cycle**: offsets of **0, ¼, ½, ¾ period**, plus an edge one
+simulation time step **before and after** a sampling edge. Keep machine writes
+and Q3 on their common machine timeline; vary **LRCK independently** to place
+a frame request just before, on, and just after an effective XCK tick. This
+tests digital ordering and sampling boundaries, not analog metastability.
+
+### Module boundary
+
+A separate production **`ssi263_card.sv`** instantiated by **both** the
+Phasor card and the harness. Keep Apple address decoding and VIA flags in
+their existing owners. The audio handoff is **133.12 MHz → I2S audio domain**:
+each voice emits 16-bit mono, the `ssi263_stereo_mixer` publishes 18-bit L/R,
+and the crossing carries **18-bit L/R**. The mixer can publish on the frame
+tick and again after a voice becomes valid — its first `mix_valid` is **not
+necessarily the completed pair** for that frame. **Deliberately stagger the two
+voice `valid`s** and verify the I2S frame contains **both new** contributions,
+not one new and one stale.
+
+### Recommended order
+
+**live Q3 gate → wrapper write/IFR tests → per-socket PCM parity → mixed
+next-frame I2S check → full fit and TimeQuest.** Cheapest falsifiable result
+first; Quartus reserved for the questions simulation cannot answer.
+
+## Gates
 
 - **Q3 gate (the output contract):** one output enable per genuine rise after
   startup/drain, every output gap ≥ 62, both levels qualify through the
   8-sample filter, neither engine busy at its next effective tick.
-- **Write gate:** every accepted write delivered exactly once, in order.
-- **IFR gate:** events delivered losslessly and in order — set-then-clear (two
-  events), simultaneous set/clear (VIA set-wins), and reset-with-event-in-
-  flight (no stale IRQ after release).
-- **PCM:** compared against the reference for the **same ordered events**.
+- **Write gate:** every accepted write delivered exactly once, in order
+  (transaction check).
+- **IFR gate:** lossless, ordered (set-then-clear, simultaneous, reset-in-
+  flight).
+- **PCM:** exact signed samples per socket and frame vs the frozen model on the
+  same schedule; mixed pair at the next I2S frame.
 - Then the **full fit + TimeQuest** (SSI setup/hold + existing SDRAM paths).
-
-## The issue: Q3 is a derived clock phase, not a divide
-
-`CLK_2M` (= Q3) is **not** a simple divide of the machine clock. It is a
-registered clock phase generated by `machine/timing_generator.v`:
-
-```verilog
-Q3_PRE = ~((~AX & ~PHI0 & ~CLK_7M) | (~AX & PHI0 & CLK_7M) | (~Q3 & ~RAS_N));
-Q3 <= Q3_PRE;   // (loaded from ss_wdata[18] on reset/savestate)
-```
-
-i.e. Q3 is a function of **PHI0, AX, RAS_N, CLK_7M** (and the prior Q3) — the
-same family of signals that define the Apple II's clock phases and video
-timing. Consequences for the harness:
-
-- The Step 0/Step 1 harnesses used an **ideal** phase-accumulated Q3 square
-  wave. That is *not* the real Q3: the real Q3 has specific edge spacings and
-  level-holds that depend on the machine's clock-phase relationships and the
-  current **video mode** (the generator's other inputs: `TEXT_MODE`, `PAGE2`,
-  `H0`, `COLOR_REF`, `SEGB`, `GR2_G`, `COL80`, `VID7`).
-- So "drive the real Q3" means either **capturing** a real Q3 trace (from a
-  full-machine run) or **instantiating** the `timing_generator` (with its
-  video-signal inputs) in the harness.
-- The Q3 waveform is **video-mode-dependent**, so the shortest intervals /
-  level-holds (the Q3 gate) depend on which video mode is active. The gate
-  must be evaluated for the mode(s) that matter (and ideally the worst case
-  for the shortest raw-Q3 interval).
-
-## Questions
-
-1. **Real Q3 source — capture vs instantiate.** (a) Capture a `CLK_2M` trace
-   from a full-machine Verilator run and replay it, or (b) instantiate the
-   `timing_generator` in the harness? Is a captured trace sufficient for the
-   Q3 gate, or do you want the generator instantiated so the cadence is
-   always live?
-2. **Video mode for the Q3 gate.** Which video mode(s) should the Q3
-   waveform be captured/measured in? A specific shipping mode, or the
-   worst-case for the shortest raw-Q3 interval (to stress the 62 min-spacing
-   and the 8-sample filter)?
-3. **Varied starting phases.** How should the "varied relative starting phases"
-   be done — shift the captured Q3 trace by N fabric cycles relative to the
-   133.12 MHz clock (and to LRCK), over a small set of offsets? A specific
-   set of offsets, or a sweep?
-4. **PCM reference.** Given the real Q3 differs from the ideal used in Step 1,
-   what is the PCM reference for the dual-socket harness — the frozen host
-   (C++) reference, the Step 1 engine-direct output, or a fresh host run
-   driven by the same real-Q3 schedule? How should the comparison treat the
-   Q3-phase difference (direct match, or aligned to the same ordered events)?
-5. **Integration module boundary.** A separate `ssi263_card.sv` (wraps two
-   engines + CDC, instantiated by the phasor card and by the harness) vs the
-   CDC inlined in `phasor.v`? I lean separate, so the harness tests the same
-   module the card uses.
 
 ## Notes
 
-- No RTL written yet; the integration module and harness are the next
-  deliverables once the above are confirmed.
-- The `audio` port width correction (16-bit signed + `audio_valid`, not
-  signed-18) should be folded into the plan doc.
-- The Q3 trace capture (part 2) is the likely first concrete step: it is the
-  input the harness needs and it directly produces the Q3-gate measurements
-  (shortest raw-Q3 interval, high/low dwell) the expert asked for.
+- No RTL written yet; the first deliverable is the **Milestone 1 live Q3
+  gate** test (production `timing_generator` + `ssi263_xck_ce`).
+- The `audio` port is `signed [15:0]` mono + `audio_valid`; the **mixer**
+  output is 18-bit L/R — the crossing carries 18-bit L/R.
+- The expert's Q3 prediction (912 / 129×7+1×9 / 4 / 3-5) is the target the
+  Milestone 1 test must match (or disprove).
