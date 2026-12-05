@@ -54,6 +54,10 @@ module disk_ii_woz (
     input  wire        SD_ACK0,
     output wire [7:0]  SD_BUFF_DIN0,
     output wire [5:0]  SD_BLK_CNT0,    // blocks-1 for drive 1 track reads
+    // 2026-12-04 WOZ status overlay taps (drive 0 = live drive; tap-only).
+    output wire [7:0]  DBG_TRACK_ID,     // drive 0 track register (ROM view)
+    output wire [7:0]  DBG_CACHED_TRACK, // WOZ ctrl last-loaded track
+    output wire [3:0]  DBG_CTRL_STATE,   // WOZ ctrl FSM state
     output wire [31:0] SD_LBA1,
     output wire        SD_RD1,
     output wire        SD_WR1,
@@ -184,6 +188,8 @@ module disk_ii_woz (
         wire        is_flux;
         wire [31:0] flux_size;
         wire [31:0] flux_ticks;
+        wire [3:0] dbg_state_w;
+        wire [7:0] dbg_cached_w;
         wire        ctrl_wp;
         wire [7:0]  timing;
         wire [31:0] sd_lba;
@@ -316,6 +322,8 @@ module disk_ii_woz (
             .sd_buff_addr(SD_BUFF_ADDR[8:0]),
             .sd_buff_blk(SD_BUFF_ADDR[13:9]),
             .sd_blk_cnt(sd_blk_cnt),
+            .dbg_state(dbg_state_w),
+            .dbg_cached_track(dbg_cached_w),
             .sd_buff_dout(SD_BUFF_DOUT),
             .sd_buff_din(sd_din),
             .sd_buff_wr(SD_BUFF_WR),
@@ -495,5 +503,10 @@ module disk_ii_woz (
     // write mode it is the byte being shifted out.
     wire [7:0] data_reg_vis = (stall_cnt != 4'd0) ? sr_stall : sr;
     assign D_OUT = IO_SELECT ? rom_dout : data_reg_vis;
+
+    // 2026-12-04: WOZ status overlay taps (tap-only, see woz_status_overlay.v).
+    assign DBG_TRACK_ID     = drive_g[0].track_id;
+    assign DBG_CACHED_TRACK = drive_g[0].dbg_cached_w;
+    assign DBG_CTRL_STATE   = drive_g[0].dbg_state_w;
 
 endmodule

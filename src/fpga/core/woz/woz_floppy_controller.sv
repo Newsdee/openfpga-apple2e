@@ -91,7 +91,12 @@ module woz_floppy_controller #(
     output reg [15:0] dbg_load_sum,
     // DEBUG: byte count and ack-fall (block) count for the same load window.
     output reg [13:0] dbg_load_bytes,
-    output reg [7:0]  dbg_load_blocks
+    output reg [7:0]  dbg_load_blocks,
+    // 2026-12-04 debug taps for the on-screen WOZ status line (woz_status_overlay):
+    // raw FSM state + last fully-loaded track. Tap-only (continuous assigns
+    // from existing regs); zero behavioral change.
+    output wire [3:0] dbg_state,
+    output wire [7:0] dbg_cached_track
 );
 
     //=========================================================================
@@ -298,6 +303,10 @@ module woz_floppy_controller #(
 
     reg [3:0] state = S_INIT;
     reg [7:0] current_track_id_side0;
+
+    // 2026-12-04: debug taps for the WOZ status overlay (tap-only, see ports).
+    assign dbg_state        = state;
+    assign dbg_cached_track = current_track_id_side0;
     reg [7:0] current_track_id_side1;
     reg [7:0] pending_track_id;
     reg       woz_valid;

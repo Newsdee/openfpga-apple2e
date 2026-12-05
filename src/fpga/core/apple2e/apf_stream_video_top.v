@@ -2204,6 +2204,31 @@ apple2 d1 (
     .Z80_EN(1'b0), .Z80_A(16'b0), .Z80_DO(8'b0), .Z80_WE(1'b0), .CPU_DI()
 );
 
+// ---- WOZ drive status line (WOZ_DBG build; pure pass-through at 0) ----
+wire [7:0]  woz_dbg_track, woz_dbg_cached;
+wire [3:0]  woz_dbg_state;
+wire [23:0] wovl_rgb;
+// CPU reads of the Disk II data port: this core remaps the Disk II to
+// devselect[6] (IIgs-style), where D_OUT presents data_reg_vis. Mirror the
+// module's own data-register decode (data_write_sel: A[3:2]==2'b11 & A[0])
+// so the counter counts exactly the cycles that read the data register.
+wire woz_data_rd = m_dev_sel[6] & ~m_cpu_we & (m_addr[3:2] == 2'b11) & m_addr[0];
+reg  [23:0] woz_rd_cnt;
+always @(posedge clk_core_14318 or posedge machine_reset)
+    if (machine_reset) woz_rd_cnt <= 24'd0;
+    else if (woz_data_rd && woz_rd_cnt != 24'hFFFFFF) woz_rd_cnt <= woz_rd_cnt + 24'd1;
+// A/B marker (2026-12-04): X0 shifted 4->44 so a fresh diagnostic build is
+// unambiguously identifiable on hardware (line moves 40 px right). Revert
+// to 4 when the font question is settled.
+woz_status_overlay #(.WOZ_DBG(WOZ_DBG), .X0(44)) wovl (
+    .clk(clk_core_14318), .reset(machine_reset),
+    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_out(wovl_rgb),
+    .trk_req(woz_dbg_track), .trk_cach(woz_dbg_cached),
+    .ctrl_state(woz_dbg_state), .blk_cnt(woz_sd_blk_cnt0),
+    .cpu_reads(woz_rd_cnt), .motor(drv_motor), .active(drv_active)
+);
+
 // ---- Phase 2 streaming video: real machine + full-color OSK ----
 // Replaces apf_video (frame buffer). Streams the OSK's composited 24-bit
 // RGB (machine video + full-color OSK, with transparency) + the machine's
@@ -2216,7 +2241,7 @@ wire        apf_de, apf_vs, apf_hs, apf_skip;
 // brief (EXPERT_BRIEF_PHASE2_280_SHIFT) for its fix status.
 apf_stream_video #(.DEC2X(0)) apfv (
     .clk(clk_core_14318), .reset(machine_reset),
-    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_in(wovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
     .video_rgb(apf_rgb), .video_de(apf_de), .video_vs(apf_vs),
     .video_hs(apf_hs), .video_skip(apf_skip)
 );
@@ -2452,6 +2477,12 @@ parameter OVL_DEBUG = 1'b0;   // SHIPPING (0.3.5): debug text/lines off; drive l
     // 2026-11-27: harness bring-up tap for the HDV load indicator (see
     // sdram_status_overlay.v SIM_TAP note). Shipping default 0.
     parameter SIM_TAP = 1'b0;
+    // 2026-12-04: WOZ drive status line (woz_status_overlay.v) - one line
+    // bottom-left: T=<track req> C=<cached> S=<ctrl state> B=<blk-1>
+    // R=<CPU data-port reads> M=<motor> A=<active>. 1 = diagnostic build
+    // (line always on, no boot window - targets mid-game failures such as
+    // the Winnie WOZ boot failure); 0 = shipping (pure rgb pass-through).
+    parameter WOZ_DBG = 1'b0;
 
     // 2026-11-18: shipping gate for the dev-key serial console. 1 =
     // instantiate devkey_uart (115200 tracer + SSD/SSX/SS HD savestate
@@ -3131,6 +3162,9 @@ disk_ii_woz woz (
     .D1_STEP         ( drv_step ), .D2_STEP ( ),
     .D1_TRACK0       ( drv_trk0 ), .D2_TRACK0 ( ),
     .D1_IO           ( drv_io ), .D2_IO ( ),
+    .DBG_TRACK_ID    ( woz_dbg_track ),
+    .DBG_CACHED_TRACK( woz_dbg_cached ),
+    .DBG_CTRL_STATE  ( woz_dbg_state ),
     .D1_WP           ( 1'b1 ), .D2_WP ( 1'b1 ),
     .SD_LBA0         ( woz_sd_lba ),
     .SD_RD0          ( woz_sd_rd ),

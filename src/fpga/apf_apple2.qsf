@@ -755,6 +755,7 @@ set_global_assignment -name VERILOG_FILE core/apple2e/joystick_input_ext.sv
 set_global_assignment -name VERILOG_FILE core/apple2e/pdl_timer.v
 set_global_assignment -name VERILOG_FILE core/apple2e/ram_sweep_ctl.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_status_overlay.v
+set_global_assignment -name VERILOG_FILE core/apple2e/woz_status_overlay.v
 set_global_assignment -name VERILOG_FILE core/apple2e/speaker_i2s.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_loader.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_game_ctrl.v

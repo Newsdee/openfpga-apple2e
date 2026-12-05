@@ -68,7 +68,8 @@ module apf_top_apple2
         // SSY/SSH/SO tap + delta-print console code stays in the tree
         // gated on this parameter (reusable; see EXPERT_BRIEF_WOZ_FLOPPY_
         // HW_REGRESSION_2026-11-19.md action C).
-        parameter DEVKEY_DIAG = 1'b0   // 2026-11-29 RC 0.4.8: reverted to shipping (was 1'b1 for the DSK serial-debug round)
+        parameter DEVKEY_DIAG = 1'b0,  // 2026-11-29 RC 0.4.8: reverted to shipping (was 1'b1 for the DSK serial-debug round)
+        parameter WOZ_DBG = 1'b0       // 2026-12-05: Winnie diagnostic round closed (flag-line result read + recorded in docs/TASK_winnie_backward_trace.md §7.6; follow-on moved to level_m2) - SHIPPING value. The overlay is a pure pass-through at 0.
     ) (
 
 ///////////////////////////////////////////////////
@@ -376,7 +377,7 @@ io_bridge_peripheral ibs (
 // instantiate the user core top-level
 
 stream_video_core_top #(.OVL_SS_DIAG(OVL_SS_DIAG), .OVL_SS_ONLY(OVL_SS_ONLY),
-                       .DEVKEY_DIAG(DEVKEY_DIAG)) ic (
+                       .DEVKEY_DIAG(DEVKEY_DIAG), .WOZ_DBG(WOZ_DBG)) ic (
 
     // physical connections 
     //
