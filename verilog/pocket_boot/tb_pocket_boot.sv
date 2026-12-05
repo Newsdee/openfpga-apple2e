@@ -886,11 +886,13 @@ module tb_pocket_boot;
             $display("TB: ERROR +WOZSIZE=<nbytes> missing");
         $display("TB: WOZ image %0d bytes (%0d words)",
                  woz_nbytes, (woz_nbytes + 32'd3) / 32'd4);
-        // Fail fast on a corrupt hex (review 2026-10-22): the first four
-        // 32-bit words of disk.woz must be exactly the WOZ2 header.
+        // Fail fast on a corrupt hex (review 2026-10-22): the first words
+        // must be the WOZ2 header + INFO chunk. NOTE: bytes 8-11 are the
+        // reserved field - Applesauce versions write different values there
+        // (v1.1 = 6680666C, v1.36.1 = 05FDE0F4), so do NOT check word 2.
         if (img32[0] !== 32'h574F5A32 || img32[1] !== 32'hFF0A0D0A ||
-            img32[2] !== 32'h6680666C || img32[3] !== 32'h494E464F) begin
-            $fatal(1, "TB: WOZ hex words wrong: %h %h %h %h (want 574F5A32 FF0A0D0A 6680666C 494E464F) - pocket_boot.woz.hex corrupt",
+            img32[3] !== 32'h494E464F) begin
+            $fatal(1, "TB: WOZ hex words wrong: %h %h %h %h (want 574F5A32 FF0A0D0A ?? 494E464F) - pocket_boot.woz.hex corrupt",
                    img32[0], img32[1], img32[2], img32[3]);
         end
         $display("TB: WOZ words OK: %h %h %h %h", img32[0], img32[1], img32[2], img32[3]);
