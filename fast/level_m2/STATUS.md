@@ -80,6 +80,46 @@ same closure, for pre-existing-vs-new diff). All rc=0.
   PINMISSING/WIDTH and one MULTIDRIVEN.
 - UNDRIVEN check (suppression removed, both tops): 0 new dangling nets.
 
+## Re-derivation onto current main (2026-12-06, `level_m2_next`)
+
+The derivative inside `fast/level_m2/` was a snapshot of the `80a06af`-era
+top and had since fallen behind main by 7 feature commits (WOZ overlay +
+status line, Apple Mouse II card, DSK P_DETECT sector-order fix, sim
+harness, docs). Re-derived today; the derivative now tracks the current
+shipping top plus the level_m2 reduction set.
+
+- **Method**: re-copied the current shipping `apf_stream_video_top.v`,
+  re-applied the level_m2 reduction edit set (Mockingboard, HDD/HDV bridge,
+  a2o, OSK video, `apple2e_kbd` keyboard swap, PD mux to WOZ slot 6 only,
+  tie-offs) PLUS a scope decision: **mouse removed** (the barebones core is
+  keyboard + WOZ disk path; the mouse card is a shipping-core feature).
+  The re-derivation therefore carries: WOZ status overlay (`woz_status_overlay`
+  in the video chain, `WOZ_DBG` top parameter defaulting to 0 = pure
+  pass-through, `disk_ii_woz` DBG taps, data-port read counter) so the fast
+  core can be built with `WOZ_DBG=1` for Winnie-style mid-game diagnostics
+  (supersedes the old "overlay absent from clean base" note).
+- **Mouse removal plumbing**: `joystick_input_ext`'s mouse outputs
+  (`mouse_tick/dx/dy`) drain to named sink wires (the ext module is shared
+  and its MODE_MOUSE outputs cannot be dropped); `u_joy` keeps `.mode`/
+  `.joy_an` (gamepad/paddle paths unaffected).
+- **QSF**: `gen_qsf.pl` gains the 10 mouse source removals (apple_mouse_in.sv,
+  applemouse.v, pia6821.v, applemouse_rom.v, applemouse_mcu_rom.v, jt6805 x5);
+  header note now says "no mouse". `woz_status_overlay.v` stays registered
+  (instantiated by the derivative top). Regenerated `level_m2.qsf` clean.
+- **Lint** (`lint_top.sh`): overlay added to the derivative file list; the 10
+  mouse files + `hdv_seek_sound.sv` added to the BASELINE-mode EXTRA list;
+  `-I` for the jt6805 include dir. Gate results:
+  - `--strict` derivative: 263 warnings, 0 errors.
+  - `--baseline-strict` shipping top: 586 warnings, 0 errors.
+  - Diff (warning code + file): **zero new** in the derivative; exactly one
+    warning retired (UNSIGNED in the removed `virtual_keyboard_overlay_q17.sv`).
+- **Snapshot**: `capture_snapshot.sh` re-run against the current base
+  (`ce761c9` merge tip; shipping-top + APF-manifest hashes refreshed).
+- **Still owed**: owner-compile (`build_level_m2.bat`) + hardware smoke
+  (boot, WOZ, DSK DO/PO) on the re-derived tree; ALM/timing re-check vs the
+  5.2K baseline (expect ~same: the overlay at WOZ_DBG=0 is pass-through and
+  the mouse was never in the derivative).
+
 ## Key decisions
 
 - **Clean `main` base** (not the dirty tree) — no mouse, no `woz_status_overlay`
@@ -193,6 +233,13 @@ same closure, for pre-existing-vs-new diff). All rc=0.
    paddles, docked video remain UNTESTED rather than passed; nothing in
    the skill KB is promoted beyond the floppy-path observation.
    level_m2 task state: COMPLETE through hardware smoke.
+8. **RE-DERIVATION (2026-12-06, `level_m2_next`):** the derivative now
+   tracks the current shipping top (see "Re-derivation" section): carries
+   the WOZ status overlay (`WOZ_DBG` parameter, 0 = pass-through) so the
+   fast core can serve Winnie-style diagnostics; mouse excluded from
+   scope. Lint gate green (zero new warnings vs baseline). **Owed:**
+   owner-compile via `build_level_m2.bat` + hardware smoke + ALM re-check
+   vs the 10,447-ALM baseline.
 
 ## Reproduce
 

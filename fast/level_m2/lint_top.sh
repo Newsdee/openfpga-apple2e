@@ -59,7 +59,17 @@ if [ "$MODE" = "--baseline" ] || [ "$MODE" = "--baseline-strict" ]; then
            "$ROOT/src/fpga/core/hdd.v"
            "$ROOT/src/fpga/core/hdd_rom.v"
            "$ROOT/src/fpga/core/hdv_bridge.sv"
-           "$ROOT/src/fpga/core/sound/hdv_seek_sound.sv")
+           "$ROOT/src/fpga/core/sound/hdv_seek_sound.sv"
+           "$ROOT/src/fpga/core/apple2e/apple_mouse_in.sv"
+           "$ROOT/src/fpga/core/mouse/applemouse.v"
+           "$ROOT/src/fpga/core/mouse/pia6821.v"
+           "$ROOT/src/fpga/core/mouse/applemouse_rom.v"
+           "$ROOT/src/fpga/core/mouse/applemouse_mcu_rom.v"
+           "$ROOT/src/fpga/core/mouse/jt6805/jt6805.v"
+           "$ROOT/src/fpga/core/mouse/jt6805/jt6805_regs.v"
+           "$ROOT/src/fpga/core/mouse/jt6805/jt6805_ctrl.v"
+           "$ROOT/src/fpga/core/mouse/jt6805/jt6805_alu.v"
+           "$ROOT/src/fpga/core/mouse/jt6805/jtframe_6805mcu.v")
 fi
 
 WARN=(-Wno-fatal -Wno-undriven -Wno-unused -Wno-style -Wno-latch -Wno-DECLFILENAME -Wno-WIDTH -Wno-PINMISSING)
@@ -67,6 +77,7 @@ WARN=(-Wno-fatal -Wno-undriven -Wno-unused -Wno-style -Wno-latch -Wno-DECLFILENA
 
 /c/msys64/ucrt64/bin/verilator_bin.exe --lint-only --top stream_video_core_top \
     "${WARN[@]}" -DJOY_TO_KEY=1 \
+    -I"$ROOT/src/fpga/core/mouse/jt6805" \
     "$TOP" "${EXTRA[@]}" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_video.v" \
     "$ROOT/src/fpga/core/apple2e/apf_stream_proto_pll.v" \
@@ -94,6 +105,7 @@ WARN=(-Wno-fatal -Wno-undriven -Wno-unused -Wno-style -Wno-latch -Wno-DECLFILENA
     "$ROOT/src/fpga/core/apple2e/pdl_timer.v" \
     "$ROOT/src/fpga/core/apple2e/devkey_uart.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_status_overlay.v" \
+    "$ROOT/src/fpga/core/apple2e/woz_status_overlay.v" \
     "$ROOT/src/fpga/core/sound/floppy_sound.sv" \
     "$ROOT/src/fpga/ip/debug_key.v" \
     "$ROOT/src/fpga/core/woz/disk_ii_rom.v" \

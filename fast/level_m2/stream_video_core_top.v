@@ -1482,6 +1482,10 @@ wire [2:0] joy_mode_m;
 // (joystick_input.sv) is deliberately NOT instantiated here - it stays in the
 // tree as the tb_joystick_input / tb_joy_modes oracle. One handler only, per
 // the plan's constraint.
+// level_m2: the mouse card is absent - joystick_input_ext mouse
+// outputs (MODE_MOUSE) drain to sinks; the mode is inert without a card.
+wire        joy_mouse_tick_unused;
+wire signed [8:0] joy_mouse_dx_unused, joy_mouse_dy_unused;
 joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
     .clk(joy_clk),
     .reset(machine_reset),
@@ -1506,7 +1510,10 @@ joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
 // stay undefined by the handler (decoded as plain Relative).
     .mode(joy_mode_m),
     .joy_an(joy_an),
-    .joy(joy)
+    .joy(joy),
+    .mouse_tick(joy_mouse_tick_unused),
+    .mouse_dx(joy_mouse_dx_unused),
+    .mouse_dy(joy_mouse_dy_unused)
 );
 // centre override + the one-shot interval timer (donor P1 block)
 // 2026-12-03 (Space Quest 2 report): while the OSK is visible (joy_enable=0)
@@ -1664,6 +1671,7 @@ always @(posedge clk_74a) begin
     // write-only (same safe pattern as every 01F00xxx row above).
     if (bridge_wr && bridge_addr == 32'h01F00038)
         cfg_joy_swap_word <= bridge_wr_data;
+
     // Sound Mix -> per-source knob latches: flushed every clk_74a cycle
     // from the decode (replaces the five retired bridge arms above).
     cfg_mb_word      <= {30'd0, sm_mb};
@@ -2117,7 +2125,7 @@ apple2 d1 (
     .STALL(ss_stall),          // W1: savestate freeze (was 1'b0)
     .ADDR(m_addr), .ram_addr(m_ram_addr), .D(m_ram_di), .ram_do(m_ram_do),
     .aux(m_ram_aux), .PD(m_pd_mux), .CPU_WE(m_cpu_we),
-    .IRQ_n(1'b1), .NMI_n(1'b1), .ram_we(m_ram_we),   // level_m2: Mockingboard removed
+    .IRQ_n(1'b1), .NMI_n(1'b1), .ram_we(m_ram_we),   // level_m2: Mockingboard + mouse removed
     .VIDEO(m_video), .COLOR_LINE(m_col_line), .RUN_FILL_OK(m_run_fill_ok),
     .TEXT_MODE(m_text_mode), .EARLY_VIDEO(m_early_video), .HGR_MODE(m_hgr_mode),
     .HGR80_MODE(m_hgr80_mode), .GR2(m_gr2), .COL80(m_col80), .DHIRES_MODE(m_dhires),
@@ -2139,6 +2147,31 @@ apple2 d1 (
     .Z80_EN(1'b0), .Z80_A(16'b0), .Z80_DO(8'b0), .Z80_WE(1'b0), .CPU_DI()
 );
 
+// ---- WOZ drive status line (WOZ_DBG build; pure pass-through at 0) ----
+wire [7:0]  woz_dbg_track, woz_dbg_cached;
+wire [3:0]  woz_dbg_state;
+wire [23:0] wovl_rgb;
+// CPU reads of the Disk II data port: this core remaps the Disk II to
+// devselect[6] (IIgs-style), where D_OUT presents data_reg_vis. Mirror the
+// module's own data-register decode (data_write_sel: A[3:2]==2'b11 & A[0])
+// so the counter counts exactly the cycles that read the data register.
+wire woz_data_rd = m_dev_sel[6] & ~m_cpu_we & (m_addr[3:2] == 2'b11) & m_addr[0];
+reg  [23:0] woz_rd_cnt;
+always @(posedge clk_core_14318 or posedge machine_reset)
+    if (machine_reset) woz_rd_cnt <= 24'd0;
+    else if (woz_data_rd && woz_rd_cnt != 24'hFFFFFF) woz_rd_cnt <= woz_rd_cnt + 24'd1;
+// A/B marker (2026-12-04): X0 shifted 4->44 so a fresh diagnostic build is
+// unambiguously identifiable on hardware (line moves 40 px right). Revert
+// to 4 when the font question is settled.
+woz_status_overlay #(.WOZ_DBG(WOZ_DBG), .X0(44)) wovl (
+    .clk(clk_core_14318), .reset(machine_reset),
+    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_out(wovl_rgb),
+    .trk_req(woz_dbg_track), .trk_cach(woz_dbg_cached),
+    .ctrl_state(woz_dbg_state), .blk_cnt(woz_sd_blk_cnt0),
+    .cpu_reads(woz_rd_cnt), .motor(drv_motor), .active(drv_active)
+);
+
 // ---- Phase 2 streaming video: real machine + full-color OSK ----
 // Replaces apf_video (frame buffer). Streams the OSK's composited 24-bit
 // RGB (machine video + full-color OSK, with transparency) + the machine's
@@ -2151,7 +2184,7 @@ wire        apf_de, apf_vs, apf_hs, apf_skip;
 // brief (EXPERT_BRIEF_PHASE2_280_SHIFT) for its fix status.
 apf_stream_video #(.DEC2X(0)) apfv (
     .clk(clk_core_14318), .reset(machine_reset),
-    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_in(wovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
     .video_rgb(apf_rgb), .video_de(apf_de), .video_vs(apf_vs),
     .video_hs(apf_hs), .video_skip(apf_skip)
 );
@@ -2368,6 +2401,12 @@ parameter OVL_DEBUG = 1'b0;   // SHIPPING (0.3.5): debug text/lines off; drive l
     // 2026-11-27: harness bring-up tap for the HDV load indicator (see
     // sdram_status_overlay.v SIM_TAP note). Shipping default 0.
     parameter SIM_TAP = 1'b0;
+    // 2026-12-04: WOZ drive status line (woz_status_overlay.v) - one line
+    // bottom-left: T=<track req> C=<cached> S=<ctrl state> B=<blk-1>
+    // R=<CPU data-port reads> M=<motor> A=<active>. 1 = diagnostic build
+    // (line always on, no boot window - targets mid-game failures such as
+    // the Winnie WOZ boot failure); 0 = shipping (pure rgb pass-through).
+    parameter WOZ_DBG = 1'b0;
 
     // 2026-11-18: shipping gate for the dev-key serial console. 1 =
     // instantiate devkey_uart (115200 tracer + SSD/SSX/SS HD savestate
@@ -2506,6 +2545,9 @@ wire        m_cpu_we;    // apple2 CPU_WE (was unconnected)
 // level_m2: Mockingboard option CDC (u_mb_opt_sync) and mb_inslot_m/
 // mb_gain_m REMOVED with the card. cfg_mb_word (74a latch) stays - the
 // interact option word simply has no consumer in this derivative.
+// level_m2: Apple Mouse II card + USB/gamepad mouse input REMOVED (barebones
+// scope: keyboard + WOZ disk path only; mouse is a shipping-core feature).
+
 // Floppy Sound option CDC (74a -> 14.318): default ON (cfg_fs_word inits 1);
 // enable=0 zeros the donor's outputs AND its internal state, so off is
 // exactly "no drive sound" (zero-idle rule).
@@ -2545,6 +2587,7 @@ synch_3 #(.WIDTH(2)) u_spk_gain_sync (
 // the savestate blob - removal has zero savestate impact. Slot-4 reads
 // return 0 via the PD mux. IRQ/NMI tied inactive at the machine instance;
 // audio sums tied to exact 0 at the mixer inputs.
+
 wire [7:0]  woz_dout;    // engine D_OUT (ROM on IO_SELECT, data reg elsewhere)
 wire        woz_sd_rd, woz_sd_wr;
 wire [31:0] woz_sd_lba;
@@ -2978,9 +3021,11 @@ reboot_ctl woz_reboot (
     .cold_reset  ( cold_reset_m ),
     .ram_clear   ( ram_clear_m )
 );
-// level_m2: HDD (slot 7) and Mockingboard (slot 4) removed - only the
-// Disk II / WOZ slot 6 answers on the PD mux. Empty-slot reads return 0.
+// level_m2: HDD (slot 7), Mockingboard (slot 4) and mouse (slot 4/5)
+// removed - only the Disk II / WOZ slot 6 answers on the PD mux.
+// Empty-slot reads return 0.
 wire [7:0]  m_pd_mux = (m_dev_sel[6] | m_io_sel[6]) ? woz_dout : 8'h00;
+
 
 disk_ii_woz woz (
     .CLK_14M         ( clk_core_14318 ),
@@ -2998,6 +3043,9 @@ disk_ii_woz woz (
     .D1_STEP         ( drv_step ), .D2_STEP ( ),
     .D1_TRACK0       ( drv_trk0 ), .D2_TRACK0 ( ),
     .D1_IO           ( drv_io ), .D2_IO ( ),
+    .DBG_TRACK_ID    ( woz_dbg_track ),
+    .DBG_CACHED_TRACK( woz_dbg_cached ),
+    .DBG_CTRL_STATE  ( woz_dbg_state ),
     .D1_WP           ( 1'b1 ), .D2_WP ( 1'b1 ),
     .SD_LBA0         ( woz_sd_lba ),
     .SD_RD0          ( woz_sd_rd ),
