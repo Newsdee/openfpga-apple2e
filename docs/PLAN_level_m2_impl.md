@@ -3,6 +3,48 @@
 Created 2026-12-04. Revised 2026-12-05 after review and owner confirmation:
 **barebones first; Winnie debugging is a separate, later task.**
 
+### v3.1 revision note (2026-12-05, owner decision: "clean checkout, keep it simple")
+
+**The derivative base is a clean checkout of `main` (tip `80a06af`), NOT the
+dirty working tree.** This supersedes the §3.1 "captured working tree, NOT a
+clean checkout" wording for this implementation. Consequences:
+
+- The base has **no mouse** (`apple_mouse_in`/`applemouse` were untracked WIP)
+  and **no `woz_status_overlay`** (untracked WIP). So the §1 "WOZ diagnostic
+  overlay, explicitly enabled in the lite project" and the §4/§6 `WOZ_DBG=1`
+  lines are **not applicable** to this derivative: the overlay is absent from
+  the clean base. The derivative is built overlay-free. If the owner wants the
+  overlay, it must be copied in from the main-folder WIP as an explicit add.
+- The implementation lives in a dedicated worktree
+  (`apple2e-pocket-levelm2`, branch `level_m2`) so the dirty main-folder tree
+  is untouched. All `fast/level_m2/` additions and the
+  `sd_root/Cores/Newsdee.Apple2eBareBone/` manifests are in that worktree.
+- The §3.1 source snapshot is of the **clean `main` working tree** (branch
+  `level_m2`, HEAD `80a06af`); `fast/level_m2/capture_snapshot.sh` is
+  reproducible and re-run after any input change.
+
+Everything else in this plan stands.
+
+### v3.2 scope change (2026-12-05, owner: "keep USB keyboard + joy2key, only remove the OSK video (heavy) - we need keys to operate")
+
+The `apple2e_osk` module does TWO jobs:
+1. **Keyboard path (light):** docked USB HID keyboard (type-4 reports, cont3 slot) -> `hid_to_ps2` -> `virtual_keyboard_controller` -> `keyboard` -> machine `K`/`akd`/`reads`. This is what makes the core operable.
+2. **On-screen video overlay (heavy):** `virtual_keyboard_overlay` + `apple2_font_rom` + `a2o_game_ctrl` + `a2o_text_cache`. This is the "heavy OSK" to remove.
+
+**New removal/keep set (supersedes the §1 table's OSK/joy_to_key rows):**
+- KEEP the keyboard path (`hid_to_ps2` + `virtual_keyboard_controller` + `keyboard`) so the core is operable via the docked USB HID keyboard.
+- KEEP `joy_to_key` (owner wants it) - it feeds `j2k_key_code`/`j2k_key_press` into the keyboard path.
+- REMOVE the OSK on-screen video overlay (`virtual_keyboard_overlay` + `apple2_font_rom` + `a2o_game_ctrl` + `a2o_text_cache`).
+- The other plan removals stand: `a2o_loader` (feeds the removed game panel), `hdv_seek_sound`, `hdd`.
+
+**Strategy (respects "adds, never modifies"):** the derivative does NOT instantiate the full `apple2e_osk`. It instantiates a NEW add-only module `apple2e_kbd.v` that wires `hid_to_ps2` + `virtual_keyboard_controller` + `keyboard` (the keyboard path) and omits the video overlay. The shipping `apple2e_osk.v` is left unmodified.
+
+**Boundary impact of the new scope:**
+- Machine `.K`/`.akd`/`.reads` now come from `apple2e_kbd` (not `apple2e_osk`).
+- Machine `.GAMEPORT` `open_apple`/`closed_apple` bits come from `apple2e_kbd`'s `keyboard` outputs (preserved, not tied off).
+- The OSK `video_out`/`video_rgb24` overlay is GONE - the video pipeline uses the machine's native video directly (no OSK compositing). `osk_visible`/`osk_cmd_reset` no longer exist.
+- The `a2o_*` game-panel nets (`a2o_valid`/`a2o_page_count`/`a2o_byte_busy`/`a2o_pub_toggle`/`a2o_page_idx`) are GONE with the game panel; `a2o_loader` is removed.
+
 ## 0. Authority and assignment boundary
 
 Read [AGENTS.md](../AGENTS.md) and [README.md](../README.md) first.
@@ -77,8 +119,9 @@ with its evidence and the specific decision or prerequisite needed.
 
 1. Record branch, HEAD, `git status`, and SHA-256 hashes of the actual
    working-tree sources, QSF/QIP/SDC dependencies, ROMs and source manifests.
-   "Shipping source" here means this captured working tree, including
-   approved uncommitted diagnostics, NOT a clean checkout of `main`.
+   **(v3.1: the base is a clean `main` checkout — see the v3.1 revision note —
+   so "shipping source" = the clean `main` working tree, branch `level_m2`,
+   HEAD `80a06af`; the mouse and `woz_status_overlay` WIP are absent.)**
    Preserve all unrelated changes; unexpected changes to an input require
    review and a new snapshot, not silent regeneration.
 2. Trace each removed block's boundary. Record signal, direction, width,

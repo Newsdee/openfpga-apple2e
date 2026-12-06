@@ -1,0 +1,31 @@
+# level_m2 source snapshot
+generated: 2026-12-05T09:20:25Z
+branch: level_m2
+head: 80a06af3d8500d38b46e1e3d326fce632693bbf0
+head_subject: 80a06af machine: gate EARLY_VIDEO's DHGR term on text mode (NCST 40-col text right-shift)
+
+=== git status --short ===
+?? fast/
+
+=== SHA-256 (key files) ===
+44ebb0204402679a8ea58fdb08f2772b495828d565da30a2528798ea83dbebe8 *src/fpga/core/apple2e/apf_stream_video_top.v
+3e5b23693b875886f257d6f988579bf08a84eb2a7a7c529af1365dab8aa0f1a0 *src/fpga/apf_apple2.qsf
+7fcf337759383454879df0ecddcba3b796f79d392c0a1baff57a378b36ed5ecf *src/fpga/apf/apf_stream.qip
+9cd1886174075a7c45a1999d13a17d45f910e2291c5099cbb5479f37199c2abc *src/fpga/core/apple2e/apple2e_core_constraints.sdc
+542cf6659aa3ce624c6ab4d3188892c7dca03c836c88dcc0e95f7f212d473cb7 *src/fpga/apf/apf_top_apple2.v
+04d18221ab8ee0d8ee4eafeea0729b411df18f92755ae0a2d178a70244cb9637 *src/fpga/apf/build_id_gen.tcl
+
+=== SHA-256 (retained ROM closure) ===
+350abaa8c2af36a232070d25e134fcec606a1335faa8a6098c8245fc5db1821e *src/fpga/rtl/roms/apple2e.hex
+705ade0caf8613845b793a870707172a96aa462bfb2a878ac5fd1837f1f24c11 *src/fpga/rtl/roms/ram_zero_64k.hex
+f98cffac8cc304aa4f1dfeb4df66ee5a8e871f4b954c0e45e82b70e4b70b683a *src/fpga/rtl/roms/video2.hex
+1f9ed0156f6dd0079ce17ad36942ed2fb1efa5bc467c6e3872a235963ee34ef6 *src/fpga/apf/build_id.mif
+
+=== SHA-256 (shipping APF manifests, for derivation) ===
+700c9b1725b4371f1c70de6ac1fa47771d541072d03e02dc4ca96edbba3fa96d *sd_root/Cores/Newsdee.Apple2e/core.json
+d9c5a11b560e1662edeccff2f79bd5da372ae35fa8edd81c92050c20a202d4b2 *sd_root/Cores/Newsdee.Apple2e/data.json
+c1a1fd6ad63ef454d86f68e13cdc11dc7aae464d9b7fba161767e84e57f4f310 *sd_root/Cores/Newsdee.Apple2e/interact.json
+830f832beced1056c532d3432fa908ad082970da60cc89cd3129e4510371a76b *sd_root/Cores/Newsdee.Apple2e/video.json
+4034097f5502c5bed1bc5340727517ceffce2744be0006e73d4640c42ad594d9 *sd_root/Cores/Newsdee.Apple2e/input.json
+1a8e9949d2c5c251e1d37e6c60b2e527490a6366cf2c51e4814d264d6043dd23 *sd_root/Cores/Newsdee.Apple2e/audio.json
+1b8db49cd4fca13f65b488ea1fe0888132098ff7d088de061b4a6a1e95aad6fa *sd_root/Cores/Newsdee.Apple2e/variants.json

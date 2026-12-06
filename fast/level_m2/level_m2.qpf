@@ -1,0 +1,18 @@
+# -------------------------------------------------------------------------- #
+#
+# Quartus Prime project file - level_m2 BAREBONES derivative core.
+#
+# Compiles level_m2.qsf (top entity apf_top_apple2): motherboard + 128K RAM
+# + Disk II/WOZ only. No OSK video, no HDD/HDV, no Mockingboard, no a2o.
+# Build: cd fast\level_m2 && quartus_sh --flow compile level_m2
+# (or run build_level_m2.bat). db/ and output_files_levelm2/ live in this
+# directory - the shipping src/fpga/db is never touched.
+#
+# -------------------------------------------------------------------------- #
+
+QUARTUS_VERSION = "18.1"
+DATE = "Apple IIe Pocket barebones (level_m2)"
+
+# Revisions
+
+PROJECT_REVISION = "level_m2"

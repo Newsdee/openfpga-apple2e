@@ -1,0 +1,32 @@
+{
+    "data": {
+        "magic": "APF_VER_1",
+        "data_slots": [
+            {
+                "name": "woz",
+                "id": 1,
+                "required": false,
+                "filename": "disk",
+                "extensions": [
+                    "woz"
+                ],
+                "address": "0x00000000",
+                "size_maximum": 4194304,
+                "parameters": 9
+            },
+            {
+                "name": "dsk, do, po",
+                "id": 5,
+                "required": false,
+                "extensions": [
+                    "dsk",
+                    "do",
+                    "po"
+                ],
+                "address": "0x00040000",
+                "size_maximum": 143360,
+                "parameters": 9
+            }
+        ]
+    }
+}
