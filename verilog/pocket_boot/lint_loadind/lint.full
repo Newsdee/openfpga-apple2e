@@ -1,421 +1,439 @@
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1425:23: Instance has missing pin: 'rise'
- 1425 | synch_3 #(.WIDTH(32)) s_joy_key (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1427:23: Instance has missing pin: 'rise'
+ 1427 | synch_3 #(.WIDTH(32)) s_joy_key (
       |                       ^~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
                      ... For warning description see https://verilator.org/warn/PINMISSING?v=5.050
                      ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1425:23: Instance has missing pin: 'fall'
- 1425 | synch_3 #(.WIDTH(32)) s_joy_key (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1427:23: Instance has missing pin: 'fall'
+ 1427 | synch_3 #(.WIDTH(32)) s_joy_key (
       |                       ^~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1434:23: Instance has missing pin: 'rise'
- 1434 | synch_3 #(.WIDTH(32)) s_joy_analog (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1436:23: Instance has missing pin: 'rise'
+ 1436 | synch_3 #(.WIDTH(32)) s_joy_analog (
       |                       ^~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1434:23: Instance has missing pin: 'fall'
- 1434 | synch_3 #(.WIDTH(32)) s_joy_analog (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1436:23: Instance has missing pin: 'fall'
+ 1436 | synch_3 #(.WIDTH(32)) s_joy_analog (
       |                       ^~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1635:22: Instance has missing pin: 'rise'
- 1635 | synch_3 #(.WIDTH(1)) s_joy_rel (
-      |                      ^~~~~~~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1713:22: Instance has missing pin: 'rise'
+ 1713 | synch_3 #(.WIDTH(3)) s_joy_mode (
+      |                      ^~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1635:22: Instance has missing pin: 'fall'
- 1635 | synch_3 #(.WIDTH(1)) s_joy_rel (
-      |                      ^~~~~~~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1713:22: Instance has missing pin: 'fall'
+ 1713 | synch_3 #(.WIDTH(3)) s_joy_mode (
+      |                      ^~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1643:22: Instance has missing pin: 'rise'
- 1643 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1721:22: Instance has missing pin: 'rise'
+ 1721 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
       |                      ^~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1643:22: Instance has missing pin: 'fall'
- 1643 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1721:22: Instance has missing pin: 'fall'
+ 1721 | synch_3 #(.WIDTH(3)) s_joy_xcenter (
       |                      ^~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2208:26: Instance has missing pin: 'rise'
- 2208 |     synch_3 #(.WIDTH(1)) s_hdv_snd (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1728:22: Instance has missing pin: 'rise'
+ 1728 | synch_3 #(.WIDTH(1)) s_joy_swap (
+      |                      ^~~~~~~~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1728:22: Instance has missing pin: 'fall'
+ 1728 | synch_3 #(.WIDTH(1)) s_joy_swap (
+      |                      ^~~~~~~~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:1924:12: Instance has missing pin: 'cmd_key2'
+ 1924 | a2o_loader u_a2o_loader (
+      |            ^~~~~~~~~~~~
+                     ../../src/fpga/core/apple2e\a2o_loader.v:66:24: ... Location of port declaration
+   66 |     output reg  [6:0]  cmd_key2,        
+      |                        ^~~~~~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2327:26: Instance has missing pin: 'rise'
+ 2327 |     synch_3 #(.WIDTH(1)) s_hdv_snd (
       |                          ^~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2208:26: Instance has missing pin: 'fall'
- 2208 |     synch_3 #(.WIDTH(1)) s_hdv_snd (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2327:26: Instance has missing pin: 'fall'
+ 2327 |     synch_3 #(.WIDTH(1)) s_hdv_snd (
       |                          ^~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2252:9: Instance has missing pin: 'rise'
- 2252 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2371:9: Instance has missing pin: 'rise'
+ 2371 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
       |         ^~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2252:9: Instance has missing pin: 'fall'
- 2252 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2371:9: Instance has missing pin: 'fall'
+ 2371 | synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
       |         ^~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2312:23: Instance has missing pin: 'rise'
- 2312 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2431:23: Instance has missing pin: 'rise'
+ 2431 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
       |                       ^~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2312:23: Instance has missing pin: 'fall'
- 2312 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2431:23: Instance has missing pin: 'fall'
+ 2431 | synch_3 #(.WIDTH(48)) s_dbg_rc (.i({stor_received, stor_committed}),
       |                       ^~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2504:22: Instance has missing pin: 'rise'
- 2504 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2630:22: Instance has missing pin: 'rise'
+ 2630 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
       |                      ^~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2504:22: Instance has missing pin: 'fall'
- 2504 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2630:22: Instance has missing pin: 'fall'
+ 2630 | synch_3 #(.WIDTH(2)) u_mb_opt_sync (
       |                      ^~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2514:22: Instance has missing pin: 'rise'
- 2514 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2640:22: Instance has missing pin: 'rise'
+ 2640 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
       |                      ^~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2514:22: Instance has missing pin: 'fall'
- 2514 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2640:22: Instance has missing pin: 'fall'
+ 2640 | synch_3 #(.WIDTH(1)) u_fs_en_sync (
       |                      ^~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2523:22: Instance has missing pin: 'rise'
- 2523 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2649:22: Instance has missing pin: 'rise'
+ 2649 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
       |                      ^~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2523:22: Instance has missing pin: 'fall'
- 2523 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2649:22: Instance has missing pin: 'fall'
+ 2649 | synch_3 #(.WIDTH(2)) u_fs_gain_sync (
       |                      ^~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2540:22: Instance has missing pin: 'rise'
- 2540 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2666:22: Instance has missing pin: 'rise'
+ 2666 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
       |                      ^~~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2540:22: Instance has missing pin: 'fall'
- 2540 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2666:22: Instance has missing pin: 'fall'
+ 2666 | synch_3 #(.WIDTH(2)) u_spk_gain_sync (
       |                      ^~~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2604:22: Instance has missing pin: 'rise'
- 2604 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2730:22: Instance has missing pin: 'rise'
+ 2730 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
       |                      ^~~~~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2604:22: Instance has missing pin: 'fall'
- 2604 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\apf_stream_video_top.v:2730:22: Instance has missing pin: 'fall'
+ 2730 | synch_3 #(.WIDTH(1)) u_reboot_opt_sync (
       |                      ^~~~~~~~~~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:594:13: Instance has missing pin: 'fall'
-  594 |     synch_3 s_vstart (.i(v_start_host), .o(v_start_sync), .clk(clk_mach), .rise(v_start_pulse));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:605:13: Instance has missing pin: 'fall'
+  605 |     synch_3 s_vstart (.i(v_start_host), .o(v_start_sync), .clk(clk_mach), .rise(v_start_pulse));
       |             ^~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:602:27: Instance has missing pin: 'rise'
-  602 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:613:27: Instance has missing pin: 'rise'
+  613 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
       |                           ^~~~~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:602:27: Instance has missing pin: 'fall'
-  602 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:613:27: Instance has missing pin: 'fall'
+  613 |     synch_3 #(.WIDTH(32)) s_vnbytes (.i(v_n_bytes_host), .o(v_nbytes_m), .clk(clk_mach));
       |                           ^~~~~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:603:13: Instance has missing pin: 'rise'
-  603 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:614:13: Instance has missing pin: 'rise'
+  614 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:603:13: Instance has missing pin: 'fall'
-  603 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:614:13: Instance has missing pin: 'fall'
+  614 |     synch_3 s_vto (.i(store_timeout_i), .o(store_timeout_m_i), .clk(clk_mach));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:604:13: Instance has missing pin: 'rise'
-  604 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:615:13: Instance has missing pin: 'rise'
+  615 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
       |             ^~~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:604:13: Instance has missing pin: 'fall'
-  604 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:615:13: Instance has missing pin: 'fall'
+  615 |     synch_3 s_vovf (.i(fifo_overflow), .o(fifo_overflow_m_i), .clk(clk_mach));
       |             ^~~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:637:13: Instance has missing pin: 'rise'
-  637 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:648:13: Instance has missing pin: 'rise'
+  648 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:637:13: Instance has missing pin: 'fall'
-  637 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:648:13: Instance has missing pin: 'fall'
+  648 |     synch_3 s_sd0 (.i(sdram_init_done), .o(init_done_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:638:13: Instance has missing pin: 'rise'
-  638 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:649:13: Instance has missing pin: 'rise'
+  649 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:638:13: Instance has missing pin: 'fall'
-  638 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:649:13: Instance has missing pin: 'fall'
+  649 |     synch_3 s_sd1 (.i(load_drained_i), .o(load_drained_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:639:13: Instance has missing pin: 'rise'
-  639 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:650:13: Instance has missing pin: 'rise'
+  650 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:639:13: Instance has missing pin: 'fall'
-  639 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:650:13: Instance has missing pin: 'fall'
+  650 |     synch_3 s_sd2 (.i(store_busy_i), .o(store_busy_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:640:13: Instance has missing pin: 'rise'
-  640 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:651:13: Instance has missing pin: 'rise'
+  651 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:640:13: Instance has missing pin: 'fall'
-  640 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:651:13: Instance has missing pin: 'fall'
+  651 |     synch_3 s_sd3 (.i(store_timeout_i), .o(store_timeout_74), .clk(clk_74a));
       |             ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:641:27: Instance has missing pin: 'rise'
-  641 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:652:27: Instance has missing pin: 'rise'
+  652 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:641:27: Instance has missing pin: 'fall'
-  641 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:652:27: Instance has missing pin: 'fall'
+  652 |     synch_3 #(.WIDTH(24)) s_sd4 (.i(words_received_i), .o(words_received_74), .clk(clk_74a));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:642:27: Instance has missing pin: 'rise'
-  642 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:653:27: Instance has missing pin: 'rise'
+  653 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:642:27: Instance has missing pin: 'fall'
-  642 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:653:27: Instance has missing pin: 'fall'
+  653 |     synch_3 #(.WIDTH(24)) s_sd5 (.i(words_committed_i), .o(words_committed_74), .clk(clk_74a));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:643:13: Instance has missing pin: 'fall'
-  643 |     synch_3 s_v0 (.i(v_done_i), .o(v_done_74), .clk(clk_74a), .rise(v_done_rise_74));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:654:13: Instance has missing pin: 'fall'
+  654 |     synch_3 s_v0 (.i(v_done_i), .o(v_done_74), .clk(clk_74a), .rise(v_done_rise_74));
       |             ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:644:13: Instance has missing pin: 'rise'
-  644 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
-      |             ^~~~
-                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
-   66 |    output wire             rise,    
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:644:13: Instance has missing pin: 'fall'
-  644 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
-      |             ^~~~
-                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
-   67 |    output wire             fall     
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:645:13: Instance has missing pin: 'rise'
-  645 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:655:13: Instance has missing pin: 'rise'
+  655 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:645:13: Instance has missing pin: 'fall'
-  645 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:655:13: Instance has missing pin: 'fall'
+  655 |     synch_3 s_v1 (.i(v_ok_i), .o(v_ok_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:646:13: Instance has missing pin: 'rise'
-  646 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:656:13: Instance has missing pin: 'rise'
+  656 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:646:13: Instance has missing pin: 'fall'
-  646 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:656:13: Instance has missing pin: 'fall'
+  656 |     synch_3 s_v2 (.i(v_stuck), .o(v_stuck_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:647:27: Instance has missing pin: 'rise'
-  647 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
-   66 |    output wire             rise,    
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:647:27: Instance has missing pin: 'fall'
-  647 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
-   67 |    output wire             fall     
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:648:27: Instance has missing pin: 'rise'
-  648 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
-   66 |    output wire             rise,    
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:648:27: Instance has missing pin: 'fall'
-  648 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
-   67 |    output wire             fall     
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:649:27: Instance has missing pin: 'rise'
-  649 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
-   66 |    output wire             rise,    
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:649:27: Instance has missing pin: 'fall'
-  649 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
-   67 |    output wire             fall     
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:650:27: Instance has missing pin: 'rise'
-  650 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
-   66 |    output wire             rise,    
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:650:27: Instance has missing pin: 'fall'
-  650 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
-      |                           ^~~~
-                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
-   67 |    output wire             fall     
-      |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:913:13: Instance has missing pin: 'rise'
-  913 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:657:13: Instance has missing pin: 'rise'
+  657 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:913:13: Instance has missing pin: 'fall'
-  913 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:657:13: Instance has missing pin: 'fall'
+  657 |     synch_3 s_v3 (.i(v_busy), .o(v_busy_74), .clk(clk_74a));
       |             ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:914:26: Instance has missing pin: 'rise'
-  914 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:658:27: Instance has missing pin: 'rise'
+  658 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:658:27: Instance has missing pin: 'fall'
+  658 |     synch_3 #(.WIDTH(32)) s_v4 (.i(v_crc32), .o(v_crc32_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:659:27: Instance has missing pin: 'rise'
+  659 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:659:27: Instance has missing pin: 'fall'
+  659 |     synch_3 #(.WIDTH(32)) s_v5 (.i(v_first_word), .o(v_first_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:660:27: Instance has missing pin: 'rise'
+  660 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:660:27: Instance has missing pin: 'fall'
+  660 |     synch_3 #(.WIDTH(32)) s_v6 (.i(v_last_word), .o(v_last_word_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:661:27: Instance has missing pin: 'rise'
+  661 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:661:27: Instance has missing pin: 'fall'
+  661 |     synch_3 #(.WIDTH(16)) s_v7 (.i(v_words_readout), .o(v_words_readout_74), .clk(clk_74a));
+      |                           ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:924:13: Instance has missing pin: 'rise'
+  924 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
+   66 |    output wire             rise,    
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:924:13: Instance has missing pin: 'fall'
+  924 |     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+      |             ^~~~
+                     ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
+   67 |    output wire             fall     
+      |                            ^~~~
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:925:26: Instance has missing pin: 'rise'
+  925 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
       |                          ^~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:914:26: Instance has missing pin: 'fall'
-  914 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:925:26: Instance has missing pin: 'fall'
+  925 |     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
       |                          ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:915:26: Instance has missing pin: 'rise'
-  915 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:926:26: Instance has missing pin: 'rise'
+  926 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
       |                          ^~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:915:26: Instance has missing pin: 'fall'
-  915 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:926:26: Instance has missing pin: 'fall'
+  926 |     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
       |                          ^~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:916:27: Instance has missing pin: 'rise'
-  916 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:927:27: Instance has missing pin: 'rise'
+  927 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:916:27: Instance has missing pin: 'fall'
-  916 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:927:27: Instance has missing pin: 'fall'
+  927 |     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:917:27: Instance has missing pin: 'rise'
-  917 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:928:27: Instance has missing pin: 'rise'
+  928 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:917:27: Instance has missing pin: 'fall'
-  917 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:928:27: Instance has missing pin: 'fall'
+  928 |     synch_3 #(.WIDTH(32)) s_rnb (.i(res_nbytes), .o(res_nbytes_m), .clk(clk_mach));
       |                           ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:943:26: Instance has missing pin: 'rise'
-  943 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:954:26: Instance has missing pin: 'rise'
+  954 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
       |                          ^~~~~
                      ../../src/fpga/apf\common.v:66:28: ... Location of port declaration
    66 |    output wire             rise,    
       |                            ^~~~
-%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:943:26: Instance has missing pin: 'fall'
-  943 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
+%Warning-PINMISSING: ../../src/fpga/core/apple2e\sdram_storage.v:954:26: Instance has missing pin: 'fall'
+  954 |     synch_3 #(.WIDTH(3)) s_stg (.i(stage_74), .o(stage_m), .clk(clk_mach));
       |                          ^~~~~
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
@@ -492,9 +510,9 @@
                      ../../src/fpga/apf\common.v:67:28: ... Location of port declaration
    67 |    output wire             fall     
       |                            ^~~~
-%Warning-UNSIGNED: ../../machine/osk\virtual_keyboard_overlay.sv:868:36: Comparison is constant due to unsigned arithmetic
+%Warning-UNSIGNED: ../../machine/osk\virtual_keyboard_overlay.sv:907:36: Comparison is constant due to unsigned arithmetic
                                                                        : ... note: In instance 'stream_video_core_top.osk.oskov'
-  868 |     if(text_length != 0 && glyph_y >= 0 && glyph_y < 8) begin
+  907 |     if(text_length != 0 && glyph_y >= 0 && glyph_y < 8) begin
       |                                    ^~
                    ... For warning description see https://verilator.org/warn/UNSIGNED?v=5.050
                    ... Use "/* verilator lint_off UNSIGNED */" and lint_on around source to disable this message.
@@ -699,5 +717,5 @@
   226 |                 mem[wpb_addr] <= wpb_data;
       |                 ^~~
 - V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702
-- Verilator: Built from 37.085 MB sources in 75 modules, into 3.600 MB in 6 C++ files needing 0.000 MB
-- Verilator: Walltime 1.881 s (elab=0.235, cvt=1.359, bld=0.000); cpu 0.000 s on 1 threads; allocated 113.430 MB
+- Verilator: Built from 39.404 MB sources in 77 modules, into 3.750 MB in 7 C++ files needing 0.000 MB
+- Verilator: Walltime 2.433 s (elab=0.314, cvt=1.845, bld=0.000); cpu 0.000 s on 1 threads; allocated 115.773 MB

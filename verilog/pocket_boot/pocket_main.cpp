@@ -132,6 +132,7 @@ int main(int argc, char **argv)
     std::string hdvPath;
     int seqMode = 0;
     bool smoke = false;
+    bool fullboot = false;
     bool hdvMode = false;
     bool hdvDt = false;        // +HDV_DT: also write the datatable entry
     bool hdvNo008A = false;    // +HDV_NO008A: datatable-only mount variant
@@ -172,6 +173,7 @@ int main(int argc, char **argv)
         else if (a == "--stall-ms" && i + 1 < argc) hdvStallMs = atol(argv[++i]);
         else if (a == "--gap" && i + 1 < argc) hdvGap = atol(argv[++i]);
         else if (a == "--smoke") smoke = true;
+        else if (a == "--fullboot") fullboot = true;   // smoke + no 100ms early gate: run to --budget-ms
         else if (a == "--dramtrace") dramTrace = true;
         else if (a == "--wzbound-nf") wzBoundNF = true;
         else if (a == "--budget-ms" && i + 1 < argc) {
@@ -516,7 +518,7 @@ int main(int argc, char **argv)
         if (smoke && !hdvMode) {
             bool crcOk  = ((unsigned)P(d_crc) == wozaCrc) && P(load_res8f) == 0;
             bool mountOk = P(d_mt) && !P(d_tf);
-            if (crcOk && mountOk && P(frame_cnt) >= 3 && t > 100e6) {
+            if (!fullboot && crcOk && mountOk && P(frame_cnt) >= 3 && t > 100e6) {
                 fprintf(stderr,
                         "SMOKE BOOT OK: frames=%d reads=%u crc=%08X mt=%d tf=%d res8f=%04X t=%.3fms fb=%ux%u\n",
                         (int)P(frame_cnt), (unsigned)P(d_reads),

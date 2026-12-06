@@ -1339,8 +1339,10 @@ wire ntsc_vbl_aligned = vbl_align_pipe[VBL_ALIGN];
 // (HIRES + DHIRES + COL80 ON) reads HGR80_MODE=0 / COL80=1 (measured,
 // verilog/edge_probe/run_dhgr16.out), so it kept the +6 and stayed shifted
 // left. The donor assigns the early/720 grid to EARLY_VIDEO =
-// COL80 | (HIRES_MODE & DHIRES_MODE) (machine/apple2.v:451), which covers
-// DHGR-16, the quirk state, and 80-col text. Using it here also gives the
+// COL80 | (HIRES_MODE & DHIRES_MODE & ~TEXT_MODE) (machine/apple2.v:451), which covers
+// DHGR-16, the quirk state, and 80-col text. (The ~TEXT_MODE gate, 2026-12-03: a guest that
+// leaves HIRES + DHIRES set while in 40-col text - e.g. the NCST demo - must not arm the early
+// grid, or the window skips this delay and the text shifts right.) Using it here also gives the
 // donor's exported EARLY_VIDEO flag a Pocket consumer: on MiSTer its only
 // user is vga_controller ("shifts its window 7 samples left when set"),
 // which is dead code at use_composite=1.
@@ -1494,6 +1496,11 @@ wire       joy_swap_m;
 // sync carried only bit 0, which silently aliased mode 2 (Fast) and mode 4
 // (Spring) back to Absolute, because both have bit0 = 0.
 wire [2:0] joy_mode_m;
+// Mouse-mode delta outputs (PLAN_MOUSE step 4): one clk-wide pulse + signed
+// per-tick deltas from the joy handler in MODE_MOUSE; consumed by the
+// apple_mouse_in converter in the machine-domain mouse block below.
+wire        joy_mouse_tick;
+wire signed [8:0] joy_mouse_dx, joy_mouse_dy;
 // The handler is the Pocket-local derivative; the byte-pinned donor
 // (joystick_input.sv) is deliberately NOT instantiated here - it stays in the
 // tree as the tb_joystick_input / tb_joy_modes oracle. One handler only, per
@@ -1522,7 +1529,10 @@ joystick_input_ext #(.RELATIVE_UPDATE_CYCLES(143182)) u_joy (
 // stay undefined by the handler (decoded as plain Relative).
     .mode(joy_mode_m),
     .joy_an(joy_an),
-    .joy(joy)
+    .joy(joy),
+    .mouse_tick(joy_mouse_tick),
+    .mouse_dx(joy_mouse_dx),
+    .mouse_dy(joy_mouse_dy)
 );
 // centre override + the one-shot interval timer (donor P1 block)
 // 2026-12-03 (Space Quest 2 report): while the OSK is visible (joy_enable=0)
@@ -1602,6 +1612,7 @@ reg  [31:0] cfg_joy_xcenter_word = 32'd0;  // "Paddle X Center" (0x01F0001C)
 // (no read-back arm - the 01F00xxx wildcard stays in its proven form).  Default 0 =
 // transposition OFF = the current shipping routing.
 reg  [31:0] cfg_joy_swap_word = 32'd0;
+reg  [31:0] cfg_mouse_word = 32'd0;   // "Mouse Slot" (0x01F00040): 0=Off 1=slot4 2=slot5
 // ---- Sound Mix preset (0.4.9, 2026-12-01) ----
 // "Sound Mix" list (interact.json id 18) @0x01F0003C - a FRESH write-only
 // slot (map: 30=retired HDV check, 34=phasor-branch reservation, 38 joy
@@ -1682,6 +1693,11 @@ always @(posedge clk_74a) begin
     // write-only (same safe pattern as every 01F00xxx row above).
     if (bridge_wr && bridge_addr == 32'h01F00038)
         cfg_joy_swap_word <= bridge_wr_data;
+    // Mouse Slot (PLAN_MOUSE_2026-12-05): 0=Off (default) 1=slot 4 (bit 4,
+    // displaces the Mockingboard) 2=slot 5 (bit 5). write-only (same safe
+    // pattern as every 01F00xxx row above - no read-back arm).
+    if (bridge_wr && bridge_addr == 32'h01F00040)
+        cfg_mouse_word <= bridge_wr_data;
     // Sound Mix -> per-source knob latches: flushed every clk_74a cycle
     // from the decode (replaces the five retired bridge arms above).
     cfg_mb_word      <= {30'd0, sm_mb};
@@ -2182,7 +2198,7 @@ apple2 d1 (
     .STALL(ss_stall),          // W1: savestate freeze (was 1'b0)
     .ADDR(m_addr), .ram_addr(m_ram_addr), .D(m_ram_di), .ram_do(m_ram_do),
     .aux(m_ram_aux), .PD(m_pd_mux), .CPU_WE(m_cpu_we),
-    .IRQ_n(irq_slot4), .NMI_n(nmi_slot4), .ram_we(m_ram_we),
+    .IRQ_n(irq_slot4 & mouse_irq_live), .NMI_n(nmi_slot4), .ram_we(m_ram_we),
     .VIDEO(m_video), .COLOR_LINE(m_col_line), .RUN_FILL_OK(m_run_fill_ok),
     .TEXT_MODE(m_text_mode), .EARLY_VIDEO(m_early_video), .HGR_MODE(m_hgr_mode),
     .HGR80_MODE(m_hgr80_mode), .GR2(m_gr2), .COL80(m_col80), .DHIRES_MODE(m_dhires),
@@ -2204,6 +2220,31 @@ apple2 d1 (
     .Z80_EN(1'b0), .Z80_A(16'b0), .Z80_DO(8'b0), .Z80_WE(1'b0), .CPU_DI()
 );
 
+// ---- WOZ drive status line (WOZ_DBG build; pure pass-through at 0) ----
+wire [7:0]  woz_dbg_track, woz_dbg_cached;
+wire [3:0]  woz_dbg_state;
+wire [23:0] wovl_rgb;
+// CPU reads of the Disk II data port: this core remaps the Disk II to
+// devselect[6] (IIgs-style), where D_OUT presents data_reg_vis. Mirror the
+// module's own data-register decode (data_write_sel: A[3:2]==2'b11 & A[0])
+// so the counter counts exactly the cycles that read the data register.
+wire woz_data_rd = m_dev_sel[6] & ~m_cpu_we & (m_addr[3:2] == 2'b11) & m_addr[0];
+reg  [23:0] woz_rd_cnt;
+always @(posedge clk_core_14318 or posedge machine_reset)
+    if (machine_reset) woz_rd_cnt <= 24'd0;
+    else if (woz_data_rd && woz_rd_cnt != 24'hFFFFFF) woz_rd_cnt <= woz_rd_cnt + 24'd1;
+// A/B marker (2026-12-04): X0 shifted 4->44 so a fresh diagnostic build is
+// unambiguously identifiable on hardware (line moves 40 px right). Revert
+// to 4 when the font question is settled.
+woz_status_overlay #(.WOZ_DBG(WOZ_DBG), .X0(44)) wovl (
+    .clk(clk_core_14318), .reset(machine_reset),
+    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_out(wovl_rgb),
+    .trk_req(woz_dbg_track), .trk_cach(woz_dbg_cached),
+    .ctrl_state(woz_dbg_state), .blk_cnt(woz_sd_blk_cnt0),
+    .cpu_reads(woz_rd_cnt), .motor(drv_motor), .active(drv_active)
+);
+
 // ---- Phase 2 streaming video: real machine + full-color OSK ----
 // Replaces apf_video (frame buffer). Streams the OSK's composited 24-bit
 // RGB (machine video + full-color OSK, with transparency) + the machine's
@@ -2216,7 +2257,7 @@ wire        apf_de, apf_vs, apf_hs, apf_skip;
 // brief (EXPERT_BRIEF_PHASE2_280_SHIFT) for its fix status.
 apf_stream_video #(.DEC2X(0)) apfv (
     .clk(clk_core_14318), .reset(machine_reset),
-    .rgb_in(ovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
+    .rgb_in(wovl_rgb), .hbl(sel_hbl), .vbl(sel_vbl),
     .video_rgb(apf_rgb), .video_de(apf_de), .video_vs(apf_vs),
     .video_hs(apf_hs), .video_skip(apf_skip)
 );
@@ -2452,6 +2493,12 @@ parameter OVL_DEBUG = 1'b0;   // SHIPPING (0.3.5): debug text/lines off; drive l
     // 2026-11-27: harness bring-up tap for the HDV load indicator (see
     // sdram_status_overlay.v SIM_TAP note). Shipping default 0.
     parameter SIM_TAP = 1'b0;
+    // 2026-12-04: WOZ drive status line (woz_status_overlay.v) - one line
+    // bottom-left: T=<track req> C=<cached> S=<ctrl state> B=<blk-1>
+    // R=<CPU data-port reads> M=<motor> A=<active>. 1 = diagnostic build
+    // (line always on, no boot window - targets mid-game failures such as
+    // the Winnie WOZ boot failure); 0 = shipping (pure rgb pass-through).
+    parameter WOZ_DBG = 1'b0;
 
     // 2026-11-18: shipping gate for the dev-key serial console. 1 =
     // instantiate devkey_uart (115200 tracer + SSD/SSX/SS HD savestate
@@ -2601,7 +2648,91 @@ synch_3 #(.WIDTH(2)) u_mb_opt_sync (
 // (the Sound Mix preset's P4 column; the card is the only slot-4 card).
 wire mb_inslot_m = (mb_opt_m != 2'd0);   // card connected (gain x24/x32/x48)
 wire [1:0] mb_gain_m = mb_opt_m;          // raw option value for speaker_i2s
-                                           // (00 disconnected, 01 x24, 10 x32, 11 x48)
+
+// ---- Apple Mouse II card (341-0269, PLAN_MOUSE_2026-12-05) ----
+// "Mouse Slot" (0x01F00040): 0=Off (default) 1=slot 4 2=slot 5, where the
+// number is the ioselect/devselect BIT INDEX (machine decode: bit 4 =
+// $C4xx slot IO, bit 5 = $C5xx; devselect[4]/[5] = the IIgs-style remaps
+// $C0A0-$C0AF / $C0B0-$C0BF, which carry the PIA). The card ROM presents
+// on the slot IO window (donor: D_OUT = DEVICE_SELECT ? pia_dout : rom_dout,
+// OE = IO_SELECT | DEVICE_SELECT), so everything rides the PD mux - no
+// ROM-window or machine change. Slot 4 displaces the Mockingboard (owner
+// rule: the sound card is off when the mouse takes its slot) - the donor
+// forces IRQ inactive at I_ENA_H=0, and the IOSEL/PD gates below follow.
+wire [1:0] mouse_opt_m;
+synch_3 #(.WIDTH(2)) u_mouse_opt_sync (
+    .i(cfg_mouse_word[1:0]), .o(mouse_opt_m), .clk(clk_core_14318)
+);
+wire mouse_s4_m = (mouse_opt_m == 2'd1);
+wire mouse_s5_m = (mouse_opt_m == 2'd2);
+wire mouse_on_m = (mouse_opt_m != 2'd0);
+wire mb_active_m = mb_inslot_m & ~mouse_s4_m;
+
+// Docked USB mouse: sync the APF controller-4 words, then slice for the
+// converter (same synch_3 pattern as every other cont* path in this file).
+wire [31:0] cont4_key_m, cont4_joy_m;
+wire [15:0] cont4_trig_m;
+synch_3 #(.WIDTH(32)) s_cont4_key  (
+    .i(cont4_key), .o(cont4_key_m), .clk(clk_core_14318)
+);
+synch_3 #(.WIDTH(32)) s_cont4_joy  (
+    .i(cont4_joy), .o(cont4_joy_m), .clk(clk_core_14318)
+);
+synch_3 #(.WIDTH(16)) s_cont4_trig (
+    .i(cont4_trig), .o(cont4_trig_m), .clk(clk_core_14318)
+);
+
+wire        mouse_strobe, mouse_btn;
+wire [8:0]  mouse_x, mouse_y;
+apple_mouse_in u_mouse_in (
+    .clk(clk_core_14318),
+    .reset(machine_reset),
+    .cont4_type(cont4_key_m[31:28]),
+    .cont4_report(cont4_key_m[15:0]),
+    .cont4_dx(cont4_joy_m[15:0]),
+    .cont4_buttons(cont4_joy_m[31:16]),
+    .cont4_dy(cont4_trig_m),
+    .mouse_mode(joy_mode_m == 3'd5),
+    .joy_enable(joy_enable),
+    .mouse_tick(joy_mouse_tick),
+    .mouse_dx(joy_mouse_dx),
+    .mouse_dy(joy_mouse_dy),
+    .fire_btn((joy[5] | joy[4]) & joy_enable),  // face B | face A = PB0/PB1 fire
+    // (input.json: A=PB0 Fire, B=PB1 Fire; joy[7:6] are face Y/X, not fire)
+    .strobe(mouse_strobe),
+    .x(mouse_x),
+    .y(mouse_y),
+    .button(mouse_btn)
+);
+
+wire mouse_io_sel_m  = mouse_on_m ? (mouse_s4_m ? m_io_sel[4]  : m_io_sel[5])  : 1'b0;
+wire mouse_dev_sel_m = mouse_on_m ? (mouse_s4_m ? m_dev_sel[4] : m_dev_sel[5]) : 1'b0;
+wire [7:0] mouse_dout;
+wire mouse_oe_m, mouse_irq_n;
+applemouse u_mouse (
+    .CLK_14M       ( clk_core_14318 ),
+    .CLK_2M        ( m_clk2m ),
+    .PHASE_ZERO    ( m_pz ),
+    .IO_SELECT     ( mouse_io_sel_m ),
+    .IO_STROBE     ( m_io_str ),
+    .DEVICE_SELECT ( mouse_dev_sel_m ),
+    .RESET         ( machine_reset ),
+    .A             ( m_addr ),
+    .D_IN          ( m_ram_di ),
+    .D_OUT         ( mouse_dout ),
+    .RNW           ( ~m_cpu_we ),
+    .OE            ( mouse_oe_m ),
+    .IRQ_N         ( mouse_irq_n ),
+    .STROBE        ( mouse_strobe ),
+    .X             ( mouse_x ),
+    .Y             ( mouse_y ),
+    .SCALE         ( 2'b00 ),
+    .BUTTON        ( mouse_btn )
+);
+// Off => IRQ contribution forced inactive (the 6805 keeps running and its
+// pb[6] can float; mask it out rather than trust the donor's idle level).
+wire mouse_irq_live = mouse_on_m ? mouse_irq_n : 1'b1;
+                                           // (00 off, 01 x24, 10 x32, 11 x48)
 // Floppy Sound option CDC (74a -> 14.318): default ON (cfg_fs_word inits 1);
 // enable=0 zeros the donor's outputs AND its internal state, so off is
 // exactly "no drive sound" (zero-idle rule).
@@ -2658,7 +2789,7 @@ PHASOR phasor_4 (
     .PHASE_ZERO_R( m_pzr ),
     .PHASE_ZERO_F( m_pzf ),
     .I_RESET_L   ( ~machine_reset ),  // soft reset + cold reboot reset the card
-    .I_ENA_H     ( mb_inslot_m ),     // connected when the P4 audio value != 0
+    .I_ENA_H     ( mb_active_m ),     // sound card off when mouse takes slot 4
     .I_ADDR      ( m_addr[7:0] ),
     .I_DATA      ( m_ram_di ),
     .O_DATA      ( phasor_data ),
@@ -2666,8 +2797,8 @@ PHASOR phasor_4 (
     .I_RW_L      ( ~m_cpu_we ),
     .O_IRQ_L     ( phasor_irq_n ),
     .O_NMI_L     ( ),                 // never driven (both VIAs combine onto IRQ)
-    .I_IOSEL_L   ( ~m_io_sel[4] | ~mb_inslot_m ),
-    .I_DEVSEL_L  ( ~m_dev_sel[4] | ~mb_inslot_m ),
+    .I_IOSEL_L   ( ~m_io_sel[4] | ~mb_active_m ),
+    .I_DEVSEL_L  ( ~m_dev_sel[4] | ~mb_active_m ),
     .O_SSI_WAIT  ( phasor_ssi_wait ),
     .O_AUDIO_L   ( phasor_audio_l ),
     .O_AUDIO_R   ( phasor_audio_r )
@@ -3120,11 +3251,12 @@ reboot_ctl woz_reboot (
 // slot-6 WOZ floppy. For Both/HDD (hd_off_m=0) the wiring is bit-identical
 // to the pre-gate form.
 wire sel7_live = (m_dev_sel[7] | m_io_sel[7]) & ~hd_off_m;
-// Slot 4 = Phasor (IO only, $C4x0). The windows never overlap, so the mux
-// order is for form; HDD keeps top priority as before.
-wire sel4_live = m_io_sel[4] & mb_inslot_m;
+// Slot 4 = Phasor (IO only, $C4x0) / Mouse (slot 4 or 5 per option).
+// Windows never overlap; HDD keeps top priority as before.
+wire sel4_live = m_io_sel[4] & mb_active_m;
 wire [7:0]  sel4_data = phasor_data;
 wire [7:0]  m_pd_mux = sel7_live ? hdd_dout :
+                       mouse_oe_m ? mouse_dout :
                        sel4_live ? sel4_data :
                        (m_dev_sel[6] | m_io_sel[6]) ? woz_dout : 8'h00;
 
@@ -3144,6 +3276,9 @@ disk_ii_woz woz (
     .D1_STEP         ( drv_step ), .D2_STEP ( ),
     .D1_TRACK0       ( drv_trk0 ), .D2_TRACK0 ( ),
     .D1_IO           ( drv_io ), .D2_IO ( ),
+    .DBG_TRACK_ID    ( woz_dbg_track ),
+    .DBG_CACHED_TRACK( woz_dbg_cached ),
+    .DBG_CTRL_STATE  ( woz_dbg_state ),
     .D1_WP           ( 1'b1 ), .D2_WP ( 1'b1 ),
     .SD_LBA0         ( woz_sd_lba ),
     .SD_RD0          ( woz_sd_rd ),
@@ -3170,8 +3305,15 @@ disk_ii_woz woz (
 // + TMAP guard, but the 0.4.4 single-block transport - isolates whether the
 // burst transport or the ported controller breaks the disk-load path on
 // hardware. sd_buff_addr is 14-bit at the top; the single-block transport
-// consumes [8:0] only and [13:9] read as 0 (byte-exact 0.4.4 transport
-// behavior).
+// consumes [8:0] only and [13:9] are tied to block 0 (byte-exact 0.4.4
+// transport behavior).
+// Explicit tie-off: [13:9] is the controller's sd_buff_blk (BRAM block
+// index, woz_floppy_controller rd_blk_index). The transport drives only
+// [8:0], so without this assign the upper bits are undriven and merely
+// resolve to 0 by sim/synthesis default (latent hazard, expert review
+// 2026-12-03). Single-block transport: block 0.
+assign woz_sd_buff_addr[13:9] = 5'd0;
+
 sdram_woz_transport woz_tr (
     .clk            ( clk_core_14318 ),
     .rst_n          ( ~sdram_path_rst ),

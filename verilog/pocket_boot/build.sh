@@ -87,6 +87,7 @@ verilator_bin --cc --timing -j 4 \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     -Wno-DECLFILENAME \
     -DJOY_TO_KEY=1 \
+    '+define+SSI_ROM_PATH="src/fpga/core/phasor/ssi/ssi263_sc02_rom.mem"' \
     -CFLAGS "-std=c++17 -O2 -I$SDL_INC -DSDL_MAIN_HANDLED" \
     -LDFLAGS "-lSDL2 -lopengl32 -lgdi32 -limm32" \
     pocket_main.cpp \
@@ -128,6 +129,33 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/src/fpga/core/phasor/phasor.v" \
     "$ROOT/src/fpga/core/phasor/YM2149.sv" \
     "$ROOT/src/fpga/core/phasor/via6522_v2.v" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_card.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_voice.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_bus_wrapper.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_ifr_cdc.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_xck_ce.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_native_engine.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_native_controller.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_control_core.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_clock_core.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_parameter_rom.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_response_timing.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_source_control.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_native_pitch.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_native_source.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_native_tract.sv" \
+    "$ROOT/src/fpga/core/phasor/ssi/ssi263_stereo_mixer.sv" \
+    "$ROOT/src/fpga/core/mouse/applemouse.v" \
+    "$ROOT/src/fpga/core/mouse/pia6821.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_rom.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_mcu_rom.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_regs.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_ctrl.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_alu.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jtframe_6805mcu.v" \
+    "$ROOT/src/fpga/core/apple2e/apple_mouse_in.sv" \
+    "$ROOT/src/fpga/core/apple2e/joystick_input_ext.sv" \
     "$ROOT/src/fpga/core/woz/disk_ii_rom.v" \
     "$ROOT/src/fpga/core/hdd.v" \
     "$ROOT/src/fpga/core/hdd_rom.v" \

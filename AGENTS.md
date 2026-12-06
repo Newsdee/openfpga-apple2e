@@ -326,6 +326,69 @@ build to the owner, grep the touched `.v` files for `'(` size-cast patterns
 (and the other SV-only forms above). `.sv` files are parsed as SystemVerilog by
 Quartus 17 and may use these; only `.v` is restricted.
 
+## The multi-driver trap (one reg written by two `always` blocks) — cost a 09:54 A&S fail (2026-12-03)
+
+Quartus A&S fails with **Error 10028** "Can't resolve multiple constant drivers"
+(+ **Info 10041** "Inferred latch") when a single `reg` is written from **two**
+`always` blocks. **Verilator silently merges the drivers** (last nonblocking
+assignment wins per cycle), so the sim harness builds and passes — this is a
+Quartus-only failure, exactly like the Verilog-2001 trap above.
+
+The shape that triggers it: you add a register that is driven by its **own
+dedicated `always` block** (e.g. a small FSM), but *also* reset it in a
+sibling/main `always` block's `if (RESET)` list. The main block's reset is a
+second driver → 10028 on every bit, and because the main block only writes the
+reg on reset (not in its else branch) Quartus also infers a latch (10041) on
+the bits it doesn't reset.
+
+**Rule:** each `reg` is owned by **exactly one** `always` block. When adding a
+register driven by its own block, do **not** also reset it in a sibling block —
+the new block owns it end-to-end, reset included (give it its own
+`always @(posedge CLK or posedge RESET)` with a full `if (RESET)` reset list).
+Other blocks may **read** the reg (e.g. a main block latching
+`x <= fsm_result` and asserting `skip = fsm_apply`), but only the owning block
+may **write** it.
+
+Caught 2026-12-03 on the `flux_drive.v` cross-track rescale: the new
+`xtrk_*` FSM registers were reset in both the FSM block and the main rotation
+block's reset list → 20× 10028 + 10041 + an elaboration abort
+(`stream_video_core_top:ic|disk_ii_woz:woz|flux_drive:drive_g[0].drive`).
+Fix = delete the resets from the main block.
+
+**Detection before handing off:** for each new `reg`, grep its name across all
+`always` blocks — it must appear in exactly one. Verilator will not catch this,
+so a passing `--lint-only` / TB run is no proof. (Same root cause as the
+VHDL-donor "two same-clock processes writing one array" note in the MiSTer
+AGENTS.md HDV-bridge gotchas.)
+
+## AppleWin WOZ fidelity (copy-protection reference) — the mechanisms we do/don't have
+
+AppleWin's native WOZ bit-level Disk II (`source/Disk.cpp`, `Disk2InterfaceCard`) implements
+four bit-stream fidelity/protection mechanisms that MAME (sector-soft, no raw flux) and —
+before 2026-12-03 — this core do NOT. They matter for copy-protected disks that time nibble
+counts across tracks or tracks with weak-bit/sync regions. Reference source downloaded to
+`/tmp/aw_disk.cpp` (AppleWin master, 2026-12-03); line numbers approximate.
+
+| Ref (AppleWin PR/issue) | Mechanism | AppleWin source | Status here |
+|---|---|---|---|
+| **GH#1022** | Cross-track angular rescale: `bitOffset = (pos × newBitCount)/oldTrackLen; +7` (round-up), wrapped. Preserves spindle angle across tracks of differing bit count. | `Disk.cpp` ~374 (new-track latch handler) | **DONE 2026-12-03** — `flux_drive.v` `xtrk_*` ratio FSM (ratio precomputed in the load window, applied atomically on `TRACK_LOAD_COMPLETE`). HW-verified: no floppy regression. |
+| **GH#1020** | Significant-bit-cell resync / weak-bit: when a read skips >100 bit-cells, run 100 bits through the sequencer to re-sync ("long stream of weak bits and/or 5× 10-bit sync FF nibbles"). | `Disk.cpp` ~1368 (`significantBitCells = 100`) | NOT implemented |
+| **GH#1125** | Track-seam jitter: for T33.0+ with `longestSyncFFRunLength > 110`, randomly skip 1 bit-cell at the FF/2 track seam. Requires per-track sync-FF run-length detection at load. | `Disk.cpp` ~1315 (`AddTrackSeamJitter`) + ~1594 (run-length scan) | NOT implemented |
+| **GH#930** | T00S00 jitter: after T$00,S$00, if the T00S00 prolog pattern matched, randomly skip 1 bit-cell (Disk-II-firmware→user-code transition). 16-sector titles only. | `Disk.cpp` ~1290 (`AddJitter`) | NOT implemented (13-sector disks never match) |
+
+Issue URLs: `https://github.com/AppleWin/applewin/issues/<N>` (1022, 1020, 1125, 930).
+
+**Winnie the Pooh (Hundred Acre Wood) — open:** 13-sector **5&3 GCR** disk (`cleaned=1`,
+no FLUX chunk, cross-track synced), 5.25", 35 tracks. Boots to title in AppleWin, then a
+disk-1 validation read fails on the Pocket ("problem with your disk drive") while AppleWin
+proceeds to the disk-2 prompt. GH#1022 is now in and **did NOT fix it** (2026-12-03 HW test:
+no regression, but still fails) → the failing read is most likely a **weak-bit** (GH#1020)
+or **track-seam** (GH#1125) read on the high tracks (T33/34 have weak-bit zero-runs / long
+sync-FF runs). Next step: pin the exact failing track/sector (AppleWin debugger trace of the
+post-title check) before implementing GH#1020/GH#1125. The 5&3 GCR nibble convention was
+cracked (prolog `D5 AA B5` = 5 data bits + `101` sync); a full sector decoder still needs
+the Disk II sequencer model to cut through the sync/weak-bit runs.
+
 ## Core JSON files
 
 All manifests live **only** in `sd_root/Cores/Newsdee.Apple2e/`

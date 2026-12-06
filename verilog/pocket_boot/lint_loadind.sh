@@ -68,6 +68,7 @@ fi
     "$ROOT/src/fpga/core/apple2e/sdram_sector_fetch.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_woz_transport.v" \
     "$ROOT/src/fpga/core/apple2e/woz_mount_ctl.v" \
+    "$ROOT/src/fpga/core/apple2e/woz_status_overlay.v" \
     "$ROOT/src/fpga/core/apple2e/slot_fifo.v" \
     "$ROOT/src/fpga/core/apple2e/disk_store.v" \
     "$ROOT/src/fpga/core/apple2e/disk_verifier.v" \

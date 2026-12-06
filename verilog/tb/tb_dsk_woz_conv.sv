@@ -14,7 +14,11 @@
 // T1: DOS order, randomized write-port busy windows + read latency
 // T2: ProDOS order source, heavy stalls
 // T3: abort mid-conversion returns to idle cleanly, restart completes
-// T4: sentinels intact after all runs
+// T4: signature only -> slot default stands (no VDH evidence)
+// T5: VDH-at-PO (0x400) -> ProDOS
+// T6: VDH-at-DO (0xB00) -> DOS
+// T7: signature + VDH-at-DO -> DOS (ID2/MousePaint class; sig must not override)
+// T8: signature + VDH-at-PO -> ProDOS
 `timescale 1ns/1ps
 module tb_dsk_woz_conv;
 
@@ -360,20 +364,24 @@ module tb_dsk_woz_conv;
         sentinels_check("T3");
         total_errors = total_errors + errors;
 
-        // ---- T4: ProDOS boot signature at word 0 FORCES ProDOS order even
-        // though the slot/start select says DOS ----
-        $display("T4: detection override - DOS source + ProDOS signature");
+        // ---- T4: ProDOS boot signature at word 0, NO VDH anywhere ->
+        // signature is diagnostic-only and the slot default stands (DOS).
+        // (2026-12-05: previously the signature FORCED ProDOS order; the
+        // ID2/MousePaint disks proved that wrong - see
+        // TASK_prodos_dsk_import_findings_2026-12-05.) ----
+        $display("T4: signature only - default (DOS) stands");
         errors = 0;
         $readmemh("tools/dsk2woz/out/marker_src_forced.hex", srcwords);
         for (i = 0; i < 35840; i = i + 1)
             mem[SRC_BASE + i] = srcwords[i];
+        $readmemh("tools/dsk2woz/out/marker_woz_forceddos.hex", golden_forced);
         sentinels_fill;
         idle_mode = 1;
-        run_conv(0);          // slot says DOS...
-        compare_forced("T4"); // ...signature must force the ProDOS encoding
+        run_conv(0);          // slot says DOS... and stays DOS
+        compare_forced("T4"); // ...signature alone must not override
         sentinels_check("T4");
         if (dbg_detect !== 3'd2) begin
-            $display("FAIL T4: dbg_detect=%0d (expected 2 = boot-sig ProDOS forced)", dbg_detect);
+            $display("FAIL T4: dbg_detect=%0d (expected 2 = sig only, default stands)", dbg_detect);
             errors = errors + 1;
         end
         total_errors = total_errors + errors;
@@ -412,6 +420,44 @@ module tb_dsk_woz_conv;
         sentinels_check("T6");
         if (dbg_detect !== 3'd4) begin
             $display("FAIL T6: dbg_detect=%0d (expected 4 = VDH DOS)", dbg_detect);
+            errors = errors + 1;
+        end
+        total_errors = total_errors + errors;
+
+        // ---- T7: signature + VDH at the DOS-order location (0xB00) ->
+        // VDH evidence must beat the signature (ID2/MousePaint class) ----
+        $display("T7: signature + VDH-at-DO (ID2/MousePaint class) -> DOS");
+        errors = 0;
+        $readmemh("tools/dsk2woz/out/marker_src_vdhdo_sig.hex", srcwords);
+        for (i = 0; i < 35840; i = i + 1)
+            mem[SRC_BASE + i] = srcwords[i];
+        $readmemh("tools/dsk2woz/out/marker_woz_vdhdo_sig.hex", golden_forced);
+        sentinels_fill;
+        idle_mode = 1;
+        run_conv(0);
+        compare_forced("T7");
+        sentinels_check("T7");
+        if (dbg_detect !== 3'd4) begin
+            $display("FAIL T7: dbg_detect=%0d (expected 4 = VDH DOS beats signature)", dbg_detect);
+            errors = errors + 1;
+        end
+        total_errors = total_errors + errors;
+
+        // ---- T8: signature + VDH at the ProDOS-order location (0x400) ->
+        // VDH evidence must decide ProDOS ----
+        $display("T8: signature + VDH-at-PO -> ProDOS");
+        errors = 0;
+        $readmemh("tools/dsk2woz/out/marker_src_vdhpo_sig.hex", srcwords);
+        for (i = 0; i < 35840; i = i + 1)
+            mem[SRC_BASE + i] = srcwords[i];
+        $readmemh("tools/dsk2woz/out/marker_woz_vdhpo_sig.hex", golden_forced);
+        sentinels_fill;
+        idle_mode = 1;
+        run_conv(0);
+        compare_forced("T8");
+        sentinels_check("T8");
+        if (dbg_detect !== 3'd3) begin
+            $display("FAIL T8: dbg_detect=%0d (expected 3 = VDH ProDOS beats signature)", dbg_detect);
             errors = errors + 1;
         end
         total_errors = total_errors + errors;

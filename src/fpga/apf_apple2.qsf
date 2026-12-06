@@ -752,9 +752,11 @@ set_global_assignment -name VERILOG_FILE core/apple2e/disk_verifier.v
 set_global_assignment -name VERILOG_FILE core/apple2e/reboot_ctl.v
 set_global_assignment -name VERILOG_FILE core/apple2e/joystick_input.sv
 set_global_assignment -name VERILOG_FILE core/apple2e/joystick_input_ext.sv
+set_global_assignment -name VERILOG_FILE core/apple2e/apple_mouse_in.sv
 set_global_assignment -name VERILOG_FILE core/apple2e/pdl_timer.v
 set_global_assignment -name VERILOG_FILE core/apple2e/ram_sweep_ctl.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_status_overlay.v
+set_global_assignment -name VERILOG_FILE core/apple2e/woz_status_overlay.v
 set_global_assignment -name VERILOG_FILE core/apple2e/speaker_i2s.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_loader.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_game_ctrl.v
@@ -798,6 +800,19 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/phasor/ssi/ssi263_source_con
 set_global_assignment -name SYSTEMVERILOG_FILE core/phasor/ssi/ssi263_stereo_mixer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/phasor/ssi/ssi263_voice.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/phasor/ssi/ssi263_xck_ce.sv
+# Apple Mouse II card donor (src/fpga/core/mouse/NOTICE.md; PLAN_MOUSE_2026-12-05).
+# NOTE: main's mockingboard registrations are deliberately NOT taken - this
+# lineage removed the MB card (d86c865) and the files are absent.
+# Apple Mouse II card donor (src/fpga/core/mouse/NOTICE.md - byte-identical,
+set_global_assignment -name VERILOG_FILE core/mouse/applemouse.v
+set_global_assignment -name VERILOG_FILE core/mouse/pia6821.v
+set_global_assignment -name VERILOG_FILE core/mouse/applemouse_rom.v
+set_global_assignment -name VERILOG_FILE core/mouse/applemouse_mcu_rom.v
+set_global_assignment -name VERILOG_FILE core/mouse/jt6805/jt6805.v
+set_global_assignment -name VERILOG_FILE core/mouse/jt6805/jt6805_regs.v
+set_global_assignment -name VERILOG_FILE core/mouse/jt6805/jt6805_ctrl.v
+set_global_assignment -name VERILOG_FILE core/mouse/jt6805/jt6805_alu.v
+set_global_assignment -name VERILOG_FILE core/mouse/jt6805/jtframe_6805mcu.v
 set_global_assignment -name SYSTEMVERILOG_FILE core/sound/floppy_sound.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sound/hdv_seek_sound.sv
 set_global_assignment -name VERILOG_FILE ip/debug_key.v
@@ -874,5 +889,5 @@ set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spiclk
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spimiso
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to bridge_spimosi
 set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS ON
-set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp

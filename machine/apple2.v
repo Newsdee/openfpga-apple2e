@@ -448,7 +448,10 @@ module apple2(
     assign RUN_FILL_OK = ~HIRES_MODE | ~DHIRES_MODE;
     // Per-line "early content" flag: the machine loads content 7 samples early on 80-col lines; both 80-col text
     // and DHGR ride that grid, so the flag includes both - vga shifts its window 7 samples left when set.
-    assign EARLY_VIDEO = COL80 | (HIRES_MODE & DHIRES_MODE);
+    // The DHGR term is text-mode-gated: 40-col text is always on the plain grid, so a guest that leaves the
+    // HIRES + DHIRES flags set while in text mode (e.g. the NCST demo, $C056/$C05E both high) must not arm
+    // the early grid - without the gate the window skips the HBL_ALIGN delay and the text shifts right.
+    assign EARLY_VIDEO = COL80 | (HIRES_MODE & DHIRES_MODE & ~TEXT_MODE);
 
     // HGR art select = GR2 & ~EARLY_VIDEO & ~TEXT: pure HGR rides the 560 grid; 80-col text, DHGR and quirk-state
     // HGR (DHIRES=1 via $C05F) ride the 720 early grid. (Per-mode flag matrix verified on the machine.)
