@@ -1,1 +1,3 @@
-A2Dungeon	WNorthAWestSSouthDEastZLookXAttackCDefendVWeapon WaitCombat	XAttackCDefendVWeaponBBolt WaitZLookRRestMMapQQuitTownWNorthAWestSSouthDEast EnterMMapQQuitRosterWNorthAWestSSouthDEastDoneEraseMenuMMapRRestHHelpZLookQQuit
+A2Town	AAdv. InnG G's TavernBB's Trading PostCTemple of CantEEdge of TownA
+Add MemberLeaveTTraining GroundsM
+Enter MazeDungeon	SStatusFForwardCCampLLeftKKickRRightIInspectYYNNCombat	FFightSSpellPParryRRunUUseDDispel1Group 12Group 23Group 3Training	RRosterRETURNESC+Plus +-Minus -YYesAABBCC	Spells L1	DDumapic mapHHalito fireKKatino sleepMMogref AC selfBBadios harmD	Dios healKKalki AC ptyMMilwa lightPPorfic AC self
