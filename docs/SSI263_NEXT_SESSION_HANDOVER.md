@@ -17,10 +17,10 @@ which silently ignores fully-dated names in `docs/`.
 | item | state |
 |---|---|
 | Repo / branch | worktree `apple2e-pocket-ssi263`, branch `feature/phasor-ssi263` |
-| HEAD | `234074a` (M2 gate repair + socket convention). Tree **clean**. |
-| History | `b736b5f` M1 gate PASS → `7ce81a5` M2 live (57/0) → `628c4b3` review triage → `234074a` |
-| Milestone 1 (live Q3 gate) | **PASS**, expert cadence predicted exactly. Accepted as useful evidence. |
-| Milestone 2 (card CDC) | **PRELIMINARY.** 61 checks / 0 errors, gate now self-proving. Items 3–5 open. |
+| HEAD | `55133c8` (handover checkpoint). **Uncommitted on top: review items 3+4 implemented and gated** (files: ssi263_card.sv, ssi263_ifr_cdc.sv, ssi263_bus_wrapper.sv, ssi263_voice.sv, tb_ssi263_card.sv, tb_ssi263_calibration.sv; progress in `docs/EXPERT_REVIEW_SSI263_M1_M2.md` §8). |
+| History | `b736b5f` M1 gate PASS → `7ce81a5` M2 live (57/0) → `628c4b3` review triage → `234074a` gate repair → `55133c8` handover → [uncommitted items 3+4] |
+| Milestone 1 (live Q3 gate) | **PASS**, expert cadence predicted exactly. Re-verified after items 3+4. |
+| Milestone 2 (card CDC) | **PRELIMINARY.** 102 checks / 0 errors, gate self-proving, two negative controls. Items 3+4 DONE (session 2); item 5 open. |
 | Milestone 3 (PCM parity + audio) | not started |
 | Quartus | **never run on any of this.** Neither new file is in the project source list. |
 
@@ -29,18 +29,85 @@ which silently ignores fully-dated names in `docs/`.
 ```bash
 cd /e/MiSTer/Apple-II_FPGAdev/apple2e-pocket-ssi263
 bash verilog/ssi263/run_tb_ssi263_q3gate.sh 2>&1 | tail -32   # Q3GATE_PASS
-bash verilog/ssi263/run_tb_ssi263_card.sh  2>&1 | tail -40   # CARD_M2_PASS (61 checks)
+bash verilog/ssi263/run_tb_ssi263_card.sh  2>&1 | tail -40   # CARD_M2_PASS (102 checks)
 SIM_ARGS="+NEGCTRL" bash verilog/ssi263/run_tb_ssi263_card.sh 2>&1 | tail -12
-#   ^ must print CARD_M2_FAIL errors=1 / TB-RESULT: FAIL. That is the negative control
-#     proving the gate can fail. If it ever prints PASS, the gate is broken again.
+SIM_ARGS="+CA1NEG"  bash verilog/ssi263/run_tb_ssi263_card.sh 2>&1 | tail -12
+#   ^ both controls must print CARD_M2_FAIL errors=1 / TB-RESULT: FAIL
+#     (transaction gate and snapshot-coherence gate can each fail). If either
+#     ever prints PASS, that gate is broken again.
 ```
 
 `rc=127` with **no output** = this host's AV killing a freshly linked PE. Re-run (the runner
 rebuilds/relinks → new hash). Each build ~2 min; sim ~1 s.
 
-## 3. Do next — §7 items 3, 4, 5, then Step 2
+## 3. Do next — Step-2 follow-ups (audio) and hardware
 
-### Item 3 — configuration coherence (start here)
+> **2026-12-06 session 3:** Items 3, 4, AND 5 are all **DONE** (item 5:
+> capacity MEASURED — sustained service 28.0 fabric clocks/record = the
+> reviewer's ~3 machine-clock derivation, confirmed at the ports; sources
+> enumerated; held+skid verdict kept with S5a/S5b/S5c/S5d/S5d2/S5e).
+> **Step 2 is also now IMPLEMENTED**: `ssi263_card` is instantiated in
+> `phasor.v` (see §3a below), `sdram_ctrl_clk` + Q3 routed from the top,
+> both VIAs consume `ifr_sock`-routed records, PCR crosses per-voice, and
+> both files are registered in `apf_apple2.qsf`. Gate ladder re-verified:
+> card 124/0, calibration PASS, Q3 PASS, tb_phasor unchanged (5 known D3
+> failures — same set as HEAD, verified in a clean baseline worktree),
+> modeswitch ALL PASS, both negative controls fail correctly. Quartus
+> full compile NOT yet run (user-launch; project is prepared — see §3a).
+> Their original problem statements are kept below as history.
+
+### 3a. Step 2 as implemented (2026-12-06)
+
+- **SSI window: I/O bytes $20-$2F** (`$C020-$C02F`), native mode only.
+  IMPORTANT RECONCILIATION: PLAN §86 proposed `$C000–$C007`, but
+  `tb_phasor_modeswitch` M4a pins native-mode byte `$C400` as UNDRIVEN
+  (bus-float contract) — the pages collide. `$20-$2F` is free of VIA
+  responses in native mode (A4=A7=0), gated off in compat, and keeps G3
+  "unchanged outcomes" literally true. If speech software is ever written
+  to a fixed map, change the one `ssi_page` decode line in `phasor.v`.
+- **Write mailbox**: `wr_stb` = one `PHASE_ZERO_R` slot, one launch per
+  bus access (`ssi_launched_q` dedup — a 4-cycle STA spans two slots and
+  the measured 19-f `wr_wait` window can end between them; without dedup
+  a command would publish TWICE). Backpressure: `O_SSI_WAIT = ssi_we &
+  wr_wait` OR-ed into `CPU_WAIT` at the top (same 14.3 MHz domain, no
+  synchronizer needed; mechanism proven by `cpu_wait_hdd_m`).
+- **Socket/reg encoding**: `sock = I_ADDR[3]`, `reg = I_ADDR[2:0]`
+  (AppleWin-style: reg 7 = command), `wr_sock` one-hot. NOT dual-select;
+  dual-select coalescing stays harness-proven only (S5d2).
+- **Reads**: byte $C027/$C02F → `{d7_sock,7'h00}`; other window reads →
+  0xFF (cannot corrupt VIA reads — no VIA responds in the window).
+- **IFR → VIAs**: `ifr_valid` gates `ifr_set_ext/clr_ext` per `ifr_sock`
+  bit (left VIA = sock[0] = socket A, right = sock[1]). CA1(bit1) set-wins
+  semantics live in `via6522_v2`; the ext ports were their documented
+  reservation since porting.
+- **IRQ**: `direct_irq` (Phasor-native mode, socket-combined) joins
+  `O_IRQ_L`; Mockingboard mode keeps the IFR CA1 path (compat traffic
+  never launches writes because the window is native-only — compat SSI
+  via VIA-port handshake remains UNMODELED, as in the plan).
+- **Resets/clocks**: `m_clk = CLK_14M`, `f_clk = CLK_FAB` (top:
+  `sdram_ctrl_clk`), `Q3_RAW` (top: `m_clk2m` = `timing_generator.Q3`, no
+  new clock), `m_rstn`/`f_rstn` = registered/2FF'd `I_RESET_L`,
+  `apple_res = I_RESET_L` (idle-high contract per harness),
+  `card_enabled = I_ENA_H`, `card_mode = native_mode ? 5 : 0`.
+- **ROM**: `$readmemh` path via `` `ifdef SSI_ROM_PATH`` (localparam
+  `SSI_ROM`, default `core/phasor/ssi/ssi263_sc02_rom.mem` = correct from
+  the Quartus CWD `src/fpga`); Verilator runners pass `+define+` with the
+  repo-root-relative path and compile all 16 SSI sources.
+- **SDC**: NO change needed — machine (mp1 g0) vs fabric (mp2 g0) are
+  already async-grouped in `apple2e_core_constraints.sdc`; verify in the
+  next TimeQuest report that card sync chains show as cross-group paths.
+- **Audio**: card `audio_a/b(+valid)` deliberately UNCONNECTED (Milestone
+  3: mixer + I2S crossing; card runs with `audio_tick=1'b0` internally,
+  engine datapath quiescent — same as every harness run to date).
+- **What a full compile must show**: ~+2000-2500 ALM (dual engines) vs
+  3,558 headroom; `ssi263_sc02_rom.mem` found (no Error 276002); no
+  latch/multi-driver errors in the card tree; TimeQuest cross-domain
+  paths to the card = async-excluded; machine-domain worst slack
+  unaffected (card logic lives on the 133 MHz fabric side; the mailbox
+  machine half is thin). If ALM overflows: single-socket fallback
+  (parameter `SSI263_TYPE=0` on voice B via card param, per plan §Step3.2).
+
+### Item 3 — configuration coherence (history)
 
 `ssi263_card.sv:131` 2FFs whole bytes: `cfg_pcr_q <= via_pcr; cfg_pcr_s <= cfg_pcr_q;`.
 That is **one synchroniser per bit**, so a multi-bit change can present a transient
@@ -85,12 +152,11 @@ Required, in order:
 I3b currently proves events past 2 are lost; it does **not** prove such a burst is reachable
 from legal card traffic. That is exactly the missing link.
 
-### Item 2 remainder + Step 2
+### Item 2 remainder + Step 2 (DONE 2026-12-06 — see §3a)
 
-- **Two independently checked VIAs** routing by `ifr_sock` (encoding is now proven; routing
-  is not, because nothing consumes `ifr_sock` yet).
-- `phasor.v` has **no fabric-clock or Q3 input** — Step 2 adds them, plus `$C000–$C007`
-  decode, IFR wiring, 18-bit L/R audio out, `sdram_ctrl_clk` routing, two VIAs.
+- ~~**Two independently checked VIAs** routing by `ifr_sock`~~ done §3a.
+- ~~`phasor.v` has **no fabric-clock or Q3 input**~~ done §3a. Remaining
+  Step-2-adjacent work (Milestone 3): 18-bit L/R audio out + mixer + I2S.
 - Reviewer's Q6 additions: real decode→both sockets→both VIAs incl. IRQ clear; coherent
   mode/PCR changes around pending completions; reset/disable with pending writes and IFR
   records; real `timing_generator` pause/resume (`machine_ce`) and the `ss_wdata[18]`
@@ -153,10 +219,17 @@ from legal card traffic. That is exactly the missing link.
 
 ## 6. Suggested first actions
 
-1. `git log --oneline -4 && git status` to confirm the state above still matches.
-2. Run the three commands in §2 — including the negative control — before touching anything.
-3. Start item 3 (config coherence + per-voice PCR) in `ssi263_card.sv`; it is the cheapest
-   remaining correctness bug and it gates Step 2's decode integration.
-4. Do **not** launch a full Quartus compile; the user runs those manually. Prepare the
-   project and say exactly what to compile and which reports to check.
+1. `git log --oneline -4 && git status` to confirm the state above still
+   matches (items 3+4+5 and Step 2 are uncommitted working-tree changes on
+   `55133c8` unless committed since).
+2. Run the commands in §2 — including BOTH negative controls — before
+   touching anything.
+3. Ask the user to launch `apf_apple2_build.bat` (cold ~33 min; qsf changed
+   so the cache is invalidated anyway) and check: map RPT for
+   `ssi263_card`/`ssi263_ifr_cdc` elaboration + ALM delta in fit.summary vs
+   14,922/18,480; sta.summary for machine/fabric async groups on the new
+   chains; NO readmemh file-not-found error.
+4. After the fit: on-hardware speech audition needs software that uses the
+   `$C020-$C02F` window (documented §3a) — a raw-SSI test program, not stock
+   Phasor disks (those use the VIA-port handshake, still unmodeled).
 5. No commits without being asked.

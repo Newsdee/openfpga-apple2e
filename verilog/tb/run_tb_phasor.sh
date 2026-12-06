@@ -25,10 +25,27 @@ cp -f "$Q/mingw32-make.exe" /c/msys64/tmp/makeshim/make.exe
 rm -rf obj_tb_phasor
 "$Q/verilator_bin.exe" --binary --timing -j 4 --top tb_phasor \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
+    '+define+SSI_ROM_PATH="src/fpga/core/phasor/ssi/ssi263_sc02_rom.mem"' \
     --Mdir obj_tb_phasor \
     src/fpga/core/phasor/YM2149.sv \
     src/fpga/core/phasor/phasor.v \
     src/fpga/core/phasor/via6522_v2.v \
+    src/fpga/core/phasor/ssi/ssi263_bus_wrapper.sv \
+    src/fpga/core/phasor/ssi/ssi263_card.sv \
+    src/fpga/core/phasor/ssi/ssi263_clock_core.sv \
+    src/fpga/core/phasor/ssi/ssi263_control_core.sv \
+    src/fpga/core/phasor/ssi/ssi263_ifr_cdc.sv \
+    src/fpga/core/phasor/ssi/ssi263_native_controller.sv \
+    src/fpga/core/phasor/ssi/ssi263_native_engine.sv \
+    src/fpga/core/phasor/ssi/ssi263_native_pitch.sv \
+    src/fpga/core/phasor/ssi/ssi263_native_source.sv \
+    src/fpga/core/phasor/ssi/ssi263_native_tract.sv \
+    src/fpga/core/phasor/ssi/ssi263_parameter_rom.sv \
+    src/fpga/core/phasor/ssi/ssi263_response_timing.sv \
+    src/fpga/core/phasor/ssi/ssi263_source_control.sv \
+    src/fpga/core/phasor/ssi/ssi263_stereo_mixer.sv \
+    src/fpga/core/phasor/ssi/ssi263_voice.sv \
+    src/fpga/core/phasor/ssi/ssi263_xck_ce.sv \
     verilog/tb/tb_phasor.sv \
     > obj_tb_phasor.build.log 2>&1
 rc=$?

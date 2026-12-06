@@ -8,7 +8,12 @@
 module ssi263_bus_wrapper #(
     // AppleWin types: 0=empty, 1=SSI263P, 2=SSI263AP.
     parameter int unsigned SSI263_TYPE = 2,
-    parameter bit HAS_SC01 = 1'b0
+    parameter bit HAS_SC01 = 1'b0,
+    // Parameter-ROM init file for $readmemh. Default keeps the harness
+    // convention (file copied next to the simulator exe); integrators pass
+    // a project-relative path (Quartus resolves $readmemh from the build
+    // CWD - see phasor.v).
+    parameter ROM_FILE = "ssi263_sc02_rom.mem"
 ) (
     input  logic               clk,
     input  logic               rstn,
@@ -27,6 +32,24 @@ module ssi263_bus_wrapper #(
     input  logic [7:0]         votrax_wdata,
 
     input  logic [7:0]         via_pcr,
+    // Coherent-configuration contract from ssi263_card (review item 3, the
+    // finding: per-bit 2FF of card_mode/via_pcr let a multi-bit change present
+    // transient intermediate values, and THIS module acts on card_mode
+    // together with via_pcr[0] to re-route a pending D7). The card now
+    // publishes the whole configuration bundle as snapshots: one coherent
+    // value per fabric cycle. mode_coherent = snapshots are coherent; it is
+    // LOW while the snapshot channel has published nothing (domain reset). If
+    // an integrator bypasses the coherent channel with per-bit 2FF'd inputs,
+    // a torn intermediate value must not silently mis-reroute an interrupt:
+    // leave mode_change LOW to suppress the mode-change action (loud, safe),
+    // or accept the per-bit synchroniser explicitly by tying BOTH inputs to
+    // 1'b1 (documented decision, the pre-fix behaviour). mode_change is
+    // structural under the card: card_mode is combinational from the snapshot
+    // register, so card_mode != card_mode_prev_q can only be true on a
+    // mode_change cycle; the AND below is a tautology there and the assertion
+    // that fires if a bypassed crossing ever breaks.
+    input  logic               mode_coherent,
+    input  logic               mode_change,
     output logic [6:0]         via_ifr_set,
     output logic [6:0]         via_ifr_clr,
 
@@ -297,6 +320,7 @@ module ssi263_bus_wrapper #(
     endtask
 
     ssi263_native_engine #(
+        .ROM_FILE(ROM_FILE),
         .RESET_FILTER_FREQUENCY(8'h00)
     ) native_engine_i (
         .clk(clk), .rstn(native_event_q.rstn), .warm_reset(native_event_q.warm_reset),
@@ -338,13 +362,16 @@ module ssi263_bus_wrapper #(
                     reset_warm_state();
                 end
             end else begin
-                if (card_mode != card_mode_prev_q) begin
+                if ((card_mode != card_mode_prev_q) && mode_change && mode_coherent) begin
                     // The SSI263 A/R request is level-routed: with a completed
                     // phoneme (D7) still asserting the line, a mode change
                     // re-routes it rather than discarding it. Real Phasor
                     // hardware sets 6522 IFR.IxR_SSI263 when switching to
                     // Mockingboard mode with D7 pending, and asserts the direct
-                    // 6502 IRQ when switching into Phasor mode.
+                    // 6502 IRQ when switching into Phasor mode. Gated on the
+                    // coherent snapshot change pulse (review item 3): with the
+                    // old per-bit crossing, a transient value could act here
+                    // twice or with a stale via_pcr[0].
                     if (d7_q) begin
                         if (!active_is_votrax_q && (ctrl_art_amp_q & CONTROL_MASK) == 8'd0) begin
                             if (current_enable_ints_q && card_mode == PH_MOCKINGBOARD && !via_pcr[0]) begin

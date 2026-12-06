@@ -39,6 +39,8 @@
 
 module PHASOR(
     CLK_14M,
+    CLK_FAB,
+    Q3_RAW,
     PHASE_ZERO,
     PHASE_ZERO_R,
     PHASE_ZERO_F,
@@ -53,10 +55,18 @@ module PHASOR(
     I_DEVSEL_L,
     I_RESET_L,
     I_ENA_H,
+    O_SSI_WAIT,
     O_AUDIO_L,
     O_AUDIO_R
 );
     input        CLK_14M;
+    // SSI-263 fabric domain (Step-2 integration, docs/PLAN_PHASOR_SSI263.md):
+    // CLK_FAB = sdram_ctrl_clk 133.119993 MHz, Q3_RAW = timing_generator Q3
+    // (machine/apple2.v exports it as CLK_2M). Both are consumed ONLY by the
+    // ssi263_card instance below; nothing else in this module moves clock
+    // domain, so Mockingboard-compat behavior is untouched.
+    input        CLK_FAB;
+    input        Q3_RAW;
     input        PHASE_ZERO;
     input        PHASE_ZERO_R;
     input        PHASE_ZERO_F;
@@ -71,6 +81,7 @@ module PHASOR(
     input        I_DEVSEL_L;
     input        I_RESET_L;
     input        I_ENA_H;
+    output       O_SSI_WAIT;   // CPU hold during SSI mailbox round trip
     output [9:0] O_AUDIO_L;
     output [9:0] O_AUDIO_R;
 
@@ -108,6 +119,54 @@ module PHASOR(
     wire via0_we     = via0_sel & (~I_RW_L) & (~I_IOSEL_L) & I_ENA_H;
     wire via1_strobe = via1_sel & (~I_IOSEL_L) & I_ENA_H;
     wire via1_we     = via1_sel & (~I_RW_L) & (~I_IOSEL_L) & I_ENA_H;
+
+    // ------------------------------------------------------------------
+    // SSI-263 register window (Step-2 decode owner responsibilities).
+    // $C020-$C02F (I/O byte $20-$2F), native mode ONLY. Page choice is
+    // deliberate (2026-12-06): the PLAN draft said $C000-$C007, but
+    // tb_phasor_modeswitch M4a pins native-mode byte $C400 as UNDRIVEN
+    // (bus-float contract), so the window must live on a different free
+    // page. $20-$2F is free of VIA RESPONSES in native mode (both select
+    // bits A4/A7 are 0 there), and the window is gated to native mode, so
+    // compat-mode traffic on $20-$2F (where VIA0 does respond) is
+    // untouched and compat stays bit-identical to the pre-SSI build.
+    //   sock = I_ADDR[3] (page $C028-$C02F = socket B), reg = I_ADDR[2:0]
+    //   (AppleWin-style: reg 7 write = command, regs 0-6 = parameters).
+    //   Reads: I_ADDR[3:1]==3'b111 returns {d7_sock, 7'h00}; every other
+    //   window read returns 0xFF. No read lands on a VIA response (the
+    //   VIAs are not strobed in this window), so no read can be corrupted.
+    // Backpressure (card header: the source must hold the NEXT write until
+    // the round trip completes): the in-flight bus access always lands
+    // (wr_stb below), and a NEW access arriving while wr_wait is high is
+    // held with a CPU wait state until wr_wait drops, then lands once -
+    // exactly one launch per access. Measured wr_wait window: 19 fabric
+    // clocks (harness S5d), so ~2 machine cycles of wait per SSI write.
+    // Card interface nets declared first (Step-2 integration): VIA PCR
+    // drives the per-voice gating (review item 3); the ifr_set/clr_ext
+    // ties below were "reserved for the SSI263 speech-completion IRQ" in
+    // the port and are now fulfilled by the card's ordered event channel.
+    // ------------------------------------------------------------------
+    wire [7:0] pcr_l, pcr_r;
+    wire [6:0] ssi_ifr_set, ssi_ifr_clr;
+    wire [1:0] ssi_ifr_sock;
+    wire       ssi_ifr_valid;
+    wire       ssi_wr_wait;
+    wire       ssi_d7_a, ssi_d7_b;
+    wire       ssi_direct_irq;
+    reg        mrstn_q;
+    reg  [1:0] frstn_s;
+    always @(posedge CLK_14M) mrstn_q <= I_RESET_L;
+    always @(posedge CLK_FAB) frstn_s <= {frstn_s[0], I_RESET_L};
+    wire mrstn = mrstn_q;              // m-domain mirror of I_RESET_L
+    wire frstn = frstn_s[1];
+
+    wire       ssi_page   = native_mode & mrstn & (~I_IOSEL_L) & I_ENA_H
+                          & (I_ADDR[7:5] == 3'b001) & ~I_ADDR[4];
+    wire       ssi_we     = ssi_page & ~I_RW_L;
+    wire       ssi_rd     = ssi_page & I_RW_L;
+    wire [2:0] ssi_reg    = I_ADDR[2:0];
+    wire       ssi_sock   = I_ADDR[3];
+    wire [7:0] ssi_rd_data;
 
     // ------------------------------------------------------------------
     // PSG chip-select / control bits (native mode). Port-B bit4 = ~CS
@@ -213,14 +272,14 @@ module PHASOR(
         .data_out(o_data_l),
         .slow_clock(PHASE_ZERO_R),
         .timer_read_extra_clock(1'b0),
-        .ifr_set_ext(7'h00),
-        .ifr_clr_ext(7'h00),
+        .ifr_set_ext(ssi_ifr_valid & ssi_ifr_sock[0] ? ssi_ifr_set : 7'h00),
+        .ifr_clr_ext(ssi_ifr_valid & ssi_ifr_sock[0] ? ssi_ifr_clr : 7'h00),
         .porta_out(i_psg_l),
         .porta_in(l_porta_in),
         .portb_out(o_pb_l),
         .portb_in(8'hFF),
         .portb_bus(),
-        .pcr_out(),
+        .pcr_out(pcr_l),
         .ddrb_out(),
         .ca1_in(1'b1), .ca2_out(), .ca2_in(1'b1),
         .cb1_out(), .cb1_in(1'b1), .cb2_out(), .cb2_in(1'b1),
@@ -238,14 +297,14 @@ module PHASOR(
         .data_out(o_data_r),
         .slow_clock(PHASE_ZERO_R),
         .timer_read_extra_clock(1'b0),
-        .ifr_set_ext(7'h00),
-        .ifr_clr_ext(7'h00),
+        .ifr_set_ext(ssi_ifr_valid & ssi_ifr_sock[1] ? ssi_ifr_set : 7'h00),
+        .ifr_clr_ext(ssi_ifr_valid & ssi_ifr_sock[1] ? ssi_ifr_clr : 7'h00),
         .porta_out(i_psg_r),
         .porta_in(r_porta_in),
         .portb_out(o_pb_r),
         .portb_in(8'hFF),
         .portb_bus(),
-        .pcr_out(),
+        .pcr_out(pcr_r),
         .ddrb_out(),
         .ca1_in(1'b1), .ca2_out(), .ca2_in(1'b1),
         .cb1_out(), .cb1_in(1'b1), .cb2_out(), .cb2_in(1'b1),
@@ -325,21 +384,29 @@ module PHASOR(
 
     // ------------------------------------------------------------------
     // Data-out mux and OE. Compat: A7 selects one VIA. Native: both-
-    // selected reads OR; neither-selected is not driven (OE low).
+    // selected reads OR; neither-selected is not driven (OE low). The SSI
+    // window participates in native mode only; its non-status reads return
+    // 0xFF and cannot corrupt a VIA read (x | 8'hFF == 8'hFF, and in the
+    // window the VIAs are not strobed: via0_sel = I_ADDR[4] = 0 there).
     // ------------------------------------------------------------------
     wire [7:0] o_data_compat = via1_sel ? o_data_r : o_data_l;
-    wire [7:0] o_data_native = (via0_sel & via1_sel) ? (o_data_l | o_data_r) :
-                               via0_sel ? o_data_l :
-                               via1_sel ? o_data_r : 8'hFF;
-    assign O_DATA = native_mode ? o_data_native : o_data_compat;
+    wire [7:0] via_data_native = (via0_sel & via1_sel) ? (o_data_l | o_data_r) :
+                                 via0_sel ? o_data_l :
+                                 via1_sel ? o_data_r : 8'hFF;
+    assign O_DATA = native_mode ? (ssi_rd ? ssi_rd_data : via_data_native)
+                                : o_data_compat;
     assign OE = (~I_IOSEL_L) & I_ENA_H &
-                (native_mode ? (via0_sel | via1_sel) : 1'b1);
+                (native_mode ? (via0_sel | via1_sel | ssi_rd) : 1'b1);
 
     // ------------------------------------------------------------------
     // Interrupts: the Phasor model combines both VIAs onto active-low IRQ
-    // and never drives NMI. A disabled card drives neither.
+    // and never drives NMI. A disabled card drives neither. direct_irq is
+    // the socket-combined Phasor-native speech IRQ (a machine-domain level
+    // from ssi263_card; it is only ever set when card_mode==PH_PHASOR,
+    // i.e. native mode - the wrapper drives IFR CA1 records instead in
+    // Mockingboard mode).
     // ------------------------------------------------------------------
-    assign O_IRQ_L = (~(lirq | rirq)) | (~I_ENA_H);
+    assign O_IRQ_L = (~(lirq | rirq | ssi_direct_irq)) | (~I_ENA_H);
     assign O_NMI_L = 1'b1;
 
     // ------------------------------------------------------------------
@@ -356,6 +423,86 @@ module PHASOR(
                             {3'b000, o_psg_sr} + {3'b000, o_psg_tr} + {3'b000, o_psg_ur});
     assign O_AUDIO_L = native_mode ? native_l[10:1] : compat_l;
     assign O_AUDIO_R = native_mode ? native_r[10:1] : compat_r;
+
+    // ------------------------------------------------------------------
+    // SSI-263 dual-socket card (Step 2). VERIFY_TAPS=0: synthesis drops the
+    // observer logic (the gated harness uses the same module with taps on).
+    // ROM path: `SSI_ROM_PATH lets each build flow point $readmemh at its
+    // own CWD (Quartus: VERILOG_MACRO in the qsf, CWD=src/fpga; Verilator
+    // runners: +define+, CWD=repo root). The ifdef default matches the
+    // Quartus CWD convention used by the other core ROMs (rtl/roms/...).
+    // Audio outputs (audio_a/b + valid) are deliberately unconnected this
+    // milestone: ssi263_stereo_mixer + the I2S crossing are Milestone 3
+    // (docs/SSI263_NEXT_SESSION_HANDOVER.md), and instantiating unverified
+    // audio behaviour into the production path is exactly what the card
+    // header says NOT to do. The card is fully live on bus/IRQ/config.
+    // ------------------------------------------------------------------
+    // One launch per bus access: a 4-cycle STA presents ~2 PHASE_ZERO_R
+    // windows, and the wr_wait window (~2 m_clk) can END before the second
+    // window arrives - without the launched flag the same command would be
+    // published to the engine twice. ssi_launched_q clears when the access
+    // leaves the window (next instruction) or on reset.
+    reg ssi_launched_q;
+    always @(posedge CLK_14M or negedge I_RESET_L) begin
+        if (!I_RESET_L)                  ssi_launched_q <= 1'b0;
+        else if (!ssi_we)                ssi_launched_q <= 1'b0;
+        else if (ssi_we & PHASE_ZERO_R & ~ssi_wr_wait & ~ssi_launched_q)
+            ssi_launched_q <= 1'b1;
+    end
+    wire ssi_stb = ssi_we & PHASE_ZERO_R & ~ssi_wr_wait & ~ssi_launched_q;
+    assign ssi_rd_data = (I_ADDR[3:1] == 3'b111) ? {ssi_sock ? ssi_d7_b : ssi_d7_a, 7'h00}
+                                                 : 8'hFF;
+
+`ifdef SSI_ROM_PATH
+    localparam SSI_ROM = `SSI_ROM_PATH;
+`else
+    localparam SSI_ROM = "core/phasor/ssi/ssi263_sc02_rom.mem";
+`endif
+    ssi263_card #(.SSI263_TYPE(2), .HAS_SC01(1'b0), .VERIFY_TAPS(1'b0),
+                  .ROM_FILE(SSI_ROM)) ssi_card (
+        .f_clk          (CLK_FAB),
+        .f_rstn         (frstn),
+        .q3_raw         (Q3_RAW),
+        .m_clk          (CLK_14M),
+        .m_rstn         (mrstn),
+        .apple_res      (I_RESET_L),          // idle HIGH (tb_ssi263_card:36 contract)
+        .card_enabled   (I_ENA_H),
+        .card_mode      (native_mode ? 3'd5 : 3'd0),
+        .via_pcr_a      (pcr_l),
+        .via_pcr_b      (pcr_r),
+        .wr_stb         (ssi_stb),
+        .wr_sock        (ssi_sock ? 2'b10 : 2'b01),
+        .wr_reg         (ssi_reg),
+        .wr_data        (I_DATA),
+        .wr_wait        (ssi_wr_wait),
+        .ifr_set        (ssi_ifr_set),
+        .ifr_clr        (ssi_ifr_clr),
+        .ifr_sock       (ssi_ifr_sock),
+        .ifr_valid      (ssi_ifr_valid),
+        .d7_a           (ssi_d7_a),
+        .d7_b           (ssi_d7_b),
+        .direct_irq     (ssi_direct_irq),
+        .audio_a        (),
+        .audio_a_valid  (),
+        .audio_b        (),
+        .audio_b_valid  (),
+        .dbg_write_stb  (),
+        .dbg_write_sock (),
+        .dbg_write_reg  (),
+        .dbg_write_data (),
+        .dbg_fifo_overflow (),
+        .dbg_fifo_full     (),
+        .dbg_ifr_stages    (),
+        .dbg_xck_ce        (),
+        .dbg_cfg_snap      (),
+        .dbg_cfg_coherent  (),
+        .dbg_cfg_change    ()
+    );
+
+    // CPU hold: an access still presented while the mailbox is busy must
+    // wait; once wr_wait drops the same access lands (ssi_stb) and
+    // re-asserting the request cannot happen until the NEXT access.
+    assign O_SSI_WAIT = ssi_we & ssi_wr_wait;
 
     // TEMP DEBUG (remove before shipping): print when device-select is active
     // AND 4 clocks after it deasserts (to see the latched mode_q).

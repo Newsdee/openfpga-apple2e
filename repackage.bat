@@ -6,14 +6,20 @@ rem     cd /d %ROOT%\src\fpga
 rem     quartus_sh --flow compile apf_apple2
 rem It: 1) re-reverses the .rbf to .rbf_r, 2) stages it into the core dir,
 rem      3) prints the SHA-256 so a stale card bitstream is detectable.
-rem Then copy the whole Newsdee.Apple2e dir to the Pocket SD card.
+rem Then copy the whole core dir to the Pocket SD card.
+rem
+rem Optional 1st arg = target core folder under sd_root\Cores\ (default:
+rem Newsdee.Apple2e). The SSI side-by-side core builds from this worktree
+rem with:  repackage.bat Newsdee.Apple2eSSI
 rem ---------------------------------------------------------------------------
 setlocal
 set "ROOT=%~dp0"
 set "ROOT=%ROOT:~0,-1%"
+set "COREDIR=%~1"
+if "%COREDIR%"=="" set "COREDIR=Newsdee.Apple2e"
 
 set "RBF=%ROOT%\src\fpga\output_files_apple2e\apf_apple2.rbf"
-set "DEST=%ROOT%\sd_root\Cores\Newsdee.Apple2e\bitstream.rbf_r"
+set "DEST=%ROOT%\sd_root\Cores\%COREDIR%\bitstream.rbf_r"
 set "PY=C:\msys64\ucrt64\bin\python.exe"
 set "SCRIPT=%ROOT%\tools\rbf2rbf_r.py"
 
@@ -26,7 +32,7 @@ if errorlevel 1 goto fail
 
 echo.
 echo Staged: %DEST%
-echo Core dir: %ROOT%\sd_root\Cores\Newsdee.Apple2e
+echo Core dir: %ROOT%\sd_root\Cores\%COREDIR%
 echo Copy that directory to the Pocket SD card under Cores\, then reboot.
 echo.
 echo SHA-256 of the new bitstream.rbf_r:

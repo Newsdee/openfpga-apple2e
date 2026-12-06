@@ -2175,7 +2175,7 @@ joy_to_key j2k (
 apple2 d1 (
     .CLK_14M(clk_core_14318), .CLK_2M(m_clk2m),
     .PALMODE(1'b0), .ROMSWITCH(1'b1), // US video-ROM bank (donor default: MiSTer OSD "Video Rom,US" => ROMSWITCH 1; UK "LOCAL" bank is 1'b0)
-    .CPU_WAIT(cpu_wait_hdd_m),
+    .CPU_WAIT(cpu_wait_hdd_m | phasor_ssi_wait),
     .PHASE_ZERO(m_pz), .PHASE_ZERO_R(m_pzr), .PHASE_ZERO_F(m_pzf),
     .FLASH_CLK(blink_div[22]),
     .reset(machine_reset), .cpu(1'b1),
@@ -2646,10 +2646,14 @@ wire [7:0]  phasor_data;
 wire        phasor_oe;
 wire        phasor_irq_n;
 wire [9:0]  phasor_audio_l, phasor_audio_r;
+wire        phasor_ssi_wait;   // SSI mailbox hold (CLK_14M domain, same as
+                               // CPU_WAIT consumer; no synchronizer needed)
 wire        irq_slot4 = phasor_irq_n;
 wire        nmi_slot4 = 1'b1;
 PHASOR phasor_4 (
     .CLK_14M     ( clk_core_14318 ),
+    .CLK_FAB     ( sdram_ctrl_clk ),  // 133.119993 MHz fabric for the SSI card
+    .Q3_RAW      ( m_clk2m ),         // timing_generator Q3 (machine/apple2.v)
     .PHASE_ZERO  ( m_pz ),
     .PHASE_ZERO_R( m_pzr ),
     .PHASE_ZERO_F( m_pzf ),
@@ -2664,6 +2668,7 @@ PHASOR phasor_4 (
     .O_NMI_L     ( ),                 // never driven (both VIAs combine onto IRQ)
     .I_IOSEL_L   ( ~m_io_sel[4] | ~mb_inslot_m ),
     .I_DEVSEL_L  ( ~m_dev_sel[4] | ~mb_inslot_m ),
+    .O_SSI_WAIT  ( phasor_ssi_wait ),
     .O_AUDIO_L   ( phasor_audio_l ),
     .O_AUDIO_R   ( phasor_audio_r )
 );

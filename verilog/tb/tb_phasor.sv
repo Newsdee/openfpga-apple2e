@@ -32,6 +32,18 @@ module tb_phasor;
     wire PHASE_ZERO_R = ~PHASE_ZERO;
     wire PHASE_ZERO_F = PHASE_ZERO;
 
+    // SSI card fabric domain (Step 2): 133.119993 MHz + Q3 at 14.318/7.
+    // The card is fully live here even though the existing compat/native
+    // checks never touch the SSI window (bytes 0x20-0x2F in native mode).
+    reg clk_fab = 1'b0;
+    always #3.756 clk_fab = ~clk_fab;
+    reg  q3 = 1'b0;
+    integer q3cnt = 0;
+    always @(posedge clk_14m) begin
+        if (q3cnt == 2) begin q3cnt <= 0; q3 <= ~q3; end
+        else q3cnt <= q3cnt + 1;
+    end
+
     // ------------------------------------------------------------------
     // shared bus (driven identically into both cards)
     // ------------------------------------------------------------------
@@ -54,8 +66,11 @@ module tb_phasor;
     wire [7:0]  ps_data;
     wire        ps_oe, ps_irq_n, ps_nmi_n;
     wire [9:0]  ps_audio_l, ps_audio_r;
+    wire        ps_ssi_wait;
     PHASOR ps_dut (
         .CLK_14M     ( clk_14m ),
+        .CLK_FAB     ( clk_fab ),
+        .Q3_RAW      ( q3 ),
         .PHASE_ZERO  ( PHASE_ZERO ),
         .PHASE_ZERO_R( PHASE_ZERO_R ),
         .PHASE_ZERO_F( PHASE_ZERO_F ),
@@ -70,6 +85,7 @@ module tb_phasor;
         .I_DEVSEL_L  ( devsel_l ),
         .I_RESET_L   ( rst_l ),
         .I_ENA_H     ( ena_h ),
+        .O_SSI_WAIT  ( ps_ssi_wait ),
         .O_AUDIO_L   ( ps_audio_l ),
         .O_AUDIO_R   ( ps_audio_r )
     );

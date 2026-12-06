@@ -4,7 +4,8 @@
 module ssi263_voice #(
     // AppleWin types: 0=empty, 1=SSI263P, 2=SSI263AP.
     parameter int unsigned SSI263_TYPE = 2,
-    parameter bit HAS_SC01 = 1'b0
+    parameter bit HAS_SC01 = 1'b0,
+    parameter ROM_FILE = "ssi263_sc02_rom.mem"
 ) (
     input  logic               clk,
     input  logic               rstn,
@@ -23,6 +24,13 @@ module ssi263_voice #(
     input  logic [7:0]         votrax_wdata,
 
     input  logic [7:0]         via_pcr,
+    // Coherent-configuration contract from ssi263_card (review item 3):
+    // mode_coherent says the crossing publishes coherent snapshots, and
+    // mode_change pulses exactly one fabric clock on each new snapshot. The
+    // wrapper refuses to ACT on a mode change that does not align with a
+    // coherent snapshot publication.
+    input  logic               mode_coherent,
+    input  logic               mode_change,
     output logic [6:0]         via_ifr_set,
     output logic [6:0]         via_ifr_clr,
 
@@ -37,7 +45,8 @@ module ssi263_voice #(
 
     ssi263_bus_wrapper #(
         .SSI263_TYPE(SSI263_TYPE),
-        .HAS_SC01(HAS_SC01)
+        .HAS_SC01(HAS_SC01),
+        .ROM_FILE(ROM_FILE)
     ) bus_wrapper_i (
         .clk(clk),
         .rstn(rstn),
@@ -53,6 +62,8 @@ module ssi263_voice #(
         .votrax_write_strobe(votrax_write_strobe),
         .votrax_wdata(votrax_wdata),
         .via_pcr(via_pcr),
+        .mode_coherent(mode_coherent),
+        .mode_change(mode_change),
         .via_ifr_set(via_ifr_set),
         .via_ifr_clr(via_ifr_clr),
         .audio(audio),

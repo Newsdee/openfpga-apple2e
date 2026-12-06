@@ -5,7 +5,11 @@ rem Lite/Standard, Cyclone V)
 rem
 rem Compiles the apf_apple2 revision (top entity apf_top_apple2) - the
 rem shipping Apple IIe core - and stages the result into
-rem sd_root\Cores\Newsdee.Apple2e as bitstream.rbf_r.
+rem sd_root\Cores\<target> as bitstream.rbf_r.
+rem
+rem Optional 1st arg = target core folder under sd_root\Cores\ (default:
+rem Newsdee.Apple2e). For the SSI side-by-side core (built from the
+rem feature/phasor-ssi263 worktree):  apf_apple2_build.bat Newsdee.Apple2eSSI
 rem
 rem Requires: Quartus on PATH, MSYS2 UCRT64 python.
 rem
@@ -19,7 +23,9 @@ if "%REPO:~ -1%"=="\" set "REPO=%REPO:~0,-1%"
 set "PY=C:\msys64\ucrt64\bin\python.exe"
 if not exist "%PY%" goto :missingpy
 
-set "PROTODIR=%REPO%\sd_root\Cores\Newsdee.Apple2e"
+set "COREDIR=%~1"
+if "%COREDIR%"=="" set "COREDIR=Newsdee.Apple2e"
+set "PROTODIR=%REPO%\sd_root\Cores\%COREDIR%"
 set "RBFR_OUT=%REPO%\output\bitstream_apple2.rbf_r"
 set "RBFR_PKG=%PROTODIR%\bitstream.rbf_r"
 set "RBF_SRC=%REPO%\src\fpga\output_files_apple2e\apf_apple2.rbf"
@@ -71,7 +77,7 @@ for %%M in (core.json data.json interact.json video.json input.json variants.jso
 echo.
 echo DONE. Apple IIe core staged at %PROTODIR%
 echo   bitstream.rbf_r = freshly built apf_apple2 (reversed).
-echo   Copy "Cores\Newsdee.Apple2e" to the SD card root to test.
+echo   Copy "Cores\%COREDIR%" to the SD card root to test.
 echo   Fit report: %REPO%\src\fpga\output_files_apple2e\apf_apple2.fit.summary
 endlocal
 pause

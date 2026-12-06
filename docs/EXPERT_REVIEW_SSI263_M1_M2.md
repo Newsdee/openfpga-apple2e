@@ -248,8 +248,118 @@ The card still does not route by `ifr_sock` - there is no consumer before Step 2
 so per-socket *routing* is unproven even though the encoding now is. Deferred with
 the Step 2 decode integration.
 
-**Items 3, 4, 5 NOT STARTED.** Configuration coherence across the 2FF'd mode/PCR
-vectors, the independent-reset replay path, and the handshake-derived capacity
-bound are all still open, in that order. Q1's verdict stands: probability is not an
-acceptable losslessness argument.
+**Items 3, 4, 5 were NOT STARTED at the time of the triage above. Item 3 is now
+DONE (next paragraph); 4 and 5 remain open. Q1's verdict (probability is not an
+acceptable losslessness argument) still stands for items 4/5.**
+
+**Item 3 DONE (2026-12-05 session 2).** `ssi263_card.sv` now crosses
+`{apple_res, card_enabled, card_mode, via_pcr_a, via_pcr_b}` as a COHERENT SNAPSHOT:
+a latest-wins value synchroniser (Munger-style) - machine side launches the 21-bit
+bundle when it differs from the last launch and the ack has re-synced (payload frozen
+while in flight), fabric side 2FFs the req toggle and captures the WHOLE bundle in one
+fabric cycle. No tearing window exists (capture at ~3 fabric clocks after the flip;
+payload cannot change until >= 18 fabric clocks after it). Sub-machine-cycle
+intermediate values are skipped - justified by the documented Pocket bus model (one
+access per cycle, 6502 >= 2-cycle instruction cadence), stated in the module header
+rather than hidden, and flagged for hardware re-check if that model is wrong.
+Per-voice PCR: the old single `via_pcr` fed both voices; now `via_pcr_a` / `via_pcr_b`
+(each Step-2 VIA's `pcr_out` goes to its own voice). `ssi263_bus_wrapper.sv` gained
+`mode_coherent`/`mode_change` inputs; the D7 re-route block now requires
+`mode_change && mode_coherent` on the change edge - structural tautology under the
+card (card_mode is combinational from the snapshot register, so a change edge IS a
+mode_change cycle), an assertion against a future bypassed crossing. Ordering
+vs writes/completions/reset stated in the module header (same-cycle write+config
+spread < ~4 fabric clocks, accepted as within real-hardware PCR-routing ambiguity;
+relaunch-not-loss after either-side reset). Verification taps `dbg_cfg_snap/
+coherent/change`.
+
+Harness (tb_ssi263_card.sv, card now wired Step-2-form: PCR A from the REAL VIA
+`pcr_out`, mode via an m_clk register): C0 settle, CA1 every published snapshot was
+ever a real machine value (whole run), CA2 a simultaneous mode+PCR change on ONE
+machine edge crosses as EXACTLY ONE snapshot equal to {res1,en1,mode5,pcrA09,pcrB00},
+CA4 stimulus proof the change really flipped mode AND pcrA bits on that edge, C1
+pending-D7 re-route end-to-end (drain leftovers; MB->PHASOR asserts direct IRQ 3 m_clk
+after the machine-domain edge; back-to-MB re-raises a CA1 event into the real VIA and
+PORTA dismisses it), C2 per-voice PCR (pcr_a[0]=1 suppresses ONLY socket A's
+completion; socket B still publishes and sets the flag). CA1 has its own negative
+control (`+CA1NEG` injects a bogus snapshot -> errors=1, CARD_M2_FAIL, verified).
+Result: **87 checks, 0 errors, deterministic over two full builds** (previous 61/0).
+Calibration TB ties `mode_coherent/mode_change` to 1'b1 (constant config there; the
+reroute block never fires) and still PASSES unchanged. Q3 gate still PASSES unchanged.
+The +150000 m_clk post-P1 drain makes the ~115k-m_clk engine completions cover the
+C tests' re-arm windows deterministically.
+
+**Item 4 DONE (2026-12-05 session 2).** Coordinated channel reset spec
+implemented and gated. The epoch rule is symmetric: *whichever domain resets,
+both sides re-agree on the quiescent toggle state*; a reset-side flush reaches
+the far side through a 2FF'd copy of that reset (the sync chain lives OUTSIDE
+the flush branch - a self-referential flush condition can never exit, caught
+by the first I6 run: the fabric config side stayed flushed forever). Applied
+to: (a) `ssi263_ifr_cdc` - m_rstn flushes the fabric producer side (stale
+record DISCARDED, never replayed - the exact replay the review predicted; I6
+proves 0 new-epoch publications) and f_rstn resets the machine consumer side
+(no phantom record through a stale-ack compare); (b) `ssi263_card` write
+mailbox - m_rstn flushes the fabric consumer side, f_rstn ABORTS the machine
+producer side (without the abort, `wr_pending_q` stuck high forever after any
+fabric-only reset: the ack can never return - the deadlock I7c reproduces);
+(c) the config channel - both directions: machine-only reset flushes then
+RELAUNCHES the live bundle (CR1 proves relaunch == live bundle), fabric-only
+reset resets the producer side (relaunch-not-loss, level-sampled bundle).
+Skew contract stated in the modules: producer-domain reset must be held >= 4
+machine clocks (trivially true for apple_res, thousands of cycles); the
+release-safety argument is structural, not a race bet: a toggle cannot complete
+its round trip inside the flush window because the ack only moves after the
+window ends. Engine semantics untouched: nothing resets the engines to
+simplify a mailbox (explicit review instruction); note I7b/I7c drop f_rstn
+mid-session, which DOES reset the engines (f_clk-domain power interruption) -
+sequenced before the completion-dependent C tests, which re-arm from whatever
+state results.
+
+Harness additions: I6 (machine-only reset with a record in flight), I7b
+(fabric-only reset after a COMPLETED write - no re-fire), I7c (fabric-only
+reset RACING the delivery - abort OR exactly-once, never torn/double/stuck,
+channel usable after), CR1 (config relaunch proof).
+Result: **102 checks, 0 errors** (was 87), negative controls still fail
+(`+NEGCTRL` errors=1, `+CA1NEG` errors=1), calibration and Q3 gates unchanged.
+
+**Item 5 DONE (2026-12-05 session 3).** Capacity proven from MEASURED
+handshake behavior, per the review's 4 steps:
+1. *Measured, not re-derived*: S5a drives the channel saturated (event every
+   fabric clock) and timestamps publications at the ports: sustained service
+   = **28.0 fabric clocks (~3.02 machine clocks) per record** - the
+   reviewer's round-trip figure, not my old ~9.3 clock ratio (explicitly
+   falsified by the measurement, exactly as the review demanded).
+   S5b: single-event present->publish = 41 f; S5d: write-channel wr_wait
+   window = 19 f (all port-tapped, no hierarchical refs).
+2. *Enumerated sources*: each voice emits <=1 via_ifr_set pulse per fabric
+   cycle (single register): completions (both sockets), mode/PCR reroutes
+   (both voices), Votrax (dead, HAS_SC01=0). Response-table quantisation
+   gives >=8192 effective ticks (~330k f) between same-socket completions;
+   same-cycle multi-socket arrivals COALESCE to one record (proven through
+   the real engines, S5d2: dual-select arms both -> one {B,A}=2'b11 record,
+   zero loss); config reroutes need two STA instructions >=4 m_clk apart.
+3. *Bound*: worst legal burst inside one service epoch = 2 interleaved
+   records. S5c drives exactly that (events on adjacent fabric cycles) ->
+   two intact ordered records, zero overflow. S5e drives three interleaved
+   arrivals (beyond the legal envelope): overflow REPORTED exactly once,
+   first two records intact, third REFUSED not torn - loss is bounded,
+   visible, never silent, and any overflow under legal traffic remains a
+   hard failure.
+4. *Verdict*: held+skid (2 records) + 1 in the consumer **is sufficient for
+   the proven legal bound**; kept, no async FIFO. The module header now
+   carries the measured numbers and the enumeration instead of the old
+   probability text.
+RTL: the `skid_free` expression was briefly reworked (speculative-move
+absorption) and REVERTED to the original - a trace showed the original
+already reports (never silently drops) the third arrival, and absorbing it
+would order a record ahead of an unacked launch (reset-replay hazard).
+Result: **124 checks, 0 errors** (was 102); negative controls re-verified
+failing (`+NEGCTRL`, `+CA1NEG`); calibration and Q3 gates unchanged.
+
+**All five review items are now DONE.** The Step-2 gate list in §7 is
+complete. Step 2 (card instantiated in `phasor.v`, `sdram_ctrl_clk`/Q3
+routing, per-socket IFR→VIA, decode window $C020–$C02F, CPU-wait
+backpressure) was IMPLEMENTED 2026-12-06 — see
+`docs/SSI263_NEXT_SESSION_HANDOVER.md` §3a for the full contract and the
+gate results; the Quartus full compile is the remaining validation step.
 

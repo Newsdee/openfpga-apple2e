@@ -46,6 +46,10 @@ module tb_ssi263_calibration;
             .ssi_write_strobe(write_strobe[chip]), .ssi_reg(register_id),
             .ssi_wdata(write_data), .ssi_d7(d7[chip]),
             .votrax_write_strobe(1'b0), .votrax_wdata(8'b0), .via_pcr(8'b0),
+            // Configuration is tied constant here (card_mode 3'd5 never
+            // changes), so the coherent-channel contract is vacuous; tie both
+            // gate inputs per the documented pre-fix behaviour.
+            .mode_coherent(1'b1), .mode_change(1'b1),
             .via_ifr_set(), .via_ifr_clr(), .audio(audio[chip]),
             .direct_irq(irq[chip]), .dbg_backend_done(done[chip]), .dbg_enable_ints()
         );

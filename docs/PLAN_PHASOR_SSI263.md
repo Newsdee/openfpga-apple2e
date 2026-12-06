@@ -83,8 +83,11 @@ host renderers `scripts/render_ssi263.py` + `scripts/ssi263_host/`.
   `hdv_s` signed 16) before saturation, CDC to I2S (mclk 12.288 M, sclk
   3.072 M, lrck 48 k). SSI samples (18-bit signed L/R from the stereo mixer)
   join the same way — but **valid-gated, not tick-gated** (see audio_valid).
-- **Card decode**: $C000–$C007 is free on the card (card currently uses
-  $C0C0+ for the mode switch/VIA/PSG region); `ssi_reg[2:0]` = offset[3:1].
+- **Card decode**: ~~$C000–$C007~~ → **$C020–$C02F native-mode page**
+  (reconciled 2026-12-06: $C000–$C00F collides with
+  `tb_phasor_modeswitch` M4a's pinned native-mode bus-float at byte $C400;
+  $20–$2F is free of VIA responses in native and gated off in compat).
+  `ssi_reg[2:0]` = `I_ADDR[2:0]`, `ssi_sock` = `I_ADDR[3]`.
   `ssi_d7` joins the `O_DATA` mux. `card_enabled` ← `mb_inslot_m`
   (card-gate; speech silent + no IRQ when P4=0).
 - **Resource baseline**: 14,884/18,480 ALM (81%) after Phase 2. Headroom
@@ -230,6 +233,10 @@ the full audio datapath (controller/pitch/source/tract) is compared
    `SSI263_TYPE=2`, the other `0`=empty — the wrapper supports
    per-instance type; the empty socket reads/writes behave per the doc),
    document the second socket as follow-up.
+   [2026-12-06: the card exposes ONE `SSI263_TYPE` for both voices; the
+   single-socket fallback therefore needs either a card-level
+   per-voice-type parameter added, or shipping `SSI263_TYPE=2` dual and
+   leaving voice B idle (its window bytes $28-$2F can be undecoded).]
 3. Full compile (user-run). STA: machine domain (14.318 M) worst slack —
    the engine's 111-clock tract chain has 9× the time AppleTini's 133 MHz
    fabric had, expect closure.

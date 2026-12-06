@@ -31,12 +31,55 @@
 //     the skid slot are occupied asserts `overflow` (sticky) rather than being
 //     merged or dropped quietly.
 //
+// Coordinated reset (review item 4, 2026-12-05): the machine-domain reset is
+// the CONSUMER reset and it flushes the fabric-domain producer side through a
+// 2FF'd copy (chain outside the branch; flush ends 2 fabric clocks after the
+// synchronized release). The epoch rule: a record launched but not yet
+// consumed when the machine resets is DISCARDED, not replayed. Replaying it
+// was the proven hazard (I4 only tested SIMULTANEOUS reset): req_tog_q stayed
+// high under f_rstn while req_m1/m2 and ack_tog_q reset under m_rstn, so after
+// release the still-high difference re-detected and the stale payload
+// re-captured -> phantom IRQ in the new epoch. Discarding is the correct
+// semantic, not just the safe one: the record belongs to pre-reset engine/VIA
+// state and the fresh VIA has its own reset-cleared flags. Overflow stays
+// sticky only to its own domain reset (f_rstn); the flush is not a loss. The
+// engines themselves are NOT reset by this (explicit review instruction: SSI
+// warm-reset semantics stay separate from the mailbox).
+// Assert/release skew (part of the item-4 spec): a machine-domain reset must
+// stay asserted at least 4 machine clocks (~37 fabric clocks). Proof that the
+// flush can never be outrun by release, no matter how short the reset is
+// beyond that: this side cannot toggle req_tog_q while flush is active, so
+// any post-release difference requires a post-release event cycle (a NEW
+// record legitimately crossing); a PRE-reset record can only replay if
+// req_tog_q survived reset-assert through release - impossible, because
+// 2FF + the >=4mc width guarantees the flush landed (<=2 fabric clocks of
+// sync + 1 state clear) long before the release becomes observable here.
+// apple_res in the real machine is held thousands of cycles, so the bound is
+// trivially satisfied; Step 2 keeps it documented.
+//
 // Buffering: one held-payload slot + one skid slot = 2 records buffered, plus
-// one inside the consumer. Speech completions are hundreds of fabric cycles
-// apart while the machine drains a record every ~9.3 fabric cycles, so
-// production never stacks more than one; the skid slot exists so the harness can
-// drive events on adjacent fabric cycles without the test becoming the
-// bottleneck. Deeper bursts are reported via `overflow`, not silently merged.
+// one inside the consumer. CAPACITY IS MEASURED AND ENUMERATED (review item 5,
+// 2026-12-05 session 2), not probability:
+//   * Drain SERVICE = the handshake round trip, measured in the harness at 28
+//     fabric clocks (~3.02 machine clocks) per record under saturation - the
+//     reviewer's derivation. The old "~9.3 fabric cycles" was a clock RATIO,
+//     not the round trip, and WRONG for this question.
+//   * Event SOURCES are one via_ifr_set pulse per fabric cycle per socket
+//     (a single register output): completions (both sockets), mode/PCR
+//     reroutes (both voices), and Votrax (dead: HAS_SC01=0). Completions
+//     recur no faster than the response_timing duration table allows
+//     (>=8192 effective ticks between events on one socket), reroutes no
+//     faster than one machine cycle (the snapshot cadence bound), cross-
+//     socket events are independent.
+//   * Worst burst inside one service epoch that legal card traffic can
+//     produce = 2 interleaved records (S5c) or a same-cycle multi-socket
+//     arrival, which COALESCES to 1 record by protocol (S5d2 through the
+//     real engines). held+skid absorbs exactly this; deeper interleaving
+//     requires three sources inside 28 fabric clocks, which the spacing
+//     bounds above exclude. Three interleaved arrivals in one epoch (S5e)
+//     is beyond the legal envelope and is REPORTED via overflow - loss is
+//     never silent, and the harness treats any overflow under legal traffic
+//     as a hard failure.
 module ssi263_ifr_cdc #(
     parameter int RW  = 16             // {sock[1:0], set[6:0], clr[6:0]}
 ) (
@@ -75,20 +118,38 @@ module ssi263_ifr_cdc #(
     logic          held_v, skid_v;
     logic          req_tog_q;           // flips when a payload is handed over
     logic          ack_f1_q, ack_f2_q;  // consumer's marker, synced here
+    // coordinated reset (review item 4): m_rstn is the consumer reset; it
+    // flushes this producer side absolutely so no pre-reset record can be
+    // re-detected after the machine's sync chains reset.
+    logic          mrstn_f1_q, mrstn_f2_q;
+    wire           flush = !f_rstn || !mrstn_f2_q;
+
+    always_ff @(posedge f_clk) begin
+        mrstn_f1_q <= m_rstn;
+        mrstn_f2_q <= mrstn_f1_q;
+    end
 
     // Level test, exactly like the write mailbox's !wr_pending_q + ack compare.
     logic held_free;
     assign held_free = !held_v || (ack_f2_q == req_tog_q);
     logic skid_free;
+    // skid_free deliberately uses the PRE-MOVE held_free. The third arrival
+    // inside one service epoch is then REPORTED as overflow (full=1), never
+    // silently absorbed by a speculative skid->held move: the move edge is
+    // already busy launching the older record, and re-filling skid there in
+    // parallel is a third slot nobody asked for. Review item 5's verdict
+    // (below) shows 2 slots is sufficient for every LEGAL burst, so the
+    // reported third is an envelope violation, not lost card traffic.
     assign skid_free = !skid_v || held_free;
 
     assign full       = have_new && !skid_free;
     assign dbg_stages = {held_v, skid_v};
 
     always_ff @(posedge f_clk) begin
-        if (!f_rstn) begin
-            held_q     <= '0;
-            skid_q     <= '0;
+        if (flush) begin
+            // new epoch: quiescent toggles, no buffered records (review item
+            // 4). held_q/skid_q payloads need not be zeroed: their valid bits
+            // gate every use.
             held_v     <= 1'b0;
             skid_v     <= 1'b0;
             req_tog_q  <= 1'b0;
@@ -138,9 +199,20 @@ module ssi263_ifr_cdc #(
     logic          req_m1_q, req_m2_q;
     logic          ack_tog_q;           // consumer's "handled" marker
     logic          cap_q;               // captured this cycle -> publish next
+    // coordinated reset, consumer direction (review item 4): the fabric
+    // reset is this channel's PRODUCER reset; it also resets the consumer
+    // state through a 2FF'd copy. Without it, a fabric-only release left the
+    // stale ack_tog high while the producer's synced req reads 0: the compare
+    // captured the (about-to-be-relaunched) held payload ONE extra time and a
+    // phantom record reached the VIA in the new epoch.
+    logic          frstn_m1_q, frstn_m2_q;
+    always_ff @(posedge m_clk) begin
+        frstn_m1_q <= f_rstn;
+        frstn_m2_q <= frstn_m1_q;
+    end
 
     always_ff @(posedge m_clk) begin
-        if (!m_rstn) begin
+        if (!m_rstn || !frstn_m2_q) begin
             req_m1_q <= 1'b0;
             req_m2_q <= 1'b0;
             ack_tog_q     <= 1'b0;
