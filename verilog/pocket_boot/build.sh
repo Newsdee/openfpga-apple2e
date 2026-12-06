@@ -86,6 +86,7 @@ verilator_bin --cc --timing -j 4 \
     --Mdir obj_dir \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     -Wno-DECLFILENAME \
+    +incdir+"$ROOT/src/fpga/core/mouse/jt6805" \
     -DJOY_TO_KEY=1 \
     '+define+SSI_ROM_PATH="src/fpga/core/phasor/ssi/ssi263_sc02_rom.mem"' \
     -CFLAGS "-std=c++17 -O2 -I$SDL_INC -DSDL_MAIN_HANDLED" \
@@ -118,6 +119,7 @@ verilator_bin --cc --timing -j 4 \
     "$ROOT/src/fpga/core/apple2e/ram_sweep_ctl.v" \
     "$ROOT/src/fpga/core/apple2e/io_sdram_pocket.v" \
     "$ROOT/src/fpga/core/apple2e/sdram_status_overlay.v" \
+    "$ROOT/src/fpga/core/apple2e/woz_status_overlay.v" \
     "$ROOT/src/fpga/core/apple2e/speaker_i2s.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_ram_bank.v" \
     "$ROOT/src/fpga/core/apple2e/savestate_bridge.v" \
