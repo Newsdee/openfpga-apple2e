@@ -188,10 +188,17 @@ module PHASOR(
     wire psg_rw_l        = o_pb_l[2] & (o_pb_l[1] ^ o_pb_l[0]);
     wire psg_rw_r        = o_pb_r[2] & (o_pb_r[1] ^ o_pb_r[0]);
 
-    // PSG tick: compat = PHASE_ZERO_F (half machine rate); native = every
-    // machine clock (doubled). The secondary PSGs tick only in native mode.
-    wire psg_ce_primary = (native_mode ? 1'b1 : PHASE_ZERO_F) & I_ENA_H;
-    wire psg_ce_extra   = native_mode & I_ENA_H;
+    // PSG tick: compat = PHASE_ZERO_F (one per PHI0 cycle = 1.023 MHz, the
+    // Mockingboard timebase); native = BOTH PHI0 edges (PHASE_ZERO_R |
+    // PHASE_ZERO_F = 2.046 MHz) - exactly 2x the mb clock per the AppleTini
+    // developer ("the native phasor uses a clock that is twice as fast as
+    // the mb", 2026-12). The old expression (CE level-high against a
+    // 14.318 MHz CLK) ran the PSGs at 14x, ~7x sharp with metallic noise -
+    // found on hardware, see docs/PHASOR_NATIVE_PSG_RATE_FIX.md.
+    // The secondary PSGs tick only in native mode.
+    wire native_psg_ce  = PHASE_ZERO_R | PHASE_ZERO_F;   // 2.046 MHz
+    wire psg_ce_primary = (native_mode ? native_psg_ce : PHASE_ZERO_F) & I_ENA_H;
+    wire psg_ce_extra   = native_mode & I_ENA_H & native_psg_ce;
 
     // ------------------------------------------------------------------
     // Chip selection remembered between the address-latch and data

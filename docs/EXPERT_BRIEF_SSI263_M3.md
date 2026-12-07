@@ -115,6 +115,25 @@ the existing saturator rather than a private pre-clamp.
   must not perturb it — regression gate below).
 - Savestate capture of SSI engine state (known open item, separate).
 
+## 4b. Owner decisions recorded (2026-12-06, post-hardware test)
+
+Merged build on hardware: WOZ+DSK load (merge fixes confirmed), Phasor
+4-chip music works, speech silent exactly as designed.
+
+1. **Speech must be build-toggleable.** A compile-time switch (proposed
+   `+define+SSI_ENABLE`, default ON in this branch) removes the card
+   instance, decode, mixer and CPU-wait contribution from synthesis
+   entirely when OFF — restoring the pre-SSI netlist, not a gated one
+   (ALM budget: engine un-prune is low-thousands vs 2,195 headroom).
+   Review angle: the OFF build doubles as the bit-identical-off negative
+   control for every future regression. Runtime gating (`card_enabled`,
+   `mb_active_m`) already exists and stays separate.
+2. **MiSTer port is the follow-on milestone, not M3** — Phasor+speech
+   moves to the MiSTer core after Pocket speech is auditioned. For this
+   brief: avoid baking Pocket-only assumptions into the engine/mixer/CDC
+   decisions where cheap to do (clock names already neutral; keep the
+   toggle and mixer free of APF-bridge-specific dependencies).
+
 ## 5. Validation ladder (each rung can fail)
 
 **T0 — mixer unit TB** (`verilog/ssi263/tb_ssi263_mixer.sv`, new,
@@ -124,6 +143,8 @@ single-socket publish pair coherency; both-sockets at max +5 dB → bound
 arrival → held+re-published (no lost sample); rstn mid-job → next publish is
 0. Negative control: force `pan` to a torn-value pattern and prove the check
 catches it (gate-must-fail discipline).
+
+**T0 finding #1 — RETRACTED within the same session (kept as method audit trail).** Initial code read claimed pan nibble 8 silences both lanes. Wrong: `pan_coefficient` returns `gain` UNATTENUATED for balance 16 (the non-fractional default branch), and `pan_left(8)`/`pan_right(8)` both = 16 — exactly the documented "both sides full level". Table outputs {0,2,4,5,6,7,8,9,10,11,12,14,16} are fully covered by the function. Lesson held: the claim was checked against the code with a python model BEFORE trusting it, and the ladder proceeds with table-derived expectations (X1 pre-tick held unity; X2 one tick = +1 64-unit ramp step; X5 needs ~110 tick edges for the +5 dB ramp).
 
 **T1 — card audio extension** (change + regression):
 card gains `input audio_tick` (fabric), wired to both voices replacing

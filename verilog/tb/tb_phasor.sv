@@ -147,8 +147,33 @@ module tb_phasor;
         end
     endtask
 
+    // Audio ACTIVITY = threshold-crossing transitions of the summed bus
+    // over a window (the tone buses are AC; a single-sample ">0" test is a
+    // coin flip on the waveform phase - root cause of the five historical
+    // T2/T3 false failures). Returns edge count and peak value.
+    task measure_activity(input bit is_left, input int clocks,
+                          output int edges, output int peak);
+        integer m;
+        reg [9:0] mv;
+        reg       last_hi;
+        begin
+            edges = 0;
+            peak  = 0;
+            mv = is_left ? ps_audio_l : ps_audio_r;
+            last_hi = (mv >= 10'd128);
+            for (m = 0; m < clocks; m = m + 1) begin
+                @(negedge clk_14m);
+                mv = is_left ? ps_audio_l : ps_audio_r;
+                if ((mv >= 10'd128) != last_hi) edges = edges + 1;
+                last_hi = (mv >= 10'd128);
+                if (mv > peak) peak = mv;
+            end
+        end
+    endtask
+
     // ------------------------------------------------------------------
     integer i, k;
+    int act_edges, act_peak, l_peak, r_peak, r_edge_ref;
     reg [7:0] rd_ps;
     integer audio_transitions = 0;
     reg last_audio_hi;
@@ -349,13 +374,20 @@ module tb_phasor;
         repeat (400) @(negedge clk_14m);
 
         // ---- T2a: all four notes play (left = psg0+psg2, right = psg1+psg3) ----
-        // The native left audio is the right-shifted 6-channel sum (psg0+psg2);
-        // the right audio is (psg1+psg3). Verify both sides are non-silent and
-        // the levels are consistent with two max-volume channels each.
-        check("T2a native left audio non-silent (psg0+psg2)",
-              ps_audio_l > 10'd0);
-        check("T2b native right audio non-silent (psg1+psg3)",
-              ps_audio_r > 10'd0);
+        // ACTIVITY contract (see measure_activity): both sides toggle at
+        // note rate; native CE = PHASE_ZERO_R|F = 2.046 MHz = exactly 2x
+        // the 1.023 MHz compat clock (AppleTini developer statement).
+        measure_activity(1'b1, 640, act_edges, act_peak);
+        check("T2a native left audio toggles (>=10 edges/640 clk)",
+              act_edges >= 10);
+        $display("   T2a: edges=%0d peak=%0d", act_edges, act_peak);
+        l_peak = act_peak;
+        measure_activity(1'b0, 640, act_edges, act_peak);
+        check("T2b native right audio toggles (>=10 edges/640 clk)",
+              act_edges >= 10);
+        $display("   T2b: edges=%0d peak=%0d", act_edges, act_peak);
+        r_peak = act_peak;
+        r_edge_ref = act_edges;
 
         // ---- T2c: change one note, the other three are unaffected ----
         // Mute psg0 (vol A = 0); the left audio drops to psg2 alone, and the
@@ -364,9 +396,11 @@ module tb_phasor;
         mb_w(8'h11, 4'h8);    // psg0 reg 8 (vol A)
         mb_w(8'h10, 8'h0E);   // data mode
         mb_w(8'h11, 8'h00);   // psg0 vol A = 0 (mute)
-        repeat (200) @(negedge clk_14m);
-        check("T2c right audio unaffected by left psg0 mute (psg1+psg3 live)",
-              ps_audio_r > 10'd0);
+        measure_activity(1'b0, 640, act_edges, act_peak);
+        check("T2c right audio unaffected by left psg0 mute (still live)",
+              act_edges >= 10);
+        $display("   T2c: right edges=%0d peak=%0d (was %0d/%0d)",
+                 act_edges, act_peak, r_edge_ref, r_peak);
 
         // ================================================================
         // T3: stop accessing slot 4; all four notes continue playing
@@ -375,11 +409,14 @@ module tb_phasor;
         // Deselect the card (no slot-4 access) for a while and verify the
         // audio continues.
         addr = 8'h00; rw_l = 1'b1;
-        repeat (400) @(negedge clk_14m);
+        measure_activity(1'b1, 800, act_edges, act_peak);
         check("T3a native left audio continues without CPU access",
-              ps_audio_l > 10'd0);
+              act_edges >= 10);
+        $display("   T3a: edges=%0d (no bus activity)", act_edges);
+        measure_activity(1'b0, 800, act_edges, act_peak);
         check("T3b native right audio continues without CPU access",
-              ps_audio_r > 10'd0);
+              act_edges >= 10);
+        $display("   T3b: edges=%0d (no bus activity)", act_edges);
 
         // ================================================================
         // T4: reset restores compatibility mode
