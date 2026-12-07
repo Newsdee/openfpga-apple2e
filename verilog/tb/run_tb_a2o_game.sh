@@ -13,25 +13,25 @@ mkdir -p /c/msys64/tmp/makeshim
 cp -f "$Q/mingw32-make.exe" /c/msys64/tmp/makeshim/make.exe
 
 "$Q/verilator_bin.exe" --version 2>&1 | head -1
-rm -rf obj_tb_a2o_game
+rm -rf verilog/obj_tb_a2o_game
 "$Q/verilator_bin.exe" --binary --timing --sched-zero-delay -j 4 \
     --top tb_a2o_game \
     -Wno-fatal -Wno-TIMESCALEMOD -Wno-WIDTH \
     machine/osk/virtual_keyboard_controller.sv \
     src/fpga/core/apple2e/a2o_game_ctrl.v \
     verilog/tb/tb_a2o_game.sv \
-    -Mdir obj_tb_a2o_game > obj_tb_a2o_game.build.log 2>&1
+    -Mdir verilog/obj_tb_a2o_game > verilog/obj_tb_a2o_game.build.log 2>&1
 rc=$?
 if [ "$rc" != 0 ]; then
     echo "BUILD-FAIL rc=$rc"
-    grep -iE "error" obj_tb_a2o_game.build.log | head -15
+    grep -iE "error" verilog/obj_tb_a2o_game.build.log | head -15
     exit 1
 fi
 echo "build ok"
-./obj_tb_a2o_game/Vtb_a2o_game.exe > obj_tb_a2o_game.run.log 2>&1
+./verilog/obj_tb_a2o_game/Vtb_a2o_game.exe > verilog/obj_tb_a2o_game.run.log 2>&1
 rc=$?
-grep -E "TB:" obj_tb_a2o_game.run.log
-if [ "$rc" = 0 ] && grep -q "TB: A2O-GAME PASS" obj_tb_a2o_game.run.log; then
+grep -E "TB:" verilog/obj_tb_a2o_game.run.log
+if [ "$rc" = 0 ] && grep -q "TB: A2O-GAME PASS" verilog/obj_tb_a2o_game.run.log; then
     echo "TB-RESULT: PASS"
     exit 0
 fi
