@@ -25,9 +25,11 @@
 //   - The 1000-clock idle gaps in the earlier expectations were fiction:
 //     the rotator recomputes next_gain_q from the FROZEN gain_q, so idle
 //     clocks commit nothing.
-//   - TB tick period 2774/2773 ns -> one tick per 2 clocks (grid 1110);
-//     present() is aligned to the no-tick clock so arrivals start jobs
-//     with no same-clock tick entanglement.
+//   - TB tick grid = 20 fabric clocks == job length, so every tick-
+//     triggered job completes before the next tick (real hardware grid is
+//     2773 clocks at 48 kHz; only the compression matters for sim speed).
+//     present() is aligned to a no-tick window so arrivals start jobs with
+//     no same-clock tick entanglement.
 //   - Job = 18 clocks IDLE..PUBLISH; publishes never overlap; arrival vs
 //     job race resolves per-clock with a deterministic, documented
 //     snapshot (see X3 branch).

@@ -25,4 +25,10 @@ echo "build ok"
 ( cd "$MDIR" && ./Vtb_ssi263_mixer.exe ${SIM_ARGS:-} ) 2>&1 | tee verilog/ssi263/build/run_mixer.log
 rc=${PIPESTATUS[0]}
 if [ "$rc" = 0 ] && grep -q "MIXER_T0_PASS" verilog/ssi263/build/run_mixer.log; then echo "TB-RESULT: PASS"; exit 0; fi
+# NEGCTRL mode is EXPECTED to abort: the gate is proven healthy when it
+# detects the suppressed pair and stops with MIXER_NEGCTRL_FAIL.
+if echo "${SIM_ARGS:-}" | grep -q NEGCTRL && \
+   grep -q "NEGCTRL detected" verilog/ssi263/build/run_mixer.log; then
+    echo "TB-RESULT: NEGCTRL-OK (gate can fail, as designed)"; exit 0
+fi
 echo "TB-RESULT: FAIL rc=$rc"; exit 1
