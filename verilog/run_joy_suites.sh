@@ -104,7 +104,7 @@ parity_gate() {
 }
 build_run() {
     t="$1"; shift
-    obj="obj_dir_joy_$t"
+    obj="$HERE/obj_dir_joy_$t"
     log="$obj.log"
     rm -rf "$obj"
     ( "$VERILATOR" --binary --timing -j 4 --top "$t" $WARN_FLAGS \
@@ -138,7 +138,7 @@ build_run tb_joy_modes "$S/joystick_input.sv" "$S/joystick_input_ext.sv" "tb/tb_
 
 # gate TB: needs the OSK + machine osk + font ROM; run with CWD at the
 # Apple-II_MiSTer root (font ROM $readmemh is CWD-relative)
-obj="obj_dir_joy_tb_joy_gate"
+obj="$HERE/obj_dir_joy_tb_joy_gate"
 log="$obj.log"
 rm -rf "$obj"
 # -DJOY_TO_KEY=1 is REQUIRED: apple2e_osk drives keyboard's joy_key_code /
@@ -167,7 +167,7 @@ else
     if [ $? -ne 0 ] || [ ! -x "$obj/Vtb_joy_gate.exe" ]; then
         echo "LINK-FAIL tb_joy_gate"; tail -5 "$log"; overall=1
     else
-        out="$( cd "$MISROOT" && "$HERE/$obj/Vtb_joy_gate.exe" 2>&1 )"; runrc=$?
+        out="$( cd "$MISROOT" && "$obj/Vtb_joy_gate.exe" 2>&1 )"; runrc=$?
         echo "$out" | grep -E "PASS|FAIL|T[1-5]" | tail -8
         if [ $runrc -eq 0 ] && ! echo "$out" | grep -qE "FAIL"; then
             echo "=== tb_joy_gate: OK"

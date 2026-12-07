@@ -26,7 +26,7 @@ overall=0
 # tb_pocket_kbd: needs apple2e_osk + the hid_to_ps2 converter + the machine
 # osk/keyboard/font; run with CWD at the Apple-II_MiSTer root (the font ROM
 # $readmemh("rtl/roms/video2.hex") is CWD-relative).
-obj="obj_dir_kbd_tb_pocket_kbd"
+obj="$HERE/obj_dir_kbd_tb_pocket_kbd"
 log="$obj.log"
 rm -rf "$obj"
 ( "$VERILATOR" --binary --timing -j 4 --top tb_pocket_kbd -DJOY_TO_KEY=1 -LDFLAGS "-mconsole" $WARN_FLAGS \
@@ -47,7 +47,7 @@ else
     if [ $? -ne 0 ] || [ ! -x "$obj/Vtb_pocket_kbd.exe" ]; then
         echo "LINK-FAIL tb_pocket_kbd"; tail -5 "$log"; overall=1
     else
-        out="$( cd "$MISROOT" && "$HERE/$obj/Vtb_pocket_kbd.exe" 2>&1 )"; runrc=$?
+        out="$( cd "$MISROOT" && "$obj/Vtb_pocket_kbd.exe" 2>&1 )"; runrc=$?
         echo "$out" | grep -E "PASS|FAIL|ok  :|T[0-9]" | tail -20
         if [ $runrc -eq 0 ] && ! echo "$out" | grep -qE "FAIL"; then
             echo "=== tb_pocket_kbd: OK"
