@@ -27,18 +27,18 @@ if [ ! -f rtl/roms/video2.hex ]; then
 fi
 
 # preserve any existing comparison images / helper scripts: the build below
-# recreates obj_tb_a2o_visual from scratch
-if ls obj_tb_a2o_visual/out_*.png obj_tb_a2o_visual/crop_rcol.py >/dev/null 2>&1; then
+# recreates verilog/obj_tb_a2o_visual from scratch
+if ls verilog/obj_tb_a2o_visual/out_*.png verilog/obj_tb_a2o_visual/crop_rcol.py >/dev/null 2>&1; then
     stamp=$(date +%Y%m%d_%H%M%S)
-    mkdir -p "obj_tb_a2o_visual_prev_$stamp"
-    cp -f obj_tb_a2o_visual/out_*.png obj_tb_a2o_visual_prev_$stamp/ 2>/dev/null
-    cp -f obj_tb_a2o_visual/crop_rcol.py obj_tb_a2o_visual_prev_$stamp/ 2>/dev/null
-    echo "preserved previous artifacts -> obj_tb_a2o_visual_prev_$stamp"
+    mkdir -p "verilog/obj_tb_a2o_visual_prev_$stamp"
+    cp -f verilog/obj_tb_a2o_visual/out_*.png verilog/obj_tb_a2o_visual_prev_$stamp/ 2>/dev/null
+    cp -f verilog/obj_tb_a2o_visual/crop_rcol.py verilog/obj_tb_a2o_visual_prev_$stamp/ 2>/dev/null
+    echo "preserved previous artifacts -> verilog/obj_tb_a2o_visual_prev_$stamp"
 fi
 
 "$Q/verilator_bin.exe" --version 2>&1 | head -1
-rm -rf obj_tb_a2o_visual
-mkdir -p obj_tb_a2o_visual
+rm -rf verilog/obj_tb_a2o_visual
+mkdir -p verilog/obj_tb_a2o_visual
 "$Q/verilator_bin.exe" --binary --timing --sched-zero-delay -j 4 \
     --top tb_a2o_visual \
     -Wno-fatal -Wno-TIMESCALEMOD -Wno-UNUSEDSIGNAL -Wno-UNOPTFLAT \
@@ -46,19 +46,19 @@ mkdir -p obj_tb_a2o_visual
     machine/osk/virtual_keyboard_overlay.sv \
     machine/apple2_font_rom.v \
     verilog/tb/tb_a2o_visual.sv \
-    -Mdir obj_tb_a2o_visual > obj_tb_a2o_visual.build.log 2>&1
+    -Mdir verilog/obj_tb_a2o_visual > verilog/obj_tb_a2o_visual.build.log 2>&1
 rc=$?
 if [ "$rc" != 0 ]; then
     echo "BUILD-FAIL rc=$rc"
-    grep -iE "error" obj_tb_a2o_visual.build.log | head -10
+    grep -iE "error" verilog/obj_tb_a2o_visual.build.log | head -10
     exit 1
 fi
 echo "build ok"
-./obj_tb_a2o_visual/Vtb_a2o_visual.exe > obj_tb_a2o_visual.run.log 2>&1
+./verilog/obj_tb_a2o_visual/Vtb_a2o_visual.exe > verilog/obj_tb_a2o_visual.run.log 2>&1
 rc=$?
-grep -E "TB:" obj_tb_a2o_visual.run.log
+grep -E "TB:" verilog/obj_tb_a2o_visual.run.log
 # pixel dumps -> PNG (raw 560x192 assertion images + 560x504 aspect previews)
-for f in obj_tb_a2o_visual/out_*.txt; do
+for f in verilog/obj_tb_a2o_visual/out_*.txt; do
     [ -e "$f" ] || continue
     case "$f" in
         *_prev.txt) h=504 ;;
@@ -66,8 +66,8 @@ for f in obj_tb_a2o_visual/out_*.txt; do
     esac
     "$Q/python.exe" tools/ppm2png.py "$f" "${f%.txt}.png" 560 "$h"
 done
-ls -la obj_tb_a2o_visual/out_*.png 2>/dev/null
-if [ "$rc" = 0 ] && grep -q "TB: A2O-VISUAL DONE" obj_tb_a2o_visual.run.log; then
+ls -la verilog/obj_tb_a2o_visual/out_*.png 2>/dev/null
+if [ "$rc" = 0 ] && grep -q "TB: A2O-VISUAL DONE" verilog/obj_tb_a2o_visual.run.log; then
     echo "TB-RESULT: PASS"
     exit 0
 fi
