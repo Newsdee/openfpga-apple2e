@@ -170,7 +170,7 @@ validator is tested against the same literal bytes.
     (2026-11-27, `pb_a2o_smoke_047.log`). The overlay's game-page branch is
     a deliberate Pocket divergence from the donor (see
     `machine/osk/NOTICE.md`); `_q17` copies regenerated with
-    `tools/gen_osk_q17.py`.
+    `tools/python/gen_osk_q17.py`.
 - **Still open (Milestone E, owner hardware gate):** owner Quartus compile
   (M10K/ALM/CDC/slack vs baseline), on-device load of a `.a2o` through the
   Command Overlay option, live CMD-cycle/paging/dispatch exercise, visual
@@ -210,7 +210,7 @@ plus a Pocket-local game controller; the loader descriptor ports are consumed
   pg_count/cmd_key` to the OSK. OSK and loader share `clk_core_14318`, so the
   descriptor reads are synchronous (no extra CDC). `a2o_game_ctrl.v` is
   registered in `apf_apple2.qsf`; the controller `_q17` copy is regenerated
-  with `tools/gen_osk_q17.py`.
+  with `tools/python/gen_osk_q17.py`.
 - **Gate C evidence**: `verilog/tb/run_tb_a2o_game.sh` →
   `TB: A2O-GAME PASS (nfail=0 checks=29)` — no-overlay parity, mode cycling,
   single-key dispatch (one press+release), paging + last-page memory,

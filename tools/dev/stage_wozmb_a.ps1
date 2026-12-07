@@ -14,7 +14,7 @@
 $ErrorActionPreference = 'Stop'
 $ROOT = 'E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket-wozmb'
 $PY   = 'C:\msys64\ucrt64\bin\python.exe'
-$REV  = 'E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket\tools\rbf2rbf_r.py'
+$REV  = 'E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket\tools\python\rbf2rbf_r.py'
 $RBF  = "$ROOT\src\fpga\output_files_apple2e\apf_apple2.rbf"
 $OUT  = "$ROOT\output_files_apple2e_staged"
 $B    = Join-Path $ROOT 'builds\2026-11-24_wozmb_guard_only_A_045'

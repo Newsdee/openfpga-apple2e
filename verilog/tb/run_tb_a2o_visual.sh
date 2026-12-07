@@ -2,7 +2,7 @@
 # run_tb_a2o_visual.sh - build + run the .a2o Game-panel VISUAL harness.
 # Renders full 560x192 frames of virtual_keyboard_overlay with the real font
 # ROM (video2.hex) and dumps one whitespace-separated pixel file per scenario;
-# tools/ppm2png.py converts each to a PNG. The TB also does the RAW-PIXEL
+# tools/python/ppm2png.py converts each to a PNG. The TB also does the RAW-PIXEL
 # right-column parity assertions (zero differing pixels required) and only
 # prints A2O-VISUAL DONE when all comparisons pass; 560x504 (10:9 display
 # aspect, nearest-neighbor) *_prev dumps are viewing previews only.
@@ -64,7 +64,7 @@ for f in verilog/obj_tb_a2o_visual/out_*.txt; do
         *_prev.txt) h=504 ;;
         *)          h=192 ;;
     esac
-    "$Q/python.exe" tools/ppm2png.py "$f" "${f%.txt}.png" 560 "$h"
+    "$Q/python.exe" tools/python/ppm2png.py "$f" "${f%.txt}.png" 560 "$h"
 done
 ls -la verilog/obj_tb_a2o_visual/out_*.png 2>/dev/null
 if [ "$rc" = 0 ] && grep -q "TB: A2O-VISUAL DONE" verilog/obj_tb_a2o_visual.run.log; then

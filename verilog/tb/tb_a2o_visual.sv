@@ -5,7 +5,7 @@
 // apple2e_osk.v: overlay requests glyph, font ROM latches on clk, glyph_data
 // fed straight back - identical to the shipping path) and dumps each
 // scenario as a whitespace-separated pixel file (3 ints per pixel).
-// The runner converts each dump to a PNG (tools/ppm2png.py).
+// The runner converts each dump to a PNG (tools/python/ppm2png.py).
 //
 // CWD must be the apple2e-pocket repo root (font ROM $readmemh path).
 //

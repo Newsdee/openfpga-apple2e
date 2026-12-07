@@ -21,7 +21,7 @@ carries my proposed answer — confirm, correct, or veto.
   4. Middle bottom key was labelled CMD instead of NEXT, and NEXT was
      truncated ("NEX") → fixed.
 - **Visual TB** (`verilog/tb/tb_a2o_visual.sv` + `run_tb_a2o_visual.sh` +
-  `tools/ppm2png.py`): renders full 560×192 frames of
+  `tools/python/ppm2png.py`): renders full 560×192 frames of
   `virtual_keyboard_overlay` with the **real font ROM** (same 1-clock-latency
   wiring as shipping `apple2e_osk.v`) to PNGs in ~1 s. Current images:
   `obj_tb_a2o_visual/out_{game0,game4,kbd,game_t2}.png`.

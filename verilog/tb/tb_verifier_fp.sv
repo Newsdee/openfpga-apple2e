@@ -6,7 +6,7 @@
 //   the bridge endianness the real loader uses).
 //
 // The TB only PRINTS the DUT's results; correctness is checked against the
-// PC oracle tools/woz_fingerprint.py --pattern N (same byte formula, zlib
+// PC oracle tools/python/woz_fingerprint.py --pattern N (same byte formula, zlib
 // CRC32). This is deliberate: a Verilog-side CRC reimplementation would only
 // prove self-consistency, not that the fingerprint is a zlib-CRC32.
 //

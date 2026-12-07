@@ -20,7 +20,7 @@ if "%COREDIR%"=="" set "COREDIR=Newsdee.Apple2e"
 set "RBF=%ROOT%\src\fpga\output_files_apple2e\apf_apple2.rbf"
 set "DEST=%ROOT%\sd_root\Cores\%COREDIR%\bitstream.rbf_r"
 set "PY=C:\msys64\ucrt64\bin\python.exe"
-set "SCRIPT=%ROOT%\tools\rbf2rbf_r.py"
+set "SCRIPT=%ROOT%\tools\python\rbf2rbf_r.py"
 
 if not exist "%RBF%" goto nobuild
 if not exist "%PY%" goto nopy
