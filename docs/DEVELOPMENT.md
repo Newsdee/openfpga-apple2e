@@ -7,7 +7,7 @@ release and milestone history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 The APF shell is `open-fpga/core-template` v1.3.0 (commit `da3a021`). The machine RTL
 is a byte-identical copy of the `Apple-II_MiSTer` project — `machine/` is kept in sync
-by `check_machine_sync.sh` (don't edit it here without re-syncing). The machine + APF
+by `tools/dev/check_machine_sync.sh` (don't edit it here without re-syncing). The machine + APF
 bridge + video adapter all live in this repo so the Quartus project is self-contained.
 
 ## Core packages on the SD card
@@ -51,7 +51,7 @@ sd_root/             SD-card staging: Cores/Newsdee.Apple2e (live),
                      Cores/Developer.Core Template (development), Platforms
 output/              generated bitstream.rbf_r (gitignored)
 tools/rbf2rbf_r.py   .rbf -> .rbf_r (bit-reversal) converter
-apf_apple2_build.bat   THE build: compile apf_apple2 -> reverse ->
+tools/dev/apf_apple2_build.bat   THE build: compile apf_apple2 -> reverse ->
                             stage into sd_root/Cores/Newsdee.Apple2e
 ```
 
