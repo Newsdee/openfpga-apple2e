@@ -9,8 +9,7 @@ rem      3) prints the SHA-256 so a stale card bitstream is detectable.
 rem Then copy the whole Newsdee.Apple2e dir to the Pocket SD card.
 rem ---------------------------------------------------------------------------
 setlocal
-set "ROOT=%~dp0"
-set "ROOT=%ROOT:~0,-1%"
+for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 
 set "RBF=%ROOT%\src\fpga\output_files_apple2e\apf_apple2.rbf"
 set "DEST=%ROOT%\sd_root\Cores\Newsdee.Apple2e\bitstream.rbf_r"

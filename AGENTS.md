@@ -28,7 +28,7 @@ newest `docs/PLAN_*.md` and `docs/BRIEF_*_KICKOFF_*.md`.
    ~1 minute instead of ~30.
 4. **`sd_root/Cores/Newsdee.Apple2e/` is the single source of truth**
    for all core manifest JSONs. There are deliberately no copies at the repo root;
-   `apf_apple2_build.bat` **fails the build** if one reappears.
+   `tools\devpf_apple2_build.bat` **fails the build** if one reappears.
 5. **Do not commit unless asked. Do not start a full Quartus compile unless asked**
    — the owner runs those.
 6. **Preserve unrelated uncommitted work.** Multiple agents have worked this tree
@@ -79,9 +79,10 @@ sd_root/                      EXACT card layout - copy to the Pocket SD root
   Platforms/apple2e.json
 docs/                         plans, briefs, expert reviews, handovers
 refs/                         reference material: basicassets/ (nes-pocket/ moved to docs/refs/ 2026-11-22)
-check_machine_sync.sh         pinned-file parity check vs the donor
-apf_apple2_build.bat    full compile + stage; errors on root-level manifests
-repackage.bat                 bitstream-only repackaging
+tools/dev/                  build/stage/tb tools (apf_apple2_build.bat,
+                            stage_*.ps1, run_sta_report.bat,
+                            tb_applemouse_build_run.bat, check_machine_sync.sh)
+tools/release/              repackage.bat (bitstream-only repackaging)
 ```
 
 Donor repository: `../Apple-II_MiSTer` (MiSTer core). Reference for pinning
@@ -241,7 +242,7 @@ ls -l --time-style=+%m-%d_%H:%M:%S \
   sd_root/Cores/Newsdee.Apple2e/bitstream.rbf_r
 ```
 
-`apf_apple2_build.bat` performs the copy and validates the manifests; prefer
+`tools\devpf_apple2_build.bat` performs the copy and validates the manifests; prefer
 it over ad-hoc copying.
 
 ## The RAM-inference trap (has cost hours three times)

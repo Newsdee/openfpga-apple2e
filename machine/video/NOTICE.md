@@ -23,11 +23,11 @@ copy with `cp -p`, never re-save through an editor or a PowerShell
 
 ## Verification
 
-`check_machine_sync.sh` at the repo root covers these four files against
+`check_machine_sync.sh` (tools/dev/) covers these four files against
 `../Apple-II_MiSTer/rtl/video/`. Run it after any donor re-copy:
 
 ```sh
-bash check_machine_sync.sh    # exit 0 = machine/ (including video/) in sync
+bash tools/dev/check_machine_sync.sh    # exit 0 = machine/ (including video/) in sync
 ```
 
 ## Notes on individual files

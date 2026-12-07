@@ -14,8 +14,7 @@ rem   src\fpga\apf_apple2.qsf
 rem ============================================================
 setlocal
 
-set "REPO=%~dp0"
-if "%REPO:~ -1%"=="\" set "REPO=%REPO:~0,-1%"
+for %%I in ("%~dp0..\..") do set "REPO=%%~fI"
 set "PY=C:\msys64\ucrt64\bin\python.exe"
 if not exist "%PY%" goto :missingpy
 

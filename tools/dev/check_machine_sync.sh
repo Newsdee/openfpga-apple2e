@@ -5,8 +5,8 @@
 # Apple-II_MiSTer, re-copy and re-run this. Exit 0 = in sync.
 set -euo pipefail
 
-cd "$(dirname "$0")"
-SRC=../Apple-II_MiSTer/rtl
+cd "$(dirname "$0")/../.."
+SRC=../../Apple-II_MiSTer/rtl
 [ -d "$SRC" ] || { echo "missing source of truth: $SRC"; exit 1; }
 
 rc=0

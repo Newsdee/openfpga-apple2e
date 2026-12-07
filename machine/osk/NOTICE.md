@@ -11,7 +11,7 @@ executable reference for the differential test.
 for the Pocket `.a2o` command overlay (plan
 `docs/PLAN_A2O_COMMAND_OVERLAY_2026-11-27.md`, Milestone C). It is intended to
 be **backported to the MiSTer donor** and re-pinned afterwards; until then
-`check_machine_sync.sh` (repo root) reports this file DIFFERS.
+`check_machine_sync.sh` (tools/dev/) reports this file DIFFERS.
 
 Contract:
 - New input `a2o_valid`. When **0**, every new branch is gated off and the
