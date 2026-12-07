@@ -28,7 +28,7 @@ newest `docs/PLAN_*.md` and `docs/BRIEF_*_KICKOFF_*.md`.
    ~1 minute instead of ~30.
 4. **`sd_root/Cores/Newsdee.Apple2e/` is the single source of truth**
    for all core manifest JSONs. There are deliberately no copies at the repo root;
-   `tools\devpf_apple2_build.bat` **fails the build** if one reappears.
+   `tools\dev\apf_apple2_build.bat` **fails the build** if one reappears.
 5. **Do not commit unless asked. Do not start a full Quartus compile unless asked**
    — the owner runs those.
 6. **Preserve unrelated uncommitted work.** Multiple agents have worked this tree
@@ -242,7 +242,7 @@ ls -l --time-style=+%m-%d_%H:%M:%S \
   sd_root/Cores/Newsdee.Apple2e/bitstream.rbf_r
 ```
 
-`tools\devpf_apple2_build.bat` performs the copy and validates the manifests; prefer
+`tools\dev\apf_apple2_build.bat` performs the copy and validates the manifests; prefer
 it over ad-hoc copying.
 
 ## The RAM-inference trap (has cost hours three times)
