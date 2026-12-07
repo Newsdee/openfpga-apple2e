@@ -1747,7 +1747,7 @@ synch_3 #(.WIDTH(1)) s_joy_swap (
 // Stopping the scan at entry 3 left the a2o entry (declaration index
 // 4) unread, so a2o_size_q never latched and the loader stayed
 // disabled on hardware (regression found 2026-11-30).
-// tools/check_datatable_scan.py fails if data.json ever declares
+// tools/python/check_datatable_scan.py fails if data.json ever declares
 // more slots than the scan covers.
 //
 // A present file (size exactly 16) REPLACES the whole 16-byte table,
@@ -2416,7 +2416,7 @@ wire f9_rd = bridge_rd && (bridge_addr[31:16] == 16'hF900);
 // Image-fingerprint diagnostic (M1 hardware-load): default 0 = shipping
 // build (no overlay lines, verifier fp logic trimmed). A debug build sets
 // 1 to restore the always-on W0..W3/F/L overlay lines + verifier window
-// CRCs (PC oracle: tools/woz_fingerprint.py).
+// CRCs (PC oracle: tools/python/woz_fingerprint.py).
 parameter FP_DIAG = 1'b0;
 
 // Full debug-overlay gate: 0 = shipping build (no MO/ACK/ST/HD=PC=DA= lines;

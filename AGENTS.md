@@ -73,7 +73,7 @@ machine/                      machine core; several files BYTE-PINNED to the MiS
 verilog/                      Verilator harnesses
   tb/                         self-driving SystemVerilog testbenches
   pocket_boot/                boot smoke harness
-tools/                        probes (ram_repro*, woz_fingerprint.py)
+tools/                        tooling: dev/ (build/stage/tb), python/ (dev .py), a2k + a2o user tools
 sd_root/                      EXACT card layout - copy to the Pocket SD root
   Cores/Newsdee.Apple2e/   all manifests + bitstream.rbf_r
   Platforms/apple2e.json
@@ -82,6 +82,7 @@ refs/                         reference material: basicassets/ (nes-pocket/ move
 tools/dev/                  build/stage/tb tools (apf_apple2_build.bat,
                             stage_*.ps1, run_sta_report.bat,
                             tb_applemouse_build_run.bat, check_machine_sync.sh)
+tools/python/               dev python tools (rbf2rbf_r, gen_*_q17, probes)
 tools/release/              repackage.bat (bitstream-only repackaging)
 ```
 

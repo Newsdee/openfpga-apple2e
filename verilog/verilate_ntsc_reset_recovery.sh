@@ -43,8 +43,8 @@ fi
 
 # ---- the candidate must be freshly generated from the pinned donor ----
 echo "=== regenerating machine/video/*_q17.sv ==="
-$PY $ROOT/tools/gen_video_q17.py || { echo "generator FAILED"; exit 1; }
-$PY $ROOT/tools/gen_video_q17.py --check || { echo "q17 drift check FAILED"; exit 1; }
+$PY $ROOT/tools/python/gen_video_q17.py || { echo "generator FAILED"; exit 1; }
+$PY $ROOT/tools/python/gen_video_q17.py --check || { echo "q17 drift check FAILED"; exit 1; }
 
 # ---- the canonical donor must still be byte-pinned ----
 echo "=== verifying machine/ is still byte-identical to the donor ==="

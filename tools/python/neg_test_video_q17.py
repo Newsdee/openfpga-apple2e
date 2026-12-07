@@ -9,7 +9,7 @@
 # COVERAGE HOLE (the stimulus never exercises that width), which is exactly the
 # class of silent pass this exists to catch.
 #
-# Usage: python tools/neg_test_video_q17.py [--only N]
+# Usage: python tools/python/neg_test_video_q17.py [--only N]
 # Exit 0 = every corruption was detected. Nonzero = hole(s) found or build broke.
 #
 # Restores the generated files from the generator afterwards regardless of outcome.
@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(HERE))
 VID = os.path.join(REPO, "machine", "video")
 VER = os.path.join(REPO, "verilog")
 GEN = os.path.join(HERE, "gen_video_q17.py")

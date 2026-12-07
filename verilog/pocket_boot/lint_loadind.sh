@@ -29,8 +29,8 @@ mkdir -p "$OUT"
 
 # Same prep as build.sh (q17 generation + timescale patches), no ROM staging
 # needed for lint.
-/c/msys64/ucrt64/bin/python.exe "$ROOT/tools/gen_video_q17.py" --check \
-    || /c/msys64/ucrt64/bin/python.exe "$ROOT/tools/gen_video_q17.py"
+/c/msys64/ucrt64/bin/python.exe "$ROOT/tools/python/gen_video_q17.py" --check \
+    || /c/msys64/ucrt64/bin/python.exe "$ROOT/tools/python/gen_video_q17.py"
 perl -pe 's/`timescale\s*1\s*ps\s*\/\s*1\s*ps/`timescale 1ns\/1ps/' \
     "$ROOT/src/fpga/core/mf_pllbase.v" > mf_pllbase_sim.v
 perl -pe 's/`timescale\s*1\s*ps\s*\/\s*1\s*ps/`timescale 1ns\/1ps/' \

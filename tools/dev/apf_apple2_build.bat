@@ -47,12 +47,12 @@ rem      INFERENCE_2026-11-14.md): u_ram_bank must infer as exactly
 rem      2 x 64KiB M10Ks - catches the silent 4-RAM duplication (fit
 rem      11802) and the uninferred-register-explosion (A&S 276003)
 rem      failure classes before a fit cycle is spent. ---
-"%PY%" "%REPO%\tools\ram_bank_map_check.py" "%REPO%\src\fpga\output_files_apple2e\apf_apple2.map.rpt"
+"%PY%" "%REPO%\tools\python\ram_bank_map_check.py" "%REPO%\src\fpga\output_files_apple2e\apf_apple2.map.rpt"
 if errorlevel 1 goto :err
 
 echo === [2/3] Convert raw .rbf -^> APF .rbf_r ===
 if not exist "%REPO%\output" mkdir "%REPO%\output"
-"%PY%" "%REPO%\tools\rbf2rbf_r.py" "%RBF_SRC%" "%RBFR_OUT%"
+"%PY%" "%REPO%\tools\python\rbf2rbf_r.py" "%RBF_SRC%" "%RBFR_OUT%"
 if errorlevel 1 goto :err
 
 echo === [3/3] Stage the bitstream into %PROTODIR% ===

@@ -11,7 +11,7 @@ The Pocket core now latches, after every SDRAM readback-verify pass:
 
 Run it on the EXACT file the card will serve:
 
-    python tools/woz_fingerprint.py Assets/apple2e/common/disk.woz
+    python tools/python/woz_fingerprint.py Assets/apple2e/common/disk.woz
 
 and compare the printed values with the always-on overlay lines
 (rows 65..95, right side of the Pocket screen):
@@ -29,7 +29,7 @@ cross-check against the overlay's N=/OK-CRC lines.
 by verilog/tb/tb_verifier_fp.sv (byte i = (i + i>>8 + i>>16) & 0xFF), so the
 TB output can be checked against a real zlib oracle:
 
-    python tools/woz_fingerprint.py --pattern 200000
+    python tools/python/woz_fingerprint.py --pattern 200000
 """
 import sys
 import zlib

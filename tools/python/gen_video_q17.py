@@ -12,7 +12,7 @@
 #
 # Why: Quartus Prime 17.0.2's SystemVerilog parser rejects the `N'(expr)` size
 # cast with Error 10170 ("near text: '.'") - the same construct that forced
-# tools/gen_osk_q17.py for the OSK overlay. The canonical machine/video/ copies
+# tools/python/gen_osk_q17.py for the OSK overlay. The canonical machine/video/ copies
 # must stay byte-identical with Apple-II_MiSTer/rtl/video (checked by
 # check_machine_sync.sh), so the QSF will compile these generated variants.
 # Verilator's differential test compiles BOTH: canonical as golden reference,
@@ -51,7 +51,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(HERE))
 VID = os.path.join(REPO, "machine", "video")
 
 # --------------------------------------------------------------------------

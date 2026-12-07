@@ -10,7 +10,7 @@ State 2026-11-29 (RC compiled, staged, pending HW verification):
 ## RC bitstream (owner compile 2026-11-29 15:39, A&S/Fitter/Assembler OK)
 - raw rbf  sha256 f70bc2c1b50a1273fd63fb02338457b776858f3bcf1e8f7134a5fa11ed9ea13e
 - rbf_r    sha256 699fa49cf6f581d951b8b89e6d3cf23a8d115170c009a1ed506d6259bc80c966
-  (packed with tools/rbf2rbf_r.py; raw = src/fpga/output_files_apple2e/apf_apple2.rbf,
+  (packed with tools/python/rbf2rbf_r.py; raw = src/fpga/output_files_apple2e/apf_apple2.rbf,
   1,789,596 B; also saved to sd_root/Cores/Newsdee.Apple2e/bitstream.rbf_r)
 - Fit: 12,814 ALM (69%), 14,463 reg, 203 RAM blk (66%), 32 DSP (48%), 2 PLL.
   (0.4.7 v6: 12,112 ALM / 13,588 reg / 202 RAM — DSK delta +702 ALM, +1 RAM.)

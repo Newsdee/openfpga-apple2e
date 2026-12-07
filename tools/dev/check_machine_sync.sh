@@ -48,13 +48,13 @@ check video/vga_controller.v
 # (generated: drops the 60 SystemVerilog N'(expr) casts Quartus 17 rejects).
 # Regenerate it if the canonical overlay ever changes.
 if [ -f machine/osk/virtual_keyboard_overlay_q17.sv ]; then
-    if /c/msys64/ucrt64/bin/python.exe tools/gen_osk_q17.py --check; then
+    if /c/msys64/ucrt64/bin/python.exe tools/python/gen_osk_q17.py --check; then
         :
     else
         rc=1
     fi
 else
-    echo "MISSING  machine/osk/virtual_keyboard_overlay_q17.sv (run: python tools/gen_osk_q17.py)"
+    echo "MISSING  machine/osk/virtual_keyboard_overlay_q17.sv (run: python tools/python/gen_osk_q17.py)"
     rc=1
 fi
 

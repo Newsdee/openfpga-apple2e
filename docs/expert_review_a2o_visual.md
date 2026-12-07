@@ -223,7 +223,7 @@ read as a figure; the lozange is not clearly present.
      occupy the Enter slot?
    - Is the CMD button meant to show "CMD" **text** or a **glyph**?
 3. Should the fix be made in the **canonical** `machine/osk/virtual_keyboard_overlay.sv`
-   (then regenerated to `_q17` via `tools/gen_osk_q17.py`), or is the Game-page
+   (then regenerated to `_q17` via `tools/python/gen_osk_q17.py`), or is the Game-page
    right column a **divergence** that should stay out of the byte-pinned donor?
    (See `machine/osk/NOTICE.md` — the `_q17` copies are generated, never
    hand-edited.)
@@ -237,7 +237,7 @@ read as a figure; the lozange is not clearly present.
 | `machine/osk/virtual_keyboard_overlay.sv` | overlay raster; Game-page right column (~line 554) + glyph rendering (~line 789) |
 | `machine/osk/virtual_keyboard_overlay_q17.sv` | generated Quartus-17 copy (do not hand-edit) |
 | `machine/osk/NOTICE.md` | byte-pinning / divergence notes for the OSK donor files |
-| `tools/gen_osk_q17.py` | regenerates the `_q17` copies from the canonical sources |
+| `tools/python/gen_osk_q17.py` | regenerates the `_q17` copies from the canonical sources |
 | `verilog/tb/tb_a2o_visual.sv` | the visual test bench (560×192 raster, PNG dumps) |
 | `verilog/tb/tb_a2o_render.sv` | render gate (geometry, SELECT highlight, text regions) |
 | `src/fpga/core/apple2e/apf_stream_video_top.v` | video top; DEC2X 560-px vs 280-px note (~line 2016) |
@@ -323,5 +323,5 @@ What shipped (this branch, uncommitted):
    refill (the old one-cycle `a2o_press` sample could miss a stray pulse).
 
 Gate state: tb_a2o_{loader,text,game,render,visual,integration} + OSK
-transparency all PASS; `_q17` regenerated (`tools/gen_osk_q17.py --check`
+transparency all PASS; `_q17` regenerated (`tools/python/gen_osk_q17.py --check`
 clean). Quartus compile + hardware check remain for the owner.
