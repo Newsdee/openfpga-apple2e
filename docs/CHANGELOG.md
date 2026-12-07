@@ -7,6 +7,16 @@ at-a-glance index.
 
 ## Releases
 
+### 0.5.0 — 2026-12-08
+**Apple Mouse II card (slot-selectable: Off / Slot 4 (sound card off) / Slot 5) — docked USB mouse + gamepad “Mouse” joystick mode — plus WOZ/DSK fidelity fixes and new a2o game overlays.**
+
+0.4.9 plus: the Mouse II card (MiSTer donor, byte-identical 6805 port; docked USB mouse priority, gamepad Mouse mode with Ramp response, card-side x1/x2/x4/x8 scaling; HW-verified 2026-12-06, PLAN_MOUSE step 8b closed); DSK P_DETECT sector-order fix (VDH evidence over boot-sig priority); WOZ cross-track angular rescale on track load (AppleWin GH#1022); NCST 40-col text right-shift fix; joystick PDL/direction reads CENTRE while the OSK is visible (Space Quest 2); WOZ status overlay (debug builds only — shipping build is pure passthrough); a2o: Ultima1 + UltimaMulti + Wizardry I (draft) profiles, editor overhaul, Ctrl-code command keys. Bitstream: 2026-12-06 compile, rbf_r `eade1768…` (HW-verified). Known issue: Winnie disk-1 WOZ read failure (pre-existing, under investigation). See [RELEASE_NOTES_0.5.0.md](RELEASE_NOTES_0.5.0.md).
+
+### 0.4.9 — 2026-12-01
+**a2o command-overlay Game page (.a2o profiles: 3x3 key grid, labels, two-key command sequences) + joystick relative modes + US font bank + Sound Mix preset.**
+
+0.4.8 plus: the a2o Game page (two-key command sequences, 8-page forward-paging fix, OSK game page, 3x3 preview editor, .a2o v2 — HW-verified 2026-12-01); joystick Swap paddle X/Y + Relative Fast/Ramp (HW-verified 2026-11-30) + Relative Spring; US video-ROM font bank default (ROMSWITCH=1); a2o text-cache ALUT rework (1,754 → 611); Autobahn + Ultima1 Joy2key profiles; Sound Mix menu preset (8 mixes: Mockingboard/floppy/beeper volumes + HDV seek sound); M0 load-margin hardening (FIFO 512 / timeout 16384) + load-slot renames. Shipped build 20261201/00232232: 14,437 ALM (78%), 1,573,824 mem bits / 205 RAM blk. See [RELEASE_NOTES_0.4.9.md](RELEASE_NOTES_0.4.9.md).
+
 ### 0.4.8 — 2026-11-29
 **Raw floppy import: load original `.dsk` (and `.po`) disk images — converted
 to WOZ on-the-fly in SDRAM and booted by the native WOZ engine.**

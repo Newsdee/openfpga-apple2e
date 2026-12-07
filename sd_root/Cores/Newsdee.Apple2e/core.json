@@ -4,11 +4,11 @@
         "metadata": {
             "platform_ids": ["apple2e"],
             "shortname": "Apple2e",
-            "description": "Apple IIe (native 560x192 streaming raster, no frame buffer; WOZ floppy drive via Pocket SDRAM, on-screen keyboard; NTSC color; APF sync contract fix; merged Color Preset option; diagnostics hidden while keyboard is open; joy2key gamepad-to-keystroke presets or .a2k profiles (per-slot Custom option, off.a2k off-profile); docked USB HID keyboard, Player-3 slot; savestate save/load; Mockingboard card (slot 4); synthesized floppy drive sound; Sound Mix menu preset (8 mixes: Mockingboard/floppy/beeper volumes + HDV seek sound); raw .dsk/.po floppy import (on-the-fly WOZ conversion); command-overlay Game page (.a2o profiles: 3x3 key grid, labels, two-key command sequences)",
+            "description": "Apple IIe (native 560x192 streaming raster, no frame buffer; WOZ floppy drive via Pocket SDRAM, on-screen keyboard; NTSC color; APF sync contract fix; merged Color Preset option; diagnostics hidden while keyboard is open; joy2key gamepad-to-keystroke presets or .a2k profiles (per-slot Custom option, off.a2k off-profile); docked USB HID keyboard, Player-3 slot; savestate save/load; Mockingboard card (slot 4); synthesized floppy drive sound; Sound Mix menu preset (8 mixes: Mockingboard/floppy/beeper volumes + HDV seek sound); raw .dsk/.po floppy import (on-the-fly WOZ conversion); command-overlay Game page (.a2o profiles: 3x3 key grid, labels, two-key command sequences; Apple Mouse II card (slot-selectable: Off / Slot 4 (sound card off) / Slot 5; docked USB mouse + gamepad Mouse mode))",
             "author": "Newsdee",
             "url": "https://github.com/Newsdee",
-            "version": "0.4.9",
-            "date_release": "2026-12-01"
+            "version": "0.5.0",
+            "date_release": "2026-12-08"
         },
         "framework": {
             "target_product": "Analogue Pocket",
