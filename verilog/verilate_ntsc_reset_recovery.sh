@@ -48,8 +48,8 @@ $PY $ROOT/tools/gen_video_q17.py --check || { echo "q17 drift check FAILED"; exi
 
 # ---- the canonical donor must still be byte-pinned ----
 echo "=== verifying machine/ is still byte-identical to the donor ==="
-( cd $ROOT && bash check_machine_sync.sh ) | tail -1
-if ! ( cd $ROOT && bash check_machine_sync.sh >/dev/null 2>&1 ); then
+( cd $ROOT && bash tools/dev/check_machine_sync.sh ) | tail -1
+if ! ( cd $ROOT && bash tools/dev/check_machine_sync.sh >/dev/null 2>&1 ); then
     echo "machine/ OUT OF SYNC with the donor - the golden reference is not the"
     echo "pinned donor, so a PASS here would prove nothing. Re-copy and re-run."
     exit 1

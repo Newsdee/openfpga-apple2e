@@ -28,7 +28,7 @@ newest `docs/PLAN_*.md` and `docs/BRIEF_*_KICKOFF_*.md`.
    ~1 minute instead of ~30.
 4. **`sd_root/Cores/Newsdee.Apple2e/` is the single source of truth**
    for all core manifest JSONs. There are deliberately no copies at the repo root;
-   `apf_apple2_build.bat` **fails the build** if one reappears.
+   `tools\dev\apf_apple2_build.bat` **fails the build** if one reappears.
 5. **Do not commit unless asked. Do not start a full Quartus compile unless asked**
    — the owner runs those.
 6. **Preserve unrelated uncommitted work.** Multiple agents have worked this tree
@@ -79,9 +79,10 @@ sd_root/                      EXACT card layout - copy to the Pocket SD root
   Platforms/apple2e.json
 docs/                         plans, briefs, expert reviews, handovers
 refs/                         reference material: basicassets/ (nes-pocket/ moved to docs/refs/ 2026-11-22)
-check_machine_sync.sh         pinned-file parity check vs the donor
-apf_apple2_build.bat    full compile + stage; errors on root-level manifests
-repackage.bat                 bitstream-only repackaging
+tools/dev/                  build/stage/tb tools (apf_apple2_build.bat,
+                            stage_*.ps1, run_sta_report.bat,
+                            tb_applemouse_build_run.bat, check_machine_sync.sh)
+tools/release/              repackage.bat (bitstream-only repackaging)
 ```
 
 Donor repository: `../Apple-II_MiSTer` (MiSTer core). Reference for pinning
@@ -131,7 +132,7 @@ partition timer does not account for the memory-initialization merge pass
 that runs outside it. CPU time ~= wall time (26:40 vs 25:55) is the
 tell-tale of a single-threaded phase.
 
-Controlled probe evidence (tools/ram_repro_*, identical one-bank 64Kx8 RAM,
+Controlled probe evidence (verilog/ram_repro_*, identical one-bank 64Kx8 RAM,
 5CEBA4F23C8, same volume and host):
 
 | Init representation            | A&S wall | CPU (single-thread) |
@@ -241,7 +242,7 @@ ls -l --time-style=+%m-%d_%H:%M:%S \
   sd_root/Cores/Newsdee.Apple2e/bitstream.rbf_r
 ```
 
-`apf_apple2_build.bat` performs the copy and validates the manifests; prefer
+`tools\dev\apf_apple2_build.bat` performs the copy and validates the manifests; prefer
 it over ad-hoc copying.
 
 ## The RAM-inference trap (has cost hours three times)
@@ -254,7 +255,7 @@ here:
 - **A second read consumer that can't fold into the single-port write-first
   template** (2026-11-14, `apple2e_ram_bank.v` savestate-manager read) -
   TWO distinct poisons, both hit the same day, both diagnosed by expert
-  review against `tools/ram_repro_matrix`:
+  review against `verilog/ram_repro_matrix`:
   1. *Duplicate*: the manager read used a DISTINCT address expression from
      the machine read (`ram[ss_ram_addr]` vs `ram[m_ram_addr_s]`). Quartus
      did not infer a dual-port M10K; it **duplicated each bank** into a
@@ -285,8 +286,8 @@ here:
   (pruned clients silently shrink the inferred port count: a design can fit
   with a dead path and not fit with the same module alive).
 
-Proven-good shapes are in `tools/ram_repro_plain` and `tools/ram_repro_init`
-(3 registers, 524,288 block memory bits). Precise rule from `tools/ram_repro_matrix`
+Proven-good shapes are in `verilog/ram_repro_plain` and `verilog/ram_repro_init`
+(3 registers, 524,288 block memory bits). Precise rule from `verilog/ram_repro_matrix`
 (corrected 2026-11-14 per expert review of the failing `m_mux_addr` case):
 **the poison is WRITE and READ using DIFFERENT address expressions on the same
 array** (`ram[wr_addr]` write vs `ram[waddr]` read). A MUXED address that BOTH
@@ -522,7 +523,7 @@ bash ../eol_guard.sh                    # CR-count drift vs HEAD
 > a whole session of falsely-reported "eol_guard clean" results (2026-10-25).
 
 Known recurring drift, all from Quartus rewriting files with CRLF: `apf/build_id.mif`
-(regenerated every build), `apf_apple2.qsf`, `tools/ram_repro/ram_repro.qsf`.
+(regenerated every build), `apf_apple2.qsf`, `verilog/ram_repro/ram_repro.qsf`.
 Check whether the diff is pure EOL or carries real content (`--numstat` vs
 `--numstat --ignore-all-space`); the `.qsf` legitimately gains a line per newly
 registered source file. Decide consciously whether to keep or revert the EOL churn.
