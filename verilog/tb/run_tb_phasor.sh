@@ -25,6 +25,7 @@ cp -f "$Q/mingw32-make.exe" /c/msys64/tmp/makeshim/make.exe
 rm -rf obj_tb_phasor
 "$Q/verilator_bin.exe" --binary --timing -j 4 --top tb_phasor \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
+    '+define+SSI_ENABLE' \
     '+define+SSI_ROM_PATH="src/fpga/core/phasor/ssi/ssi263_sc02_rom.mem"' \
     --Mdir obj_tb_phasor \
     src/fpga/core/phasor/YM2149.sv \

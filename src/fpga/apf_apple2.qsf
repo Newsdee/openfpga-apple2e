@@ -839,6 +839,12 @@ set_global_assignment -name VERILOG_FILE ../../machine/osk/virtual_keyboard_over
 # and do nothing (MiSTer enables it with the same global macro).
 set_global_assignment -name VERILOG_FILE ../../machine/osk/joy_to_key.v
 set_global_assignment -name VERILOG_MACRO "JOY_TO_KEY=1"
+# SSI-263 dual-socket speech card (feature/phasor-ssi263): compile-time
+# toggle, ON for this branch by owner directive (M3 brief 4b). Remove this
+# line for a speech-free build: phasor.v guards all card logic, decode,
+# CPU-wait and bus muxes under `ifdef SSI_ENABLE, and lint proves the OFF
+# state elaborates with constant tie-offs only.
+set_global_assignment -name VERILOG_MACRO "SSI_ENABLE=1"
 # NTSC color path (PLAN_NTSC_PORT_2026-10-24). Only the generated *_q17 variants
 # are registered: Quartus 17.0.2 rejects the donor's 15 `N'(expr)` size casts
 # (Error 10170). The canonical machine/video/{video_pipeline,apple_composite,

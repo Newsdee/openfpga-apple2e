@@ -147,6 +147,14 @@ module PHASOR(
     // the port and are now fulfilled by the card's ordered event channel.
     // ------------------------------------------------------------------
     wire [7:0] pcr_l, pcr_r;
+`ifdef SSI_ENABLE
+    // ------------------------------------------------------------------
+    // SSI-263 speech card (Milestone 2): window decode, reset mirrors,
+    // mailbox/IFR nets. Build-toggleable (owner directive, M3 brief 4b):
+    // drop the SSI_ENABLE macro and this whole region - plus the card,
+    // launch dedup, CPU-wait and bus muxes below - compiles away, and
+    // the core is bit-identical to the pre-integration design.
+    // ------------------------------------------------------------------
     wire [6:0] ssi_ifr_set, ssi_ifr_clr;
     wire [1:0] ssi_ifr_sock;
     wire       ssi_ifr_valid;
@@ -167,6 +175,21 @@ module PHASOR(
     wire [2:0] ssi_reg    = I_ADDR[2:0];
     wire       ssi_sock   = I_ADDR[3];
     wire [7:0] ssi_rd_data;
+`else
+    // SSI-263 excluded at build time: every consumer below sees constant
+    // inactivity - window never hits, no IFR injection, no direct IRQ,
+    // reads unaffected, CPU never waited. The CLK_FAB/Q3_RAW inputs stay
+    // unconsumed and the fitter prunes the CDC paths to nothing.
+    wire       ssi_rd         = 1'b0;
+    wire       ssi_direct_irq = 1'b0;
+    wire       ssi_ifr_valid  = 1'b0;
+    wire [1:0] ssi_ifr_sock   = 2'b00;
+    wire [6:0] ssi_ifr_set    = 7'h00;
+    wire [6:0] ssi_ifr_clr    = 7'h00;
+    wire       ssi_wr_wait    = 1'b0;
+    wire [7:0] ssi_rd_data    = 8'hFF;
+    assign     O_SSI_WAIT     = 1'b0;
+`endif
 
     // ------------------------------------------------------------------
     // PSG chip-select / control bits (native mode). Port-B bit4 = ~CS
@@ -449,6 +472,7 @@ module PHASOR(
     // window arrives - without the launched flag the same command would be
     // published to the engine twice. ssi_launched_q clears when the access
     // leaves the window (next instruction) or on reset.
+`ifdef SSI_ENABLE
     reg ssi_launched_q;
     always @(posedge CLK_14M or negedge I_RESET_L) begin
         if (!I_RESET_L)                  ssi_launched_q <= 1'b0;
@@ -510,6 +534,7 @@ module PHASOR(
     // wait; once wr_wait drops the same access lands (ssi_stb) and
     // re-asserting the request cannot happen until the NEXT access.
     assign O_SSI_WAIT = ssi_we & ssi_wr_wait;
+`endif // SSI_ENABLE (launch dedup, read mux, card, CPU-wait)
 
     // TEMP DEBUG (remove before shipping): print when device-select is active
     // AND 4 clocks after it deasserts (to see the latched mode_q).
