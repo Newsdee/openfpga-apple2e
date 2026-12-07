@@ -92,7 +92,7 @@ module sdram_status_overlay (
     // fp_w = {w0,w1,w2,w3} independent zlib-style CRC32s of byte windows
     // [0:64K) [64K:128K) [128K:192K) [192K:n) (empty window = 0).
     // On-screen (8 bytes fit per line): F= = bytes [0:8], L= = bytes [n-8:n].
-    // Compare on-screen values against tools/woz_fingerprint.py on the card
+    // Compare on-screen values against tools/python/woz_fingerprint.py on the card
     // file: any W mismatch localizes a hardware-load corruption to a 64 KB
     // region; F=/L= give exact head/tail bytes.
     input  wire [127:0] fp_first,
@@ -141,7 +141,7 @@ module sdram_status_overlay (
     // Image-fingerprint lines (rows 65..95): 0 = shipping build (lines
     // blank, glyph/fp logic trimmed); 1 = build with the M1 hardware-load
     // diagnostic. The top-level FP_DIAG parameter fans this out together
-    // with the disk_verifier FP_EN accumulator; tools/woz_fingerprint.py
+    // with the disk_verifier FP_EN accumulator; tools/python/woz_fingerprint.py
     // stays the PC oracle for any build that enables it.
     parameter SHOW_FP = 1'b0;
     // Master switch for all overlay drawing: 0 = shipping build (rgb_out is

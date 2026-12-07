@@ -33,7 +33,7 @@ if ((Get-Item $rbf).LastWriteTime -lt (Get-Item $a2oRtl).LastWriteTime) {
 }
 
 # --- 1. reverse + stage the bitstream -------------------------------------
-& $py "$repo\tools\rbf2rbf_r.py" $rbf $rbfr
+& $py "$repo\tools\python\rbf2rbf_r.py" $rbf $rbfr
 if ($LASTEXITCODE -ne 0) { Write-Error "rbf2rbf_r conversion failed"; exit 1 }
 
 # --- 2. core set -> K: -----------------------------------------------------

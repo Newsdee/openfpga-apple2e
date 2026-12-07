@@ -28,8 +28,8 @@ if [ "${1:-}" = "clean" ]; then
 fi
 
 echo "=== regenerating machine/video/*_q17.sv ==="
-$PY $ROOT/tools/gen_video_q17.py || { echo "generator FAILED"; exit 1; }
-$PY $ROOT/tools/gen_video_q17.py --check || { echo "q17 drift check FAILED"; exit 1; }
+$PY $ROOT/tools/python/gen_video_q17.py || { echo "generator FAILED"; exit 1; }
+$PY $ROOT/tools/python/gen_video_q17.py --check || { echo "q17 drift check FAILED"; exit 1; }
 
 echo "=== verifying machine/ is still byte-identical to the donor ==="
 if ! ( cd $ROOT && bash tools/dev/check_machine_sync.sh >/dev/null 2>&1 ); then

@@ -50,7 +50,7 @@ verilog/             Verilator harnesses (tb/, stubs/, build+run bats)
 sd_root/             SD-card staging: Cores/Newsdee.Apple2e (live),
                      Cores/Developer.Core Template (development), Platforms
 output/              generated bitstream.rbf_r (gitignored)
-tools/rbf2rbf_r.py   .rbf -> .rbf_r (bit-reversal) converter
+tools/python/rbf2rbf_r.py   .rbf -> .rbf_r (bit-reversal) converter
 tools/dev/apf_apple2_build.bat   THE build: compile apf_apple2 -> reverse ->
                             stage into sd_root/Cores/Newsdee.Apple2e
 ```
@@ -73,7 +73,7 @@ their stale RBFs/reports were a bitstream-provenance hazard. Build variants are 
 of `apf_apple2` (e.g. `DEC2X`), not new projects. See `archive/quartus-legacy/README.md`.
 
 Streaming-core packaging: reverse the fresh
-`src/fpga/output_files_apple2e/apf_apple2.rbf` with `tools/rbf2rbf_r.py` and copy it
+`src/fpga/output_files_apple2e/apf_apple2.rbf` with `tools/python/rbf2rbf_r.py` and copy it
 to `sd_root/Cores/Newsdee.Apple2e/bitstream.rbf_r`. The build does both steps.
 
 ## Sim (MSYS2 UCRT64)

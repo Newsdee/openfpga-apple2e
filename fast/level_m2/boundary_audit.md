@@ -127,7 +127,7 @@ top for pre-existing-vs-new diff):
    `core/hdv_bridge.sv`, `core/sound/hdv_seek_sound.sv`; include
    `fast/level_m2/stream_video_core_top.v` + `fast/level_m2/apple2e_kbd.v`;
    keep `JOY_TO_KEY=1` macro.
-2. ROM staging + `tools/check_datatable_scan.py` reconciliation against the
+2. ROM staging + `tools/python/check_datatable_scan.py` reconciliation against the
    BareBone data.json slot list (the 74a scan still wraps at 5 entries -
    either keep 5 declared slots or adjust BOTH together).
 3. APF manifests (see PLAN §5; drop MB/HDD/Boot-Media/seek-sound/OSK options).

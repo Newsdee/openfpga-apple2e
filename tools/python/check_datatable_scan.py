@@ -15,7 +15,7 @@
 #      data.json (a latched id with no slot can only fire on garbage).
 #
 # Usage (MSYS2 UCRT64 python; Windows python stubs are blocked on this host):
-#   /c/msys64/ucrt64/bin/python.exe tools/check_datatable_scan.py
+#   /c/msys64/ucrt64/bin/python.exe tools/python/check_datatable_scan.py
 # Exit 0 = PASS, 1 = FAIL.
 
 import json
@@ -23,7 +23,7 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_JSON = os.path.join(ROOT, "sd_root", "Cores", "Newsdee.Apple2e", "data.json")
 TOP_V = os.path.join(ROOT, "src", "fpga", "core", "apple2e", "apf_stream_video_top.v")
 # ids the poller latches into a *_size_q register (see the a2k_timer block)

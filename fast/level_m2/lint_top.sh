@@ -30,8 +30,8 @@ mkdir -p "$OUT"
 
 # Same prep as verilog/pocket_boot/lint_loadind.sh: q17 generation check +
 # timescale-patched sim copies of the Altera model wrappers.
-/c/msys64/ucrt64/bin/python.exe tools/gen_video_q17.py --check \
-    || /c/msys64/ucrt64/bin/python.exe tools/gen_video_q17.py
+/c/msys64/ucrt64/bin/python.exe tools/python/gen_video_q17.py --check \
+    || /c/msys64/ucrt64/bin/python.exe tools/python/gen_video_q17.py
 perl -pe 's/`timescale\s*1\s*ps\s*\/\s*1\s*ps/`timescale 1ns\/1ps/' \
     src/fpga/core/mf_pllbase.v > "$OUT/mf_pllbase_sim.v"
 perl -pe 's/`timescale\s*1\s*ps\s*\/\s*1\s*ps/`timescale 1ns\/1ps/' \

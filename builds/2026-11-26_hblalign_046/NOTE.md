@@ -19,7 +19,7 @@ video alignment fix series (hardware rounds 1–3, all modes aligned per owner):
 - `06218fc` / `3ebc153` build_id for round-2/round-3 compiles.
 
 ## Bitstream
-- `bitstream.rbf_r` (APF per-byte bit-reversed, via `tools/rbf2rbf_r.py`):
+- `bitstream.rbf_r` (APF per-byte bit-reversed, via `tools/python/rbf2rbf_r.py`):
   sha256 `8df43c0316daf5d764d8dedd7831a44011787253f23567900c0732f3170ee089`
   — verified identical to the K: card copy; source
   `output/bitstream_apple2.rbf_r`.

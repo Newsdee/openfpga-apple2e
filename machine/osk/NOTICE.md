@@ -48,4 +48,4 @@ CMD key is decorative on the Game page. Like the controller hook,
 it is intended to be backported to the donor and re-pinned; until then
 `check_machine_sync.sh` reports this file DIFFERS as well.
 
-The `_q17` copies are generated (`tools/gen_osk_q17.py`); do not hand-edit.
+The `_q17` copies are generated (`tools/python/gen_osk_q17.py`); do not hand-edit.
