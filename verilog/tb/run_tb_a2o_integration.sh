@@ -23,7 +23,7 @@ mkdir -p /c/msys64/tmp/makeshim
 cp -f "$Q/mingw32-make.exe" /c/msys64/tmp/makeshim/make.exe
 
 "$Q/verilator_bin.exe" --version 2>&1 | head -1
-rm -rf obj_tb_a2o_integration
+rm -rf verilog/obj_tb_a2o_integration
 "$Q/verilator_bin.exe" --binary --timing --sched-zero-delay -j 4 \
     --top tb_a2o_integration \
     -Wno-fatal -Wno-TIMESCALEMOD \
@@ -34,18 +34,18 @@ rm -rf obj_tb_a2o_integration
     src/fpga/core/apple2e/a2o_game_ctrl.v \
     machine/osk/virtual_keyboard_controller.sv \
     verilog/tb/tb_a2o_integration.sv \
-    -Mdir obj_tb_a2o_integration > obj_tb_a2o_integration.build.log 2>&1
+    -Mdir verilog/obj_tb_a2o_integration > verilog/obj_tb_a2o_integration.build.log 2>&1
 rc=$?
 if [ "$rc" != 0 ]; then
     echo "BUILD-FAIL rc=$rc"
-    grep -iE "error" obj_tb_a2o_integration.build.log | head -10
+    grep -iE "error" verilog/obj_tb_a2o_integration.build.log | head -10
     exit 1
 fi
 echo "build ok"
-./obj_tb_a2o_integration/Vtb_a2o_integration.exe > obj_tb_a2o_integration.run.log 2>&1
+./verilog/obj_tb_a2o_integration/Vtb_a2o_integration.exe > verilog/obj_tb_a2o_integration.run.log 2>&1
 rc=$?
-grep -E "TB:" obj_tb_a2o_integration.run.log
-if [ "$rc" = 0 ] && grep -q "TB: A2O-INTEGRATION PASS" obj_tb_a2o_integration.run.log; then
+grep -E "TB:" verilog/obj_tb_a2o_integration.run.log
+if [ "$rc" = 0 ] && grep -q "TB: A2O-INTEGRATION PASS" verilog/obj_tb_a2o_integration.run.log; then
     echo "TB-RESULT: PASS"
     exit 0
 fi

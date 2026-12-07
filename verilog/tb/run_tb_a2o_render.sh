@@ -14,25 +14,25 @@ mkdir -p /c/msys64/tmp/makeshim
 cp -f "$Q/mingw32-make.exe" /c/msys64/tmp/makeshim/make.exe
 
 "$Q/verilator_bin.exe" --version 2>&1 | head -1
-rm -rf obj_tb_a2o_render
+rm -rf verilog/obj_tb_a2o_render
 "$Q/verilator_bin.exe" --binary --timing --sched-zero-delay -j 4 \
     --top tb_a2o_render \
     -Wno-fatal -Wno-TIMESCALEMOD \
     +incdir+verilog/tb \
     machine/osk/virtual_keyboard_overlay.sv \
     verilog/tb/tb_a2o_render.sv \
-    -Mdir obj_tb_a2o_render > obj_tb_a2o_render.build.log 2>&1
+    -Mdir verilog/obj_tb_a2o_render > verilog/obj_tb_a2o_render.build.log 2>&1
 rc=$?
 if [ "$rc" != 0 ]; then
     echo "BUILD-FAIL rc=$rc"
-    grep -iE "error|warning" obj_tb_a2o_render.build.log | head -10
+    grep -iE "error|warning" verilog/obj_tb_a2o_render.build.log | head -10
     exit 1
 fi
 echo "build ok"
-./obj_tb_a2o_render/Vtb_a2o_render.exe > obj_tb_a2o_render.run.log 2>&1
+./verilog/obj_tb_a2o_render/Vtb_a2o_render.exe > verilog/obj_tb_a2o_render.run.log 2>&1
 rc=$?
-grep -E "TB:" obj_tb_a2o_render.run.log
-if [ "$rc" = 0 ] && grep -q "TB: A2O-RENDER PASS" obj_tb_a2o_render.run.log; then
+grep -E "TB:" verilog/obj_tb_a2o_render.run.log
+if [ "$rc" = 0 ] && grep -q "TB: A2O-RENDER PASS" verilog/obj_tb_a2o_render.run.log; then
     echo "TB-RESULT: PASS"
     exit 0
 fi
