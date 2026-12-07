@@ -103,9 +103,9 @@ motherboard+cards layout (owner decision 2026-12-04: not now).
 - Gates after compile:
   1. Flow Successful + A&S 0 errors.
   2. Fit summary: expect ~5.2K ALMs / ~28% (record actual).
-  3. `tools/ram_bank_map_check.py` against the fast map report
+  3. `tools/python/ram_bank_map_check.py` against the fast map report
      (the 64K card IS in this build — the gate applies unchanged).
-  4. `tools/rbf2rbf_r.py` → `bitstream_apple2barebone.rbf_r`.
+  4. `tools/python/rbf2rbf_r.py` → `bitstream_apple2barebone.rbf_r`.
   5. Stage core folder to `sd_root/Cores/Newsdee.Apple2eBareBone/` + copy to
      `K:`, verify hashes (same verify procedure as the shipping core).
   6. Record compile wall time vs the last full compile (the speedup number

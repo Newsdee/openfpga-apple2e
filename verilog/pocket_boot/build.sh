@@ -37,8 +37,8 @@ fi
 # Quartus 17 rejects the donor's N'(expr) casts; the generated files are proven
 # cycle-exact against the pinned donor by verilog/verilate_ntsc_parity.sh.
 # --check first: a stale q17 file must fail the build, not silently ship.
-/c/msys64/ucrt64/bin/python.exe "$ROOT/tools/gen_video_q17.py" --check \
-    || /c/msys64/ucrt64/bin/python.exe "$ROOT/tools/gen_video_q17.py"
+/c/msys64/ucrt64/bin/python.exe "$ROOT/tools/python/gen_video_q17.py" --check \
+    || /c/msys64/ucrt64/bin/python.exe "$ROOT/tools/python/gen_video_q17.py"
 
 # stage machine ROMs (CWD-relative $readmemh paths: rtl/roms/*.hex)
 mkdir -p rtl/roms

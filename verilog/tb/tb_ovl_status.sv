@@ -656,7 +656,7 @@ module tb_ovl_status;
         // rows 73..79: "W2=431FCE9A W3=E79D5F99"
         // rows 81..87: "F=574F5A32FF0A0D0A"        (18 chars, X0=442)
         // rows 89..95: "L=...4C4D4E4F"
-        // Values mirror tools/woz_fingerprint.py output for a known image.
+        // Values mirror tools/python/woz_fingerprint.py output for a known image.
         fp_w_r     <= {32'h0644D9BB, 32'h3BB1796C, 32'h431FCE9A, 32'hE79D5F99};
         fp_first_r <= 128'h574F5A32_FF0A0D0A_6680666C_00000000;
         fp_last_r  <= 128'h00000000_00000000_00000000_4C4D4E4F;

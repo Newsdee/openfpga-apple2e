@@ -358,10 +358,10 @@ The wrapper must:
 4. Require no timing failures, no new missing clocks, and no unexpectedly
    ignored retained SDRAM constraints. Check actual PLL/clock hierarchy
    resolution against the shipping SDC, including `ic|mp2`.
-5. Run `tools/ram_bank_map_check.py` on the lite map report: exactly two
+5. Run `tools/python/ram_bank_map_check.py` on the lite map report: exactly two
    64 KiB banks under `u_ram_bank`, no uninferred-RAM regression. Record
    fit ALMs, registers, implemented memory/M10Ks, DSPs and timing.
-6. Convert the fresh RBF using existing `tools/rbf2rbf_r.py` and package
+6. Convert the fresh RBF using existing `tools/python/rbf2rbf_r.py` and package
    `sd_root/Cores/Newsdee.Apple2eBareBone/bitstream.rbf_r` only after all
    gates pass. Record package hashes and input provenance.
 

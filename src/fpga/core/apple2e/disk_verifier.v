@@ -38,7 +38,7 @@ module disk_verifier #(
     // Image-fingerprint diagnostics (M1 hardware-load): 0 = shipping build
     // (fp registers/accumulators trimmed, outputs constant 0); 1 = build
     // with the always-computed 4x64 KB window CRCs + head/tail latches
-    // (tools/woz_fingerprint.py is the PC oracle). No extra SDRAM traffic
+    // (tools/python/woz_fingerprint.py is the PC oracle). No extra SDRAM traffic
     // either way - the fingerprint rides on the existing verify readback.
     parameter FP_EN = 1'b0
 ) (
@@ -87,7 +87,7 @@ module disk_verifier #(
     //             is a FRESH crc32 (init 0xFFFFFFFF, final XOR), so on the
     //             PC: zlib.crc32(data[a:b]) per window; empty window = 0.
     // A healthy hardware load must match a PC-computed fingerprint of the
-    // same card file (tools/woz_fingerprint.py); a mismatch localizes the
+    // same card file (tools/python/woz_fingerprint.py); a mismatch localizes the
     // corruption to a 64 KB region (and F/L give exact head/tail bytes).
     output reg  [127:0] fp_first,
     output reg  [127:0] fp_last,

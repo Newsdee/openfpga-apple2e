@@ -18,7 +18,7 @@ Diagnostic build. NEVER ship as-is (see "Diagnostic contents").
 - `core.json`           = as staged on card (`cartridge_adapter: 0`)
 
 Staged via the validated Perl bit-reversal transform (`C:/Temp/bitrbf.pl`,
-hash-identical to `tools/rbf2rbf_r.py` output on the archived 10-25 pair) —
+hash-identical to `tools/python/rbf2rbf_r.py` output on the archived 10-25 pair) —
 no Python in agent sessions.
 
 ## Numbers (22:09 fit)

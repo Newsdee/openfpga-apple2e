@@ -69,7 +69,7 @@ if not exist "%RBF%" goto :errrbf
 
 rem --- W1 RAM-inference gate (same check as the shipping build): the
 rem     retained apple2e_ram_bank must map to 2 x 64KiB M10Ks ---
-"%PY%" "%REPO%\tools\ram_bank_map_check.py" "%MAPRPT%"
+"%PY%" "%REPO%\tools\python\ram_bank_map_check.py" "%MAPRPT%"
 if errorlevel 1 goto :errram
 
 rem --- shipping MIF untouched? (pre-flow must write only fast\level_m2\apf) ---
@@ -80,7 +80,7 @@ if defined MIF_HASH_BEFORE (
 
 echo === [2/4] Convert raw .rbf to APF .rbf_r ===
 if not exist "%REPO%\output" mkdir "%REPO%\output"
-"%PY%" "%REPO%\tools\rbf2rbf_r.py" "%RBF%" "%RBFR_OUT%"
+"%PY%" "%REPO%\tools\python\rbf2rbf_r.py" "%RBF%" "%RBFR_OUT%"
 if errorlevel 1 goto :err
 
 echo === [3/4] Manifest set check ===

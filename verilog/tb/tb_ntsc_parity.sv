@@ -1,7 +1,7 @@
 // tb_ntsc_parity.sv - N1 differential parity test (PLAN_NTSC_PORT_2026-10-24 §5 N1)
 //
 // Proves that the Quartus-17-compatible rewrites produced by
-// tools/gen_video_q17.py (15 `N'(expr)` size-cast sites, plus one `signed'()`
+// tools/python/gen_video_q17.py (15 `N'(expr)` size-cast sites, plus one `signed'()`
 // signing cast) are BEHAVIORALLY IDENTICAL to the unmodified pinned donor.
 //
 // Method: elaborate BOTH trees in one simulation -

@@ -19,7 +19,7 @@ matrix). This task is its §8 method made concrete.
 | Deterministic failure: disk-1 validation read returns wrong data on Pocket only | HW on 3 bitstreams (baseline, +rescale, +cleaned-gate) — all fail |
 | Same image works on MiSTer core and AppleWin | HW (MiSTer) + AppleWin run (user-confirmed) |
 | Balance of Power fails on **both** MiSTer (no GH#1022 rescale — as predicted) and Pocket (rescale present) | HW 2026-12-03 — see brief §4.0 |
-| All 35 tracks decode cleanly under an idealized IWM model (30 `D5 AA 96` prologs/track) → data + framing logic self-consistent | `tools/winnie_iwm.py` (runs in MSYS2 python; image: `E:\MiSTer\a2\Disks\Winnie\Winnie the Pooh in the Hundred Acre Wood disk 1.woz`) |
+| All 35 tracks decode cleanly under an idealized IWM model (30 `D5 AA 96` prologs/track) → data + framing logic self-consistent | `tools/python/winnie_iwm.py` (runs in MSYS2 python; image: `E:\MiSTer\a2\Disks\Winnie\Winnie the Pooh in the Hundred Acre Wood disk 1.woz`) |
 | The WOZ engine is essentially identical across the two cores: `woz_cell525.sv` byte-identical; `disk_ii_woz.sv` IWM logic-identical; `woz_floppy_controller.sv` identical except a reverted experiment; `flux_drive.v` differs only by the committed `xtrk_*` GH#1022 rescale | brief §4.1 (diff-verified) |
 | GH#1022 cross-track rescale (committed `1246643`) is NOT the fix — HW: no regression, Winnie still fails | brief §3.1 |
 | `disk_cleaned` weak-bit-noise gate was REVERTED (it inverted the WOZ `cleaned` flag's meaning per spec; uncommitted, gone) | brief §7b/§9 |
@@ -67,7 +67,7 @@ matrix). This task is its §8 method made concrete.
   200 ms watchdog, only 4096 samples for a ~51k-cell track, captures `sr[0]` (≠ raw flux),
   verdict checks activity not bytes. Either repair all of that or supersede it; do not trust it
   as-is.
-- **Golden decoder:** `tools/winnie_iwm.py` — idealized IWM (exact sr/QA/stall model) over the
+- **Golden decoder:** `tools/python/winnie_iwm.py` — idealized IWM (exact sr/QA/stall model) over the
   clean WOZ bits. Currently verifies prologs; extend it to emit the full sector byte stream
   (address mark, data, checksums) so Phase 2 has an exact byte-level golden.
 
@@ -205,7 +205,7 @@ pixel mismatches (35 chars × 7 rows).
 2. **Sim (this task):** Phase 0–1 per §4 — reproduce the failure in `tb_pocket_boot` with the
    real Winnie WOZ (234,802 B). If sim does not reproduce → sim-fidelity report (valid
    deliverable).
-3. `tools/winnie_iwm.py` TRKS parser fixed (160×8-byte LE metadata + 512-byte blocks); re-run to
+3. `tools/python/winnie_iwm.py` TRKS parser fixed (160×8-byte LE metadata + 512-byte blocks); re-run to
    emit the Phase-2 byte-level golden.
 4. `tb_woz_read.sv` remains non-diagnostic — repair per §3 or supersede before using it.
 

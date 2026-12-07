@@ -14,7 +14,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "RBF=%ROOT%\src\fpga\output_files_apple2e\apf_apple2.rbf"
 set "DEST=%ROOT%\sd_root\Cores\Newsdee.Apple2e\bitstream.rbf_r"
 set "PY=C:\msys64\ucrt64\bin\python.exe"
-set "SCRIPT=%ROOT%\tools\rbf2rbf_r.py"
+set "SCRIPT=%ROOT%\tools\python\rbf2rbf_r.py"
 
 if not exist "%RBF%" goto nobuild
 if not exist "%PY%" goto nopy

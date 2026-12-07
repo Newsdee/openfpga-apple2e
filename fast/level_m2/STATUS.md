@@ -241,6 +241,50 @@ shipping top plus the level_m2 reduction set.
    owner-compile via `build_level_m2.bat` + hardware smoke + ALM re-check
    vs the 10,447-ALM baseline.
 
+## 2026-12-07 — canonical Winnie image on card + WOZ_DBG=1 debug build staged
+
+- **Image-mismatch finding (owner):** the K: card carried a *different* disk-1
+  capture (`b58e9e02…`, Dec 3 07:26) than the investigated image (`22d0c774…`,
+  `E:\MiSTer\a2\Disks\Winnie\...disk 1.woz`). Same size, 361 bytes / 1416 flux
+  bits differ: 3 bits track 18, 1198 bits track 27 (track tail, from bit 48708
+  of 51112), 215 bits track 28 (track head), + 4 WOZ-header reserved bytes
+  (parser-ignored). Same Applesauce v1.36.1, same TMAP/TRKS structure/META.
+  Every investigation golden (`tools/python/winnie_iwm.py` idealized-IWM run,
+  `winnie1_full.hex`, the MiSTer + AppleWin passes) was built from `22d0c774…`.
+  Stale card image backed up at `.validation-tmp/winnie1_kcard_old_b58e9e.woz`
+  and replaced on the card, hash-verified (disk 2 was already identical,
+  `b0cdc08…`).
+- **HW result (owner, `K:/Memories/Screenshots/20261207_112744.png`):** the
+  CANONICAL image fails identically ("There is a problem with your disk drive."
+  during the title scroll) — the image confound is ruled out. The shot shows no
+  overlay lines because the deployed BareBone bitstream (`21b0e7e1…`, Dec 6
+  20:21) predates the WOZ_DBG flip and is WOZ_DBG=0.
+- **WOZ_DBG=1 flip staged** (`stream_video_core_top.v:2409`, uncommitted; the
+  qsf diff is only a 2-line Quartus save-reorder from the 20:21 compile, and
+  the build preflight only checks qsf existence). Overlay closure verified
+  in-tree: `woz_status_overlay.v` present + qsf-registered (line 770); taps
+  `DBG_TRACK_ID`/`DBG_CACHED_TRACK`/`DBG_CTRL_STATE`/`SD_BLK_CNT0` are committed
+  ports of `disk_ii_woz.sv`; `cpu_reads` counter is top-local (no DUT edit).
+- **Lint gate post-flip (`lint_top.sh --strict`):** rc=0, 0 errors. Exactly 10
+  width warnings appear in `woz_status_overlay.v` that the WOZ_DBG=0 run did
+  not show (dead-code elimination hid the render path) — the same 10 pre-
+  existing shipping patterns catalogued in
+  `docs/TASK_winnie_backward_trace.md` §7.5, which the shipping WOZ_DBG=1
+  builds carried and were pixel-verified. Pre-flip output preserved at
+  `sim/lint.strict.full.dec6.bak`.
+- **Owed (owner):** compile the flipped tree, stage, copy to K: and re-hash
+  (stale rbf_r loads the old core silently):
+  ```bat
+  cd /d E:\MiSTer\Apple-II_FPGAdev\apple2e-pocket-levelm2\fast\level_m2
+  build_level_m2.bat          rem preflight + compile + gates + staging
+  ```
+  then `python fast/level_m2/make_sd_root_fast.py`, copy `sd_root_fast/` onto
+  K:, verify `SHA256SUMS.txt`. Run Winnie (canonical disk 1) and read the flag
+  line; expected first signature: same as the 20261205 flag run (LIT X/F/E/5,
+  DIM L/K/D/M) — any difference on the canonical image is itself a finding.
+  ALM/timing re-check vs the 10,447-ALM baseline is still owed from the
+  re-derivation (the overlay at WOZ_DBG=1 adds ~40 display ALMs).
+
 ## Reproduce
 
 ```bash

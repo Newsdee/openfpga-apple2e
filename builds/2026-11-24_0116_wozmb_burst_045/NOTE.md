@@ -28,20 +28,20 @@ Sim validation (all PASS, Verilator 5.050, worktree):
   v1 offset, id-160 guard)
 - scan-window regression (ported controller)
 
-bitstream.rbf_r = bit-reversed apf_apple2.rbf (tools/rbf2rbf_r.py)
+bitstream.rbf_r = bit-reversed apf_apple2.rbf (tools/python/rbf2rbf_r.py)
 sha256 a6da0e68077fc7095f57232c15d0916a617b6351c3f436e4d3abdf051bf6e4ef
 (raw .rbf sha256 dc880dc9df63ead0cf3220f360d1bc194245727fa0ac6ac6332a7eb911382599;
 1,747,904 bytes)
 
 PACKAGING GOTCHA (learned 2026-11-24): the APF .rbf_r is NOT a renamed
-.raw .rbf - every BYTE is bit-reversed (tools/rbf2rbf_r.py). Staging a
+.raw .rbf - every BYTE is bit-reversed (tools/python/rbf2rbf_r.py). Staging a
 plain rename produces a bitstream the Pocket loads as garbage, which
 boots to "ERROR IN FRAMEWORK: RS: BRIDGE NOT RESPONDING". The first
 staging of this build used a plain rename and failed on hardware for
 exactly that reason; the bitstream.rbf_r here is the corrected
 reversed file. (The 2026-11-23 13:53 video-fix build failed the same
 way - that "open bridge error" was this packaging bug, not the DE fix.)
-Always verify with: python tools/rbf2rbf_r.py <raw.rbf> /tmp/x && sha256sum.
+Always verify with: python tools/python/rbf2rbf_r.py <raw.rbf> /tmp/x && sha256sum.
 
 Hardware expectation vs 0.4.4: protected-loader loads get the TMAP
 guard (ids >= 160 can no longer trigger fetches/valid); track loads batch
