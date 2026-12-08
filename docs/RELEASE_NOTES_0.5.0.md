@@ -17,6 +17,10 @@ compile).
   mouse (Player-4 pad slot, type-checked) takes priority; else the
   gamepad in Joystick Mode “Mouse” (Ramp response, 40-80 tick x2 band);
   else idle. Slot-4 placement displaces the Mockingboard (optionally off).
+  joy2key DPad/Fire Keys are muted while Joystick Mode is “Mouse”
+  (2026-12-08: the d-pad/fire are the mouse's motion/buttons, so
+  double-duty keystrokes must not fire on the same controls; docked
+  USB mouse + joy2key is unaffected).
 - **Raw-disk conversion: P_DETECT sector-order fix** — VDH evidence now
   outranks boot-signature priority, fixing ProDOS-signed images that
   also carry a DOS VDH marker (the ID2 / MousePaint-class failures).

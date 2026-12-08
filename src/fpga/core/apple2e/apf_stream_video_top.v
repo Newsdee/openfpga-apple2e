@@ -2167,7 +2167,12 @@ wire [7:0] j2k_byte = (j2k_cnt[3:0] < 4'd4) ?
 // disagree). A loaded .a2k file no longer forces the enable: it is only
 // live in Custom mode (DPad=5 and/or Fire=3, both non-zero), so Off / any
 // preset is a working switch for a loaded profile.
-wire j2k_en = ~osk_visible & ((j2k_dir_m != 3'd0) | (j2k_btn_m != 3'd0));
+// 0.5.0 (2026-12-08): gamepad Mouse mode owns the pad - the d-pad is the
+// mouse motion and face A/B are PB0/PB1, so the joy2key double-duty
+// keystrokes must not fire off the same controls (A2DeskTop: pointer
+// deltas + stray keys = selections away from the sprite). Docked USB
+// mouse + joy2key is unaffected (gate is the gamepad mode, not the card).
+wire j2k_en = ~osk_visible & ~(joy_mode_m == 3'd5) & ((j2k_dir_m != 3'd0) | (j2k_btn_m != 3'd0));
 
 wire [6:0] j2k_key_code;
 wire       j2k_key_press;

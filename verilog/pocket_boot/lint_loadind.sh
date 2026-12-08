@@ -48,6 +48,7 @@ fi
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-width -Wno-style -Wno-latch \
     -Wno-DECLFILENAME \
     -DJOY_TO_KEY=1 \
+    -I"$ROOT/src/fpga/core/mouse/jt6805" \
     > "$OUT/lint.full" 2>&1 \
     "$OVL" \
     "$TOP" \
@@ -76,6 +77,16 @@ fi
     "$ROOT/src/fpga/core/apple2e/ram_sweep_ctl.v" \
     "$ROOT/src/fpga/core/apple2e/io_sdram_pocket.v" \
     "$ROOT/src/fpga/core/apple2e/speaker_i2s.v" \
+    "$ROOT/src/fpga/core/apple2e/apple_mouse_in.sv" \
+    "$ROOT/src/fpga/core/mouse/applemouse.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_rom.v" \
+    "$ROOT/src/fpga/core/mouse/applemouse_mcu_rom.v" \
+    "$ROOT/src/fpga/core/mouse/pia6821.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_regs.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_ctrl.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jt6805_alu.v" \
+    "$ROOT/src/fpga/core/mouse/jt6805/jtframe_6805mcu.v" \
     "$ROOT/src/fpga/core/apple2e/apple2e_ram_bank.v" \
     "$ROOT/src/fpga/core/apple2e/savestate_bridge.v" \
     "$ROOT/src/fpga/core/apple2e/savestate_slot.v" \
