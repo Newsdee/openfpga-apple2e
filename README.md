@@ -1,9 +1,9 @@
 # Apple IIe for the Analogue Pocket
 
 An Apple IIe for the [Analogue Pocket](https://www.analogue.com/pocket/), built on the
-[openFPGA](https://github.com/open-fpga) / APF platform. It runs real Apple II / IIe
-software from a floppy disk and/or a ProDOS hard disk, with a full on-screen keyboard,
-joystick and paddle support, a docked USB keyboard, and seven colour presets.
+[openFPGA](https://github.com/open-fpga) / APF platform. Runs real Apple II / IIe
+software from floppy disk or ProDOS hard disk, with full on-screen keyboard,
+joystick, mouse, and paddle support. Full dock support for keyboard and mouse.
 
 > **New here?** Copy the `Cores/`, `Platforms/` and `Assets/` folders from this repo's
 > `sd_root/` to the root of your Pocket's SD card, drop a `.woz` floppy image on the
@@ -13,16 +13,15 @@ joystick and paddle support, a docked USB keyboard, and seven colour presets.
 
 ## What it does
 
-- **Boots real Apple IIe software** — a 65C02 CPU with the standard Applesoft + Monitor
-  ROMs, 128K of RAM.
-- **Floppy disk** — mount a WOZ (`.woz`) Disk II image. Currently **read-only**
-  (write-back - saves to the image - is in development).
-- **Hard disk** — mount a ProDOS `.hdv` image (up to 32MiB). Readable **and writable**
-  (since 0.3.5). 
+- **Apple IIe software** - Enhanced //e with a 65C02 CPU, 128K of RAM.
+- **Floppy disk** - supports WOZ and DSK Disk II images. Currently **read-only**
+- **Hard disk** - mount a ProDOS `.hdv` image (up to 32MiB). Readable **and writable**
+  **Memories** - save states are supported through the Pocket's Memories framework
 - **On-screen keyboard** — press **START** to open a full Apple II keyboard on screen.
 - **Joystick & paddles** — the d-pad and face buttons drive the Apple II paddle port,
   so both digital and analog (paddle) games work; there are options to calibrate the analog stick.
   **Mockingboard Sound card** - you can run games with Mockingboard sound support (Berzap, Zaxxon, etc.)
+  **Mouse** Apple II mouse is emulated 
 - **Docked USB keyboard** — the Pocket dock's physical keyboard works as a PS/2 Apple
   keyboard.
 - **Colour presets** — NTSC //e, Old TV, AppleWin, Muted Sharp, Monochrome, Green, Amber.
