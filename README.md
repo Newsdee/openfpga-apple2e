@@ -1,9 +1,7 @@
 # Apple IIe for the Analogue Pocket
 
 An Apple IIe for the [Analogue Pocket](https://www.analogue.com/pocket/), built on the
-[openFPGA](https://github.com/open-fpga) / APF platform. Runs real Apple II / IIe
-software from floppy disk or ProDOS hard disk, with full on-screen keyboard,
-joystick, mouse, and paddle support. Full dock support for keyboard and mouse.
+[openFPGA](https://github.com/open-fpga) / APF platform. Full dock support for keyboard and mouse.
 
 > **New here?** Copy the `Cores/`, `Platforms/` and `Assets/` folders from this repo's
 > `sd_root/` to the root of your Pocket's SD card, drop a `.woz` floppy image on the
@@ -101,38 +99,20 @@ paddles:
 
 - **Absolute** (default) - snaps instantly to the d-pad extremes; good for
   digital-only games.
-- **Relative** - the paddle position accumulates over time instead of snapping
-  (the MiSTer `relative_mode` behaviour), taking one step every ~10 ms while a direction
-  is held.
-- **Relative Fast** - the same ladder at twice the step per update, so you
-  reach full deflection in half the time but travel no further: the limit is unchanged.
+- **Relative** - the paddle position changes over time instead of snapping
+- **Relative Fast** - as above at twice the speed 
 - **Relative Ramp** - for the d-pad: the longer you hold one direction the
-  faster the paddle goes (normal for about the first 0.2 s, double to about 0.5 s, then
-  quadruple). Releasing or reversing restarts that axis's ramp, and each axis is tracked
-  on its own. The analog stick keeps its six existing speed bands unchanged, so a docked
-  stick behaves exactly like plain Relative.
+  faster the paddle goes. 
 - **Relative Spring** - moves like plain Relative while you hold a direction, but a
-  released direction eases back to centre instead of staying where you left it (about a
-  second from full deflection). Choose it for games that expect a real paddle to return,
-  such as flight or driving titles. Each axis returns on its own, so releasing one side of
-  a diagonal leaves the other untouched. An axis only counts as released when BOTH the
-  d-pad and the stick are centred - a lightly-held stick is input, not idle.
+  released direction eases back to centre. Choose it for games that expect a real paddle to return,
+  such as flight or driving titles.
+- **Mouse** - joystick movement maps to mouse, using a ramp-like approach (press longer for faster movement) _note: using Mouse mode disables joy2key mappings_
 
-Relative, Fast, Ramp and Spring share one accumulator, so switching between them keeps
-the paddle exactly where it is; switching back to Absolute re-centres it immediately.
-The real difference is what happens when you LET GO: Relative, Fast and Ramp hold the
-last position, while Spring returns toward centre - that distinction is the whole reason
-both options exist. Paddle reads use the classic one-shot interval timer, so paddle and
-digital games alike work in every mode.
+Many games will just work with Absolute mode; if you notice the joystick only moves your character/ship/paddle to extremes, try the other modes.
 
 **Swap paddle X/Y** (Core Settings) exchanges the two paddle channels, so a game that
 expects steering on the channel your stick moves sideways can read the other one
-instead. It swaps the finished values just before they reach the paddle timer, so it
-applies to **Absolute and every Relative mode alike**, to the d-pad and the analog stick, and on
-both handheld and dock. It is a transpose, not a rotation: the stored paddle position
-and the calibration do not change, only which Apple II paddle channel each axis
-arrives on. Keyboard mappings (DPad Keys / Fire Keys), joy2key and the on-screen
-keyboard are unaffected. **Off** by default, which is byte-identical to earlier builds.
+instead.
 
 ## Core Settings
 
