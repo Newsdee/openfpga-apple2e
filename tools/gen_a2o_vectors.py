@@ -1,16 +1,22 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""gen_a2o_vectors.py - build Gate-B TB vectors for tb_a2o_loader.sv (format v2).
+"""gen_a2o_vectors.py - build Gate-B TB vectors for tb_a2o_loader.sv (v2 + v3).
 
 Emits into verilog/tb/a2o_vec/:
   <name>.hex     one byte per line, the packed file image
   expected.svh   descriptor expectations for the valid multi-entry cases
-                 (generated from the a2o_pack reference model)
+                 (generated from the a2o_pack reference model; v2 single-key
+                 fixtures only - the v3 fixtures are hand-built and checked
+                 inline by the TB against hand-computed descriptors)
 
 Format v2: header "A2",2,pages(1..8); per page name_len(1..16)+name+
 count(1..9); per command key_len(1..8)+K key bytes+label_len(1..16)+label.
-This release executes exactly one key per command, so all VALID vectors use
-key_len=1. The malformed/unsupported cases exercise key_len=0, 2..8, >8.
+The expect() list holds the single-key v2 fixtures (the TB checks other
+valid cases inline, e.g. klen2ok). Format v3 (M3, 2026-12-19): version
+byte 03, K=0..2 accepted (0 = display-only, NUL legal at any position),
+K=3..8 UNSUPPORTED until M4, 2048-byte capacity with the v2 512-B packed
+limit kept version-conditional. The malformed/unsupported cases exercise
+key_len=0, 2..8, >8 in both versions.
 Run from the repo root with the MSYS2 UCRT64 python.
 """
 import os
@@ -42,6 +48,19 @@ def build(pages):
     return bytes([0x41, 0x32, 0x02, len(pages)]) + b"".join(pages)
 
 
+def page3(name, cmds):
+    """v3 page. cmds: list of (keys_bytes, label_str); K = len(keys_bytes)
+    (0 = display-only reference cell, no key bytes follow)."""
+    out = bytes([len(name)]) + name.encode("ascii") + bytes([len(cmds)])
+    for keys, lbl in cmds:
+        out += bytes([len(keys)]) + keys + bytes([len(lbl)]) + lbl.encode("ascii")
+    return out
+
+
+def build3(pages):
+    return bytes([0x41, 0x32, 0x03, len(pages)]) + b"".join(pages)
+
+
 cases = {}
 
 # valid cases -----------------------------------------------------------
@@ -49,8 +68,13 @@ cases = {}
 cases["golden"] = bytes([0x41, 0x32, 0x02, 0x01, 0x01, 0x44, 0x01, 0x01, 0x4B, 0x02, 0x55, 0x70])
 cases["dungeon"] = open(os.path.join(OUT, "..", "..", "..", "sd_root", "Assets",
                           "apple2e", "common", "Overlays", "Dungeon.a2o"), "rb").read()
-cases["ultima1"] = open(os.path.join(OUT, "..", "..", "..", "sd_root", "Assets",
-                          "apple2e", "common", "Overlays", "Ultima1.a2o"), "rb").read()
+# ultima1: FROZEN fixture. The live Ultima1.a2o asset was rebased to the
+# 5-page two-key profile (commit 0ff3e5e) without regenerating this vector;
+# T3 stays on the historical 4-page single-key image. Read the committed
+# .hex back so regeneration is idempotent. Rebase deliberately (klen-aware
+# expect() + TB size/comment updates) if ever wanted.
+cases["ultima1"] = bytes(int(l, 16) for l in
+                         open(os.path.join(OUT, "ultima1.hex")) if l.strip())
 # max counts: 8 pages x 9 commands, 1-char names/labels
 cases["maxcnt"] = build([page(chr(65 + i),
                               [(ord("a") + j, chr(65 + j)) for j in range(9)])
@@ -72,6 +96,74 @@ p4 = bytes([16]) + b"Q" * 16 + bytes([6]) + b"".join(
 cases["exact512"] = build([p126, p126, p4])
 assert len(cases["exact512"]) == 512, len(cases["exact512"])
 cases["exact513"] = cases["exact512"] + b"Z"
+# exactly 511: exact512 with the final label 13 chars instead of 14.
+# 511 % 4 = 3 -> the DMA tail word is a PARTIAL word: accepted-file
+# boundary case for M2 (2048-B storage).
+p4b = bytes([16]) + b"Q" * 16 + bytes([6]) + b"".join(
+    bytes([1, ord("K"), 16]) + b"L" * 16 for _ in range(5)) + bytes([1, ord("K"), 13]) + b"L" * 13
+cases["exact511"] = build([p126, p126, p4b])
+assert len(cases["exact511"]) == 511, len(cases["exact511"])
+
+# ---- v3 fixtures (M3, 2026-12-19): version byte 03, K=0..2 accepted ----
+# Hand-built like the malformed cases below; the v3-aware reference model
+# (P.unpack) re-validates every structure and the hand-computed page
+# descriptors the TB checks inline. K=3..8 stay UNSUPPORTED until M4.
+# v3golden: the golden file with version 03 (12 bytes).
+cases["v3golden"] = bytes([0x41, 0x32, 0x03, 0x01, 0x01, 0x44, 0x01, 0x01, 0x4B, 0x02, 0x55, 0x70])
+# v3mix: K=0 display-only + K=1 + K=2 with NUL as key2 (legal in v3 only).
+# 4 + (1+3+1) + (2+9) + (3+12) + (4+2) = 41 bytes; page desc 4/37/3.
+cases["v3mix"] = build3([page3("Mix", [
+    (b"", "Reference"),
+    (b"K", "Climb ladder"),
+    (b"T\x00", "AB"),
+])])
+assert len(cases["v3mix"]) == 41
+# v3disp: all-label page - 9 x K=0 display-only cells, 4-char labels.
+# 4 + (1+4+1) + 9*(2+4) = 64 bytes; page desc 4/60/9.
+cases["v3disp"] = build3([page3("Refs", [(b"", "Ref%d" % j) for j in range(9)])])
+assert len(cases["v3disp"]) == 64
+
+
+def v3page(ch, n=9):
+    """max-entry v3 page: 16-char name, 9 x (K=2, 16-char label) = 198 B."""
+    return page3(ch * 16, [(bytes([ord("A") + j, ord("a") + j]), "L" * 16)
+                           for j in range(n)])
+
+
+# v3big = 598 bytes > 512: a v2 file of this size would be rejected, the
+# v3 rule accepts it (the 512 limit is version-conditional). v3max = 8
+# pages = 1588 bytes, the largest legal K<=2 structure (the K<=8 figure
+# 2020 applies once M4 lifts key_len 3..8).
+cases["v3big"] = build3([v3page("PQR"[i]) for i in range(3)])
+cases["v3max"] = build3([v3page("ABCDEFGH"[i]) for i in range(8)])
+assert len(cases["v3big"]) == 598, len(cases["v3big"])
+assert len(cases["v3max"]) == 1588, len(cases["v3max"])
+# v3 rejects
+cases["v3klen3"] = build3([page3("D", [(b"ABC", "AB")])])             # RJ_UNSUPPORTED
+cases["v3klen9"] = build3([page3("D", [(bytes(range(1, 10)), "AB")])])  # RJ_BOUNDS
+cases["v3badver"] = b"\x41\x32\x04" + cases["v3golden"][3:]           # RJ_MAGIC
+cases["v3junk"] = cases["v3golden"] + b"Z"                            # RJ_JUNK
+cases["v3junkmax"] = cases["v3max"] + b"Z" * 32                       # RJ_JUNK (capacity is not permission)
+
+# v3 self-checks: the reference model must agree with the hand-built
+# structures and the hand-computed page descriptors the TB checks inline.
+assert P.unpack(cases["v3golden"]) == [(b"D", [([0x4B], b"Up")])]
+_mx = P.unpack(cases["v3mix"])
+assert len(_mx) == 1 and _mx[0][0] == b"Mix"
+assert [len(k) for k, _ in _mx[0][1]] == [0, 1, 2]
+assert _mx[0][1][2][0] == [0x54, 0x00], "v3 NUL as key2 must unpack"
+_ds = P.unpack(cases["v3disp"])
+assert len(_ds[0][1]) == 9 and all(len(k) == 0 for k, _ in _ds[0][1])
+_bg = P.unpack(cases["v3big"])
+assert len(_bg) == 3 and all(len(c) == 9 for _, c in _bg)
+assert len(P.unpack(cases["v3max"])) == 8
+for _bad in ("v3klen3", "v3badver", "v3klen9", "v3junk", "v3junkmax"):
+    try:
+        P.unpack(cases[_bad])
+    except P.A2OError:
+        pass
+    else:
+        raise SystemExit("self-check: %s must reject" % _bad)
 
 # malformed cases (each must reject; reason in the comment) --------------
 g = cases["golden"]
@@ -119,7 +211,7 @@ cases["repl_b"] = bytes(d)
 
 for name, data in cases.items():
     n = emit(name, data)
-    print("%-10s %3d bytes" % (name, n))
+    print("%-10s %5d bytes" % (name, n))
 
 # expected descriptors for the valid multi-entry cases ------------------
 def expect(name, data):
@@ -145,11 +237,11 @@ def expect(name, data):
         lines.append("localparam logic [%d:0] %s [0:%d] = '{" % (w - 1, nm, len(vals) - 1))
         lines.append("    " + ", ".join("%d'h%x" % (w, v) for v in vals) + "};")
     pre = name.upper()
-    arr(pre + "_PGS", starts, 10)
-    arr(pre + "_PGL", lens, 10)
+    arr(pre + "_PGS", starts, 11)
+    arr(pre + "_PGL", lens, 12)
     arr(pre + "_PGC", counts, 4)
     arr(pre + "_KEY", keys, 7)
-    arr(pre + "_OFF", offs, 10)
+    arr(pre + "_OFF", offs, 12)
     arr(pre + "_LEN", lens_c, 5)
     lines.append("localparam int %s_NP = %d;" % (pre, len(pages)))
     lines.append("localparam int %s_NC = %d;" % (pre, len(keys)))
@@ -157,7 +249,7 @@ def expect(name, data):
 
 with open(os.path.join(OUT, "expected.svh"), "w", newline="\n") as f:
     f.write("// generated by tools/gen_a2o_vectors.py - do not edit\n")
-    for nm in ("dungeon", "ultima1", "maxcnt", "maxstr", "exact512", "regr",
+    for nm in ("dungeon", "ultima1", "maxcnt", "maxstr", "exact512", "exact511", "regr",
                "keyctrl", "keynul"):
         f.write(expect(nm, cases[nm]) + "\n")
 print("expected.svh written")

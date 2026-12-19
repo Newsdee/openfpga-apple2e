@@ -1,6 +1,8 @@
 // tb_a2o_game.sv - Milestone C: canonical controller .a2o hook + a2o_game_ctrl.
 // Self-driving; checks mode cycling, single-key dispatch, paging, focus graph,
 // Option A (Start preserves the Game panel), and no-overlay donor parity.
+// v3 M3 adds the display-only (klen=0) gate: the cell stays focusable but
+// Confirm is a total no-op (T23).
 // A descriptor model stands in for a2o_loader.
 `timescale 1ns/1ps
 module tb_a2o_game;
@@ -21,6 +23,7 @@ reg cache_valid = 0;
 reg [3:0] cmd_count_r = 4'd1;
 reg [71:0] cmd_key_b = 72'h0;
 reg [71:0] cmd_key2_b = 72'h0;   // 2nd key per command; 0 = single key
+reg [35:0] cmd_klen_b = 36'h111111111;   // 9 x 4-bit key counts; 0 = display-only
 
 wire game_active, game_nav_left, game_nav_right, game_nav_up, game_nav_down;
 wire game_confirm_pressed, game_confirm_released;
@@ -29,6 +32,8 @@ wire [2:0] page_idx; wire [3:0] gcell; wire on_cmd;
 wire active, commands_page; wire [2:0] selected_row; wire [3:0] selected_col;
 wire virtual_event, virtual_pressed; wire [6:0] virtual_code;
 wire enabled_toggle;
+wire seq_busy;   // game_ctrl dispatch in flight (SELECT gate, v3 M1)
+wire tr_c;       // controller transparency_cycle pulse (M1 parity)
 
 virtual_keyboard_controller dut (
 	.clk(clk), .reset(reset), .ps2_key(ps2_key), .joystick(joystick),
@@ -39,6 +44,7 @@ virtual_keyboard_controller dut (
 	.virtual_code(virtual_code), .enabled_toggle(enabled_toggle),
 	.a2o_valid(profile_valid), .a2o_key(a2o_key), .a2o_press(a2o_press),
 	.a2o_release(a2o_release), .game_on_cmd(on_cmd), .game_active(game_active),
+	.game_seq_busy(seq_busy), .transparency_cycle(tr_c),
 	.game_nav_left(game_nav_left), .game_nav_right(game_nav_right),
 	.game_nav_up(game_nav_up), .game_nav_down(game_nav_down),
 	.game_confirm_pressed(game_confirm_pressed),
@@ -52,9 +58,10 @@ a2o_game_ctrl game (
 	.confirm_pressed(game_confirm_pressed), .confirm_released(game_confirm_released),
 	.profile_valid(profile_valid), .page_count(page_count),
 	.cache_valid(cache_valid), .cmd_count(cmd_count_r), .cmd_key_b(cmd_key_b),
-	.cmd_key2_b(cmd_key2_b),
+	.cmd_key2_b(cmd_key2_b), .cmd_klen_b(cmd_klen_b),
 	.a2o_key(a2o_key), .a2o_press(a2o_press), .a2o_release(a2o_release),
-	.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd)
+	.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd),
+	.seq_busy(seq_busy)
 );
 
 int nfail = 0, ncheck = 0;
@@ -65,6 +72,9 @@ endtask
 
 int ev_count = 0;
 always @(virtual_event) ev_count++;  // count both edges
+
+int tr_count = 0;
+always @(posedge clk) if (tr_c) tr_count++;   // SELECT opacity pulses (M1)
 
 // two-key sequence capture: press codes + times, in order
 reg [6:0]  press_code [0:7];
@@ -99,6 +109,11 @@ end endtask
 task start_toggle; begin
 	@(negedge clk); joystick[6] = 1; settle(4);
 	@(negedge clk); joystick[6] = 0; settle(6);
+end endtask
+
+task select_tap; begin
+	@(negedge clk); joystick[7] = 1; settle(4);
+	@(negedge clk); joystick[7] = 0; settle(6);
 end endtask
 
 // adaptive keyboard navigation to CMD (row0 col14)
@@ -331,6 +346,7 @@ initial begin
 	cmd_count_r = 4'd1;
 	cmd_key_b  = 72'h0; cmd_key_b[0 +: 8]  = 8'h54;   // T
 	cmd_key2_b = 72'h0; cmd_key2_b[0 +: 8] = 8'h42;   // B
+	cmd_klen_b[0 +: 4] = 4'd2;   // v3 M3: klen classifies a two-key command
 	cache_valid = 1; settle(10);
 	chk(game_active == 1, "T13 in game");
 	// re-entry focus is on BACK (footer); up from the footer lands on the
@@ -357,6 +373,7 @@ initial begin
 	cmd_count_r = 4'd1;
 	cmd_key_b  = 72'h0; cmd_key_b[0 +: 8]  = 8'h54;   // T
 	cmd_key2_b = 72'h0; cmd_key2_b[0 +: 8] = 8'h42;   // B
+	cmd_klen_b[0 +: 4] = 4'd2;   // v3 M3: klen classifies a two-key command
 	cache_valid = 1; settle(10);
 	chk(game_active == 1, "T14 in game before eject");
 	p0 = press_n; e0 = ev_count;
@@ -399,6 +416,167 @@ initial begin
 	dpad(0); settle(3);
 	chk(page_idx == 3'd3 && gcell == 4'd0, "T15 EAST at right edge pages 2->3, lands left");
 
+	// ---- T16: SELECT quick switch Game <-> Keyboard (v3 M1) ----
+	// T15 left us in the Game page with the saved keyboard cursor at (0,14)
+	// (written by the T6 close). SELECT exits to the keyboard and restores it.
+	chk(game_active == 1, "T16 in game before SELECT");
+	select_tap();
+	chk(game_active == 0 && commands_page == 0, "T16 SELECT: Game -> Keyboard");
+	chk(selected_row == 0 && selected_col == 14, "T16 SELECT restored saved cursor");
+	select_tap();
+	chk(game_active == 1, "T16 SELECT: Keyboard -> Game direct");
+	chk(gcell == 4'd10, "T16 game entry lands on BACK");
+	select_tap();
+	chk(game_active == 0, "T16 SELECT: Game -> Keyboard again");
+
+	// ---- T17: a System detour must not clobber the saved cursor ----
+	dpad(1); dpad(1); dpad(1); settle(3);
+	chk(selected_row == 0 && selected_col == 11, "T17 cursor walked to (0,11)");
+	select_tap();
+	chk(game_active == 1, "T17 into Game (cursor snapshotted)");
+	select_tap();
+	chk(selected_row == 0 && selected_col == 11, "T17 cursor restored (0,11)");
+	dpad(0); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(commands_page == 1, "T17 CMD -> System");
+	select_tap();
+	chk(game_active == 1 && commands_page == 0, "T17 SELECT: System -> Game");
+	select_tap();
+	chk(game_active == 0 && selected_row == 0 && selected_col == 11,
+	    "T17 System detour kept the saved cursor (0,11)");
+
+	// ---- T18: held SELECT = exactly one transition, no replay ----
+	@(negedge clk); joystick[7] = 1; settle(100);
+	chk(game_active == 1, "T18 held SELECT switched once");
+	settle(100);
+	chk(game_active == 1, "T18 hold does not retrigger");
+	@(negedge clk); joystick[7] = 0; settle(10);
+	chk(game_active == 1, "T18 release does not retrigger");
+	select_tap();
+	chk(game_active == 0, "T18 fresh tap exits cleanly");
+
+	// ---- T19: SELECT ignored while a virtual key is held; no replay ----
+	chk(game_active == 0, "T19 on keyboard");
+	fire_press(); settle(5);
+	chk(virtual_pressed == 1, "T19 key held down");
+	select_tap();
+	chk(game_active == 0 && commands_page == 0, "T19 SELECT ignored during key hold");
+	fire_release(); settle(5);
+	chk(virtual_pressed == 0, "T19 key released");
+	chk(game_active == 0 && commands_page == 0, "T19 ignored SELECT did not replay");
+	select_tap();
+	chk(game_active == 1, "T19 fresh SELECT after release switches");
+
+	// ---- T20: SELECT ignored during a two-key sequence ----
+	page_count = 4'd1;
+	cmd_count_r = 4'd1;
+	cmd_key_b  = 72'h0; cmd_key_b[0 +: 8]  = 8'h54;   // T
+	cmd_key2_b = 72'h0; cmd_key2_b[0 +: 8] = 8'h42;   // B
+	cmd_klen_b[0 +: 4] = 4'd2;   // v3 M3: klen classifies a two-key command
+	cache_valid = 1; settle(10);
+	chk(game_active == 1, "T20 in game");
+	dpad(3); settle(5);
+	chk(gcell == 4'd0, "T20 focused on command cell 0");
+	p0 = press_n;
+	fire_press(); settle(5);    // key1 down (SEQ_K1)
+	fire_release(); settle(5);  // key1 released -> gap (sequence running)
+	chk(seq_busy == 1, "T20 sequence busy");
+	select_tap();
+	chk(game_active == 1 && seq_busy == 1, "T20 SELECT ignored during sequence");
+	t = 0;
+	while (press_n - p0 < 2 && t < 350000) begin @(negedge clk); t++; end
+	settle(175000);             // key2 hold expires
+	chk(press_n - p0 == 2 && press_code[p0] == 7'h54 && press_code[p0+1] == 7'h42,
+	    "T20 sequence completed T then B");
+	chk(seq_busy == 0 && virtual_pressed == 0, "T20 sequence done, key released");
+	select_tap();
+	chk(game_active == 0, "T20 SELECT works after the sequence");
+
+	// ---- T21: no profile -> SELECT stays the opacity cycle (donor) ----
+	profile_valid = 0; settle(10);
+	chk(game_active == 0 && commands_page == 0, "T21 keyboard, no profile");
+	begin int c0; c0 = tr_count;
+		select_tap(); settle(5);
+		chk(tr_count == c0 + 1, "T21 SELECT cycles opacity (no profile)");
+		chk(game_active == 0, "T21 SELECT did not open Game");
+	end
+	goto_cmd();
+	tap_fire(); settle(5);
+	chk(commands_page == 1, "T21 CMD -> System");
+	begin int c0; c0 = tr_count;
+		select_tap(); settle(5);
+		chk(tr_count == c0 + 1 && commands_page == 1, "T21 SELECT on System: opacity, stays");
+	end
+	tap_fire(); settle(5);
+	chk(commands_page == 0 && selected_row == 0 && selected_col == 14, "T21 System exit (donor)");
+	profile_valid = 1; settle(5);
+
+	// ---- T22: START close/open after SELECT entry keeps Game + cursor ----
+	page_count = 4'd1; cmd_count_r = 4'd1;
+	cmd_key_b = 72'h41; cmd_key2_b = 72'h0;
+	cache_valid = 1; settle(10);
+	dpad(1); dpad(1); settle(3);            // (0,14) -> (0,12)
+	chk(selected_row == 0 && selected_col == 12, "T22 cursor at (0,12)");
+	select_tap();
+	chk(game_active == 1, "T22 SELECT into Game (snapshot (0,12))");
+	start_toggle(); settle(5);
+	chk(active == 0, "T22 Start closes from Game");
+	start_toggle(); settle(5);
+	chk(active == 1 && game_active == 1, "T22 reopen stays in Game");
+	chk(selected_row == 0 && selected_col == 12, "T22 cursor memory intact across close");
+	select_tap();
+	chk(game_active == 0 && selected_row == 0 && selected_col == 12, "T22 SELECT exit restores cursor");
+	// System detour + Start close: the guard must not save System coords
+	dpad(0); dpad(0); settle(3);            // (0,12) -> (0,14) CMD
+	tap_fire(); settle(5);                  // CMD -> System (selected -> (0,0))
+	chk(commands_page == 1, "T22 on System");
+	select_tap();
+	chk(game_active == 1 && commands_page == 0, "T22 SELECT: System -> Game");
+	start_toggle(); settle(5);
+	start_toggle(); settle(5);
+	chk(active == 1 && game_active == 1, "T22 reopen after System-detour close");
+	chk(selected_row == 0 && selected_col == 12,
+	    "T22 close from Game did not save System coords");
+	select_tap();
+	chk(game_active == 0 && selected_row == 0 && selected_col == 12, "T22 final cursor (0,12)");
+
+	// ---- T23: v3 display-only cell (klen=0): focusable, Confirm = no-op ----
+	// Two commands: cell0 is display-only (klen=0), cell1 is a real single-key
+	// command (klen=1, key B). The display-only cell must stay reachable by
+	// navigation, but Confirm there must produce no key, no release, no virtual
+	// event, no busy and no panel/focus change - while the real cell next door
+	// still dispatches normally.
+	page_count = 4'd1;
+	cmd_count_r = 4'd2;
+	cmd_key_b  = 72'h0; cmd_key_b[0 +: 8] = 8'h4B;   // K (cell0, display-only)
+	cmd_key_b[8 +: 8] = 8'h42;                       // B (cell1, real)
+	cmd_klen_b = 36'h000000010;   // cell0 klen=0 (display-only), cell1 klen=1
+	cache_valid = 1; settle(10);
+	chk(game_active == 0, "T23 on keyboard after T22 exit");
+	select_tap(); settle(5);
+	chk(game_active == 1, "T23 SELECT into Game");
+	dpad(3); settle(5);
+	chk(gcell == 4'd1, "T23 up from BACK -> last present cell (1)");
+	dpad(1); settle(5);
+	chk(gcell == 4'd0, "T23 display-only cell is reachable by nav");
+	p0 = press_n; e0 = ev_count;
+	tap_fire(); settle(10);
+	chk(press_n - p0 == 0, "T23 confirm on display-only: no keypress");
+	chk(ev_count - e0 == 0, "T23 confirm on display-only: no virtual events");
+	chk(seq_busy == 0, "T23 confirm on display-only: dispatch not started");
+	chk(game_active == 1 && gcell == 4'd0, "T23 panel and focus unchanged");
+	// the real command next door still dispatches
+	dpad(0); settle(5);
+	chk(gcell == 4'd1, "T23 walked to real cell 1");
+	p0 = press_n; e0 = ev_count;
+	tap_fire(); settle(10);
+	chk(press_n - p0 == 1 && press_code[p0] == 7'h42, "T23 real cell dispatches B");
+	chk(ev_count - e0 == 2, "T23 real cell: press + release");
+	chk(game_active == 1 && gcell == 4'd1, "T23 game page retained after dispatch");
+	// restore single-key defaults for any later use
+	cmd_klen_b = 36'h111111111;
+	cmd_count_r = 4'd1; cmd_key_b = 72'h41; cmd_key2_b = 72'h0;
+
 	settle(20);
 	if (nfail == 0) $display("TB: A2O-GAME PASS (nfail=%0d checks=%0d)", nfail, ncheck);
 	else $display("TB: A2O-GAME FAIL (nfail=%0d checks=%0d)", nfail, ncheck);
@@ -406,7 +584,7 @@ initial begin
 end
 
 initial begin
-	#60_000_000;
+	#300_000_000;
 	$display("TB: A2O-GAME FAIL (watchdog)");
 	$finish;
 end

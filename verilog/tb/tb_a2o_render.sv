@@ -1,8 +1,11 @@
 // tb_a2o_render.sv - Milestone D Game-panel rendering gate.
 // Positions the overlay's internal raster (source_x/video_y) and samples
 // rgb_out to check the Game panel geometry: present-cell grid, SELECT highlight,
-// header/label/key text regions, and the Prev/Next/CMD row. font_data is held
-// all-ones so requested glyphs render solid (geometry, not font content).
+// header/label/key text regions, and the Prev/Next/CMD row. v3 M3 adds the
+// display-only (K=0) cell styling gate: flat subdued body + border ring, no
+// badge/shadow, inverted focused palette and grayscale-safe luminance cues.
+// font_data is held all-ones so requested glyphs render solid (geometry, not
+// font content).
 `timescale 1ns/1ps
 module tb_a2o_render;
 	reg clk = 0; always #34.922 clk = ~clk;
@@ -28,7 +31,7 @@ module tb_a2o_render;
 	reg [127:0] game_name_b;
 	reg [3:0] game_cmd_count = 6;
 	reg [71:0]  game_cmd_key_b;
-	reg [71:0]  game_cmd_key2_b;
+	reg [35:0]  game_cmd_klen_b;
 	reg [44:0]  game_cmd_len_b;
 	reg [1151:0] game_cmd_lbl_b;
 	virtual_keyboard_overlay dut (.*);
@@ -38,6 +41,13 @@ module tb_a2o_render;
 		if (!cond) begin nfail++; $display("TB: FAIL %s (t=%0t)", what, $time); end
 	endtask
 	localparam [23:0] WELL = 24'h686A65, KEY = 24'h343633, SEL = 24'h506D61, TXT = 24'hF2EEE2;
+	localparam [23:0] DISP_BG = 24'h454744, DISP_BORDER = 24'h8F8C84,
+	                 DISP_BG_SEL = 24'hC9C5B9, DISP_BORDER_SEL = 24'h454744,
+	                 DISP_TXT_SEL = 24'h2A2C29;
+	// Rec. 601 luma: the display-only focus cue must survive grayscale
+	function automatic int lum(input [23:0] col);
+		lum = (col[23:16]*299 + col[15:8]*587 + col[7:0]*114) / 1000;
+	endfunction
 	// force the raster position and sample the combinational rgb_out
 	task automatic sample(input int x, input int y, output [23:0] c);
 		force dut.source_x = x[9:0];
@@ -48,7 +58,7 @@ module tb_a2o_render;
 	reg [23:0] c;
 	integer i;
 	initial begin
-		game_name_b = 0; game_cmd_key_b = 0; game_cmd_key2_b = 0; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
+		game_name_b = 0; game_cmd_key_b = 0; game_cmd_klen_b = 36'h111111111; game_cmd_len_b = 0; game_cmd_lbl_b = 0;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n"; game_name_b[24 +: 8]="g";
 		game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
 		for (i = 0; i < 9; i++) begin
@@ -100,16 +110,40 @@ module tb_a2o_render;
 		game_page = 0;
 		sample(4+100, 94+30, c); chk(c != SEL, "game off: no game SELECT");
 		game_page = 1;
-		// T12: two-key command: key badge hidden (2026-12-01), label intact.
-		// cell5 (row1 col2): badge at rel x[445,453), glyph rows rel y[45,53).
+		// T12: key badge rule (v3 M3): shown for klen==1 ONLY; klen>=2 has
+		// no badge (the v2-era rule keyed on key2==0; v3 makes key2==0 legal
+		// inside a two-key command, so klen is the classifier - the overlay
+		// no longer reads key2 at all). cell5 (row1 col2): badge at rel
+		// x[445,453), glyph rows rel y[45,53).
 		game_cell = 0;
-		game_cmd_key2_b = 72'h0;
-		sample(4+325+120+1, 94+41+4+2, c); chk(c == TXT, "single-key cell5: badge glyph = TXT");
+		sample(4+325+120+1, 94+41+4+2, c); chk(c == TXT, "klen1 cell5: badge glyph = TXT");
 		sample(4+325+4+2, 94+41+4+2, c); chk(c == TXT, "cell5 label = TXT");
-		game_cmd_key2_b[8*5 +: 8] = 8'h42;   // cell5 is a two-key command
-		sample(4+325+120+1, 94+41+4+2, c); chk(c == KEY, "two-key cell5: badge hidden (KEY body)");
-		sample(4+325+4+2, 94+41+4+2, c); chk(c == TXT, "two-key cell5: label still TXT");
-		game_cmd_key2_b = 72'h0;
+		game_cmd_klen_b[4*5 +: 4] = 4'd2;
+		sample(4+325+120+1, 94+41+4+2, c); chk(c == KEY, "klen2 cell5: badge hidden (KEY body)");
+		sample(4+325+4+2, 94+41+4+2, c); chk(c == TXT, "klen2 cell5: label still TXT");
+		game_cmd_klen_b[4*5 +: 4] = 4'd1;
+		// T13: display-only cell (klen=0, v3 M3): flat subdued body + 1 px
+		// border ring; no bevel notches, no shadow, no badge; label intact.
+		// cell2 (row0 col2): body x[329,467) abs, rows y[117,132) abs.
+		game_cmd_klen_b[4*2 +: 4] = 4'd0;
+		sample(4+325+100, 94+36, c); chk(c == DISP_BG, "display cell2 body = DISP_BG (flat)");
+		sample(4+325, 94+30, c); chk(c == DISP_BORDER, "display cell2 left border ring");
+		sample(4+325+100, 94+23, c); chk(c == DISP_BORDER, "display cell2 top border ring");
+		sample(4+325+137, 94+37, c); chk(c == DISP_BORDER, "display cell2 corner = border (no shadow)");
+		sample(4+325+124, 94+27, c); chk(c == DISP_BG, "display cell2 badge region: no ink");
+		sample(4+325+4+2, 94+22+6, c); chk(c == TXT, "display cell2 label = TXT");
+		// T14: focused display cell INVERTS (light bg / dark text / dark ring)
+		// so the focus cue does not rely on color alone; the luminance checks
+		// below prove the cues survive a grayscale conversion.
+		game_cell = 2;
+		sample(4+325+100, 94+36, c); chk(c == DISP_BG_SEL, "display cell2 focused bg = inverted");
+		sample(4+325, 94+30, c); chk(c == DISP_BORDER_SEL, "display cell2 focused border");
+		sample(4+325+4+2, 94+22+6, c); chk(c == DISP_TXT_SEL, "display cell2 focused text = dark");
+		chk(lum(DISP_BG_SEL) - lum(DISP_BG) >= 60, "display focus bg flip survives grayscale");
+		chk(lum(TXT) - lum(DISP_BG) >= 100, "display label contrast on subdued bg");
+		chk(lum(DISP_BG_SEL) - lum(DISP_TXT_SEL) >= 100, "display focused label contrast");
+		game_cell = 0;
+		game_cmd_klen_b[4*2 +: 4] = 4'd1;
 		if (nfail == 0) $display("TB: A2O-RENDER PASS (nfail=%0d checks=%0d)", nfail, ncheck);
 		else $display("TB: A2O-RENDER FAIL (nfail=%0d checks=%0d)", nfail, ncheck);
 		$finish;

@@ -9,19 +9,35 @@ Format v2 (packed byte stream, file order, 512 bytes MAXIMUM, no padding):
     command  1+K+1+L : key length K (1..8), K key bytes, label length L (1..16),
                        L printable ASCII bytes
 
+Format v3 (2026-12-19, M3): identical record layout and the same "A2"
+magic; the version byte is 03 and files may use the full 2048-byte storage
+capacity (the v2 512-byte packed limit stays a v2 rule). K is 0..8 in the
+format; this release's loader and reference model accept K=0..2 only:
+  - K=0 marks a DISPLAY-ONLY reference cell: no key bytes follow, the cell
+    is focusable, and Confirm does nothing (no key, release, command,
+    repeat or panel change). Classification is by the explicit length -
+    ASCII zero is never a display-only marker.
+  - K=3..8 stay UNSUPPORTED until multi-key (paced) dispatch lands.
+In v3 a NUL key byte is legal at ANY position (K counts the keys); the v2
+positional "key2 == 0 means no second key" rule is unchanged for v2 files.
+A v3 file larger than its last legal record is rejected as trailing junk:
+2048 is capacity, not permission to append.
+
 Printable = 0x20..0x7E. Keys additionally allow the 32 control codes
 0x00-0x1F (IIe Ctrl codes; an IIe Ctrl+<key> produces exactly these bytes).
-0x00 (NUL) is legal as the FIRST key only - key2 == 0 marks "no second
-key". Bit 7 is never set - the Apple keyboard path supplies its own strobe.
+0x00 (NUL) is legal as the FIRST key only in v2 - key2 == 0 marks "no
+second key"; in v3 K classifies (see above). Bit 7 is never set - the
+Apple keyboard path supplies its own strobe.
 The stream must end exactly at the file size.
 
-The format DEFINES a sequence of 1..8 keys per command; THIS RELEASE
-executes at most two per command: key_len=1 sends the key; key_len=2 sends
-the two keys sequentially (key1, an imperceptible gap, then key2 held
-~10 ms). The packer and the RTL loader reject key_len=3..8 as UNSUPPORTED
-(they do not accept the profile and silently send byte zero).
-key_len=0 or >8 is malformed. A key byte of 0x0D is the literal
-Apple RETURN key; it is never appended implicitly.
+The format DEFINES a sequence of 0..8 keys per command; THIS RELEASE
+executes at most two: key_len=1 sends the key; key_len=2 sends the two keys
+sequentially (key1, an imperceptible gap, then key2 held ~10 ms); v3
+key_len=0 is a display-only cell (Confirm does nothing). The packer and the
+RTL loader reject key_len=3..8 as UNSUPPORTED (they do not accept the
+profile and silently send byte zero). key_len >8 is malformed (v2: also
+key_len=0). A key byte of 0x0D is the literal Apple RETURN key; it is
+never appended implicitly.
 
 Author syntax (UTF-8/ASCII text):
 
@@ -51,7 +67,9 @@ import sys
 
 MAGIC = b"A2"
 VERSION = 2
-MAX_BYTES = 512
+VERSION_3 = 3
+MAX_BYTES = 512          # v2 packed limit (a v2 rule, kept for compatibility)
+CAPACITY_BYTES = 2048    # storage capacity of the .a2o slot (both versions)
 MAX_PAGES = 8
 MAX_CMDS = 9
 MAX_NAME = 16
@@ -197,13 +215,18 @@ def unpack(data):
 
     Returns [(name, [(key_list, label), ...]), ...]. Raises A2OError(None, reason).
     Bounds are checked BEFORE every read; the cursor must end exactly at len(data).
-    key_len=0 or >8 is malformed; key_len=2..8 is rejected as unsupported.
+    Versions 2 and 3 are accepted. key_len>2 is rejected as unsupported
+    (paced multi-key dispatch lands in M4); key_len=0 is malformed in v2 and
+    the display-only marker in v3; key_len>8 is malformed. v2 keeps the
+    512-byte packed limit and the positional key2-NUL rule; v3 uses the
+    2048-byte capacity and allows NUL at any key position.
     """
     if not isinstance(data, (bytes, bytearray)):
         raise A2OError(None, "not a byte stream")
     n = len(data)
-    if n > MAX_BYTES:
-        raise A2OError(None, "file size %d exceeds %d bytes" % (n, MAX_BYTES))
+    if n > CAPACITY_BYTES:
+        raise A2OError(None, "file size %d exceeds the %d-byte capacity"
+                       % (n, CAPACITY_BYTES))
     c = 0
 
     def need(k, what):
@@ -222,8 +245,12 @@ def unpack(data):
     hdr = take(4, "header")
     if hdr[0:2] != MAGIC:
         raise A2OError(None, "bad magic %r (want 'A2')" % bytes(hdr[0:2]))
-    if hdr[2] != VERSION:
-        raise A2OError(None, "unsupported version %d" % hdr[2])
+    ver = hdr[2]
+    if ver not in (VERSION, VERSION_3):
+        raise A2OError(None, "unsupported version %d" % ver)
+    if ver == VERSION and n > MAX_BYTES:
+        raise A2OError(None, "v2 file size %d exceeds the %d-byte packed limit"
+                       % (n, MAX_BYTES))
     npages = hdr[3]
     if not 1 <= npages <= MAX_PAGES:
         raise A2OError(None, "page count %d out of range 1..%d" % (npages, MAX_PAGES))
@@ -243,7 +270,7 @@ def unpack(data):
         cmds = []
         for _ in range(nc):
             kl = take(1, "key length")[0]
-            if kl == 0 or kl > MAX_KEYSEQ:
+            if (kl == 0 and ver != VERSION_3) or kl > MAX_KEYSEQ:
                 raise A2OError(None, "malformed key length %d at offset %d"
                                % (kl, c - 1))
             if kl > 2:
@@ -254,7 +281,7 @@ def unpack(data):
                 if not _key_ok(k):
                     raise A2OError(None, "illegal key 0x%02X at offset %d"
                                    % (k, c - 1))
-                if i == 1 and k == 0:
+                if ver == VERSION and i == 1 and k == 0:
                     raise A2OError(None, "key2 = 0x00 marks 'no second key'; "
                                    "NUL is illegal in the second-key position "
                                    "at offset %d" % (c - 1))

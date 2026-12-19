@@ -73,6 +73,8 @@ verilator_bin --binary --timing -j 4 \
     ../machine/cpu/wdc65c02/cpu_alu.sv \
     $ROOT/src/fpga/core/apple2e/apf_video.v \
     $ROOT/src/fpga/core/apple2e/apple2e_osk.v \
+    $ROOT/src/fpga/core/apple2e/a2o_game_ctrl.v \
+    $ROOT/src/fpga/core/apple2e/a2o_text_cache.v \
     $ROOT/src/fpga/core/hid_to_ps2.sv \
     apf_top_wrapper_sim.v \
     $ROOT/src/fpga/apf/common.v \

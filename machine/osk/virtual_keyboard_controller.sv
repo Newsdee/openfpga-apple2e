@@ -45,6 +45,7 @@ module virtual_keyboard_controller #(
 	input  wire        a2o_press,
 	input  wire        a2o_release,
 	input  wire        game_on_cmd,
+	input  wire        game_seq_busy,
 	output wire        game_active,
 	output wire        game_nav_left,
 	output wire        game_nav_right,
@@ -378,9 +379,10 @@ task automatic close_overlay;
 	begin
 		if(virtual_key_source == SOURCE_SELECT || virtual_key_source == SOURCE_BACK)
 			release_virtual_key();
-		// Remember the cursor position (main page only) so reopening resumes
-		// where the user left off instead of snapping back to the top-left key.
-		if(!commands_page) begin
+		// Remember the cursor position (keyboard page only - not System, not
+		// Game) so reopening resumes where the user left off. The .a2o SELECT
+		// switch keeps this memory independent of the Game/System pages.
+		if(!commands_page && !game_page) begin
 			saved_row <= selected_row;
 			saved_col <= selected_col;
 		end
@@ -603,7 +605,26 @@ always @(posedge clk) begin
 		end else if(visibility_pressed) begin
 			enabled_toggle <= 1;
 		end else if(active && transparency_pressed) begin
-			transparency_cycle <= 1;
+			// .a2o SELECT quick switch (v3 M1): with a profile, SELECT moves
+			// Keyboard <-> Game (System -> Game) instead of cycling opacity;
+			// ignored while a key is held or a sequence runs (no replay).
+			// No profile: donor opacity cycle, unchanged.
+			if(a2o_valid && !game_seq_busy && !virtual_key_down) begin
+				if(game_page) begin
+					game_page <= 0;
+					selected_row <= saved_row;
+					selected_col <= saved_col;
+				end else if(commands_page) begin
+					commands_page <= 0;
+					game_page <= 1;
+				end else begin
+					saved_row <= selected_row;
+					saved_col <= selected_col;
+					game_page <= 1;
+				end
+			end else if(!a2o_valid) begin
+				transparency_cycle <= 1;
+			end
 		end else if(active && move_pressed) begin
 			overlay_top <= ~overlay_top;
 		end else if(enter_pressed && !virtual_key_down) begin

@@ -34,6 +34,13 @@ Contract:
   it (gated on `a2o_valid`), so hiding/showing the overlay mid-game returns to
   the Game panel; the footer BACK key remains the explicit return to the
   keyboard.
+- **SELECT quick switch (v3 M1, 2026-12-19):** with `a2o_valid=1` the SELECT
+  button pages `Keyboard <-> Game` directly and `System -> Game` instead of
+  cycling opacity; it is ignored while the new `game_seq_busy` input (from
+  `a2o_game_ctrl.seq_busy`) is high or a virtual key is held, with no replay.
+  `close_overlay` now saves the keyboard cursor only on the keyboard page
+  (`!commands_page && !game_page`), so a System detour cannot clobber it.
+  With `a2o_valid=0` every new branch is dead: donor-identical.
 
 ## Deliberate divergence: `.a2o` Game-panel rendering (2026-11-27, Milestone D)
 
@@ -47,5 +54,15 @@ the well, no key box) and the PREV/BACK/NEXT footer row; the right-column
 CMD key is decorative on the Game page. Like the controller hook,
 it is intended to be backported to the donor and re-pinned; until then
 `check_machine_sync.sh` reports this file DIFFERS as well.
+
+**v3 M3 (2026-12-19) display-only cells:** new input `game_cmd_klen_b`
+(9 x 4-bit key counts). A cell with `klen == 0` (a v3 display-only record)
+draws a subdued flat background + thin border ring - no key bevel, no
+corner notches, no shadow, no key badge - and the palette **inverts** when
+focused (light bg / dark text), so the focus cue does not rely on color
+alone. The key-badge rule changes from `key2 == 0` to `klen == 1`: v3 makes
+`key2 == 0` legal inside a two-key command, so klen is the classifier.
+Both changes live in the game branch only; with `game_page=0` the new input
+is dead and donor identity holds.
 
 The `_q17` copies are generated (`tools/python/gen_osk_q17.py`); do not hand-edit.

@@ -21,14 +21,15 @@ module tb_a2o_text;
 	wire [3:0]  page_count;
 	wire [2:0]  reject_reason;
 	reg  [2:0]  pg_idx = 3'd0;
-	wire [9:0]  pg_start, pg_len;
+	wire [10:0] pg_start;
+	wire [11:0] pg_len;
 	wire [3:0]  pg_count;
 	wire [2:0]  pg_idx_r;   // loader's registered descriptor index
 	wire [6:0]  cmd_idx = 7'd0;
 	wire [6:0]  cmd_key;
-	wire [9:0]  cmd_off;
+	wire [11:0] cmd_off;
 	wire [4:0]  cmd_len;
-	wire [8:0]  byte_addr;
+	wire [10:0] byte_addr;
 	wire [7:0]  byte_q;
 	wire        byte_busy;
 	wire        pub_toggle;
@@ -51,6 +52,7 @@ module tb_a2o_text;
 	wire [4:0]  cmd_count;
 	wire [71:0]  cmd_key_b;
 	wire [71:0]  cmd_key2_b;
+	wire [35:0]  cmd_klen_b;
 	wire [44:0]  cmd_len_b;
 	wire [1151:0] cmd_lbl_b;
 
@@ -60,7 +62,8 @@ module tb_a2o_text;
 		.pg_idx_r(pg_idx_r),
 		.byte_q(byte_q), .byte_addr(byte_addr), .cache_valid(cache_valid),
 		.name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
-		.cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
+		.cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_klen_b(cmd_klen_b),
+		.cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
 	);
 
 	`include "a2o_vec/expected.svh"
@@ -71,10 +74,10 @@ module tb_a2o_text;
 		if (!cond) begin nfail++; $display("TB: FAIL %s (t=%0t)", what, $time); end
 	endtask
 
-	reg [7:0] img [0:512];
+	reg [7:0] img [0:2047];   // 11-bit pg_start indexing; files loaded here are <=239 B
 	int img_len = 0;
 	task automatic load_hex(input string path, input int n);
-		for (int i = 0; i <= 512; i++) img[i] = 8'hAA;
+		for (int i = 0; i <= 2047; i++) img[i] = 8'hAA;
 		$readmemh(path, img);
 		img_len = n;
 	endtask
@@ -99,11 +102,11 @@ module tb_a2o_text;
 		repeat (n) @(posedge clk_m); #1;
 	endtask
 
-	task automatic load_ok(input string path, input int n);
+	task automatic load_ok(input string path, input int n, input int sl = 2000);
 		load_hex(path, n);
 		set_size(n);
 		dma(n);
-		settle(2000);
+		settle(sl);
 		chk(profile_valid == 1, {$sformatf("profile valid after %s", path)});
 	endtask
 
@@ -124,10 +127,16 @@ module tb_a2o_text;
 		chk(cmd_count == 4'(nc), {tag, " cmd_count"});
 		coff = pg_start + 2 + nl;
 		for (int c = 0; c < nc; c++) begin
-			// v2 command record: key_len(1) + K key bytes + label_len(1) + label
+			// command record: klen(1) + K key bytes + label_len(1) + label.
+			// v2: K=1..2 (key2 NUL-padded when K=1). v3 M3: K=0..2 - a K=0
+			// cell carries no key byte and caches zero key bytes; a legal
+			// NUL as key2 (K=2) reads back as zero like any other key2.
 			klen = img[coff];
 			ll = img[coff + 1 + klen];
-			chk(cmd_key_b[c*8 +: 8] == img[coff+1][6:0],
+			chk(cmd_klen_b[c*4 +: 4] == 4'(klen),
+				{$sformatf("%s klen[%0d]", tag, c)});
+			chk(cmd_key_b[c*8 +: 8] ==
+				(klen > 0 ? img[coff+1][6:0] : 8'd0),
 				{$sformatf("%s key[%0d]", tag, c)});
 			chk(cmd_key2_b[c*8 +: 8] ==
 				(klen > 1 ? img[coff + klen][6:0] : 8'd0),
@@ -168,6 +177,22 @@ module tb_a2o_text;
 		// BOTH key bytes), key2 lands in cmd_key2_b
 		load_ok("verilog/tb/a2o_vec/klen2ok.hex", 13);
 		check_page(0, 0, 1, "KLEN2OK");
+
+		// v3 M3: version-conditional rules + K=0 display-only records. The
+		// cache reads klen back per cell; a K=0 cell caches zero key bytes.
+		load_ok("verilog/tb/a2o_vec/v3mix.hex", 41);
+		check_page(0, 0, 1, "V3MIX");
+		load_ok("verilog/tb/a2o_vec/v3disp.hex", 64);
+		check_page(0, 0, 1, "V3DISP");
+		// >512 B v3 page (a v2 file of this size would be rejected):
+		// 3 pages x 9 two-key commands
+		load_ok("verilog/tb/a2o_vec/v3big.hex", 598);
+		check_page(0, 0, 3, "V3BIG p0");
+		check_page(1, 9, 3, "V3BIG p1");
+		// 8-page max-size v3 profile (1588 B): generous settle for the walk
+		load_ok("verilog/tb/a2o_vec/v3max.hex", 1588, 6000);
+		check_page(0, 0, 8, "V3MAX p0");
+		check_page(7, 63, 8, "V3MAX p7");
 
 		if (nfail == 0)
 			$display("TB: A2O-TEXT PASS (nfail=%0d checks=%0d)", nfail, ncheck);

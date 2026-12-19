@@ -89,14 +89,14 @@ module apple2e_osk #(
     // .a2o text-cache byte-port interface (loader <-> cache, machine domain)
     input  wire        a2o_byte_busy,
     input  wire        a2o_pub_toggle,
-    input  wire [9:0]  a2o_pg_start,
+    input  wire [10:0] a2o_pg_start,
     // Registered copy of the loader's pg_idx (the descriptors settle one
     // machine cycle after pg_idx changes); the text cache gates its S_WAIT
     // on pg_idx_r == page_idx so a page change cannot walk the previous
     // page's start address. The top wires this from a2o_loader.pg_idx_r.
     input  wire [2:0]  a2o_pg_idx_r,
     input  wire [7:0]  a2o_byte_q,
-    output wire [8:0]  a2o_byte_addr,
+    output wire [10:0] a2o_byte_addr,
     // Selected game page (controller-owned). The top feeds this to
     // a2o_loader.pg_idx so the loader's pg_start descriptor follows the
     // page the text cache requests (page N must not read page 0's start).
@@ -302,6 +302,7 @@ module apple2e_osk #(
     wire        game_press, game_release;
     wire [2:0]  game_page_idx;
     wire [3:0]  game_cell;
+    wire        game_seq_busy;  // dispatch in flight -> SELECT gate (v3 M1)
 
     // loader page-descriptor index (see a2o_page_idx port)
     assign a2o_page_idx = game_page_idx;
@@ -337,6 +338,7 @@ module apple2e_osk #(
         .a2o_press(game_press),
         .a2o_release(game_release),
         .game_on_cmd(game_on_cmd),
+        .game_seq_busy(game_seq_busy),
         .game_active(game_active),
         .game_nav_left(game_nav_left),
         .game_nav_right(game_nav_right),
@@ -368,12 +370,14 @@ module apple2e_osk #(
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
         .cmd_key2_b(a2o_cmd_key2_b),
+        .cmd_klen_b(a2o_cmd_klen_b),
         .a2o_key(game_key),
         .a2o_press(game_press),
         .a2o_release(game_release),
         .page_idx(game_page_idx),
         .gcell(game_cell),
-        .on_cmd(game_on_cmd)
+        .on_cmd(game_on_cmd),
+        .seq_busy(game_seq_busy)
     );
 
     // ------------------------------------------------------------------
@@ -483,6 +487,7 @@ module apple2e_osk #(
     wire [3:0]  a2o_cmd_count;    // commands on the page, 1..9
     wire [71:0]  a2o_cmd_key_b;    // 9 x 8-bit keys, cmd c at [8c +: 8]
     wire [71:0]  a2o_cmd_key2_b;   // 2nd keys; 0 when the cmd has one key
+    wire [35:0]  a2o_cmd_klen_b;   // 9 x 4-bit key counts (v3 M3): 0 = display-only
     wire [44:0]  a2o_cmd_len_b;    // 9 x 5-bit lengths, [5c +: 5]
     wire [1151:0] a2o_cmd_lbl_b;   // 9 cmds x 16 label bytes, [128c + 8j +: 8]
     a2o_text_cache a2o_text (
@@ -502,6 +507,7 @@ module apple2e_osk #(
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
         .cmd_key2_b(a2o_cmd_key2_b),
+        .cmd_klen_b(a2o_cmd_klen_b),
         .cmd_len_b(a2o_cmd_len_b),
         .cmd_lbl_b(a2o_cmd_lbl_b)
     );
@@ -541,7 +547,7 @@ module apple2e_osk #(
         .game_name_b(a2o_name_b),
         .game_cmd_count(a2o_cmd_count),
         .game_cmd_key_b(a2o_cmd_key_b),
-        .game_cmd_key2_b(a2o_cmd_key2_b),
+        .game_cmd_klen_b(a2o_cmd_klen_b),
         .game_cmd_len_b(a2o_cmd_len_b),
         .game_cmd_lbl_b(a2o_cmd_lbl_b),
         .rgb_out(osk_rgb)

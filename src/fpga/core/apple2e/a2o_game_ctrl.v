@@ -5,11 +5,14 @@
 // virtual_event owner (this module only requests dispatch via a2o_press /
 // a2o_release). See docs/a2o_v2_plan.md and machine/osk/NOTICE.md.
 //
-// Layout (format v2): a 3 x 3 grid of command cells 0..8 (row-major), then a
+// Layout (format v2/v3): a 3 x 3 grid of command cells 0..8 (row-major), then a
 // footer 9=Prev / 10=Back / 11=Next. Only present entries (cell < np) are
 // reachable. The dispatched key comes from the SAME current-page text cache
 // that supplies the visible label (cmd_key_b), so the highlighted label and
 // the delivered key can never disagree after paging or replacing a profile.
+// A v3 display-only cell (cmd_klen_b == 0) is focusable and reachable, but
+// Confirm does nothing there: no key, no release, no command, no repeat and
+// no panel change (the dispatch branch is gated on klen != 0).
 // A confirm dispatches only while the cache is valid for the selected page
 // and the current published profile; a confirm during a refill is neither
 // queued nor replayed. A on Prev/Next changes the profile page (unavailable
@@ -35,6 +38,7 @@ module a2o_game_ctrl (
 	input  wire [3:0]  cmd_count,      // commands on the current page (1..9)
 	input  wire [71:0] cmd_key_b,      // 9 x 8-bit keys, cmd c at [8c +: 8]
 	input  wire [71:0] cmd_key2_b,     // 2nd keys; 0 when the cmd has one key
+	input  wire [35:0] cmd_klen_b,     // 9 x 4-bit key counts (v3 M3): 0 = display-only cell
 	// dispatch requests to the canonical controller (single event owner)
 	output reg  [6:0]  a2o_key,
 	output reg         a2o_press,
@@ -42,7 +46,10 @@ module a2o_game_ctrl (
 	// focus for the renderer + mode-cycle decision
 	output reg  [2:0]  page_idx,
 	output reg  [3:0]  gcell,
-	output reg         on_cmd
+	output reg         on_cmd,
+	// High while a dispatch is in flight (single-key hold or two-key
+	// sequence): the controller ignores the SELECT quick switch then.
+	output wire        seq_busy
 );
 
 localparam [3:0] CELL_PREV = 4'd9;
@@ -70,6 +77,8 @@ reg [19:0] gap_cnt = 20'd0;
 reg [19:0] rel_cnt = 20'd0;
 reg [6:0]  k2_q = 7'd0;         // latched key2 of the in-flight sequence
 
+assign seq_busy = pending || (seq != SEQ_NONE);
+
 // Forward-page guard, 4-bit: the old 3-bit test (saved_page + 1) <
 // page_count[2:0] was always false at page_count == 8 (the format max),
 // so a full 8-page profile could not page forward at all.
@@ -86,6 +95,7 @@ wire [3:0] gcell_col = gcell % 4'd3;
 // be the final index" - Verilator accepts it, so sim gates pass).
 wire [7:0] cmd_key_sel = cmd_key_b[8*((gcell < 4'd9) ? gcell : 4'd0) +: 8];
 wire [7:0] cmd_key2_sel = cmd_key2_b[8*((gcell < 4'd9) ? gcell : 4'd0) +: 8];
+wire [3:0] cmd_klen_sel = cmd_klen_b[4*((gcell < 4'd9) ? gcell : 4'd0) +: 4];
 always @* begin
 	ncell = gcell;
 	if (gcell < 4'd9) begin
@@ -229,13 +239,17 @@ always @(posedge clk) begin
 					saved_page <= saved_page - 3'd1;   // A pages back, stays
 				end else if (gcell == CELL_NEXT && can_page_fwd) begin
 					saved_page <= saved_page + 3'd1;   // A pages forward, stays
-				end else if (gcell < 4'd9 && gcell < np) begin
+				end else if (gcell < 4'd9 && gcell < np && cmd_klen_sel != 4'd0) begin
 					// key from the SAME cache that supplies the visible label;
-					// a two-key command (key2 != 0) runs the SEQ_* sequence
-					// instead of the single pending flag
+					// a two-key command (klen == 2; v3 M3: klen classifies -
+					// v2 K=2 always carries key2 != 0, and v3 allows a legal
+					// NUL as key2 inside a two-key command) runs the SEQ_*
+					// sequence instead of the single pending flag. A
+					// display-only cell (K=0) never reaches this branch:
+					// Confirm falls through - no key, no release, no panel change.
 					a2o_key <= cmd_key_sel[6:0];
 					a2o_press <= 1'b1;
-					if (cmd_key2_sel != 8'd0) begin
+					if (cmd_klen_sel == 4'd2) begin
 						k2_q <= cmd_key2_sel[6:0];
 						seq <= SEQ_K1;
 					end else begin

@@ -1,28 +1,35 @@
 //
 // a2o_loader.v - .a2o command-overlay slot: bridge capture + validator
 //
-// Slot id 4 (data.json): direct load, <=512 bytes, bridge window
-// 0x01F20000..0x01F201FF (write-only; no read-back arm needed). The host
+// Slot id 4 (data.json): direct load, <=2048 bytes, bridge window
+// 0x01F20000..0x01F207FF (write-only; no read-back arm needed). The host
 // DMAs 32-bit BIG-ENDIAN words: file byte i arrives in word[i/4] at
 // data[31-8*(i%4) : 24-8*(i%4)] (same convention as the .a2k capture).
 //
-// Capture (clk_74a): two ping-pong banks of 128x32. A write at window
+// Capture (clk_74a): two ping-pong banks of 512x32. A write at window
 // offset 0 starts a new transfer into the bank NOT being validated and
 // resets the word counter; completion = polled slot_size nonzero AND
-// words written >= ceil(size/4). A nonzero polled size alone is NOT proof
-// of completion (same-size replacements keep the size constant) - the
-// offset-0 write anchors each transfer. Eject (size 0) invalidates.
+// words written >= ceil(min(size,2048)/4). A nonzero polled size alone is
+// NOT proof of completion (same-size replacements keep the size constant)
+// - the offset-0 write anchors each transfer. Eject (size 0) invalidates.
+// A slot above the 2048-byte capacity freezes req_over with the request
+// and is rejected (RJ_SIZE) at service time - never truncated, never
+// wrapped into the banks.
 //
 // Validation (clk_m): a bounded FSM walks the frozen bank byte-exactly
-// per format v2 (tools/A2O_README.md): header "A2",2,pages(1..8); per
-// page name_len(1..16)+name+count(1..9); per command key_len(1..8)+
+// per format v2/v3 (tools/A2O_README.md): header "A2",<ver>,pages(1..8);
+// per page name_len(1..16)+name+count(1..9); per command key_len(K)+
 // K key bytes+label_len(1..16)+label. Printable 0x20..0x7E; keys also
 // accept the 32 control codes 0x00-0x1F (an IIe Ctrl+<key> produces exactly
 // these bytes, e.g. Ctrl+C = 0x03; the key path is a raw 7-bit passthrough
-// to the K bus). 0x00 (NUL) is legal as the FIRST key only - key2 == 0 is
-// the format's "no second key" marker and is rejected positionally. Commands may carry ONE or TWO keys (two-key sequences are
+// to the K bus). Commands carry ONE or TWO keys (two-key sequences are
 // executed sequentially by a2o_game_ctrl: key1, ~20 ms gap, key2):
-// key_len 0 or >8 is malformed, 3..8 is rejected as UNSUPPORTED (reserved).
+// v2: key_len 0 or >8 malformed, 3..8 UNSUPPORTED; NUL legal as the FIRST
+// key only (key2 == 0 is the "no second key" marker, rejected positionally);
+// 512-byte packed limit (RJ_SIZE). v3 (M3): K=0 is the explicit
+// display-only marker (no key bytes; a2o_game_ctrl dispatches nothing),
+// NUL is legal at ANY key position (K counts), the 2048-byte capacity
+// applies (req_over), and K=3..8 stay UNSUPPORTED until M4.
 // Every read is bounds-checked against the
 // frozen length BEFORE indexing; the walk must end exactly at the file
 // length. Descriptors land in a shadow
@@ -51,8 +58,8 @@ module a2o_loader (
     output wire [2:0]  reject_reason,  // 0 none; see localparams below
     // page descriptor read (synchronous, 1-cycle latency)
     input  wire [2:0]  pg_idx,
-    output reg  [9:0]  pg_start,       // byte offset of the page record
-    output reg  [9:0]  pg_len,         // page record length in bytes
+    output reg  [10:0] pg_start,      // byte offset of the page record
+    output reg  [11:0] pg_len,        // page record length in bytes
     output reg  [3:0]  pg_count,       // commands on the page, 1..9
     // Registered copy of pg_idx: the descriptor outputs above reflect
     // pg_idx_r, i.e. they settle ONE machine cycle after pg_idx changes.
@@ -64,10 +71,10 @@ module a2o_loader (
     input  wire [6:0]  cmd_idx,        // 0..71 global command index
     output reg  [6:0]  cmd_key,
     output reg  [6:0]  cmd_key2,       // 2nd key; 0 when key_len == 1
-    output reg  [9:0]  cmd_off,        // byte offset of the label
+    output reg  [11:0] cmd_off,       // byte offset of the label
     output reg  [4:0]  cmd_len,        // label length 1..16
     // published-file byte read for the renderer (synchronous, 1-cycle)
-    input  wire [8:0]  byte_addr,
+    input  wire [10:0] byte_addr,
     output wire [7:0]  byte_q,
     // high while the validator owns the byte-read port; the renderer/text
     // cache must only drive byte_addr when this is low
@@ -81,27 +88,28 @@ localparam [2:0] RJ_BOUNDS      = 3'd2;   // length/count/key_len out of range
 localparam [2:0] RJ_PRINT       = 3'd3;   // non-printable name/label or illegal key
 localparam [2:0] RJ_TRUNC       = 3'd4;   // truncated record
 localparam [2:0] RJ_JUNK        = 3'd5;   // trailing bytes after the last page
-localparam [2:0] RJ_SIZE        = 3'd6;   // slot_size > 512
-localparam [2:0] RJ_UNSUPPORTED = 3'd7;   // key_len 3..8 (multi-key beyond 2, reserved)
+localparam [2:0] RJ_SIZE        = 3'd6;   // slot > 2048 B capacity, or v2 file > 512 B (format limit)
+localparam [2:0] RJ_UNSUPPORTED = 3'd7;   // v2 key_len 3..8 (v3 accepts: M4 paced dispatch)
 
 // ------------------------------------------------------------------
 // Capture (clk_74a)
 // ------------------------------------------------------------------
-wire        win_wr   = bridge_wr && (bridge_addr[31:9] == 23'h00F900);
-wire        wr_first = win_wr && (bridge_addr[8:2] == 7'd0);
-wire [6:0]  wr_word  = bridge_addr[8:2];
+wire        win_wr   = bridge_wr && (bridge_addr[31:11] == 21'h03E40);
+wire        wr_first = win_wr && (bridge_addr[10:2] == 9'd0);
+wire [8:0]  wr_word  = bridge_addr[10:2];
 
 reg         cap_bank = 1'b0;      // bank the current transfer writes into
-reg  [7:0]  wr_cnt   = 8'd0;      // words written since the offset-0 write
+reg  [9:0]  wr_cnt   = 10'd0;     // words written since the offset-0 write
 reg         cap_run  = 1'b0;      // a transfer is in progress
 reg         req_tgl  = 1'b0;      // validation request toggle (to clk_m)
-reg  [9:0]  req_len  = 10'd0;     // frozen length of the requested file
+reg  [11:0] req_len  = 12'd0;     // frozen length of the requested file
 reg         req_bank = 1'b0;      // frozen bank of the requested file
+reg         req_over = 1'b0;      // frozen: slot_size exceeded 2048 B capacity
 
-wire [9:0]  size_clamped = (slot_size > 32'd512) ? 10'd512 : slot_size[9:0];
-wire [7:0]  size_words   = size_clamped[9:2] + {7'd0, |size_clamped[1:0]};
+wire [11:0] size_clamped = (slot_size > 32'd2048) ? 12'd2048 : slot_size[11:0];
+wire [9:0]  size_words   = size_clamped[11:2] + {8'd0, |size_clamped[1:0]};
 wire        cap_done     = cap_run && (slot_size != 32'd0) &&
-                           (slot_size <= 32'd512) && (wr_cnt >= size_words);
+                           (wr_cnt >= size_words);   // no capacity gate: oversize completes on the clamped count and is rejected at service (the old <=512 gate made RJ_SIZE unreachable)
 
 // val_busy_m: validation in flight (ack toggle differs from request toggle)
 wire        val_busy_m;
@@ -119,14 +127,15 @@ end
 always @(posedge clk_74a) begin
     if (wr_first) begin
         cap_bank <= ~prot_s2;       // never overwrite published/validating bank
-        wr_cnt   <= 8'd1;
+        wr_cnt   <= 10'd1;
         cap_run  <= 1'b1;
     end else if (win_wr && cap_run) begin
-        wr_cnt <= wr_cnt + 8'd1;
+        wr_cnt <= wr_cnt + 10'd1;
     end
     if (cap_done) begin
         req_len  <= size_clamped;
         req_bank <= cap_bank;
+        req_over <= (slot_size > 32'd2048);
         req_tgl  <= ~req_tgl;
         cap_run  <= 1'b0;
     end
@@ -170,14 +179,14 @@ always @(posedge clk_m) begin
 end
 
 // ------------------------------------------------------------------
-// File storage: 2 banks x 128 x 32. Port A = 74a capture writes,
+// File storage: 2 banks x 512 x 32. Port A = 74a capture writes,
 // port B = machine reads (validator walk OR renderer byte read, one
 // shared address expression - RAM-inference rule).
 // ------------------------------------------------------------------
-reg  [6:0]  val_word = 7'd0;
+reg  [8:0]  val_word = 9'd0;
 reg  [1:0]  val_lane = 2'd0;
 wire        val_active;
-wire [6:0]  rd_word = val_active ? val_word : byte_addr[8:2];
+wire [8:0]  rd_word = val_active ? val_word : byte_addr[10:2];
 wire [1:0]  rd_lane = val_active ? val_lane : byte_addr[1:0];
 // renderer lane registered to align with the registered BRAM word (b0_q/b1_q);
 // the validator keeps the combinational val_lane path
@@ -186,11 +195,11 @@ always @(posedge clk_m) byte_lane_q <= byte_addr[1:0];
 wire [1:0]  pub_lane = val_active ? val_lane : byte_lane_q;
 
 wire [31:0] b0_q, b1_q;
-bram_block_dp #(.DATA(32), .ADDR(7)) u_bank0 (
+bram_block_dp #(.DATA(32), .ADDR(9)) u_bank0 (
     .a_clk (clk_74a), .a_wr (wr_b0), .a_addr (wr_word), .a_din (bridge_wr_data), .a_dout (),
     .b_clk (clk_m),   .b_wr (1'b0),  .b_addr (rd_word), .b_din (32'd0),          .b_dout (b0_q)
 );
-bram_block_dp #(.DATA(32), .ADDR(7)) u_bank1 (
+bram_block_dp #(.DATA(32), .ADDR(9)) u_bank1 (
     .a_clk (clk_74a), .a_wr (wr_b1), .a_addr (wr_word), .a_din (bridge_wr_data), .a_dout (),
     .b_clk (clk_m),   .b_wr (1'b0),  .b_addr (rd_word), .b_din (32'd0),          .b_dout (b1_q)
 );
@@ -243,18 +252,22 @@ localparam [3:0] V_IDLE       = 4'd0,
 
 reg [3:0]  vstate = V_IDLE;
 assign val_active = (vstate != V_IDLE);
-reg [9:0]  cursor = 10'd0;        // byte cursor, 0..512
-reg [9:0]  v_len = 10'd0;
+reg [11:0] cursor = 12'd0;        // byte cursor, 0..2048
+reg [11:0] v_len = 12'd0;
 reg [3:0]  v_pages = 4'd0;
 reg [2:0]  v_pi = 3'd0;
 reg [3:0]  v_ci = 4'd0;
 reg [4:0]  v_rem = 5'd0;
-reg [9:0]  v_rec_start = 10'd0;
-reg [9:0]  v_cmd_off = 10'd0;
+reg [10:0] v_rec_start = 11'd0;
+reg [11:0] v_cmd_off = 12'd0;     // cursor+1: length domain (can transiently
+                                  // hit 2048 on a truncated file); the
+                                  // descriptor chain stays 12-bit so there
+                                  // is no truncation point
 reg [6:0]  v_key = 7'd0;
 reg [6:0]  v_key2 = 7'd0;
-reg [1:0]  v_klen = 2'd1;
-reg        v_ki = 1'b0;
+reg [3:0]  v_klen = 4'd1;
+reg [3:0]  v_ki = 4'd0;
+reg        v_v3 = 1'b0;          // version byte of the file being walked
 reg [2:0]  v_reason = RJ_NONE;
 reg [6:0]  v_cmd_total = 7'd0;
 reg        v_req = 1'b0;          // toggle value of the request being serviced
@@ -270,19 +283,19 @@ assign reject_reason = pub_reason;
 
 // shadow descriptors (validator writes) and live cache (consumer reads);
 // the one-cycle copy at V_PUB is the atomic publish.
-reg [9:0]  sh_start [0:7];
-reg [9:0]  sh_len   [0:7];
+reg [10:0] sh_start [0:7];
+reg [11:0] sh_len   [0:7];
 reg [3:0]  sh_count [0:7];
 reg [6:0]  sh_key [0:71];
 reg [6:0]  sh_key2 [0:71];
-reg [9:0]  sh_off [0:71];
+reg [11:0] sh_off [0:71];
 reg [4:0]  sh_llen [0:71];
-reg [9:0]  pt_start [0:7];
-reg [9:0]  pt_len   [0:7];
+reg [10:0] pt_start [0:7];
+reg [11:0] pt_len   [0:7];
 reg [3:0]  pt_count [0:7];
 reg [6:0]  ct_key [0:71];
 reg [6:0]  ct_key2 [0:71];
-reg [9:0]  ct_off [0:71];
+reg [11:0] ct_off [0:71];
 reg [4:0]  ct_len [0:71];
 
 integer pi_i, ci_i;
@@ -310,9 +323,9 @@ wire have_byte = (cursor < v_len);   // bounds BEFORE every byte consumption
 // advance the byte cursor by one (word/lane walk)
 task automatic step_byte;
     begin
-        cursor   <= cursor + 10'd1;
+        cursor   <= cursor + 12'd1;
         val_lane <= val_lane + 2'd1;
-        if (val_lane == 2'd3) val_word <= val_word + 7'd1;
+        if (val_lane == 2'd3) val_word <= val_word + 9'd1;
         v_wait   <= 1'b1;
     end
 endtask
@@ -336,7 +349,14 @@ always @(posedge clk_m) begin
             // req_s2 == req_s1: the request toggle (and its frozen payload)
             // has been stable for two machine cycles before sampling.
             if ((req_s2 != ack_tgl) && (req_s2 == req_s1)) begin
-                if (req_len == 10'd0) begin
+                if (req_over) begin
+                    // oversize slot (>2048 B): reject without walking. The
+                    // previous profile stays published and protection never
+                    // moved off it (prot_bank_m only changes when a walk
+                    // starts or finishes).
+                    pub_reason <= RJ_SIZE;
+                    ack_tgl    <= req_s2;
+                end else if (req_len == 12'd0) begin
                     // size dropped to 0 between completion and service: eject
                     pub_valid  <= 1'b0;
                     pub_pages  <= 4'd0;
@@ -348,11 +368,12 @@ always @(posedge clk_m) begin
                     prot_bank_m <= req_bank;
                     v_req    <= req_s2;
                     v_cmd_total <= 7'd0;
-                    cursor   <= 10'd0;
-                    val_word <= 7'd0;
+                    cursor   <= 12'd0;
+                    val_word <= 9'd0;
                     val_lane <= 2'd0;
                     v_wait   <= 1'b1;
                     v_reason <= RJ_NONE;
+                    v_v3     <= 1'b0;
                     vstate   <= V_HDR;
                 end
             end
@@ -364,7 +385,17 @@ always @(posedge clk_m) begin
                 case (cursor[1:0])
                 2'd0: if (val_byte != 8'h41) v_reject(RJ_MAGIC); else step_byte;
                 2'd1: if (val_byte != 8'h32) v_reject(RJ_MAGIC); else step_byte;
-                2'd2: if (val_byte != 8'h02) v_reject(RJ_MAGIC); else step_byte;
+                2'd2: if ((val_byte != 8'h02) && (val_byte != 8'h03)) v_reject(RJ_MAGIC);
+                    // version-conditional size rules: v2 keeps its 512 B
+                    // packed limit; v3 uses the 2048 B capacity (req_over
+                    // already rejected >2048 at service time, and a legal
+                    // K<=2 v3 structure reaches only 1588 B - trailing
+                    // bytes beyond that are RJ_JUNK, not padding).
+                    else if ((val_byte == 8'h02) && (v_len > 12'd512)) v_reject(RJ_SIZE);
+                    else begin
+                        v_v3 <= (val_byte == 8'h03);
+                        step_byte;
+                    end
                 default: begin
                     if ((val_byte < 8'd1) || (val_byte > 8'd8)) v_reject(RJ_MAGIC);
                     else begin
@@ -382,7 +413,7 @@ always @(posedge clk_m) begin
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if ((val_byte < 8'd1) || (val_byte > 8'd16)) v_reject(RJ_BOUNDS);
             else begin
-                v_rec_start <= cursor;
+                v_rec_start <= cursor[10:0];   // page start < 2048: exact slice
                 v_rem       <= val_byte[4:0];
                 step_byte;
                 vstate      <= V_PG_NAME;
@@ -412,34 +443,42 @@ always @(posedge clk_m) begin
         end
         V_CMD_KEYLEN: begin
             // key_len byte: 1 or 2 keys per command (two-key commands are
-            // executed sequentially by a2o_game_ctrl); 0 or >8 malformed,
-            // 3..8 reserved/unsupported (rejected - NOT accepted with byte
-            // zero silently sent).
+            // executed sequentially by a2o_game_ctrl). v2: 0 or >8 malformed,
+            // 3..8 UNSUPPORTED. v3 (M3): 0 is the explicit display-only
+            // marker (no key bytes follow; the walk jumps straight to the
+            // label length and the descriptor keys stay zero - nothing is
+            // ever dispatched from a K=0 cell); 3..8 are accepted in v3
+            // (M4: paced literal sequences, dispatch in a2o_game_ctrl);
+            // v2 keeps 3..8 UNSUPPORTED; >8 malformed.
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
-            else if ((val_byte == 8'd0) || (val_byte > 8'd8)) v_reject(RJ_BOUNDS);
-            else if (val_byte > 8'd2) v_reject(RJ_UNSUPPORTED);
+            else if (((val_byte == 8'd0) && !v_v3) || (val_byte > 8'd8)) v_reject(RJ_BOUNDS);
+            else if (!v_v3 && (val_byte > 8'd2)) v_reject(RJ_UNSUPPORTED);
             else begin
-                v_klen  <= val_byte[1:0];
-                v_ki    <= 1'b0;
+                v_klen  <= val_byte[3:0];
+                v_ki    <= 4'd0;
+                v_key   <= 7'd0;          // K=0: deterministic zero descriptor
                 v_key2  <= 7'd0;
                 step_byte;
-                vstate  <= V_CMD_KEY;
+                vstate  <= (val_byte == 8'd0) ? V_CMD_LEN : V_CMD_KEY;
             end
         end
         V_CMD_KEY: begin
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if (!key_ok) v_reject(RJ_PRINT);
-            else if ((v_ki == 1'b1) && (val_byte == 8'h00)) v_reject(RJ_PRINT); // NUL = "no second key" marker
+            else if (!v_v3 && (v_ki == 4'd1) && (val_byte == 8'h00)) v_reject(RJ_PRINT); // v2: NUL = "no second key" marker (v3: K counts, NUL legal anywhere)
             else begin
-                if (v_ki == 1'b0) v_key  <= val_byte[6:0];
-                else              v_key2 <= val_byte[6:0];
+                // consume all K key bytes; the descriptor keeps only the
+                // first two (the cache stores the full literal from its own
+                // byte-port walk)
+                if (v_ki == 4'd0) v_key  <= val_byte[6:0];
+                else if (v_ki == 4'd1) v_key2 <= val_byte[6:0];
                 step_byte;
-                if ((v_klen == 2'd2) && (v_ki == 1'b0))
-                    v_ki <= 1'b1;          // read the second key byte
+                if (v_ki + 4'd1 == v_klen)
+                    vstate <= V_CMD_LEN;     // all K key bytes consumed
                 else
-                    vstate <= V_CMD_LEN;
+                    v_ki <= v_ki + 4'd1;
             end
         end
         V_CMD_LEN: begin
@@ -447,7 +486,7 @@ always @(posedge clk_m) begin
             else if (!have_byte) v_reject(RJ_TRUNC);
             else if ((val_byte < 8'd1) || (val_byte > 8'd16)) v_reject(RJ_BOUNDS);
             else begin
-                v_cmd_off <= cursor + 10'd1;
+                v_cmd_off <= cursor + 12'd1;
                 v_rem     <= val_byte[4:0];
                 sh_key[v_cmd_total] <= v_key;
                 sh_key2[v_cmd_total] <= v_key2;

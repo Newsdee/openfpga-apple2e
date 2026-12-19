@@ -48,16 +48,17 @@ module tb_a2o_integration;
 	wire        profile_valid;
 	wire [3:0]  page_count;
 	wire [2:0]  reject_reason;
-	wire [9:0]  pg_start, pg_len;
+	wire [10:0] pg_start;
+	wire [11:0] pg_len;
 	wire [3:0]  pg_count;
 	wire [6:0]  cmd_key;
 	wire [6:0]  cmd_key2;
-	wire [9:0]  cmd_off;
+	wire [11:0] cmd_off;
 	wire [4:0]  cmd_len;
 	wire [7:0]  byte_q;
 	wire        byte_busy;
 	wire        pub_toggle;
-	wire [8:0]  byte_addr;
+	wire [10:0] byte_addr;
 
 	a2o_loader loader (
 		.clk_74a(clk_74a), .bridge_wr(bridge_wr), .bridge_addr(bridge_addr),
@@ -79,6 +80,7 @@ module tb_a2o_integration;
 	wire [3:0]  cmd_count;
 	wire [71:0] cmd_key_b;
 	wire [71:0] cmd_key2_b;
+	wire [35:0] cmd_klen_b;
 	wire [44:0] cmd_len_b;
 	wire [1151:0] cmd_lbl_b;
 	wire [2:0]  page_idx;
@@ -93,6 +95,7 @@ module tb_a2o_integration;
 	wire enabled = en_r;
 	wire game_active, game_nav_left, game_nav_right, game_nav_up, game_nav_down;
 	wire game_confirm_pressed, game_confirm_released;
+	wire seq_busy;
 	wire [6:0] a2o_key; wire a2o_press, a2o_release;
 	wire [3:0] gcell; wire on_cmd;
 	wire active, commands_page; wire [2:0] selected_row; wire [3:0] selected_col;
@@ -104,8 +107,8 @@ module tb_a2o_integration;
 		.byte_busy(byte_busy), .pub_toggle(pub_toggle), .page_idx(page_idx),
 		.pg_start(pg_start), .pg_idx_r(pg_idx_r), .byte_q(byte_q), .byte_addr(byte_addr),
 		.cache_valid(cache_valid), .name_len(name_len), .name_b(name_b),
-		.cmd_count(cmd_count), .cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_len_b(cmd_len_b),
-		.cmd_lbl_b(cmd_lbl_b)
+		.cmd_count(cmd_count), .cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_klen_b(cmd_klen_b),
+		.cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
 	);
 
 	a2o_game_ctrl game (
@@ -115,9 +118,10 @@ module tb_a2o_integration;
 		.confirm_pressed(game_confirm_pressed), .confirm_released(game_confirm_released),
 		.profile_valid(profile_valid), .page_count(page_count),
 		.cache_valid(cache_valid), .cmd_count(cmd_count), .cmd_key_b(cmd_key_b),
-		.cmd_key2_b(cmd_key2_b),
+		.cmd_key2_b(cmd_key2_b), .cmd_klen_b(cmd_klen_b),
 		.a2o_key(a2o_key), .a2o_press(a2o_press), .a2o_release(a2o_release),
-		.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd)
+		.page_idx(page_idx), .gcell(gcell), .on_cmd(on_cmd),
+		.seq_busy(seq_busy)
 	);
 
 	virtual_keyboard_controller kb (
@@ -129,6 +133,7 @@ module tb_a2o_integration;
 		.virtual_code(virtual_code), .enabled_toggle(enabled_toggle),
 		.a2o_valid(profile_valid), .a2o_key(a2o_key), .a2o_press(a2o_press),
 		.a2o_release(a2o_release), .game_on_cmd(on_cmd), .game_active(game_active),
+		.game_seq_busy(seq_busy),
 		.game_nav_left(game_nav_left), .game_nav_right(game_nav_right),
 		.game_nav_up(game_nav_up), .game_nav_down(game_nav_down),
 		.game_confirm_pressed(game_confirm_pressed),
@@ -144,6 +149,18 @@ module tb_a2o_integration;
 	// virtual_event edge count (press + release = 2 edges per dispatch)
 	int ev_count = 0;
 	always @(virtual_event) ev_count++;
+
+	// press-edge codes (v3 A3: a two-key sequence's two presses in order);
+	// sized for the whole run, not per test (iv_n is cumulative)
+	reg [6:0] ivec [0:7];
+	int iv_n = 0;
+	always @(posedge virtual_event) begin
+		#1;
+		if (virtual_pressed && iv_n < 8) begin
+			ivec[iv_n] = virtual_code;
+			iv_n = iv_n + 1;
+		end
+	end
 
 	// top-level enabled <-> enabled_toggle feedback (Start toggles)
 	always @(posedge clk_m) begin
@@ -284,12 +301,69 @@ module tb_a2o_integration;
 		chk(virtual_code == 7'h5A, "A2 dispatched NEW key Z (0x5A) after refill");
 		chk(virtual_pressed == 0, "A2 key released");
 
+		// ---- A3: v3 M3 end-to-end (v3mix: K=0 + K=1 + K=2 with NUL key2) ----
+		// Eject, mount the v3 profile, re-enter via CMD -> System -> Game.
+		// cell0 (display-only): Confirm is a total no-op. cell1 (K=1):
+		// dispatches K. cell2 (K=2, legal NUL key2): two-key sequence T then
+		// NUL, both auto-released.
+		set_size(0);
+		settle(20);
+		chk(profile_valid == 0, "A3 eject drops the profile");
+		chk(game_active == 0, "A3 eject force-exits the Game page");
+		load_hex("verilog/tb/a2o_vec/v3mix.hex", 41);
+		set_size(41);
+		dma(41);
+		settle(300);
+		chk(profile_valid == 1, "A3 v3 profile valid");
+		wait_cache();
+		chk(cmd_count == 4'd3, "A3 three commands");
+		chk(cmd_klen_b[0 +: 4] == 4'd0 && cmd_klen_b[4 +: 4] == 4'd1 &&
+		    cmd_klen_b[8 +: 4] == 4'd2, "A3 klen field 0/1/2");
+		tap_fire(); settle(5);                 // CMD -> System
+		chk(commands_page == 1, "A3 CMD->System");
+		tap_fire(); settle(5);                 // System -> Game
+		chk(game_active == 1, "A3 System->Game");
+		// from BACK: up -> last present cell (2, row0 col2), then WEST twice
+		// to cell0 (up from row 0 would exit to BACK)
+		dpad(3); settle(5);
+		dpad(1); settle(5);
+		dpad(1); settle(5);
+		chk(gcell == 4'd0, "A3 at display-only cell0");
+		begin int e0, n0; e0 = ev_count; n0 = iv_n;
+			tap_fire(); settle(10);
+			chk(ev_count == e0 && iv_n == n0, "A3 Confirm on display-only: total no-op");
+		end
+		chk(game_active == 1 && gcell == 4'd0, "A3 panel and focus unchanged");
+		dpad(0); settle(5);
+		chk(gcell == 4'd1, "A3 at K=1 cell1");
+		begin int e0, n0; e0 = ev_count; n0 = iv_n;
+			tap_fire(); settle(6);
+			chk(ev_count - e0 == 2, "A3 K=1 dispatches one press+release");
+			chk(iv_n - n0 == 1 && ivec[n0] == 7'h4B, "A3 dispatched key K");
+		end
+		chk(virtual_pressed == 0, "A3 key released");
+		// K=2 with a legal NUL key2: sequence T then NUL, both auto-released
+		dpad(0); settle(5);
+		chk(gcell == 4'd2, "A3 at K=2 cell2");
+		begin
+			int e0, n0, t;
+			e0 = ev_count; n0 = iv_n; t = 0;
+			tap_fire();
+			while (iv_n - n0 < 2 && t < 350000) begin @(negedge clk_m); t++; end
+			settle(175000);   // key2 hold (10 ms) expires
+			chk(iv_n - n0 == 2, "A3 sequence: two presses");
+			chk(ivec[n0] == 7'h54 && ivec[n0+1] == 7'h00, "A3 sequence T then NUL");
+			chk(ev_count - e0 == 4, "A3 sequence: two press + two release");
+			chk(virtual_pressed == 0, "A3 sequence key released");
+			chk(game_active == 1 && gcell == 4'd2, "A3 panel retained after sequence");
+		end
+
 		$display("TB: A2O-INTEGRATION %s (nfail=%0d checks=%0d)",
 		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);
 		if (nfail == 0) $display("TB: A2O-INTEGRATION PASS");
 		$finish;
 	end
 
-	initial begin #60_000_000; $display("TB: A2O-INTEGRATION FAIL (watchdog)"); $finish; end
+	initial begin #150_000_000; $display("TB: A2O-INTEGRATION FAIL (watchdog)"); $finish; end
 
 endmodule

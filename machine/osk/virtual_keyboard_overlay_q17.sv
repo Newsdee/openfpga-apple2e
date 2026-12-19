@@ -35,7 +35,7 @@ module virtual_keyboard_overlay #(
 	input  wire [127:0] game_name_b,    // 16 name bytes, byte i at [8i +: 8]
 	input  wire [3:0]  game_cmd_count,   // 1..9
 	input  wire [71:0]  game_cmd_key_b,  // 9 x 8-bit keys, cmd c at [8c +: 8]
-	input  wire [71:0]  game_cmd_key2_b, // 2nd keys; 0 when the cmd has one key
+	input  wire [35:0]  game_cmd_klen_b, // 9 x 4-bit key counts (v3 M3): cell c at [4c +: 4]
 	input  wire [44:0]  game_cmd_len_b,  // 9 x 5-bit lengths, [5c +: 5]
 	input  wire [1151:0] game_cmd_lbl_b, // 9 cmds x 16 label bytes, [128c + 8j +: 8]
 	output reg  [23:0] rgb_out
@@ -55,6 +55,14 @@ localparam [23:0] ON_LIGHT_COLOR = 24'hA8D89A;
 localparam [23:0] ON_BORDER_COLOR = 24'h20211F;
 localparam [23:0] SELECT_SHADOW_COLOR = 24'h3B5148;
 localparam [23:0] LATCH_SHADOW_COLOR = 24'h66522F;
+// Display-only (v3 K=0) cell palette: subdued flat background + thin ring;
+// the focused cell INVERTS (light bg / dark text) so focus stays visible
+// without relying on color alone (grayscale-safe luminance flip).
+localparam [23:0] DISP_BG_COLOR         = 24'h454744;
+localparam [23:0] DISP_BORDER_COLOR     = 24'h8F8C84;
+localparam [23:0] DISP_BG_SEL_COLOR     = 24'hC9C5B9;
+localparam [23:0] DISP_BORDER_SEL_COLOR = 24'h454744;
+localparam [23:0] DISP_TEXT_SEL_COLOR   = 24'h2A2C29;
 localparam [23:0] BADGE_BEVEL_COLOR = 24'h5B5D57;
 localparam [23:0] BADGE_INNER_BEVEL_COLOR = 24'h484A45;
 localparam [23:0] BADGE_INNER_SHADOW_COLOR = 24'h292A27;
@@ -83,7 +91,7 @@ reg [3:0] text_slot;
 // forces it; in synthesis it is a constant 0 so the 3-col path is optimized
 // out. If the layout is adopted, wire a real input/parameter and delete the
 // other path (see docs/a2o_layout_review.md Q5).
-// NOTE: the 3 x 3 grid is the only game layout in format v2 (the old
+// NOTE: the 3 x 3 grid is the only game layout in format v2/v3 (the old
 // 2-col / 3-col preview switch is gone).
 reg [3:0] gcell;
 reg [10:0] label_right;
@@ -114,8 +122,10 @@ reg on_light_border_pixel;
 reg on_light_lit_pixel;
 reg [7:0] requested_character;
 reg [7:0] game_key_sel;   // selected game command's key byte (split from the
-reg [7:0] game_key2_sel;  // 2nd key of the focused command; 0 = single key
-                          // part-select: Quartus 17 rejects a range applied
+reg [3:0] game_klen_sel;  // key count of the cell under the cursor (v3 M3)
+reg       game_disp_cell; // pixel is inside a display-only (K=0) grid cell
+reg       game_disp_border; // pixel is on that cell's 1 px border ring
+                          // part-select split: Quartus 17 rejects a range applied
                           // directly to a variable part-select, Error 10768)
 
 // Right-column chrome (CMD 0/14, Panel-move 2/13, Diamond 4/8) - the keys
@@ -454,6 +464,9 @@ always @(*) begin
 	font_lowercase = 0;
 	requested_character = 0;
 	game_key_sel = 0;
+	game_klen_sel = 0;
+	game_disp_cell = 0;
+	game_disp_border = 0;
 	pixel_row = 0;
 	pixel_col = 0;
 	key_left = 0;
@@ -574,6 +587,12 @@ always @(*) begin
 					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] < game_cmd_count);
 				selected_pixel = key_pixel && (game_cell < 4'd9) &&
 					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[3:0]);
+				// v3 M3 display-only cells (K=0): flat subdued styling, no key
+				// badge. Computed here (before the cutout/shadow logic) so the
+				// flat-style gates below see it; key_pixel already restricts to
+				// present cells (cell < game_cmd_count).
+				game_disp_cell = key_pixel &&
+					(game_cmd_klen_b[4*(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0]) +: 4] == 4'd0);
 			end
 			// Right-column chrome at the keyboard page's positions: CMD
 			// (col14, y[7,21)), Panel-move (col13, y[24,38)), Diamond
@@ -732,7 +751,7 @@ always @(*) begin
 				(pixel_row == 4 && pixel_col == 8 && transparency > 1);
 		end
 
-		if(key_pixel && (game_page || commands_page || pixel_row != 1 || pixel_col != 13) &&
+		if(key_pixel && !game_disp_cell && (game_page || commands_page || pixel_row != 1 || pixel_col != 13) &&
 			((video_y == key_top &&
 				(horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
 			 (video_y == key_top + key_height - 1 && horizontal_edge(key_left))))
@@ -742,8 +761,13 @@ always @(*) begin
 				(horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1))) ||
 			 (video_y == key_top + 13 && horizontal_edge(key_left))))
 			key_pixel = 0;
-		key_shadow_pixel = key_pixel && horizontal_edge(key_left + key_width - 1) &&
+		key_shadow_pixel = key_pixel && !game_disp_cell && horizontal_edge(key_left + key_width - 1) &&
 			video_y == key_top + key_height - 1;
+		// display-only cell border: 1 px ring inside the cell rect (the flat
+		// style replaces the key bevel; the ring is the cell's outline)
+		game_disp_border = game_disp_cell && key_pixel &&
+			((video_y == key_top || video_y == key_top + key_height - 1) ||
+			 horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1));
 
 		if(game_page && pixel_row == 3'd3 && pixel_col == 4'd3) begin
 			// Game header row: page name + n/N over the well (no key box -
@@ -796,12 +820,14 @@ always @(*) begin
 						end
 					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 &&
 						game_cache_valid) begin
-						// two-key commands have NO on-screen key badge (owner rule
-						// 2026-12-01: hide the shortcut when more than one key is used);
-						// the label stands alone; the sequence is authoring-view only.
-						// key2 == 0 means a single-key command.
-						game_key2_sel = game_cmd_key2_b[8*gcell +: 8];
-						if(game_key2_sel == 8'd0) begin
+						// key badge rule (v3 M3, 2026-12-19): shown for single-key
+						// commands ONLY (klen == 1). Display-only cells (klen == 0)
+						// and multi-key commands (klen >= 2) have no badge; the
+						// label stands alone. (The v2-era rule keyed on key2 == 0;
+						// v3 makes key2 == 0 legal inside a two-key command, so
+						// klen is the classifier.)
+						game_klen_sel = game_cmd_klen_b[4*gcell +: 4];
+						if(game_klen_sel == 4'd1) begin
 							game_key_sel = game_cmd_key_b[8*gcell +: 8];
 							requested_character = {1'b0, game_key_sel[6:0]};
 							glyph_y = video_y - key_top - 9'd4;
@@ -934,7 +960,14 @@ always @(*) begin
 		if(on_light_border_pixel) overlay_color = ON_BORDER_COLOR;
 		if(on_light_lit_pixel) overlay_color = ON_LIGHT_COLOR;
 		if(key_pixel) begin
-			if(selected_pixel)
+			if(game_disp_cell) begin
+				if(game_disp_border)
+					overlay_color = selected_pixel ? DISP_BORDER_SEL_COLOR : DISP_BORDER_COLOR;
+				else if(selected_pixel)
+					overlay_color = DISP_BG_SEL_COLOR;
+				else
+					overlay_color = DISP_BG_COLOR;
+			end else if(selected_pixel)
 				overlay_color = SELECT_COLOR;
 			else if(latched_pixel)
 				overlay_color = LATCH_COLOR;
@@ -949,8 +982,12 @@ always @(*) begin
 			else
 				overlay_color = LINE_COLOR;
 		end
-		if(glyph_pixel)
-			overlay_color = glyph_inactive ? INACTIVE_TEXT_COLOR : TEXT_COLOR;
+		if(glyph_pixel) begin
+			if(game_disp_cell && selected_pixel)
+				overlay_color = DISP_TEXT_SEL_COLOR;   // inverted focus cue
+			else
+				overlay_color = glyph_inactive ? INACTIVE_TEXT_COLOR : TEXT_COLOR;
+		end
 	end
 	rgb_out = panel_pixel ? blend_color(rgb_in, overlay_color, transparency) : rgb_in;
 end
