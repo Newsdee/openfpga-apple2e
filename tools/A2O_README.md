@@ -116,13 +116,16 @@ Errors report the source line and reason; no partial file is written.
 No python? Open the editor in a browser (no dependencies, works offline).
 It is a port of `a2o_pack.py` — the pack/unpack/author-text rules are kept
 message-for-message, and Python↔JS **byte parity** was verified on a shared
-corpus (accept/reject plus identical packed bytes; the shipped v2/v3
-fixtures import and re-export byte-identically).
+corpus (accept/reject plus identical packed bytes). The editor saves v3
+only: the shipped v3 fixture re-exports byte-identically, while v2
+fixtures import and re-export as v3.
 
-- **Format selector** (v2 default / v3): the version indicator; loading a
-  `.a2o` sets it from the file. v3 enables the sequence and display-only
-  action types and the 2048-byte limit; the hex/size panel shows the live
-  byte count against the active limit.
+- **Format**: the editor always creates and saves **v3** (2048-byte
+  capacity) - the sequence and display-only action types are always
+  available. v2 `.a2o`/`.ini` files load fine and save as v3; the CLI
+  packer keeps both formats (`--v2`/`--v3`) for the shipped v2 fixtures
+  and old cores. The hex/size panel shows the live byte count against
+  the v3 limit.
 - **Per-command action type**: `tap` (the legacy one/two key cells + multi
   checkbox), `sequence` (3..8 keys typed as `.ini` tokens or quoted
   literals in a live-parsed field, with a per-command key-count chip), or

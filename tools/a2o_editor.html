@@ -213,8 +213,8 @@
   <h1>Apple IIe Pocket &mdash; Command Overlay <span class="badge">.a2o</span> Editor</span></h1>
   <p class="sub">Give the on-screen keyboard a game-specific <b>CMD (Game) page</b>:
      named actions that type literal Apple&nbsp;II keys &mdash; one key, a two-key tap,
-     a paced 3&ndash;8-key sequence (v3) or a display-only reference cell. Save the
-     <code>.a2o</code> (<b>v2: &le;512 bytes</b>, <b>v3: &le;2048 bytes</b>), put it in
+     a paced 3&ndash;8-key sequence or a display-only reference cell. Save the
+     <code>.a2o</code> (<b>v3: &le;2048 bytes</b>; v2 files load and save as v3), put it in
      <code>Assets/apple2e/common/Overlays/</code> and load it through the core&rsquo;s
      <b>Command Overlay</b> media option (direct load &mdash; no reboot). Independent of
      <code>.a2k</code> joy-maps; both can be active at once.</p>
@@ -252,14 +252,8 @@
 <div class="grid">
     <div class="card">
       <h2>Pages &amp; commands <span class="badge" id="pcount">1 page</span></h2>
-      <div class="ver-row">
-        <span>Format:</span>
-        <label><input type="radio" name="a2over" id="ver2" checked>
-          v2 &mdash; 1&hellip;2 keys, &le;512 bytes (legacy; shipped profiles)</label>
-        <label><input type="radio" name="a2over" id="ver3">
-          v3 &mdash; 0&hellip;8 keys, quoted literals, display-only cells, &le;2048 bytes</label>
-        <span class="hint" id="verhint" style="margin:0"></span>
-      </div>
+      <p class="hint" style="margin:0 0 10px">Format: <b>v3 output</b>
+        (&le;2048 bytes) &mdash; v2 files load fine and save as v3.</p>
       <div id="pages"></div>
       <div style="margin-top:10px">
         <button class="btn-sm" id="addpage">+ Add page</button>
@@ -291,26 +285,22 @@
                title="One printable character, or ^C for the Ctrl code">
         <span class="hint" style="margin:0">or type a character / ^C (Ctrl code) here</span>
       </div>
-      <p class="hint">Select a command row (highlighted <span style="color:var(--sel)">&#9632;</span>),
-         then pick a key &mdash; click one below, or just <b>type it on your physical
-         keyboard</b> (letters, SPACE, RETURN, ESC; DEL/BACKSPACE clears the targeted
-         key; hold <b>Ctrl</b> and type a letter/number for the IIe Ctrl code &mdash;
-         Ctrl+C &rarr; 0x03, and the numbers row doubles as QWERTYUIOP, like the
-         real IIe). The key grid has three tabs: <b>AA</b> uppercase + symbols,
-         <b>aa</b> lowercase (the IIe's physical keyboard had no Shift - the
-         lowercase bytes are still legal on the K bus; clicking a letter on
-         this tab is the only way to assign lowercase), <b>^</b> Ctrl codes.
-         Typed keys (key cell, custom box, physical keyboard) default to
-         UPPERCASE. <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
-         every other key is its literal character (case matters: <b>k</b> &ne; <b>K</b>).
-         A command&rsquo;s <b>action type</b> is the row selector: <b>tap</b> (one or
-         two keys - tick <b>multi</b> for the second, typed right after the first with
-         an imperceptible gap, e.g. <b>Transact&nbsp;+&nbsp;B</b>), <b>sequence</b>
-         (3&ndash;8 keys typed as .ini tokens or quoted literals like
-         <b>"DIOS" RETURN</b> &mdash; the device sends one proven press/release pair
-         per character; v3 only) or <b>display-only</b> (focusable reference text,
-         Confirm does nothing; v3 only). On the device, cells with two or more keys
-         show the label only &mdash; no key badge.</p>
+      <p class="hint">
+         <b>Pick a command row</b> (<span style="color:var(--sel)">&#9632;</span>), then pick its key.<br>
+         <b>Click</b> the grid below, or <b>type</b> on your keyboard.<br>
+         Typed keys default to <b>UPPERCASE</b>.<br>
+         Named keys: <b>SPACE</b>, <b>RETURN</b>, <b>ESC</b>. Others: literal, case-sensitive.<br>
+         <b>DEL/BACKSPACE</b> clears (tap) or pops the last key (sequence).<br>
+         <b>Ctrl</b> + letter/number = the IIe Ctrl code (<b>Ctrl+C</b> = 0x03).<br>
+         Under Ctrl, numbers double as QWERTYUIOP (like the IIe).<br>
+         Grid tabs: <b>AA</b> uppercase+symbols, <b>aa</b> lowercase, <b>^</b> Ctrl codes.<br>
+         The IIe had no Shift; lowercase is legal (<b>aa</b> tab).<br>
+         <b>Action type</b> (row selector): <b>tap</b>, <b>sequence</b>, <b>display-only</b>.<br>
+         <b>Tap</b>: 1&ndash;2 keys; <b>multi</b> adds the second (Transact + B).<br>
+         <b>Sequence</b>: 3&ndash;8 keys; one proven press/release per character.<br>
+         Sequences take tokens or quoted literals (<b>"DIOS" RETURN</b>).<br>
+         <b>Display-only</b>: focusable reference; Confirm does nothing.<br>
+         Device: cells with 2+ keys show the label only.</p>
       <div class="hex" id="hex"></div>
     </div>
   </div>
@@ -686,7 +676,7 @@ function keyTok(b){
 //             tokens / quoted literals in the row's sequence field
 //   display - v3 K=0 cell: focusable reference text, Confirm does nothing
 // key/key2/keys survive mode switches so a round trip never loses data.
-let profileVersion = VERSION;            // format selector: v2 default, v3 = M4
+let profileVersion = VERSION_3;          // always v3 output; v2 files load and convert
 const v3Now = () => profileVersion === VERSION_3;
 // ---- multi-profile (M6a): profiles[] = [{name, version, pages}]; activeProf
 // indexes the edited profile. `pages` below stays the LIVE view of
@@ -823,7 +813,6 @@ function switchProfile(i){
   selP = Math.min(selP, Math.max(0, pages.length - 1));
   selC = 0; selTarget = 1;
   $('#fname').value = profiles[i].name;
-  updateVersionUI();
   render();
 }
 function addProfile(name, version, newPages){
@@ -840,7 +829,6 @@ function addProfile(name, version, newPages){
   profileVersion = prof.version;
   selP = 0; selC = 0; selTarget = 1;
   $('#fname').value = prof.name;
-  updateVersionUI();
   render();
 }
 function closeProfile(i){
@@ -855,7 +843,6 @@ function closeProfile(i){
   selP = Math.min(selP, Math.max(0, pages.length - 1));
   selC = 0; selTarget = 1;
   $('#fname').value = profiles[activeProf].name;
-  updateVersionUI();
   render();
 }
 function copyPageTo(destIdx){
@@ -1480,8 +1467,8 @@ $('#file').addEventListener('change', e => {
   rd.onload = ev => {
     try {
       const res = unpack(new Uint8Array(ev.target.result));
-      addProfile(fnameFromPath(f.name), res.version, res.pages);
-      setStatus('Loaded ' + f.name + ' into a new profile (format v' + res.version + ', ' + res.pages.length + ' page(s)).');
+      addProfile(fnameFromPath(f.name), VERSION_3, res.pages);
+      setStatus('Loaded ' + f.name + ' into a new profile (' + res.pages.length + ' page(s); v' + res.version + ' input saves as v3).');
     } catch (err){
       setStatus('Cannot load ' + f.name + ': ' + err.message, true);
     }
@@ -1520,17 +1507,6 @@ $('#newprofile').addEventListener('click', () => {
   addProfile();
   setStatus('New profile tab added (' + profiles.length + ' profiles).');
 });
-
-// ---- format selector (v2 default; v3 = M4 paced sequences / display-only)
-function updateVersionUI(){
-  $('#ver2').checked = !v3Now();
-  $('#ver3').checked = v3Now();
-  $('#verhint').textContent = v3Now()
-    ? 'v3: quoted literals, 3..8-key paced sequences, display-only cells, 2048-byte capacity'
-    : 'v2: the legacy format - 1..2 keys per command, 512-byte packed limit';
-}
-$('#ver2').addEventListener('change', () => { profileVersion = VERSION; profiles[activeProf].version = profileVersion; updateVersionUI(); render(); });
-$('#ver3').addEventListener('change', () => { profileVersion = VERSION_3; profiles[activeProf].version = profileVersion; updateVersionUI(); render(); });
 
 // ---- direct typing: with a command cell selected (and no text field
 // focused), physical-keyboard input assigns the key per the row's action
@@ -1602,7 +1578,6 @@ document.addEventListener('keydown', e => {
   setStatus(r.msg, !r.ok);
 });
 
-updateVersionUI();
 buildKb();
 render();
 </script>

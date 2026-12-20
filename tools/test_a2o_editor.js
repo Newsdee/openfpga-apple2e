@@ -27,7 +27,7 @@ function findLine(sub, from){
   for (let i = from; i < lines.length; i++) if (lines[i].includes(sub)) return i;
   return -1;
 }
-const gStart = findLine('let profileVersion = VERSION;');
+const gStart = findLine('let profileVersion = VERSION_3;');
 const gEnd   = findLine('let selP = 0, selC = 0, selTarget = 1;');
 const fStart = findLine('function syncActive(){');
 const fEnd   = findLine('// Key cells in the command list');
@@ -95,8 +95,8 @@ function mk(label){ return {label:label, mode:'tap', key:0x41, key2:0, multi:fal
 function mkpg(name, n){ const cmds=[]; for (let i=0;i<n;i++) cmds.push(mk(name+i)); return {name:name, cmds:cmds}; }
 function reset(){
   profiles.length = 0;
-  profiles.push({name:'mygame', version:2, pages:[{name:'My Game', cmds:[{label:'Climb ladder',mode:'tap',key:0x4B,key2:0,multi:false,keys:[]}]}]});
-  activeProf = 0; pages = profiles[0].pages; profileVersion = 2; selP = 0; selC = 0; selTarget = 1;
+  profiles.push({name:'mygame', version:3, pages:[{name:'My Game', cmds:[{label:'Climb ladder',mode:'tap',key:0x4B,key2:0,multi:false,keys:[]}]}]});
+  activeProf = 0; pages = profiles[0].pages; profileVersion = 3; selP = 0; selC = 0; selTarget = 1;
   TESTSTATE.status.length = 0; TESTSTATE.renders = 0; TESTSTATE.confirmRet = true;
   for (const k in TESTSTATE.els) delete TESTSTATE.els[k];
 }
@@ -107,7 +107,7 @@ t('initial state', function(){
   eq(profiles[0].name, 'mygame', 'default name');
   eq(activeProf, 0, 'activeProf');
   ok(pages === profiles[0].pages, 'pages is the live view');
-  eq(profileVersion, 2, 'v2 default');
+  eq(profileVersion, 3, 'v3 default');
 });
 
 t('deepCopyPage deep-copies keys', function(){
@@ -153,7 +153,7 @@ t('addProfile() defaults', function(){
   eq(profiles[1].name, 'Profile 2', 'default name = Profile (len+1)');
   eq(profiles[1].pages.length, 1, 'default one page');
   eq(profiles[1].pages[0].name, 'Page 1');
-  eq(profileVersion, 2, 'inherits current version');
+  eq(profileVersion, 3, 'inherits current version (v3)');
   ok(pages === profiles[1].pages, 'pages relinked');
 });
 
@@ -165,7 +165,7 @@ t('switchProfile relinks + resets selection', function(){
   switchProfile(0);
   eq(activeProf, 0);
   ok(pages === profiles[0].pages, 'pages relinked to 0');
-  eq(profileVersion, 2, 'version from profile 0');
+  eq(profileVersion, 3, 'version from profile 0');
   eq(selC, 0, 'selC reset');
   eq(selTarget, 1, 'selTarget reset');
   eq(TESTSTATE.els['#fname'].value, 'mygame', 'fname synced');
@@ -173,7 +173,7 @@ t('switchProfile relinks + resets selection', function(){
 
 t('switchProfile clamps selP to page count', function(){
   reset();
-  addProfile('Big', 2, [mkpg('p1',1), mkpg('p2',1), mkpg('p3',1)]);
+  addProfile('Big', 3, [mkpg('p1',1), mkpg('p2',1), mkpg('p3',1)]);
   eq(activeProf, 1);
   selP = 2;
   switchProfile(0);
@@ -191,7 +191,7 @@ t('switchProfile same index is a no-op', function(){
 
 t('copyPageTo deep-copies into dest', function(){
   reset();
-  addProfile('Dest', 2, [mkpg('d', 1)]);
+  addProfile('Dest', 3, [mkpg('d', 1)]);
   switchProfile(0);
   selP = 0;
   copyPageTo(1);
@@ -204,7 +204,7 @@ t('copyPageTo deep-copies into dest', function(){
 
 t('copyPageTo collision-safe name', function(){
   reset();
-  addProfile('Dest', 2, [{name:'My Game', cmds:[mk('z')]}]);
+  addProfile('Dest', 3, [{name:'My Game', cmds:[mk('z')]}]);
   switchProfile(0);
   selP = 0;
   copyPageTo(1);
@@ -219,7 +219,7 @@ t('copyPageTo refuses at MAX_PAGES', function(){
   reset();
   const eight = [];
   for (let i = 0; i < 8; i++) eight.push(mkpg('p' + i, 1));
-  addProfile('Dest', 2, eight);
+  addProfile('Dest', 3, eight);
   switchProfile(0);
   selP = 0;
   TESTSTATE.status.length = 0;
@@ -237,8 +237,8 @@ t('copyPageTo to self is ignored', function(){
 
 t('closeProfile removes + keeps active valid', function(){
   reset();
-  addProfile('B', 2, [mkpg('b', 1)]);
-  addProfile('C', 2, [mkpg('c', 1)]);
+  addProfile('B', 3, [mkpg('b', 1)]);
+  addProfile('C', 3, [mkpg('c', 1)]);
   eq(profiles.length, 3);
   closeProfile(2);
   eq(profiles.length, 2);
@@ -248,8 +248,8 @@ t('closeProfile removes + keeps active valid', function(){
 
 t('closeProfile keeps the active profile when closing an earlier one', function(){
   reset();
-  addProfile('B', 2, [mkpg('b', 1)]);
-  addProfile('C', 2, [mkpg('c', 1)]);
+  addProfile('B', 3, [mkpg('b', 1)]);
+  addProfile('C', 3, [mkpg('c', 1)]);
   closeProfile(0);
   eq(profiles.length, 2);
   eq(activeProf, 1, 'active decremented');
@@ -265,7 +265,7 @@ t('closeProfile guards the last profile', function(){
 
 t('closeProfile respects confirm=false', function(){
   reset();
-  addProfile('B', 2, [mkpg('b', 1)]);
+  addProfile('B', 3, [mkpg('b', 1)]);
   TESTSTATE.confirmRet = false;
   closeProfile(1);
   eq(profiles.length, 2, 'not closed when confirm is false');
@@ -280,7 +280,7 @@ t('syncActive writes version back', function(){
 
 t('renderTabs builds one tab per profile + count', function(){
   reset();
-  addProfile('B', 2, [mkpg('b', 1)]);
+  addProfile('B', 3, [mkpg('b', 1)]);
   renderTabs();
   const bar = TESTSTATE.els['#proftabs'];
   ok(bar, 'proftabs element exists');
@@ -294,7 +294,7 @@ t('renderTabs adds close affordance only when >1', function(){
   const bar1 = TESTSTATE.els['#proftabs'];
   eq(bar1.children.length, 1, 'one tab');
   eq(bar1.children[0].children.length, 1, 'label only, no close button');
-  addProfile('B', 2, [mkpg('b', 1)]);
+  addProfile('B', 3, [mkpg('b', 1)]);
   renderTabs();
   eq(bar1.children.length, 2, 'two tabs after add');
   eq(bar1.children[0].children.length, 2, 'label + close button');
