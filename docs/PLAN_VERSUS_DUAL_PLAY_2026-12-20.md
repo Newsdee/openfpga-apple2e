@@ -1,9 +1,11 @@
 # PLAN: Versus Dual-Play — shared-disk versus, score extraction, game-over freeze
 
-**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). **Rev 2 (owner-approved):** added
-§4.5 mount-gated boot/release synchronization and §4.6 engines-vs-fetch reconciliation note.
-All nine decisions resolved (§9); four RTL hazards identified and addressed in-design (§3).
-Architecture + 3-phase sequence approved. **Ready for Phase-1 implementation.**
+**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). **Rev 3 (expert re-review of rev 2):
+§4.5 deadlock fix — NOFILE/FAIL release escape — plus hot-reload resume / cold-boot safety notes
+and the machine-domain implementation note; §4.6/§8 Phase-4 geometry-tuple refinement. Rev 2
+(owner-approved): added §4.5 boot/release sync + §4.6 engines-vs-fetch reconciliation. All eleven
+decisions resolved (§9); four RTL hazards addressed in-design (§3). **Ready for Phase-1
+implementation** (expert verdict 2026-12-20: solid once the release escape is in — it is).
 **Date:** 2026-12-20
 **Branch:** `versus` — HEAD `6b59f2c` (plan checkpoint) on `fca96d7` (WOZ disk-load stack, hardware-verified).
 **Build gate:** all work is `VERSUS_WOZ`/`VERSUS_CORE`-defined (or a new `VERSUS_DUALPLAY`); the
@@ -141,17 +143,41 @@ per-machine is the **drive state** (`disk_ii_woz` track/phase/scan/shift registe
    35 M10K** (32 M10K track BRAM + meta_ram + ROM). Adding B's engine lands around **~11.0–11.5k
    ALM (~60–62%)** and **+35 M10K** — comfortably within Cyclone V 5CEBA4F23C8 (18,480 ALM / 308
    M10K). **Check M10K placement/hold timing in the Quartus fit/STA reports** (owner-run compile).
-5. **Boot / release synchronization — mount-gated dual release.** Tighten the load hold from
-   "data in SDRAM" to **mount-complete**: hold both machines (per-machine STALL, entry gated per
-   §3.1) through the full sequence — firmware stream → `disk_store` write → **CRC32 readback
-   verify** → `woz_mount_ctl` mount — then release **both** in the same cycle (gate: both
-   `woz_mc_*.mounted` high), so the two rasters start the same software at the same moment
-   instead of racing the stream. **The same hold covers hot-reload / disk-swap:** on
-   `stor_new_load_m` re-assert the hold on both machines, re-run stream→store→verify→mount, then
-   dual-release — no machine may run against a half-rewritten image region. This is a *separate*
-   qualifier on the same STALL pin as §6's game-over freeze (which auto-clears on
-   `stor_new_load_m`); during the reload window the load-hold owns STALL and hands it back on
-   dual-release.
+5. **Boot / release synchronization — mount-gated dual release** (rev 3: expert re-review added
+   the NOFILE/FAIL escape below — without it a missing or failed image would hold both machines
+   STALLED forever). Tighten the load hold from "data in SDRAM" to **mount-complete**: hold both
+   machines (per-machine STALL, entry gated per §3.1) through the full sequence — firmware stream
+   → `disk_store` write → **CRC32 readback verify** → `woz_mount_ctl` mount — then release **both**
+   in the same cycle, so the two rasters start the same software at the same moment instead of
+   racing the stream.
+    - **Release gate (either):** `woz_mc_a.img_mounted && woz_mc_b.img_mounted` (normal mount),
+      **or** `stor_res_valid_m && (stor_res_code_m != 2'd0)` — `res_code` is 0=OK/1=FAIL/2=NOFILE
+      (`sdram_storage.v:90`, `woz_mount_ctl.v:45`), and a failed/no-file generation never raises
+      `img_mounted` (`woz_mount_ctl.v:106-107,196-197`), so the escape lets both machines boot
+      cleanly into Applesoft/Monitor with no disk instead of deadlocking. (`res_valid_m` is cleared
+      on each new 0082 generation, `sdram_storage.v:765`, so the gate is level-safe across reloads.)
+      Edge: a user `eject_req` held during load also defers release (mount blocked by design,
+      `woz_mount_ctl.v:106`); it self-resolves on eject release via `remount_now` (`:99-100`).
+    - **Hot-reload resumes in place:** re-asserting STALL on `stor_new_load_m` and dual-releasing
+      *resumes* both CPUs at their frozen PC/RAM — correct for swapping to Disk 2 of a multi-disk
+      game, and safe because `woz_mount_ctl` proactively ejects the moment `stor_new_load_m` fires
+      (`woz_mount_ctl.v:48-55,165-172`). Loading a *different* game still uses Match Reset / core
+      reset — hot-reload does not auto-reboot.
+    - **Cold-boot safety (verified):** `machine_reset_a/b = machine_reset_base | cpu_hold`
+      (`versus_core_top.v:330-331`) and STALL does not gate `machine_ce` (`ce_a`/`ce_b` come from
+      `versus_startup`, `:849`) — so holding STALL=1 from POR while `machine_reset_*` pulses is
+      safe: `cpu_65c02` prioritizes `reset` over `stall` (the reset branch forces `we<=0`,
+      `reg_pc<=$0100`, `rst_seq<=1` unconditionally, `cpu_65c02.sv:686-687,711,740`), both CPUs
+      park at reset-vector entry with `we==0` (no scheduler hammering, cf. §3.1), and the DELTA=4
+      skew required by `sram_scheduler` is untouched.
+    - **Implementation note:** `stor_res_*_m`/`new_load_m` are already machine-domain (synch_3 to
+      `clk_mach`, `sdram_storage.v:924-926`; `new_load_m` is a 1-machine-cycle pulse, `:94`) and
+      `woz_mount_ctl` runs at 14.318 MHz (`woz_mount_ctl.v:3,40`) — clock the hold FSM on
+      `clk_core_14318` and consume them directly; both STALLs then deassert on the *same* machine
+      cycle by construction (no extra CDC).
+    - This is a *separate* qualifier on the same STALL pin as §6's game-over freeze (which
+      auto-clears on `stor_new_load_m`); during the reload window the load-hold owns STALL and
+      hands it back on dual-release.
 6. **Reconciliation — "full per-machine engines" vs. "shared fetch"; and what per-side images
    really need.** The two phrases describe different layers and do not conflict. **Fully duplicated
    per machine:** the entire M1 engine — `disk_ii_woz` drive state (track/phase/scan/shift
@@ -160,12 +186,14 @@ per-machine is the **drive state** (`disk_ii_woz` track/phase/scan/shift registe
    shares the *fetcher*, not the lanes — each machine keeps its own independent lane behind the
    round-robin arbiter. Hence "shutting off one download lane" (a single-user / dark-B mode) is
    trivial — the lanes are already independent — but it does **not** yield different images.
-   **Per-side images (Phase 4) need:** (1) two SDRAM image regions; (2) a **per-side base
-   offset** into each machine's fetch path — that base offset is the *only* change to
-   `sdram_sector_fetch`, and only when that mode is added; (3) a two-file host protocol /
-   firmware (two bridge windows or a slot index); (4) per-side mount controllers — already built
-   in Phase 1. The fetcher stays single-client, serving two base-offset clients behind the same
-   arbiter; the Phase-1 structure extends without rework.
+   **Per-side images (Phase 4) need:** (1) two SDRAM image regions; (2) a per-side geometry tuple
+   `{base_word_addr, img_nbytes, img_gen}` muxed per granted client into the fetch path — the
+   fetcher bounds/staleness-checks on `img_nbytes` (`sdram_sector_fetch.v:56,104-106`) and
+   `img_gen` (`:57,155,214`), so a bare base offset is not enough (expert rev-2 re-review; no
+   Phase-1 impact); (3) a two-file host protocol / firmware (two bridge windows or a slot index);
+   (4) per-side mount controllers — already built in Phase 1. The fetcher stays single-client,
+   serving two geometry-tuple clients behind the same arbiter; the Phase-1 structure extends
+   without rework.
 
 ---
 
@@ -247,8 +275,8 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
 3. **Phase 3 — game-over freeze (Feature 3):** RAM-flag detection (3-state latch) → gated STALL
    freeze flow → winner presentation.
 4. **Later — per-side images:** two SDRAM image regions + host protocol/firmware for two files;
-   mechanism detailed in §4.6 (the per-side base offset is the only `sdram_sector_fetch` change).
-   The Phase-1 per-machine engine structure extends to this without rework.
+   mechanism detailed in §4.6 (per-side `{base_word_addr, img_nbytes, img_gen}` tuple per granted
+   client). The Phase-1 per-machine engine structure extends to this without rework.
 
 ---
 
@@ -265,6 +293,8 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
 | 7 | Freeze semantics | Video + scheduler stay alive (run on `machine_ce`); gate STALL entry on `!cpu_we && addr[15:8]!=8'hC0` (§3.1); auto-clear freeze on `stor_new_load_m`. |
 | 8 | Bank/aux qualification | `a_we && !a_we_d && (a_aux==cfg_aux) && (a_addr[15:0]==cfg_addr)`, default `cfg_aux=0` (Main `$0000-$BFFF`); `ram_addr[17:16]` is always 0 here. |
 | 9 | Boot/release sync | **Mount-gated dual release** (§4.5) — hold both machines (gated STALL) through stream→store→CRC-verify→mount; release both in the same cycle; same hold re-arms on `stor_new_load_m` (hot-reload). Separate qualifier from the §6 freeze on the STALL pin. |
+| 10 | Release escape (rev 3) | Hold releases on dual-mount **or** `stor_res_valid_m && stor_res_code_m != 2'd0` (NOFILE/FAIL never raises `img_mounted` — `woz_mount_ctl.v:106-107,196-197`); both machines boot cleanly without a disk. Level-safe: `res_valid_m` clears per 0082 generation (`sdram_storage.v:765`). User `eject_req` during load defers release, self-resolves on release (`woz_mount_ctl.v:99-100,106`). |
+| 11 | Hot-reload semantics (rev 3) | STALL re-assert on `stor_new_load_m` **resumes in place** (frozen PC/RAM; proactive eject `woz_mount_ctl.v:165-172`); a *different* game uses Match Reset / core reset — hot-reload never auto-reboots. Cold-boot hold is safe: reset beats stall (`cpu_65c02.sv:687,711` vs `:740`); STALL does not gate `ce_a/ce_b` (`versus_core_top.v:849`). |
 
 ---
 
@@ -290,3 +320,5 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
 | 5×7 font `gf()` (reuse for score) | `woz_status_overlay.v:107`; `sdram_status_overlay.v:197` |
 | `disk_ii_woz` resource cost | `RESOURCE_UTILIZATION.md` (~1,779 ALM / 1,416 regs / 35 M10K) |
 | WOZ hardware-verified baseline | commit `fca96d7`; `results_tb_versus_woz_full` (engine sd_rd_reqs=16 / 8192 B) |
+| Boot/release hold inputs (machine domain) | `versus_core_top.v:821-825`; `woz_mount_ctl.v:40-74` (`img_mounted` output); `sdram_storage.v:924-926` (synch_3→`clk_mach`) |
+| CPU reset-over-stall priority | `cpu_65c02.sv:687` (`if (reset)` branch), `:711` (`we<=0`), `:740` (stall gate in else) |
