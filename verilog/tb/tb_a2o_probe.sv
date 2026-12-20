@@ -17,6 +17,7 @@ module tb_a2o_probe;
 	wire [6:0] font_character; wire [2:0] font_row;
 	wire [23:0] rgb_out;
 	reg game_page = 1;
+	reg game_abort = 0;         // M4d overlay abort-blink input tie-off (.* connection)
 	reg [3:0] game_cell = 0;
 	reg [2:0] game_page_idx = 0;
 	reg [3:0] game_page_count = 1;

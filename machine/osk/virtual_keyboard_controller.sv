@@ -17,7 +17,7 @@ module virtual_keyboard_controller #(
 	input  wire        clk,
 	input  wire        reset,
 	input  wire [10:0] ps2_key,
-	input  wire [10:0] joystick,
+	input  wire [11:0] joystick,
 	input  wire [15:0] joystick_analog,
 	input  wire        enabled,
 	output reg  [10:0] filtered_ps2_key = 0,
@@ -211,7 +211,11 @@ wire back_repeat_due = millisecond_tick && joystick[5] && back_repeat_active &&
 	next_back_step_elapsed_ms >= back_interval_ms;
 wire back_step = back_pressed || back_first_repeat_due || back_repeat_due;
 
-assign shift_active = shift_latched | physical_left_shift | physical_right_shift;
+// 2026-12-20 (Pocket): joystick[11] = face-B HOLD level (apple2e_osk.v
+// btn_raw[11], debounced + ~30 ms release-latched upstream): B acts as
+// Shift while held - same model as the physical shift keys of the
+// docked USB keyboard. Donor backport: tie bit 11 to 0 for identical logic.
+assign shift_active = shift_latched | physical_left_shift | physical_right_shift | joystick[11];
 assign control_active = control_latched | physical_control;
 
 // .a2o game mode: the Pocket-local a2o_game_ctrl owns the focus graph and
@@ -645,6 +649,15 @@ always @(posedge clk) begin
 			// stranding a dead panel. The Option-A restore is a2o_valid-gated,
 			// so a later reopen lands on the keyboard; loading a new profile
 			// reopens into the Game page as before.
+			// M4c: an in-flight dispatch can hold a key down when the profile
+			// is ejected (paced sequence, v2 key2 hold, single-key confirm).
+			// game_active falls on this same edge, so the game controller's
+			// a2o_release pulse would be ignored by the dispatch gate - the
+			// held key would stay down. Release a held dispatch key here: on
+			// the Game page the only SOURCE_SELECT holder is the a2o dispatch
+			// (enter/space/back hold their own sources; those are untouched).
+			if(virtual_key_down && virtual_key_source == SOURCE_SELECT)
+				release_virtual_key();
 			game_page <= 0;
 			selected_row <= 0;
 			selected_col <= 14;

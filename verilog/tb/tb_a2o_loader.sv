@@ -14,6 +14,10 @@
 // M2 (2048-B storage): exact511 accept (partial DMA tail word); v2 size-limit
 // rejects at 1023/1024/1025; full-window 2048 capture; 2049 capacity reject;
 // short transfer + recovery.
+// M3/M4 (v3 format): version-conditional size rule, K=0 display-only and
+// K=3..8 paced-literal accepts (T25/T26), 8-key walk + descriptor check (T27).
+// M5 (2026-12-20, MAX_CMDS 12): 10/12-command page accepts (T3c), the
+// 13-command reject and the 8x12 maxcnt descriptor table (T4).
 //
 // Build+run: verilog/tb/run_tb_a2o_loader.sh (CWD = repo root).
 //
@@ -214,12 +218,50 @@ module tb_a2o_loader;
                    REGR_KEY, REGR_OFF, REGR_LEN);
         readback(109);
         $display("TB: T3b regr (2+9 cmds) done");
+        // T3c M5 command-count bounds (MAX_CMDS 12): 10- and 12-command
+        // pages ACCEPT; hand-computed descriptors. Page "C10"/"C12":
+        // nlen=3 at offset 4, name at 5..7, count byte at 8, command j =
+        // klen/key/llen/label at 9+4j / 10+4j / 11+4j / 12+4j (key 'a'+j,
+        // label 'A'+j). The 13-command reject is in the malformed batch.
+        load_ok("verilog/tb/a2o_vec/cnt10.hex", 49);
+        chk(page_count == 4'd1, "cnt10 page_count");
+        @(negedge clk_m); pg_idx = 3'd0;
+        @(posedge clk_m); #1;
+        chk(pg_start == 11'd4 && pg_len == 12'd45 && pg_count == 4'd10,
+            "cnt10 page descriptor");
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h61 && cmd_off == 12'd12 && cmd_len == 5'd1 &&
+            cmd_key2 == 7'd0, "cnt10 cmd0");
+        @(negedge clk_m); cmd_idx = 7'd9;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h6a && cmd_off == 12'd48 && cmd_len == 5'd1,
+            "cnt10 cmd9 (last of 10)");
+        readback(49);
+        $display("TB: T3c cnt10 accept done");
 
-        // T4 max counts / T5 max strings / T6 exactly 512
-        load_ok("verilog/tb/a2o_vec/maxcnt.hex", 316);
+        load_ok("verilog/tb/a2o_vec/cnt12.hex", 57);
+        chk(page_count == 4'd1, "cnt12 page_count");
+        @(negedge clk_m); pg_idx = 3'd0;
+        @(posedge clk_m); #1;
+        chk(pg_start == 11'd4 && pg_len == 12'd53 && pg_count == 4'd12,
+            "cnt12 page descriptor");
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h61 && cmd_off == 12'd12 && cmd_len == 5'd1 &&
+            cmd_key2 == 7'd0, "cnt12 cmd0");
+        @(negedge clk_m); cmd_idx = 7'd11;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h6c && cmd_off == 12'd56 && cmd_len == 5'd1,
+            "cnt12 cmd11 (last of 12)");
+        readback(57);
+        $display("TB: T3c cnt12 accept done");
+
+        // T4 max counts (8 x 12 cmds = 96 commands, M5) / T5 max strings / T6 exactly 512
+        load_ok("verilog/tb/a2o_vec/maxcnt.hex", 412);
         check_desc(MAXCNT_NP, MAXCNT_NC, MAXCNT_PGS, MAXCNT_PGL, MAXCNT_PGC,
                    MAXCNT_KEY, MAXCNT_OFF, MAXCNT_LEN);
-        readback(316);
+        readback(412);
         $display("TB: T4 maxcnt done");
 
         load_ok("verilog/tb/a2o_vec/maxstr.hex", 456);
@@ -254,7 +296,7 @@ module tb_a2o_loader;
         load_reject("verilog/tb/a2o_vec/nlen0.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/nlen17.hex",   12, 3'd2);
         load_reject("verilog/tb/a2o_vec/cnt0.hex",     12, 3'd2);
-        load_reject("verilog/tb/a2o_vec/cnt10.hex",    12, 3'd2);
+        load_reject("verilog/tb/a2o_vec/cnt13.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen0.hex",    12, 3'd2);
         load_reject("verilog/tb/a2o_vec/klen9.hex",    12, 3'd2);
         // key_len 2 is legal (two-key commands, see klen2ok/T18). This
@@ -528,6 +570,23 @@ module tb_a2o_loader;
         load_reject("verilog/tb/a2o_vec/v3junk.hex",    13, 3'd5);
         load_reject("verilog/tb/a2o_vec/v3junkmax.hex", 1620, 3'd5);
         $display("TB: T26 v3 rejects done");
+
+        // T27 v3seq8 (M4b/M4c fixture): 8-key literal with repeats
+        // ("ABRACADA") + 4-byte label ("Seq8"). The walk must consume all
+        // 8 key bytes - a 2-key walk would read the label length from byte
+        // 12 ('R' = 82 > 16) and reject RJ_BOUNDS. The descriptor keeps
+        // only the first two keys; the label offset lands after all K keys.
+        load_ok("verilog/tb/a2o_vec/v3seq8.hex", 23);
+        @(negedge clk_m); pg_idx = 3'd0;
+        @(posedge clk_m); #1;
+        chk(pg_start == 11'd4 && pg_len == 12'd19 && pg_count == 4'd1,
+            "T27 v3seq8 page descriptor (8-key walk)");
+        @(negedge clk_m); cmd_idx = 7'd0;
+        @(posedge clk_m); #1;
+        chk(cmd_key == 7'h41 && cmd_key2 == 7'h42 && cmd_off == 12'd19 && cmd_len == 5'd4,
+            "T27 v3seq8 descriptor: first two keys, label off 19 len 4");
+        readback(23);
+        $display("TB: T27 v3seq8 done");
 
         $display("TB: A2O-LOADER %s (nfail=%0d checks=%0d)",
                  nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

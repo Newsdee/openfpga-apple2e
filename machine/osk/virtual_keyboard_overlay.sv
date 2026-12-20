@@ -33,11 +33,12 @@ module virtual_keyboard_overlay #(
 	input  wire        game_cache_valid,
 	input  wire [4:0]  game_name_len,
 	input  wire [127:0] game_name_b,    // 16 name bytes, byte i at [8i +: 8]
-	input  wire [3:0]  game_cmd_count,   // 1..9
-	input  wire [71:0]  game_cmd_key_b,  // 9 x 8-bit keys, cmd c at [8c +: 8]
-	input  wire [35:0]  game_cmd_klen_b, // 9 x 4-bit key counts (v3 M3): cell c at [4c +: 4]
-	input  wire [44:0]  game_cmd_len_b,  // 9 x 5-bit lengths, [5c +: 5]
-	input  wire [1151:0] game_cmd_lbl_b, // 9 cmds x 16 label bytes, [128c + 8j +: 8]
+	input  wire [3:0]  game_cmd_count,   // 1..12
+	input  wire [95:0]  game_cmd_key_b,  // 12 x 8-bit keys, cmd c at [8c +: 8]
+	input  wire [47:0]  game_cmd_klen_b, // 12 x 4-bit key counts (v3 M3): cell c at [4c +: 4]
+	input  wire [59:0]  game_cmd_len_b,  // 12 x 5-bit lengths, [5c +: 5]
+	input  wire [1535:0] game_cmd_lbl_b, // 12 cmds x 16 label bytes, [128c + 8j +: 8]
+	input  wire        game_abort,      // M4d: one-shot pulse - a paced sequence timed out (blink the focused cell's border ~1 s)
 	output reg  [23:0] rgb_out
 );
 
@@ -127,6 +128,7 @@ reg       game_disp_cell; // pixel is inside a display-only (K=0) grid cell
 reg       game_disp_border; // pixel is on that cell's 1 px border ring
                           // part-select split: Quartus 17 rejects a range applied
                           // directly to a variable part-select, Error 10768)
+reg       game_abort_ring;   // pixel is on the focused cell's abort-blink border ring (M4d)
 
 // Right-column chrome (CMD 0/14, Panel-move 2/13, Diamond 4/8) - the keys
 // that carry the keyboard page's row/col identities on every page. On the
@@ -440,6 +442,24 @@ always @(posedge clk) begin
 	end
 end
 
+// M4d abort blink: game_ctrl pulses game_abort when a paced multi-key
+// sequence times out (a2o_game_ctrl). The focused grid cell's border ring
+// blinks for ~1 s afterwards so the abort is visible without relying on
+// the (single, easy-to-miss) key events. Own dedicated block: single-driver
+// safe (the raster block above owns source_x/video_y only).
+localparam [23:0] ABORT_BLINK_CYCLES = 24'd14318000;   // ~1 s @ 14.318 MHz
+reg [23:0] game_abort_cnt = 24'd0;
+always @(posedge clk) begin
+	if(reset)
+		game_abort_cnt <= 24'd0;
+	else if(game_abort)
+		game_abort_cnt <= ABORT_BLINK_CYCLES;
+	else if(game_abort_cnt != 24'd0)
+		game_abort_cnt <= game_abort_cnt - 24'd1;
+end
+// ~3.4 Hz blink phase (bit 20 toggles every 2^21 cycles ~= 146 ms)
+wire abort_blink_on = (game_abort_cnt != 24'd0) && game_abort_cnt[20];
+
 always @(*) begin
 	key_pixel = 0;
 	key_shadow_pixel = 0;
@@ -467,6 +487,7 @@ always @(*) begin
 	game_klen_sel = 0;
 	game_disp_cell = 0;
 	game_disp_border = 0;
+	game_abort_ring = 0;
 	pixel_row = 0;
 	pixel_col = 0;
 	key_left = 0;
@@ -530,48 +551,55 @@ always @(*) begin
 		end
 		if(game_page) begin
 			key_height = 6'd16;
-			// Header + bottom row here; command rows 0-2 are derived in the
+			// Header + top-band buttons here; command rows 0-3 are derived in the
 			// Y-gated block below (their old chain branches were the fall-through bug).
 			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd19) begin
-				pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
-			end else if(video_y >= panel_y + 9'd76 && video_y < panel_y + 9'd88) begin
-				pixel_row = 3'd3; key_top = panel_y + 9'd76; key_height = 6'd12;
-				// Footer: PREV (cell 9) / BACK (cell 10) / NEXT (cell 11),
-				// centered in the well (well x[35,463), center ~249). The
-				// right-column CMD key is decorative on the Game page; exit
-				// is the footer BACK cell.
+				// Top band (M5, 2026-12-20): PREV/BACK/NEXT moved here from the
+				// footer, center-right at the old footer x positions; the page
+				// name + n/N keep the left (header marker 3/3, text below).
+				// Buttons: marker 5/col, key_top = band top, 12 px tall.
 				if(video_x >= PANEL_X + 10'd164 && video_x < PANEL_X + 10'd218) begin
-					pixel_col = 4'd0; key_left = PANEL_X + 10'd164; key_width = 8'd54; key_pixel = 1;
+					pixel_row = 3'd5; pixel_col = 4'd0; key_top = panel_y + 9'd7;
+					key_height = 6'd12; key_left = PANEL_X + 10'd164;
+					key_width = 8'd54; key_pixel = 1;
 				end else if(video_x >= PANEL_X + 10'd222 && video_x < PANEL_X + 10'd278) begin
-					pixel_col = 4'd1; key_left = PANEL_X + 10'd222; key_width = 8'd56; key_pixel = 1;
+					pixel_row = 3'd5; pixel_col = 4'd1; key_top = panel_y + 9'd7;
+					key_height = 6'd12; key_left = PANEL_X + 10'd222;
+					key_width = 8'd56; key_pixel = 1;
 				end else if(video_x >= PANEL_X + 10'd282 && video_x < PANEL_X + 10'd336) begin
-					pixel_col = 4'd2; key_left = PANEL_X + 10'd282; key_width = 8'd54; key_pixel = 1;
+					pixel_row = 3'd5; pixel_col = 4'd2; key_top = panel_y + 9'd7;
+					key_height = 6'd12; key_left = PANEL_X + 10'd282;
+					key_width = 8'd54; key_pixel = 1;
+				end else begin
+					pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
 				end
 				selected_pixel = key_pixel &&
-					((game_cell == 4'd9 && pixel_col == 4'd0) ||
-					 (game_cell == 4'd10 && pixel_col == 4'd1) ||
-					 (game_cell == 4'd11 && pixel_col == 4'd2));
+					((game_cell == 4'd12 && pixel_col == 4'd0) ||
+					 (game_cell == 4'd13 && pixel_col == 4'd1) ||
+					 (game_cell == 4'd14 && pixel_col == 4'd2));
 			end
-			// Command rows 0-2. Gated on the Y range (not on pixel_row < 3):
-			// outside [22,76) the defaults (row=0,col=0) would otherwise fall
-			// through here and draw row-0 cell body + label in the top/bottom
-			// bands of the panel.
-			// Key-style cells: body inset 1 px inside the 18 px row slot
-			// (gap above/below, corner notches + bottom-right shadow come from
-			// the shared cutout/shadow logic below, which now sees the body
-			// rect via key_top/key_height/key_left/key_width).
-			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd76) begin
-				// 3 x 3 grid (cells 0..8, row-major): rows [22,40) [40,58) [58,76),
-				// 3 cols centered in the well x[35,463) (well [11,487)) so the
-				// right column (running-man
-				// x[446,484), CMD/lozange/logo x[499,539)) stays clear. Body inset
-				// 1 px (138 x 15). Cell index = row*3+col (cache fields per-cell).
-				if(video_y < panel_y + 9'd40) begin
-					pixel_row = 3'd0; key_top = panel_y + 9'd23;
-				end else if(video_y < panel_y + 9'd58) begin
-					pixel_row = 3'd1; key_top = panel_y + 9'd41;
+			// Command rows 0-3. Gated on the Y range (not on pixel_row < 4):
+			// outside [20,88) the defaults (row=0,col=0) would otherwise fall
+			// through here and draw row-0 cell body + label in the top band of
+			// the panel.
+			// Key-style cells: body inset 1 px inside the 17 px row slot
+			// (1 px above / 2 px below, corner notches + bottom-right shadow
+			// come from the shared cutout/shadow logic below, which sees the
+			// body rect via key_top/key_height/key_left/key_width).
+			if(video_y >= panel_y + 9'd20 && video_y < panel_y + 9'd88) begin
+				// 4 x 3 grid (cells 0..11, row-major): rows [20,37) [37,54)
+				// [54,71) [71,88), 3 cols centered in the well x[35,463) (well
+				// [11,487)) so the right column (running-man x[446,484),
+				// CMD/lozange/logo x[499,539)) stays clear. Body inset 1 px
+				// (138 x 14). Cell index = row*3+col (cache fields per-cell).
+				if(video_y < panel_y + 9'd37) begin
+					pixel_row = 3'd0; key_top = panel_y + 9'd21;
+				end else if(video_y < panel_y + 9'd54) begin
+					pixel_row = 3'd1; key_top = panel_y + 9'd38;
+				end else if(video_y < panel_y + 9'd71) begin
+					pixel_row = 3'd2; key_top = panel_y + 9'd55;
 				end else begin
-					pixel_row = 3'd2; key_top = panel_y + 9'd59;
+					pixel_row = 3'd3; key_top = panel_y + 9'd72;
 				end
 				if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
 					pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
@@ -580,12 +608,12 @@ always @(*) begin
 				end else if(video_x >= PANEL_X + 10'd325 && video_x < PANEL_X + 10'd463) begin
 					pixel_col = 4'd2; key_left = PANEL_X + 10'd325; key_width = 8'd138;
 				end
-				key_height = 6'd15;
+				key_height = 6'd14;
 				key_pixel = (pixel_col < 4'd3) &&
 					(video_x >= key_left) && (video_x < key_left + key_width) &&
 					(video_y >= key_top) && (video_y < key_top + key_height) &&
 					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] < game_cmd_count);
-				selected_pixel = key_pixel && (game_cell < 4'd9) &&
+				selected_pixel = key_pixel && (game_cell < 4'd12) &&
 					(3*{1'b0, pixel_row[1:0]} + pixel_col[1:0] == game_cell[3:0]);
 				// v3 M3 display-only cells (K=0): flat subdued styling, no key
 				// badge. Computed here (before the cutout/shadow logic) so the
@@ -604,9 +632,10 @@ always @(*) begin
 				pixel_row = 3'd0; pixel_col = 4'd14;
 				key_left = PANEL_X + 10'd499; key_top = panel_y + 9'd7;
 				key_width = 8'd40; key_height = 6'd14; key_pixel = 1;
-				// decorative on the Game page (parity with the keyboard page);
-				// the exit is the footer BACK cell, so it is never selected.
-				selected_pixel = 1'b0;
+				// M5 (2026-12-20): CMD is focusable - the SELECT body follows
+				// game_cell == CELL_CMD (15); Confirm on it exits to the keyboard
+				// (on_cmd from a2o_game_ctrl). The text stays the keyboard path.
+				selected_pixel = (game_cell == 4'd15);
 			end else if(video_y >= panel_y + 9'd24 && video_y < panel_y + 9'd38 &&
 				video_x >= PANEL_X + 10'd499 && video_x < PANEL_X + 10'd539) begin
 				pixel_row = 3'd2; pixel_col = 4'd13;
@@ -768,6 +797,16 @@ always @(*) begin
 		game_disp_border = game_disp_cell && key_pixel &&
 			((video_y == key_top || video_y == key_top + key_height - 1) ||
 			 horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1));
+		// M4d abort blink ring: the focused grid cell's 1 px border ring while
+		// the ~1 s abort blink runs. selected_pixel already restricts to the
+		// focused cell; the game_cell < 12 gate keeps the band/CMD cells out (the
+		// dispatch always lives on a grid cell). The ring uses the cell's own
+		// text color, so it contrasts with the focused body in both the RGB
+		// and the 1-bit-collapsed Pocket video.
+		game_abort_ring = game_page && selected_pixel && (game_cell < 4'd12) &&
+			key_pixel && abort_blink_on &&
+			((video_y == key_top || video_y == key_top + key_height - 1) ||
+			 horizontal_edge(key_left) || horizontal_edge(key_left + key_width - 1));
 
 		if(game_page && pixel_row == 3'd3 && pixel_col == 4'd3) begin
 			// Game header row: page name + n/N over the well (no key box -
@@ -802,8 +841,8 @@ always @(*) begin
 			// label_character / rendered_diamond_pixel / font_alternate logic.
 			if(game_page && !rcol_chrome) begin
 				font_alternate = 0;
-				if(pixel_row < 3'd3) begin
-					// 3-col x 3-row grid: cell index = row*3+col (0..8). Label
+				if(pixel_row < 4'd4) begin
+					// 3-col x 4-row grid: cell index = row*3+col (0..11). Label
 					// region 14 slots (112 px, key_left+4 .. +116) so it cannot
 					// overlap the key badge at +120 (8 px, to +128) in the 138 px
 					// cell; a 16-char label clips at 14 (the packer warns).
@@ -836,7 +875,7 @@ always @(*) begin
 						end
 					end
 				end else begin
-					// Footer: PREV (col0), BACK (col1), NEXT (col2).
+					// Top band: PREV (col0), BACK (col1), NEXT (col2).
 					text_length = 3'd4;
 					text_left = key_left + 10'd4;
 					if(video_x >= text_left && video_x < text_left + 10'd32) begin
@@ -856,7 +895,7 @@ always @(*) begin
 						end
 					end
 				end
-				// Shared tail for grid + footer (font_alternate = 0 for both):
+				// Shared tail for grid + band buttons (font_alternate = 0 for both):
 				// grid label/badge and PREV/NEXT text set label_pixel in the
 				// branches above; this is where the glyph is actually rendered.
 				if(label_pixel && requested_character != 0) begin
@@ -982,6 +1021,12 @@ always @(*) begin
 			else
 				overlay_color = LINE_COLOR;
 		end
+		if(game_abort_ring)
+			// blink ON: a normal focused cell gains a light TEXT_COLOR ring on
+			// its dark SELECT body; a display-only focused cell's dark border
+			// ring is hidden by painting it with the light body color - either
+			// way the border visibly blinks at ~3.4 Hz for ~1 s.
+			overlay_color = game_disp_cell ? DISP_BG_SEL_COLOR : TEXT_COLOR;
 		if(glyph_pixel) begin
 			if(game_disp_cell && selected_pixel)
 				overlay_color = DISP_TEXT_SEL_COLOR;   // inverted focus cue

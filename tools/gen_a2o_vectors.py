@@ -10,13 +10,13 @@ Emits into verilog/tb/a2o_vec/:
                  inline by the TB against hand-computed descriptors)
 
 Format v2: header "A2",2,pages(1..8); per page name_len(1..16)+name+
-count(1..9); per command key_len(1..8)+K key bytes+label_len(1..16)+label.
+count(1..12); per command key_len(1..8)+K key bytes+label_len(1..16)+label.
 The expect() list holds the single-key v2 fixtures (the TB checks other
-valid cases inline, e.g. klen2ok). Format v3 (M3, 2026-12-19): version
-byte 03, K=0..2 accepted (0 = display-only, NUL legal at any position),
-K=3..8 UNSUPPORTED until M4, 2048-byte capacity with the v2 512-B packed
-limit kept version-conditional. The malformed/unsupported cases exercise
-key_len=0, 2..8, >8 in both versions.
+valid cases inline, e.g. klen2ok). Format v3 (M3, 2026-12-19; M4a same day): version byte 03, K=0..8
+accepted (0 = display-only, NUL legal at any position), 2048-byte capacity
+with the v2 512-B packed limit kept version-conditional. The
+malformed/unsupported cases exercise key_len=0, >8 and the v2-only
+rejects (K=0, K=3..8).
 Run from the repo root with the MSYS2 UCRT64 python.
 """
 import os
@@ -75,10 +75,11 @@ cases["dungeon"] = open(os.path.join(OUT, "..", "..", "..", "sd_root", "Assets",
 # expect() + TB size/comment updates) if ever wanted.
 cases["ultima1"] = bytes(int(l, 16) for l in
                          open(os.path.join(OUT, "ultima1.hex")) if l.strip())
-# max counts: 8 pages x 9 commands, 1-char names/labels
+# max counts: 8 pages x 12 commands (M5 MAX_CMDS), 1-char names/labels
 cases["maxcnt"] = build([page(chr(65 + i),
-                              [(ord("a") + j, chr(65 + j)) for j in range(9)])
-                         for i in range(8)])
+                              [(ord("a") + j, chr(65 + j)) for j in range(12)])
+                            for i in range(8)])
+assert len(cases["maxcnt"]) == 412
 # max strings: 4 pages x 5 commands, 16-char names and labels (fits 512)
 cases["maxstr"] = build([page("Page%012d" % i,
                               [(ord("A") + j, "Label%011d" % j) for j in range(5)])
@@ -104,10 +105,11 @@ p4b = bytes([16]) + b"Q" * 16 + bytes([6]) + b"".join(
 cases["exact511"] = build([p126, p126, p4b])
 assert len(cases["exact511"]) == 511, len(cases["exact511"])
 
-# ---- v3 fixtures (M3, 2026-12-19): version byte 03, K=0..2 accepted ----
+# ---- v3 fixtures (M3, 2026-12-19; M4a lifted K=3..8): version byte 03 ----
 # Hand-built like the malformed cases below; the v3-aware reference model
 # (P.unpack) re-validates every structure and the hand-computed page
-# descriptors the TB checks inline. K=3..8 stay UNSUPPORTED until M4.
+# descriptors the TB checks inline. v3 accepts K=0..8 (M4a); v2 keeps
+# rejecting K=0 and K=3..8.
 # v3golden: the golden file with version 03 (12 bytes).
 cases["v3golden"] = bytes([0x41, 0x32, 0x03, 0x01, 0x01, 0x44, 0x01, 0x01, 0x4B, 0x02, 0x55, 0x70])
 # v3mix: K=0 display-only + K=1 + K=2 with NUL as key2 (legal in v3 only).
@@ -132,14 +134,22 @@ def v3page(ch, n=9):
 
 # v3big = 598 bytes > 512: a v2 file of this size would be rejected, the
 # v3 rule accepts it (the 512 limit is version-conditional). v3max = 8
-# pages = 1588 bytes, the largest legal K<=2 structure (the K<=8 figure
-# 2020 applies once M4 lifts key_len 3..8).
+# pages = 1588 bytes at 9 cmds/page (M5: 12-cmd pages would reach 2068 B,
+# past the 2048 capacity - req_over gates those first). K<=8 maximum 2020 B.
 cases["v3big"] = build3([v3page("PQR"[i]) for i in range(3)])
 cases["v3max"] = build3([v3page("ABCDEFGH"[i]) for i in range(8)])
 assert len(cases["v3big"]) == 598, len(cases["v3big"])
 assert len(cases["v3max"]) == 1588, len(cases["v3max"])
+# v3klen3: K=3 is ACCEPTED in v3 since M4a (the walk consumes all 3 key
+# bytes; the loader descriptor keeps the first two). Was RJ_UNSUPPORTED in M3.
+cases["v3klen3"] = build3([page3("D", [(b"ABC", "AB")])])
+assert len(cases["v3klen3"]) == 14
+# v3seq8: 8-key literal with repeats (M4b storage / M4 paced-dispatch
+# fixture): A B R A C A D A - 'A' repeats at positions 0,3,5,7.
+# 4 + (1+3+1) + (1+8+1+4) = 23 bytes; page desc 4/19/1.
+cases["v3seq8"] = build3([page3("Seq", [(b"ABRACADA", "Seq8")])])
+assert len(cases["v3seq8"]) == 23
 # v3 rejects
-cases["v3klen3"] = build3([page3("D", [(b"ABC", "AB")])])             # RJ_UNSUPPORTED
 cases["v3klen9"] = build3([page3("D", [(bytes(range(1, 10)), "AB")])])  # RJ_BOUNDS
 cases["v3badver"] = b"\x41\x32\x04" + cases["v3golden"][3:]           # RJ_MAGIC
 cases["v3junk"] = cases["v3golden"] + b"Z"                            # RJ_JUNK
@@ -157,7 +167,11 @@ assert len(_ds[0][1]) == 9 and all(len(k) == 0 for k, _ in _ds[0][1])
 _bg = P.unpack(cases["v3big"])
 assert len(_bg) == 3 and all(len(c) == 9 for _, c in _bg)
 assert len(P.unpack(cases["v3max"])) == 8
-for _bad in ("v3klen3", "v3badver", "v3klen9", "v3junk", "v3junkmax"):
+# M4a accepts: v3 K=3 and the 8-key repeat literal must unpack intact
+assert P.unpack(cases["v3klen3"]) == [(b"D", [([0x41, 0x42, 0x43], b"AB")])]
+assert P.unpack(cases["v3seq8"]) == [
+    (b"Seq", [([0x41, 0x42, 0x52, 0x41, 0x43, 0x41, 0x44, 0x41], b"Seq8")])]
+for _bad in ("v3badver", "v3klen9", "v3junk", "v3junkmax"):
     try:
         P.unpack(cases[_bad])
     except P.A2OError:
@@ -177,7 +191,24 @@ cases["pages9"] = g[:3] + b"\x09" + g[4:]              # RJ_MAGIC
 cases["nlen0"] = g[:4] + b"\x00" + g[5:]               # RJ_BOUNDS
 cases["nlen17"] = g[:4] + b"\x11" + g[5:]              # RJ_BOUNDS
 cases["cnt0"] = g[:6] + b"\x00" + g[7:]                # RJ_BOUNDS
-cases["cnt10"] = g[:6] + b"\x0A" + g[7:]               # RJ_BOUNDS (count 10 > 9)
+# M5 (MAX_CMDS 12): count 10/12 are LEGAL - real single-key pages, 1-char
+# labels; count 13 rejects at the count byte (before the command walk).
+cases["cnt10"] = build([page("C10", [(ord("a") + j, chr(65 + j)) for j in range(10)])])
+assert len(cases["cnt10"]) == 49
+cases["cnt12"] = build([page("C12", [(ord("a") + j, chr(65 + j)) for j in range(12)])])
+assert len(cases["cnt12"]) == 57
+cases["cnt13"] = g[:6] + b"\x0D" + g[7:]               # RJ_BOUNDS (count 13 > 12)
+# M5 count bounds (packer MAX_CMDS 12): 10/12-command pages unpack intact;
+# 13 rejects at the count byte. Self-checks live here (not with the v3
+# block above) because the cnt fixtures are defined below that block.
+assert len(P.unpack(cases["cnt10"])[0][1]) == 10
+assert len(P.unpack(cases["cnt12"])[0][1]) == 12
+try:
+    P.unpack(cases["cnt13"])
+except P.A2OError:
+    pass
+else:
+    raise SystemExit("self-check: cnt13 must reject")
 cases["klen0"] = g[:7] + b"\x00" + g[8:]               # RJ_BOUNDS (key_len 0)
 cases["klen9"] = g[:7] + b"\x09" + g[8:]               # RJ_BOUNDS (key_len 9 > 8)
 cases["klen2"] = g[:7] + b"\x02" + g[8:]               # RJ_UNSUPPORTED (multi-key)

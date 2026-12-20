@@ -1,219 +1,314 @@
 # .a2o command overlays (Pocket) — author & player guide
 
 A `.a2o` file gives the on-screen keyboard a game-specific **CMD page**:
-named actions ("Climb ladder") that send one literal Apple key each.
-It is independent of `.a2k` joy2key profiles — both can be active at once.
+named actions that type literal Apple II keys. It is independent of
+`.a2k` joy2key profiles — both can be active at once.
+
+Two packed formats ship together:
+
+- **v2** (the legacy format, byte-identical output preserved): 1..2 keys per
+  command, 512-byte packed maximum.
+- **v3** (M3/M4, 2026-12): the same record layout with version byte `03`,
+  0..8 keys per command — 3..8 are **paced dispatch sequences**, K=0 is a
+  **display-only** reference cell — the full 2048-byte slot capacity, and
+  quoted literals in the author syntax. NUL is legal at any key position.
 
 ## Player workflow
 
 1. Put the profile in `Assets/apple2e/common/Overlays/` (spares ship there:
-   `Dungeon.a2o`, `Ultima1.a2o`).
+   `Dungeon.a2o`, `Ultima1.a2o`, `UltimaMulti.a2o`, `Wizardry1.a2o`,
+   `Wizardry1v3.a2o`).
 2. Load it through the core's **Command Overlay** media option (data slot,
    direct load — no reboot, no media eject).
-3. In game, open the keyboard, highlight **CMD**, tap confirm **twice with a
-   release between taps**: Keyboard → System → Game. Pick an action, confirm
-   once, return to the game. A single-key command delivers exactly one key
-   press. A two-key command types both keys in sequence (key1, an
-   imperceptible gap, then key2 held ~10 ms and released).
-4. Without a valid overlay loaded, CMD behaves exactly as before (System page).
+3. In game, open the keyboard and reach the **Game** page: highlight **CMD**
+   and tap confirm twice with a release between taps (Keyboard → System →
+   Game), or use **SELECT** for direct quick-switching between the three
+   panels. Pick an action, confirm once, return to the game.
+4. What Confirm does, per cell type:
+   - **one key**: exactly one key press + release;
+   - **two keys**: both keys in sequence (key1, an imperceptible gap, then
+     key2 held ~10 ms and released) — the v2 timing, unchanged;
+   - **3..8 keys (v3)**: a **paced sequence** — one proven press/release
+     pair per character with a ~20 ms gap, the guest's keyboard handshake
+     acknowledging each key before the next goes down. One Confirm runs one
+     sequence; nothing is ever appended (no implicit RETURN), case is never
+     converted, and repeated characters go through as individual pairs;
+   - **display-only (v3, K=0)**: focusable reference text — Confirm does
+     nothing (no key, release, command, repeat or panel change).
+5. If the machine does not consume a key in time (~250 ms per dispatch
+   phase), the sequence **aborts**: the suffix is dropped, any held key is
+   released, and the focused cell's border **blinks for ~1 s** so the abort
+   is visible. There is no retry and no faked acknowledgement. Closing the
+   panel, resetting, ejecting, replacing the profile or an invalid cache
+   cancels a running sequence safely (held key released, no replay).
+6. Without a valid overlay loaded, CMD behaves exactly as before (System
+   page only; SELECT is the legacy transparency cycle).
+
+Navigation (d-pad) and Confirm are ignored while a paced sequence runs, so
+input cannot interleave with it.
 
 ## Author syntax
 
-Plain text, one page per `[Header]`, one command per `Label = key` line.
-A second, whitespace-separated key makes the command two-key:
+Plain text, one page per `[Header]`, one command per `Label = keys` line:
 
 ```ini
-[Dungeon]
-Climb ladder = K
-Open coffin = O
-Talk to guard = T B        ; two-key: taps T, then B (imperceptible gap)
+[Town]
+Leave = RETURN
+
+[Spells]
+Dios heal = "DIOS"
+Dumapic map = "DUMAPIC"
+
+[Casting]
+Dios + submit = "DIOS" RETURN
+
+[Help]
+Reference line =
 ```
 
-On the device a two-key command's cell shows the **label only** (no key
-badge) — the on-screen shortcut is hidden when a command uses more than
-one key. The editor's per-command **multi** checkbox toggles this.
-
-```ini
-[Dungeon]
-Climb ladder = K
-Open coffin = O
-Search = I
-Attack = A
-Unlock chest = U
-Cast spell = C
-```
-
-- Blank lines and whole-line `#` comments are ignored.
-- Split is at the **first** `=`; surrounding whitespace is trimmed; label and
-  key case are preserved. Different labels may send the same key.
-- Key: one printable ASCII character (case matters: `k` ≠ `K`), or a named
-  key `SPACE`, `RETURN`, `ESC`, or a **Ctrl code in caret notation**
-  `^A`-`^Z` (e.g. `^C` = Ctrl+C = `0x03`). The IIe has no separate Ctrl key
-  — Ctrl+<letter> produces exactly these control bytes (the numbers row
-  doubles as QWERTYUIOP under Ctrl, so `Ctrl+1` = `^Q`). `^@` (NUL) may be
-  the first key only: `0x00` as the second key marks "no second key" and is
-  rejected. In `a2o_editor.html` a Ctrl code is set by holding **Ctrl** and
-  typing the key, via the `^A`-`^Z` row, or the custom box (`^C`); NUL is
-  not representable in the editor (its key field uses 0 = empty).
-- Limits (rejected, never truncated): 1..8 pages, 1..9 commands per page,
-  page names and labels 1..16 printable ASCII chars, **512 bytes packed max**.
+- Blank lines and whole-line `#` comments are ignored; a `;` is an ordinary
+  key character.
+- Split is at the **first** `=`; surrounding whitespace is trimmed; label
+  and key case are preserved. Different labels may send the same key.
+- **Key tokens** (whitespace-separated): one printable ASCII character
+  (case matters: `k` ≠ `K`), a named key `SPACE` / `RETURN` / `ESC`, or a
+  **Ctrl code in caret notation** `^A`-`^Z` / `^@` (e.g. `^C` = Ctrl+C =
+  `0x03`; the IIe numbers row doubles as QWERTYUIOP under Ctrl, so
+  `Ctrl+1` = `^Q`).
+- **Quoted literals** `"..."`: a run of printable ASCII typed as individual
+  keys with spaces, case and punctuation preserved. `"GOTO "` keeps its
+  trailing space; `"RETURN"` types six letters while the bare `RETURN`
+  token sends one `0x0D`; named/caret rules never apply inside quotes.
+  Literals mix freely with tokens: `"LIST" RETURN` is five keys.
+- **Escaping**: `\"` and `\\` are the only escapes, valid inside *and*
+  outside quotes (the quote / backslash character keys — a bare `"` would
+  start a literal). Any other backslash sequence inside a literal is an
+  unknown-escape error; an unterminated literal is an error.
+- **Limits count DECODED key bytes, not source characters**: `"ABRACADA"`
+  is one token but eight keys.
+- **v2 rules**: 1..2 keys per command; `^@` (NUL) may be the first key only
+  (`key2 == 0` is the format's "no second key" marker); 512 bytes packed
+  maximum.
+- **v3 rules (`--v3`)**: 0..8 keys — 3..8 are paced sequences and an
+  explicitly **empty right-hand side** (`Label =`) is a display-only cell;
+  NUL is legal at any position (K classifies, ASCII zero never marks
+  "empty"); 2048 bytes maximum (the slot capacity; the largest legal
+  structure is 2020 bytes).
+- Page names and labels: 1..16 printable ASCII chars; 1..8 pages, 1..12
+  commands per page. Everything is rejected, never truncated.
 
 Pack with the MSYS2 UCRT64 python (stdlib only):
 
 ```bash
-/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py MyGame.ini      # -> MyGame.a2o
-/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py --unpack MyGame.a2o
-/c/msys64/ucrt64/bin/python.exe tools/test_a2o_pack.py            # format gate tests
+/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py MyGame.ini             # -> MyGame.a2o (v2)
+/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py --v3 MyGame.ini        # -> v3 file
+/c/msys64/ucrt64/bin/python.exe tools/a2o_pack.py --unpack MyGame.a2o    # inspect/verify
+/c/msys64/ucrt64/bin/python.exe tools/test_a2o_pack.py                   # format gate tests
 ```
 
-No python? Open `tools/a2o_editor.html` in a browser (no dependencies, works
-offline): build pages/commands visually, load existing `.a2o`/`.ini`, save
-`.a2o` or `.ini`. Its packer is a port of `a2o_pack.py` and rejects exactly
-what the core rejects.
-
+`--v2` (the default) and `--v3` are mutually exclusive and the output
+version is **never switched silently**: a v2 pack that needs a v3 feature
+(more than two keys, an empty RHS) is rejected with a pointer to `--v3`.
 Errors report the source line and reason; no partial file is written.
 
-## Packed format v2 (file order, no padding, ≤512 bytes)
+## Editor — `tools/a2o_editor.html`
+
+No python? Open the editor in a browser (no dependencies, works offline).
+It is a port of `a2o_pack.py` — the pack/unpack/author-text rules are kept
+message-for-message, and Python↔JS **byte parity** was verified on a shared
+corpus (accept/reject plus identical packed bytes; the shipped v2/v3
+fixtures import and re-export byte-identically).
+
+- **Format selector** (v2 default / v3): the version indicator; loading a
+  `.a2o` sets it from the file. v3 enables the sequence and display-only
+  action types and the 2048-byte limit; the hex/size panel shows the live
+  byte count against the active limit.
+- **Per-command action type**: `tap` (the legacy one/two key cells + multi
+  checkbox), `sequence` (3..8 keys typed as `.ini` tokens or quoted
+  literals in a live-parsed field, with a per-command key-count chip), or
+  `display-only` (v3 K=0 cell; exports as an explicitly empty RHS).
+- Keys can be assigned by clicking the key grid, typing on the physical
+  keyboard (Ctrl+letter = the IIe Ctrl code, Ctrl+@ = NUL in a v3
+  sequence), the custom box, or the sequence field; DEL/BACKSPACE clears
+  (tap) or pops the last key (sequence). Mode switches keep the data, so a
+  round trip never loses keys.
+- Save `.a2o` or `.ini`; load either back. The `.ini` export carries the
+  format version and the right `--v3` pack hint; a quote character key
+  exports as `\"`.
+- The on-screen preview mirrors the Game page geometry, including the
+  subdued display-only cell and the sequence key-count badge.
+
+## Packed format (v2 and v3)
+
+File order, no padding; the stream must end exactly at the file size.
 
 | Order | Bytes | Meaning |
 |---|---:|---|
-| Header | 4 | `41 32 02 pp` — ASCII `A2`, version 2, page count `pp` = 1..8 |
-| Each page | 1+N+1 | name length N = 1..16, N printable bytes, command count 1..9 |
+| Header | 4 | `41 32 vv pp` — ASCII `A2`, version `vv` = 2 or 3, page count `pp` = 1..8 |
+| Each page | 1+N+1 | name length N = 1..16, N printable bytes, command count 1..12 |
 | Each command | 1+K+1+L | key length K, K key bytes, label length L = 1..16, L printable bytes |
-
-The format DEFINES a key sequence of 1..8 keys per command; **this release
-executes up to two per command** — `K=1` sends the key, `K=2` sends the two
-keys sequentially (`K=0` or `K>8` is malformed; `K=3..8` is rejected as
-unsupported, never silently truncated). A key byte of `0x0D` is the literal
-Apple RETURN key; it is never appended implicitly.
 
 Printable = `0x20..0x7E`; keys additionally allow the 32 control codes
 `0x00..0x1F` (IIe Ctrl codes — an IIe Ctrl+<key> produces exactly these
-bytes and the key path is a raw 7-bit passthrough to the K bus). `0x00`
-(NUL) is legal as the FIRST key only: `key2 == 0` is the format's "no second
-key" marker. Bit 7 is never set — the Apple keyboard path supplies its own
-strobe. The parser must end **exactly** at the file
-size; trailing junk, truncation, out-of-range counts/lengths and non-printable
-bytes all reject the whole file (game commands disabled, never stale ones).
+bytes and the key path is a raw 7-bit passthrough to the K bus). Bit 7 is
+never set — the Apple keyboard path supplies its own strobe.
 
-Golden example — one page `D`, key `K` labelled `Up`, exactly 12 bytes:
+Version-conditional rules (the RTL loader and the reference model enforce
+the same set):
+
+| Rule | v2 | v3 |
+|---|---|---|
+| key length K | 1..2 (0 malformed, 3..8 UNSUPPORTED) | 0..8 (0 = display-only, 3..8 = paced sequence) |
+| NUL key byte | first key only (key2 == 0 = "no second key") | any position (K classifies) |
+| packed size | ≤ 512 bytes | ≤ 2048 bytes (slot capacity; max legal structure 2020) |
+
+Golden example — one page `D`, key `K` labelled `Up`, exactly 12 bytes
+(version byte `02` for v2, `03` for the v3 twin):
 
 ```
 41 32 02 01 01 44 01 01 4B 02 55 70
 ```
 
-`tools/a2o_pack.py::unpack` is the executable reference model; the RTL
-validator is tested against the same literal bytes.
+A key byte of `0x0D` is the literal Apple RETURN key; it is never appended
+implicitly. `tools/a2o_pack.py::unpack` is the executable reference model;
+the RTL validator is tested against the same literal bytes.
 
 ## Fixtures
 
-- `sd_root/Assets/apple2e/common/Overlays/Dungeon.ini` → `Dungeon.a2o`
-  (88 bytes; the plan's first-playable fixture, 6 commands, one page).
-- `sd_root/Assets/apple2e/common/Overlays/Ultima1.ini` → `Ultima1.a2o`
-  (239 bytes; 21 commands over 4 pages, ≤6 per page, includes
-  `Wait / Eat = SPACE`, `Save & Quit = Q`, `Stats = Z`). Command letters
-  follow the Ultima I reference card — owner to confirm the exact list.
+- `sd_root/Assets/apple2e/common/Overlays/Dungeon.a2o` — 88 bytes, v2,
+  1 page, 6 single-key commands (the plan's first-playable fixture).
+- `Ultima1.a2o` — 504 bytes, v2, 5 pages, two-key commands. Command
+  letters follow the Ultima I reference card — owner to confirm the exact
+  list. (The `ultima1.hex` RTL vector is a frozen 239-byte 4-page profile;
+  the shipped asset was rebased on main without regenerating it — see the
+  generator's freeze comment.)
+- `UltimaMulti.a2o` — 504 bytes, v2, 5 pages.
+- `Wizardry1.a2o` — 511 bytes, v2, 5 pages (Town / Dungeon / Combat /
+  Training / Spells L1). **Pre-existing drift, do not "fix"**: the shipped
+  `Wizardry1.ini` labels were edited after the `.a2o` was packed (both
+  files last changed together in `d4abd00`); repacking the current `.ini`
+  now yields 525 bytes — over the v2 limit — under the old and the new
+  packer alike. The `.a2o` is the shipped artifact; re-authoring the `.ini`
+  against it is an owner decision.
+- `Wizardry1v3.a2o` — 854 bytes, **v3**, 6 pages (Town / Dungeon / Combat /
+  Spells / Casting / Help). The Wizardry-style v3 example: quoted literals
+  type exact spell names (`"DIOS"`, `"DUMAPIC"`), the Casting page pairs
+  each spell with the named RETURN key (`"DUMAPIC" RETURN` is the 8-key
+  case), and the Help page is display-only reference cells. Pack with
+  `--v3` (the `.ini` header says so).
 
-## Hardware integration (Milestone B)
+## Hardware integration
 
 - **Data slot**: `data.json` id **4**, "Command Overlay", extension `a2o`,
-  direct load to **`0x01F20000`** (512-byte write-only window; outside the
-  `0x01F0xxxx` read wildcard and the `.a2k` `0x01F1xxxx` window — no bridge
-  read-mux arm added). `size_maximum` 512, `parameters` 5 (bit0
-  user-reloadable + bit2 nonvolatile filename cloned from the disk slot,
-  same convention as `.a2k`; bit1 clear → platform-common Assets folder).
-  Loading never reboots the machine or ejects media.
-- **Presence/size**: the existing datatable poller in
-  `apf_stream_video_top.v` now scans four entries (0–3) and latches
-  `a2o_size_q` by matching slot **id 4** (not list position). `.a2k` and
-  HDV polling are unchanged.
-- **Loader**: `src/fpga/core/apple2e/a2o_loader.v` (registered in `apf_apple2.qsf`). Captures the host DMA
-  big-endian words (file byte 0 in `[31:24]`, same convention as `.a2k`).
-  Completion is anchored on the **offset-0 write** plus word count
-  `>= ceil(size/4)` — a nonzero polled size alone is not proof of a
-  finished transfer (same-size replacements keep the size constant).
-  Two 128×32 BRAM banks ping-pong: a new transfer always targets the bank
-  that is neither published nor being validated. Validation walks the
-  frozen length; only a fully valid file atomically publishes the bank,
-  page table (8×{start,len,count}) and command table (48×{key,off,len}).
-  Reject keeps the previous profile and exposes a 3-bit reason
-  (1=magic/version/pages, 2=bounds, 3=printability/key, 4=truncated,
-  5=junk tail). Size 0 (eject) disables the profile immediately. The
-  published profile survives guest reset; only FSM progress resets.
-- **Gate B evidence**: `verilog/tb/run_tb_a2o_loader.sh` →
-  `TB: A2O-LOADER PASS (nfail=0 checks=2957)` — golden 11-byte vector,
-  both fixtures, max counts/strings, exactly 512/513, 18 malformed
-  classes, same-size replacement, eject/reload, replacement while busy,
-  reset survival, request issued during reset. Vectors regenerate with
-  `tools/gen_a2o_vectors.py` (expectations derived from `a2o_pack.unpack`).
-- **Rendering (Milestone D, sim-complete):** the Game panel is drawn in the
-  canonical overlay (`machine/osk/virtual_keyboard_overlay.sv`, `game_page`
-  branch: 2x3 command grid, header page name + `n/N`, Prev/Next/CMD row,
-  SELECT highlight; header text renders over the well without a key box). The
-  page text is cached by `a2o_text_cache.v` (loader byte port, one address
-  cycle + one latch cycle per byte, refetch on page/profile change).
-  - **Packed text interface (Quartus 17):** the cache/overlay text ports are
-    *packed* vectors, not unpacked array ports (Quartus 17's Verilog parser
-    rejects unpacked array module ports - Error 10773; internal unpacked
-    arrays are fine). Layout: `name_b[127:0]` byte i at `[8i +: 8]`;
-    `cmd_key_b[47:0]` cmd c at `[8c +: 8]`; `cmd_len_b[29:0]` at `[5c +: 5]`;
-    `cmd_lbl_b[767:0]` cmd c label byte j at `[128c + 8j +: 8]` (16 label
-    bytes per command slot). The overlay reads them with the matching indexed
-    part-selects. The `_q17` overlay carries the same packed ports.
-  - **Gate D evidence:** `verilog/tb/run_tb_a2o_render.sh` ->
-    `TB: A2O-RENDER PASS (nfail=0 checks=11)` (panel geometry, present/absent
-    cells, header/label/key text regions, CMD-row highlight, no-profile
-    parity); `verilog/tb/run_tb_a2o_text.sh` -> `TB: A2O-TEXT PASS
-    (nfail=0 checks=362)` (cache vs the real loader); transparency
-    regression `verilog/verilate_osk_transparency.sh` PASS; full-top Pocket
-    boot smoke `run_pocket_boot.bat build smoke` -> `SMOKE BOOT OK`
-    (2026-11-27, `pb_a2o_smoke_047.log`). The overlay's game-page branch is
-    a deliberate Pocket divergence from the donor (see
-    `machine/osk/NOTICE.md`); `_q17` copies regenerated with
-    `tools/python/gen_osk_q17.py`.
-- **Still open (Milestone E, owner hardware gate):** owner Quartus compile
-  (M10K/ALM/CDC/slack vs baseline), on-device load of a `.a2o` through the
-  Command Overlay option, live CMD-cycle/paging/dispatch exercise, visual
-  capture of the Game panel at both overlay positions and transparency
-  levels, and the no-profile regression on hardware.
+  direct load to **`0x01F20000`** — a **2048-byte** write-only window since
+  M2 (decode `[31:11] == 21'h03E40`, word index `[10:2]` 9-bit; outside
+  the `0x01F0xxxx` read wildcard and the `.a2k` `0x01F1xxxx` window).
+  `size_maximum` 2048, `parameters` 5 (bit0 user-reloadable + bit2
+  nonvolatile filename cloned from the disk slot; bit1 clear →
+  platform-common Assets folder). Loading never reboots the machine or
+  ejects media.
+- **Loader** (`src/fpga/core/apple2e/a2o_loader.v`, registered in
+  `apf_apple2.qsf`): captures the host DMA big-endian words (file byte 0 in
+  `[31:24]`). Completion is anchored on the **offset-0 write** plus word
+  count `>= ceil(size/4)` — a nonzero polled size alone is not proof of a
+  finished transfer. Two 512×32 BRAM banks ping-pong (a new transfer always
+  targets the bank that is neither published nor being validated);
+  validation walks the frozen length; only a fully valid file atomically
+  publishes the bank, page table (8×{start,len,count}) and command table
+  (48×{key,off,len}). Version-conditional rules (table above) are checked
+  during the walk: v2 >512 and any >2048 reject `RJ_SIZE`; v2 K=3..8
+  rejects `RJ_UNSUPPORTED`; trailing bytes reject `RJ_JUNK` (capacity is
+  not permission). Reject keeps the previous profile and exposes a 3-bit
+  reason (1=magic/version/pages, 2=bounds, 3=printability/key,
+  4=truncated, 5=junk tail). Size 0 (eject) disables the profile
+  immediately. The published profile survives guest reset; only FSM
+  progress resets.
+- **Text cache** (`a2o_text_cache.v`): bounded **current-page** cache fed
+  by the loader byte port (one address cycle + one latch cycle per byte,
+  refetch on page/profile change). Since M4b each cell stores its **full
+  key sequence** (12 cells × 8 keys) plus the per-cell key length — the
+  justification vs on-demand byte-port fetch: on-demand needs a byte-port
+  arbiter + fetch-wait states + stale-identity logic to save ~576 FF; the
+  bounded cache reuses the walker's already-general K walk and has no
+  stale-fetch path. Packed text ports (Quartus 17 rejects unpacked array
+  ports — Error 10773): `name_b[127:0]`, `cmd_key_b[71:0]` (first keys),
+  `cmd_key2_b[71:0]`, `cmd_klen_b[35:0]` (9×4), `cmd_keyseq_b[575:0]`
+  (9×8 full sequences), `cmd_len_b`, `cmd_lbl_b` — layouts per the port
+  declarations in the file.
+- **Game controller** (`a2o_game_ctrl.v`): owns the Game-page focus graph,
+  paging and key selection; the OSK controller
+  (`machine/osk/virtual_keyboard_controller.sv`) stays the **sole
+  `virtual_event` owner** — the game controller only requests dispatch via
+  `a2o_key/a2o_press/a2o_release`. Mode cycle with a valid profile:
+  `Keyboard -> System -> Game -> Keyboard`, each transition landing on a
+  highlighted CMD target and only a fresh confirm edge after release
+  advancing; SELECT quick-switches between the panels (M1). No profile →
+  the donor 2-cycle `Keyboard <-> System` is preserved bit-for-bit.
+  Confirm on a command dispatches per the cell type above; the M4c paced
+  FSM proves delivery per key (press → guest `kbd_key_ready` accepted →
+  guest `reads` strobe consumed it → release → ~20 ms gap), with bounded
+  ~250 ms phase timeouts, the visible `game_abort` indication, and cancel
+  safety on close/reset/eject/replacement/invalid cache. The v2 two-key
+  timing (20 ms gap + 10 ms hold) is unchanged and still tested.
+- **OSK wiring** (M4d): `apple2e_osk.v` threads the keyboard instance's
+  `kbd_key_ready` (K[7], the latched-press strobe) and `reads` (the
+  `$C010`-class guest acknowledge) into the game controller; the overlay
+  draws the Game page (4×3 grid, header, PREV/BACK/NEXT top band) with the
+  M3 display-only styling (subdued flat bg/border, contrasting text, no
+  key badge), the badge rule (klen == 1 shows the key badge, klen >= 2
+  label only), and the M4d **abort blink** (focused cell border ring,
+  ~1 s at ~3.4 Hz on `game_abort`).
+- The `_q17` overlay/controller copies are regenerated with
+  `tools/python/gen_osk_q17.py` (never hand-edited); `machine/osk/NOTICE.md`
+  and `src/fpga/core/apple2e/NOTICE.md` record the divergences.
+- **Gate evidence** (M4e full sweep, 2026-12-19/20, all PASS):
+  `run_tb_a2o_loader.sh` 4139 checks (golden, fixtures, max counts/strings,
+  511/512/513, malformed classes, replacement/eject/reset, 2048 capacity,
+  v3 accepts K=0..8 incl. the 8-key walk, v3 rejects);
+  `run_tb_a2o_text.sh` 2264 (cache vs the real loader, full-sequence
+  storage incl. v3klen3/v3seq8); `run_tb_a2o_game.sh` 197 (parity, mode
+  cycling, single/two-key dispatch, paging, Start preservation, eject,
+  SELECT quick-switch, paced sequences T24-T28: order, gaps, handshake,
+  timeouts, abort, cancel); `run_tb_a2o_render.sh` 34 (geometry, cells,
+  header/label/key regions, display-only styling, abort blink);
+  `run_tb_a2o_visual.sh` 26 (pixel dumps); `run_tb_a2o_integration.sh` 56
+  (loader+cache+game+controller end-to-end incl. the A4 paced walk);
+  `tb_wrapper_kbd` PASS; transparency PASS; `tb_osk_ctrl` PASS;
+  q17 parity OK; datatable scan OK. Vectors regenerate with
+  `tools/gen_a2o_vectors.py`; format gates with `tools/test_a2o_pack.py`
+  (97 checks: v2 byte-identity, v3 packer, quoted literals, escapes,
+  boundaries, shipped-fixture validity).
+- **Still open (owner hardware gate):** owner Quartus compile (M10K/ALM/
+  CDC/slack/warning deltas vs baseline), on-device load of a `.a2o`
+  through the Command Overlay option, live CMD-cycle/paging/dispatch
+  exercise (incl. a v3 paced sequence and an abort), visual capture of the
+  Game panel at both overlay positions and transparency levels, and the
+  no-profile regression on hardware.
 
-## Command-overlay control (Milestone C)
+## v3 milestone record (2026-12-19/20)
 
-The CMD key and the Game page are wired through the canonical OSK controller
-plus a Pocket-local game controller; the loader descriptor ports are consumed
-(no longer tied off).
+- **M1** SELECT quick-switching (Keyboard ↔ System ↔ Game, independent kbd
+  cursor memory, release-before-retrigger; donor parity without a profile).
+- **M2** 2048-byte storage (window/bank/width audit, `RJ_SIZE` now
+  reachable, data.json 2048).
+- **M3** format v3 (version-conditional rules, K=0..2 accept with K=3..8
+  deferred, NUL-anywhere, display-only cells + inverted focus palette,
+  klen classifier).
+- **M4a** loader accept of v3 K=3..8 (walk consumes all K key bytes;
+  descriptor keeps the first two; v2 keeps RJ_UNSUPPORTED).
+- **M4b** cache stores the full 12×8 key sequences + walker key index
+  (+576 FF, justified above).
+- **M4c** game_ctrl paced dispatch FSM (handshake-gated, bounded timeouts,
+  visible abort, cancel safety; v2 timing verbatim).
+- **M4d** osk wiring (`kbd_key_ready`/`kbd_reads`) + overlay abort blink +
+  q17 regeneration.
+- **M4e** fixtures (v3klen3/v3seq8) + full gate sweep.
+- **M5** 12-command pages + Game page redesign (2026-12-20): MAX_CMDS 9->12
+  (v2+v3), a 4x3 command grid, PREV/BACK/NEXT in a top band, and CMD as a
+  focusable cell; loader/cache/ctrl/overlay widths + geometry, game_ctrl
+  ring rewrite, editor + Python-JS parity, full TB gate sweep. Hardware
+  re-test pending (owner Quartus compile).
 
-- **Seam (split ownership):** `machine/osk/virtual_keyboard_controller.sv`
-  carries a minimal, default-off hook (see `machine/osk/NOTICE.md`); the new
-  `src/fpga/core/apple2e/a2o_game_ctrl.v` owns the Game-page focus graph,
-  paging and key selection. The controller stays the **sole `virtual_event`
-  owner** — the game controller only requests dispatch via
-  `a2o_key/a2o_press/a2o_release`, reusing `press_virtual_key`/`release_virtual_key`.
-- **Mode cycle:** with a valid profile, CMD cycles
-  `Keyboard -> System -> Game -> Keyboard`; each transition lands on a
-  highlighted CMD target and only a fresh confirm edge after release advances
-  (no double-click timeout). With **no** profile the donor 2-cycle
-  `Keyboard <-> System` is preserved bit-for-bit (`a2o_valid=0`).
-- **Game page:** 2 columns × 3 rows row-major (cells 0–5), then
-  Prev/Next/CMD. Only present entries are reachable; a direction from CMD
-  reaches the first action. Prev/Next change the *profile page* (disabled on
-  a one-page profile) and stay focused while paging; the last page is
-  remembered within a profile and reset to page one on replacement. Confirm
-  on a command dispatches **exactly one** literal key press + release (no
-  modifiers); confirm on CMD cycles back to the keyboard.
-- **Option A (Start):** `Start` toggles overlay visibility but preserves the
-  Game panel across close/open (`saved_game`), so hiding mid-game returns to
-  the panel; CMD is the explicit return to the keyboard.
-- **Wiring:** `apple2e_osk.v` instantiates `a2o_game_ctrl` and threads the
-  hook; `apf_stream_video_top.v` connects `u_a2o_loader`'s `pg_idx/cmd_idx`
-  read ports to the game controller and feeds `profile_valid/page_count/
-  pg_count/cmd_key` to the OSK. OSK and loader share `clk_core_14318`, so the
-  descriptor reads are synchronous (no extra CDC). `a2o_game_ctrl.v` is
-  registered in `apf_apple2.qsf`; the controller `_q17` copy is regenerated
-  with `tools/python/gen_osk_q17.py`.
-- **Gate C evidence**: `verilog/tb/run_tb_a2o_game.sh` →
-  `TB: A2O-GAME PASS (nfail=0 checks=29)` — no-overlay parity, mode cycling,
-  single-key dispatch (one press+release), paging + last-page memory,
-  Option A Start preservation, and eject. Full-top Verilator lint is clean.
-  The Game panel is not yet *drawn* (Milestone D); until then game mode is
-  functional but renders the keyboard page.
+Spec: `docs/PROMPT_A2O_V3_2026-12-19.md` (main worktree, gitignored);
+session handover: `E:/MiSTer/Apple-II_FPGAdev/HANDOFF_a2o_v3_2026-12-19.md`
+(workspace root).

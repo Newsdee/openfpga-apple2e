@@ -1,10 +1,11 @@
-// Minimal controller-only test: does enabled_toggle fire on joystick[6]?
+// Minimal controller-only tests: enabled_toggle on joystick[6]; plus
+// shift_active following the face-B hold level on joystick[11] (2026-12-20).
 `default_nettype wire
 module tb_osk_ctrl;
   reg clk = 0;
   always #35 clk = ~clk;   // ~14.286 MHz
   reg reset = 1;
-  reg [10:0] joy = 0;
+  reg [11:0] joy = 0;
   wire [10:0] ps2o;
   wire en_toggle, active, cmd_rst;
   wire [2:0] row; wire [3:0] col;
@@ -30,6 +31,7 @@ module tb_osk_ctrl;
   );
 
   integer tog = 0;
+  integer sfails = 0;
   always @(posedge clk) if (en_toggle) tog = tog + 1;
 
   initial begin
@@ -37,7 +39,7 @@ module tb_osk_ctrl;
     reset = 0;
     #100_000;
     // press visibility (bit 6)
-    joy = 11'h0;
+    joy = 12'h0;
     #1_000;
     joy[6] = 1;
     $display("t=%0t joy=%b", $time, joy);
@@ -45,7 +47,17 @@ module tb_osk_ctrl;
     joy[6] = 0;
     #50_000;
     $display("RESULT tog=%0d (expect 1) active=%b row=%d col=%d", tog, active, row, col);
-    if (tog != 1) $display("FAIL"); else $display("PASS");
+    // face-B hold-shift: shift_active must follow the joystick[11] level
+    joy = 12'h0;
+    #1_000;
+    if (sh_a !== 1'b0) begin sfails = sfails + 1; $display("FAIL: shift_active high with B released"); end
+    joy[11] = 1;
+    #1_000;
+    if (sh_a !== 1'b1) begin sfails = sfails + 1; $display("FAIL: shift_active low with B held"); end
+    joy[11] = 0;
+    #1_000;
+    if (sh_a !== 1'b0) begin sfails = sfails + 1; $display("FAIL: shift_active stuck after release"); end
+    if (tog != 1 || sfails != 0) $display("FAIL"); else $display("PASS");
     $finish;
   end
 endmodule

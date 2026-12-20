@@ -4,6 +4,12 @@
 # byte-exact size spec (65,536 x "00" + LF = 196,608 bytes) and a CRLF
 # checkout would silently bloat it 65,536 bytes.
 *.hex text eol=lf
+# Packed .a2o overlay assets are byte-exact binaries. They contain no NUL
+# bytes, so `* text=auto` would misdetect them as TEXT and the autocrlf=true
+# checkout smudge would expand any LF byte to CRLF, corrupting the asset
+# (Numpad.a2o packs RETURN=0x0D; Wizardry1v3.a2o contains 4 LF bytes).
+# Same treatment as the machine/video pin below: store and restore exact bytes.
+*.a2o -text
 # Normalize everything else in the repo; checkout follows core.autocrlf.
 * text=auto
 

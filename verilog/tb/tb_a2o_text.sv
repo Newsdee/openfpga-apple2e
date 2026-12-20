@@ -49,12 +49,13 @@ module tb_a2o_text;
 	wire        cache_valid;
 	wire [4:0]  name_len;
 	wire [127:0] name_b;
-	wire [4:0]  cmd_count;
-	wire [71:0]  cmd_key_b;
-	wire [71:0]  cmd_key2_b;
-	wire [35:0]  cmd_klen_b;
-	wire [44:0]  cmd_len_b;
-	wire [1151:0] cmd_lbl_b;
+	wire [3:0]  cmd_count;
+	wire [95:0]  cmd_key_b;
+	wire [95:0]  cmd_key2_b;
+	wire [47:0]  cmd_klen_b;
+	wire [767:0] cmd_keyseq_b;
+	wire [59:0]  cmd_len_b;
+	wire [1535:0] cmd_lbl_b;
 
 	a2o_text_cache cache (
 		.clk(clk_m), .reset(reset_m), .profile_valid(profile_valid),
@@ -63,6 +64,7 @@ module tb_a2o_text;
 		.byte_q(byte_q), .byte_addr(byte_addr), .cache_valid(cache_valid),
 		.name_len(name_len), .name_b(name_b), .cmd_count(cmd_count),
 		.cmd_key_b(cmd_key_b), .cmd_key2_b(cmd_key2_b), .cmd_klen_b(cmd_klen_b),
+		.cmd_keyseq_b(cmd_keyseq_b),
 		.cmd_len_b(cmd_len_b), .cmd_lbl_b(cmd_lbl_b)
 	);
 
@@ -128,9 +130,12 @@ module tb_a2o_text;
 		coff = pg_start + 2 + nl;
 		for (int c = 0; c < nc; c++) begin
 			// command record: klen(1) + K key bytes + label_len(1) + label.
-			// v2: K=1..2 (key2 NUL-padded when K=1). v3 M3: K=0..2 - a K=0
+			// v2: K=1..2 (key2 NUL-padded when K=1). v3: K=0..8 - a K=0
 			// cell carries no key byte and caches zero key bytes; a legal
 			// NUL as key2 (K=2) reads back as zero like any other key2.
+			// Key i lives at img[coff+1+i]; the old key2 check read
+			// img[coff+klen], which equals coff+2 only while K<=2 - fixed
+			// to coff+2 so the K=3..8 fixtures check the real second key.
 			klen = img[coff];
 			ll = img[coff + 1 + klen];
 			chk(cmd_klen_b[c*4 +: 4] == 4'(klen),
@@ -139,8 +144,14 @@ module tb_a2o_text;
 				(klen > 0 ? img[coff+1][6:0] : 8'd0),
 				{$sformatf("%s key[%0d]", tag, c)});
 			chk(cmd_key2_b[c*8 +: 8] ==
-				(klen > 1 ? img[coff + klen][6:0] : 8'd0),
+				(klen > 1 ? img[coff + 2][6:0] : 8'd0),
 				{$sformatf("%s key2[%0d]", tag, c)});
+			// M4b: the full sequence is stored - every live key byte reads
+			// back from cmd_keyseq_b and every slot >= klen is zeroed.
+			for (int i = 0; i < 8; i++)
+				chk(cmd_keyseq_b[c*64 + i*8 +: 8] ==
+				    (i < klen ? img[coff + 1 + i][6:0] : 8'd0),
+				    {$sformatf("%s keyseq[%0d][%0d]", tag, c, i)});
 			chk(cmd_len_b[c*5 +: 5] == 5'(ll),
 				{$sformatf("%s len[%0d]", tag, c)});
 			for (int j = 0; j < ll; j++)
@@ -168,7 +179,7 @@ module tb_a2o_text;
 		// back to page 0 (refetch on page change)
 		check_page(0, 0,  4, "ULTIMA1 p0 again");
 
-		// Regr: page1 = 2 commands, page2 = 9 commands (9-slot cache, v2)
+		// Regr: page1 = 2 commands, page2 = 9 commands (v2)
 		load_ok("verilog/tb/a2o_vec/regr.hex", 109);
 		check_page(0, 0, 2, "REGR p0 (2 cmds)");
 		check_page(1, 2, 2, "REGR p1 (9 cmds)");
@@ -184,6 +195,13 @@ module tb_a2o_text;
 		check_page(0, 0, 1, "V3MIX");
 		load_ok("verilog/tb/a2o_vec/v3disp.hex", 64);
 		check_page(0, 0, 1, "V3DISP");
+		// v3 K=3..8 (M4a loader accept + M4b full-sequence storage): the
+		// 3-key record and the 8-key repeat literal both store every key byte
+		// (check_page verifies the live keys AND the zeroed tail slots).
+		load_ok("verilog/tb/a2o_vec/v3klen3.hex", 14);
+		check_page(0, 0, 1, "V3KLEN3");
+		load_ok("verilog/tb/a2o_vec/v3seq8.hex", 23);
+		check_page(0, 0, 1, "V3SEQ8");
 		// >512 B v3 page (a v2 file of this size would be rejected):
 		// 3 pages x 9 two-key commands
 		load_ok("verilog/tb/a2o_vec/v3big.hex", 598);
@@ -193,6 +211,12 @@ module tb_a2o_text;
 		load_ok("verilog/tb/a2o_vec/v3max.hex", 1588, 6000);
 		check_page(0, 0, 8, "V3MAX p0");
 		check_page(7, 63, 8, "V3MAX p7");
+		// M5: 12-command pages exercise cache cells 9..11 (the new slots beyond
+		// the old 9-cell cache). maxcnt = 8 pages x 12 single-key commands;
+		// check_page walks page 0 and page 7 against the raw image.
+		load_ok("verilog/tb/a2o_vec/maxcnt.hex", 412, 6000);
+		check_page(0, 0, 8, "MAXCNT p0 (12 cmds)");
+		check_page(7, 84, 8, "MAXCNT p7");
 
 		if (nfail == 0)
 			$display("TB: A2O-TEXT PASS (nfail=%0d checks=%0d)", nfail, ncheck);

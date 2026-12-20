@@ -36,11 +36,11 @@
 //   game_t2  Game page, 6-cmd fixture, cell 0, transparency 2
 //   game3c   Game page, 6-cmd fixture, cell 8 (absent), transparency 0
 //   game9    Game page, 9-cmd fixture, cell 8 focused, transparency 0
-//   game11   Game page, 9-cmd fixture, cell 11 (NEXT footer key) focused, transparency 0
+//   game11   Game page, 9-cmd fixture, cell 14 (band NEXT key) focused, transparency 0
 //   kbd00    Keyboard page, selection (0,0), transparency 0      (pairs w/ game9)
 //   kbd014   Keyboard page, selection (0,14) = CMD, transparency 0 (keyboard-only ref)
 //   game9_t2   Game page, 9 cmds, cell 8, transparency 2
-//   game11_t2  Game page, 9 cmds, cell 11, transparency 2
+//   game11_t2  Game page, 9 cmds, cell 14, transparency 2
 //   kbd00_t2   Keyboard, selection (0,0), transparency 2       (pairs w/ game9_t2)
 //   kbd014_t2  Keyboard, selection (0,14), transparency 2      (keyboard-only ref)
 //   gamev3   Game page, v3 mixed grid (cells 3+7 display-only, cell 8 K=2), cell 3 focused
@@ -62,6 +62,7 @@ module tb_a2o_visual;
 	wire [6:0] font_character; wire [2:0] font_row;
 	wire [23:0] rgb_out;
 	reg game_page = 1;
+	reg game_abort = 0;         // M4d overlay abort-blink input tie-off (.* connection)
 	reg [3:0] game_cell = 0;
 	reg [2:0] game_page_idx = 0;
 	reg [3:0] game_page_count = 1;
@@ -69,10 +70,10 @@ module tb_a2o_visual;
 	reg [4:0] game_name_len = 7;
 	reg [127:0] game_name_b;
 	reg [3:0] game_cmd_count = 6;
-	reg [71:0]  game_cmd_key_b;
-	reg [35:0]  game_cmd_klen_b;
-	reg [44:0]  game_cmd_len_b;
-	reg [1151:0] game_cmd_lbl_b;
+	reg [95:0]  game_cmd_key_b;
+	reg [47:0]  game_cmd_klen_b;
+	reg [59:0]  game_cmd_len_b;
+	reg [1535:0] game_cmd_lbl_b;
 
 	localparam [23:0] WELL = 24'h686A65;
 	localparam [23:0] LINE = 24'h4F504C;
@@ -239,7 +240,7 @@ module tb_a2o_visual;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n";
 		game_name_b[24 +: 8]="g"; game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
 		game_cmd_key_b = 0;
-		game_cmd_klen_b = 36'h111111111;   // all fixtures single-key (K=1): badge gate on
+		game_cmd_klen_b = 48'h111111111111;   // all fixtures single-key (K=1): badge gate on
 		game_cmd_key_b[0 +: 8]="K"; game_cmd_key_b[8 +: 8]="O"; game_cmd_key_b[16 +: 8]="I";
 		game_cmd_key_b[24 +: 8]="A"; game_cmd_key_b[32 +: 8]="U"; game_cmd_key_b[40 +: 8]="C";
 		game_cmd_len_b = 0;
@@ -330,21 +331,21 @@ module tb_a2o_visual;
 		drive_frame();
 		save_frame();
 		dump(5'd5); dump_preview(5'd5);
-		// cell 8: focused body = SELECT, label + key badge inked
-		//   key body abs x[329,467) y[153,168) -> dump x[328,466) y[153,168)
-		//   body samples avoid the label (abs [333,449)) and badge (abs [449,457))
-		chk(frame[167][460] == SEL, "game9: cell8 focused body = SELECT");
-		// cell 0 (row0 col0, abs body x[39,177) y[117,132), label abs [43,159),
+		// cell 8 (M5 row2 col2): focused body = SELECT, label + key badge inked
+		//   key body abs x[329,467) y[149,163) -> dump x[328,466) y[149,163)
+		//   body samples avoid the label (abs [333,445)) and badge (abs [449,457))
+		chk(frame[162][460] == SEL, "game9: cell8 focused body = SELECT");
+		// cell 0 (row0 col0, abs body x[39,177) y[115,129), label abs [43,155),
 		// badge abs [159,167)) unfocused = KEY
-		chk(frame[130][170] == KEY, "game9: cell0 unfocused body = KEY");
+		chk(frame[128][170] == KEY, "game9: cell0 unfocused body = KEY");
 		begin
 			int nink = 0, nbadge = 0;
-			// label region: key_left+4 abs 333 -> dump [332,448), glyph rows [157,165)
-			for (y = 157; y < 165; y++)
-				for (x = 332; x < 448; x++)
+			// label region: key_left+4 abs 333 -> dump [332,444), glyph rows [153,161)
+			for (y = 153; y < 161; y++)
+				for (x = 332; x < 444; x++)
 					if (frame[y][x] == TXT) nink++;
-			// badge region: key_left+120 abs 449 -> dump [448,456), rows [157,165)
-			for (y = 157; y < 165; y++)
+			// badge region: key_left+120 abs 449 -> dump [448,456), rows [153,161)
+			for (y = 153; y < 161; y++)
 				for (x = 448; x < 456; x++)
 					if (frame[y][x] == TXT) nbadge++;
 			chk(nink > 20, {"game9: cell8 label 'Zap troll' inked (inkpx=", nink, ")"});
@@ -369,18 +370,18 @@ module tb_a2o_visual;
 		dump(5'd7); dump_preview(5'd7);
 		cmp_rcol("game9 vs kbd00 (transp 0, CMD unselected)");
 
-		// ---- game11: NEXT footer key (cell 11) focused, transparency 0 ----
-		game_page = 1; game_cell = 11;
+		// ---- game11 (M5): band NEXT key (cell 14) focused, transparency 0 ----
+		game_page = 1; game_cell = 14;
 		drive_frame();
 		save_frame();
 		dump(5'd6); dump_preview(5'd6);
 
 		// ---- game11 parity: right column is all-unselected on the Game page
-		// (exit is the footer BACK key), so pair against kbd00 ----
+		// (band NEXT focused, CMD unselected; exit is CMD/BACK), so pair against kbd00 ----
 		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();   // saved frame = game11 (above)
 		dump(5'd8); dump_preview(5'd8);
-		cmp_rcol("game11 vs kbd00 (transp 0, footer NEXT selected, rcol unselected)");
+		cmp_rcol("game11 vs kbd00 (transp 0, band NEXT selected, rcol unselected)");
 
 		// ---- transparency 2 pairs (diamond latched on both pages) ----
 		game_page = 1; transparency = 2; game_cell = 8;
@@ -392,7 +393,7 @@ module tb_a2o_visual;
 		dump(5'd11); dump_preview(5'd11);
 		cmp_rcol("game9_t2 vs kbd00_t2 (transp 2, CMD unselected, diamond latched)");
 
-		game_page = 1; game_cell = 11;
+		game_page = 1; game_cell = 14;
 		drive_frame();
 		save_frame();
 		dump(5'd10); dump_preview(5'd10);
@@ -400,7 +401,7 @@ module tb_a2o_visual;
 		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();
 		dump(5'd12); dump_preview(5'd12);
-		cmp_rcol("game11_t2 vs kbd00_t2 (transp 2, footer NEXT selected, diamond latched)");
+		cmp_rcol("game11_t2 vs kbd00_t2 (transp 2, band NEXT selected, diamond latched)");
 
 		// ---- s13: System page, OVERLAY key selected (profile present) ----
 		game_page = 0; commands_page = 1; transparency = 0;
@@ -426,42 +427,42 @@ module tb_a2o_visual;
 		// ---- s14/s15: v3 mixed grid (v3 M3): cells 3+7 display-only (klen=0),
 		// cell 8 a two-key command (klen=2), the rest single-key. Pixel
 		// assertions: flat subdued display styling, inverted focused palette,
-		// no badge on K=0/K=2 cells, labels intact. Dump coords: cell3 (row1
-		// col0) body x[38,176) y[135,150), label x[42,90) rows [139,147),
+		// no badge on K=0/K=2 cells, labels intact. Dump coords (M5 grid): cell3
+		// (row1 col0) body x[38,176) y[132,146), label x[42,90) rows [136,144),
 		// badge x[158,166) same rows; cell7 (row2 col1) body sample (280,160);
-		// cell8 (row2 col2) body x[328,466) y[153,168), badge x[448,456) rows
-		// [157,165), label x[332,448) same rows.
+		// cell8 (row2 col2) body x[328,466) y[149,163), badge x[448,456) rows
+		// [153,161), label x[332,444) same rows.
 		game_page = 1; transparency = 0;
-		game_cmd_klen_b = 36'h201110111;   // cell3=0 cell7=0 cell8=2 rest=1
+		game_cmd_klen_b = 48'h111201110111;   // cell3=0 cell7=0 cell8=2 rest=1
 		game_cell = 3;                     // focus the display-only cell
 		drive_frame();
 		dump(5'd14); dump_preview(5'd14);
 		chk(frame[142][170] == DISP_BG_SEL, "gamev3: focused display body = inverted bg");
 		chk(frame[142][38] == DISP_BORDER_SEL, "gamev3: focused display left ring");
-		chk(frame[135][100] == DISP_BORDER_SEL, "gamev3: focused display top ring");
-		chk(frame[149][175] == DISP_BORDER_SEL, "gamev3: display corner = ring (no shadow)");
+		chk(frame[132][100] == DISP_BORDER_SEL, "gamev3: focused display top ring");
+		chk(frame[145][175] == DISP_BORDER_SEL, "gamev3: display corner = ring (no shadow)");
 		begin
 			int nink = 0, nbad = 0;
 			// badge region must stay flat bg: no key glyph on a display-only cell
-			for (y = 139; y < 147; y++)
+			for (y = 136; y < 144; y++)
 				for (x = 158; x < 166; x++)
 					if (frame[y][x] != DISP_BG_SEL) nbad++;
 			chk(nbad == 0, {"gamev3: display badge region flat (badpx=", nbad, ")"});
 			// label 'Attack' inked in the inverted focus text color
-			for (y = 139; y < 147; y++)
+			for (y = 136; y < 144; y++)
 				for (x = 42; x < 90; x++)
 					if (frame[y][x] == DISP_TXT_SEL) nink++;
 			chk(nink > 8, {"gamev3: focused display label inked dark (inkpx=", nink, ")"});
 		end
 		// sanity: an unfocused single-key cell keeps the normal KEY body
-		chk(frame[130][170] == KEY, "gamev3: cell0 unfocused = KEY (mixed grid sane)");
+		chk(frame[128][170] == KEY, "gamev3: cell0 unfocused = KEY (mixed grid sane)");
 
 		// s15: same grid, cell 0 focused -> display cells unfocused, the K=2
 		// cell has no badge but keeps its label
 		game_cell = 0;
 		drive_frame();
 		dump(5'd15); dump_preview(5'd15);
-		chk(frame[130][170] == SEL, "gamev3b: cell0 focused = SELECT");
+		chk(frame[128][170] == SEL, "gamev3b: cell0 focused = SELECT");
 		chk(frame[142][170] == DISP_BG, "gamev3b: cell3 display body (unfocused)");
 		chk(frame[142][38] == DISP_BORDER, "gamev3b: cell3 display ring (unfocused)");
 		chk(frame[160][280] == DISP_BG, "gamev3b: cell7 display body (unfocused)");
@@ -469,17 +470,17 @@ module tb_a2o_visual;
 		begin
 			int nink = 0, nbad = 0;
 			// klen=2 has no badge: cell8 badge region is flat KEY body
-			for (y = 157; y < 165; y++)
+			for (y = 153; y < 161; y++)
 				for (x = 448; x < 456; x++)
 					if (frame[y][x] != KEY) nbad++;
 			chk(nbad == 0, {"gamev3b: klen2 badge region flat (badpx=", nbad, ")"});
 			// label 'Zap troll' still inked
-			for (y = 157; y < 165; y++)
-				for (x = 332; x < 448; x++)
+			for (y = 153; y < 161; y++)
+				for (x = 332; x < 444; x++)
 					if (frame[y][x] == TXT) nink++;
 			chk(nink > 15, {"gamev3b: cell8 label inked (inkpx=", nink, ")"});
 		end
-		game_cmd_klen_b = 36'h111111111;
+		game_cmd_klen_b = 48'h111111111111;
 
 		$display("TB: A2O-VISUAL %s (nfail=%0d checks=%0d)",
 		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

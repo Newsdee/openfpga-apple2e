@@ -116,10 +116,12 @@ check("8pages-roundtrip", [(n, len(c)) for n, c in unpack(bp)] ==
 # v2 command = 1(key len) + 1(key) + 1(label len) + 4(label) = 7 bytes
 check("8pages-size", len(bp) == 4 + 8 * (1 + 5 + 1 + 6 * 7))
 
-# --- 9 commands per page accepted, 10 rejected ------------------------------
+# --- 12 commands per page accepted, 13 rejected (M5: MAX_CMDS 9 -> 12) ------
 nine = "[P]\n" + "".join("L%d = K\n" % i for i in range(9))
 check("9-cmds-ok", len(unpack(pack(nine))[0][1]) == 9)
-expect_reject("10-cmds", "[D]\n" + "".join("L%d = K\n" % i for i in range(10)), 11)
+twelve = "[P]\n" + "".join("L%d = K\n" % i for i in range(12))
+check("12-cmds-ok", len(unpack(pack(twelve))[0][1]) == 12)
+expect_reject("13-cmds", "[D]\n" + "".join("L%d = K\n" % i for i in range(13)), 14)
 
 # --- author-side rejects -----------------------------------------------------
 expect_reject("no-pages", "# nothing\n")
@@ -175,7 +177,7 @@ expect_bad_file("namelen-0", bytes.fromhex("4132020100") + b"D\x01\x01\x4b\x02Up
 expect_bad_file("namelen-17", bytes([0x41, 0x32, 0x02, 0x01, 17]) + b"D" * 17 +
                 b"\x01\x01\x4b\x02Up")
 expect_bad_file("cmdcount-0", bytes.fromhex("413202010144") + b"\x00")
-expect_bad_file("cmdcount-10", bytes.fromhex("413202010144") + b"\x0a")
+expect_bad_file("cmdcount-13", bytes.fromhex("413202010144") + b"\x0d")
 expect_bad_file("keylen-0", bytes.fromhex("41320201014401") + b"\x00")
 # --- Ctrl codes (2026-12-02): binary keys accept 0x00-0x1F -----------------
 # caret notation in .txt; raw control bytes rejected there; NUL legal as
@@ -195,6 +197,115 @@ expect_bad_file("nonprintable-label", bytes.fromhex("413202010144014b02") + b"\x
 expect_bad_file("nonprintable-pagename", bytes.fromhex("41320201") + b"\x01" +
                 b"\x01\x01\x01\x4b\x02Up")
 expect_bad_file("empty-file", b"")
+
+
+# --- v3 (M4 tools milestone): packer v3 output, quoted literals, display-only ---
+# pack(text, v3=True) / CLI --v3 emits version byte 03, accepts K=0..8 and
+# uses the 2048-byte capacity. The v2 tests above are the byte-identity
+# guard: the v3 work must not change a single v2 output byte.
+
+def expect_reject_msg(name, src, frag, want_line=None, v3=False):
+    try:
+        pack(src, v3=v3)
+    except A2OError as e:
+        ok = (want_line is None or e.line == want_line) and frag in str(e)
+        check(name, ok, "(line %s: %s)" % (e.line, e.reason))
+        return
+    check(name, False, "(accepted, expected reject)")
+
+# v3 golden: same 12-byte structure as v2, version byte 03
+check("v3-golden-exact",
+      pack("[D]\nUp = K\n", v3=True) == bytes.fromhex("41320301014401014b025570"))
+check("v3-version-byte", pack("[D]\nUp = K\n", v3=True)[2] == 3
+      and pack("[D]\nUp = K\n")[2] == 2)
+
+# K=3..8 paced sequences: exact bytes + round-trip; limits count DECODED keys
+seq3 = pack("[D]\nSeq = A B C\n", v3=True)
+check("v3-klen3-exact", seq3 == bytes.fromhex("413203010144010341424303536571"))
+check("v3-klen3-roundtrip", unpack(seq3) == [(b"D", [([0x41, 0x42, 0x43], b"Seq")])])
+check("v3-klen8-roundtrip", unpack(pack("[D]\nSeq = A B R A C A D A\n", v3=True))[0][1] ==
+      [([0x41, 0x42, 0x52, 0x41, 0x43, 0x41, 0x44, 0x41], b"Seq")])
+expect_reject("v3-9-decoded-keys", "[D]\nSeq = A B C D E F G H I\n", 2)
+
+# display-only cells (explicitly empty RHS): K=0, no key bytes, focusable no-op
+disp = pack("[D]\nRef =\n", v3=True)
+check("v3-display-exact", disp == bytes.fromhex("413203010144010003526566"))
+check("v3-display-roundtrip", unpack(disp) == [(b"D", [([], b"Ref")])])
+check("v3-empty-literal-display", unpack(pack('[D]\nR = ""\n', v3=True))[0][1] ==
+      [([], b"R")])
+
+# v2 keeps rejecting v3-only features with a pointer to --v3 (never silent)
+expect_reject_msg("v2-3keys-points-to-v3", "[D]\nUp = K K K\n", "--v3", 2)
+expect_reject_msg("v2-empty-points-to-v3", "[D]\nUp =\n", "--v3", 2)
+expect_reject_msg("v2-empty-literal-points-to-v3", '[D]\nR = ""\n', "--v3", 2)
+
+# quoted literals: exact case/space/punctuation; named/caret rules never apply
+# inside quotes
+check("v3-literal-dios", unpack(pack('[D]\nHeal = "DIOS"\n', v3=True))[0][1] ==
+      [([0x44, 0x49, 0x4F, 0x53], b"Heal")])
+check("v3-literal-trailing-space",
+      unpack(pack('[D]\nGo = "GOTO "\n', v3=True))[0][1] ==
+      [([0x47, 0x4F, 0x54, 0x4F, 0x20], b"Go")])
+check("v3-literal-inner-space",
+      unpack(pack('[D]\nX = "A B"\n', v3=True))[0][1] ==
+      [([0x41, 0x20, 0x42], b"X")])          # vs unquoted `A B` = two keys
+check("v3-literal-mixed-named",
+      unpack(pack('[D]\nList = "LIST" RETURN\n', v3=True))[0][1] ==
+      [([0x4C, 0x49, 0x53, 0x54, 0x0D], b"List")])
+check("v3-quoted-return-is-6-letters",
+      unpack(pack('[D]\nR = "RETURN"\n', v3=True))[0][1] ==
+      [([0x52, 0x45, 0x54, 0x55, 0x52, 0x4E], b"R")])
+check("v3-caret-inside-literal-is-literal",
+      unpack(pack('[D]\nC = "^C"\n', v3=True))[0][1] ==
+      [([0x5E, 0x43], b"C")])                # '^' and 'C', not Ctrl+C 0x03
+
+# escaping: \" and \ are defined inside and outside quotes; anything else errors
+check("v3-quote-key-escape", unpack(pack('[D]\nQ = \\"\n', v3=True))[0][1] ==
+      [([0x22], b"Q")])
+check("v3-backslash-key-escape", unpack(pack('[D]\nB = \\\n', v3=True))[0][1] ==
+      [([0x5C], b"B")])
+check("v3-escapes-inside-literal", unpack(pack('[D]\nX = "a\\"b"\n', v3=True))[0][1] ==
+      [([0x61, 0x22, 0x62], b"X")])
+expect_reject_msg("v3-unknown-escape", '[D]\nX = "a\qb"\n', "unknown escape", 2, v3=True)
+expect_reject_msg("v3-unterminated-literal", '[D]\nX = "abc\n', "unterminated", 2, v3=True)
+expect_reject_msg("v3-literal-nonascii", '[D]\nX = "caf\u00e9"\n', "printable", 2, v3=True)
+expect_reject_msg("v3-literal-raw-control", '[D]\nX = "a\x01b"\n', "printable", 2, v3=True)
+
+# NUL: v3 legal at ANY position (K classifies); v2 keeps the positional rule
+check("v3-nul-anywhere", unpack(pack("[D]\nN = A ^@\n", v3=True))[0][1] ==
+      [([0x41, 0x00], b"N")])
+check("v3-nul-first-key", unpack(pack("[D]\nN = ^@\n", v3=True))[0][1] ==
+      [([0x00], b"N")])
+check("v2-nul-first-key-unchanged", unpack(pack("[D]\nN = ^@\n"))[0][1] ==
+      [([0x00], b"N")])
+expect_reject("v2-nul-second-key", "[D]\nN = A ^@\n", 2)
+
+# size limits: v3 uses the 2048-byte capacity; v2 keeps the 512-byte limit
+big796 = "".join("[" + "P" * 16 + "]\n" +
+                 "".join("L" * 16 + " = A B\n" for _ in range(9)) for _ in range(4))
+check("v3-796-accepted", len(pack(big796, v3=True)) == 796)
+expect_reject("v2-796-rejected", big796)     # 796 > 512 (v2 packed limit)
+# largest legal v3 structure = 2020 bytes: 4 + 8 pages x (18 + 9 x 26)
+max2020 = "".join("[" + "P" * 16 + "]\n" +
+                  "".join("L" * 16 + " = A B C D E F G H\n" for _ in range(9))
+                  for _ in range(8))
+mm = pack(max2020, v3=True)
+check("v3-max-2020", len(mm) == 2020 and len(unpack(mm)) == 8)
+
+# shipped v2 fixtures stay valid and untouched by the v3 work (the Wizardry1
+# .ini/.a2o pair carries PRE-EXISTING label drift - both files last changed
+# together in d4abd00; the .a2o is the shipped artifact, do not re-pack)
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ovl = os.path.join(root, "sd_root", "Assets", "apple2e", "common", "Overlays")
+for fn in ("Dungeon.a2o", "Ultima1.a2o", "UltimaMulti.a2o", "Wizardry1.a2o"):
+    try:
+        with open(os.path.join(ovl, fn), "rb") as f:
+            d = f.read()
+        pg = unpack(d)
+        check("shipped-" + fn, d[2] == 2 and len(pg) >= 1,
+              "(ver=%d pages=%d)" % (d[2], len(pg)))
+    except (OSError, A2OError) as e:
+        check("shipped-" + fn, False, "(%s)" % e)
 
 print("A2O PACK: %s (nfail=%d)" % ("ALL PASS" if nfail == 0 else "FAIL", nfail))
 sys.exit(1 if nfail else 0)

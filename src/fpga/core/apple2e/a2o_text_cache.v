@@ -7,12 +7,14 @@
 // each byte takes an address cycle (A) then a latch cycle (Q).
 //
 // Format v2/v3 command record: key_len(K) + K key bytes + label_len(1..16) +
-// label. Commands carry one or two keys (the loader rejects key_len 3..8
-// until M4); v3 K=0 marks a display-only cell (no key bytes - the walk jumps
-// to the label length and zeroes the descriptor keys). The walk honours a
-// general K so a future multi-key change cannot silently misalign the
-// labels. cmd_key2_b is 0 for single-key commands; cmd_klen_b carries the
-// per-cell key count (0 = display-only, 1 = badge, >=2 = no badge).
+// label. v3 carries K=0..8 (M4a: the loader accepts 3..8 for paced dispatch;
+// v2 keeps rejecting 3..8); v3 K=0 marks a display-only cell (no key bytes -
+// the walk jumps to the label length). The walk honours a general K so the
+// labels can never misalign. cmd_key_b/cmd_key2_b stay key1/key2 per cell
+// (cmd_key2_b is 0 for single-key commands) for the renderer and the legacy
+// 1/2-key paths; cmd_klen_b carries the per-cell key count (0 =
+// display-only, 1 = badge, >=2 = no badge); cmd_keyseq_b carries the FULL
+// sequence (cell c, key i at [64c + 8i +: 8]) for the paced M4 dispatcher.
 // See docs/a2o_v2_plan.md and tools/A2O_README.md.
 //
 // Storage (2026-12-01): the per-page data lives in indexed byte arrays that
@@ -23,6 +25,18 @@
 // bank / MLAB, no mux). Only the walked bytes are written, exactly as
 // before: label tail bytes beyond the lengths stay stale and consumers gate
 // on the *_len outputs.
+//
+// Key storage choice (M4b, 2026-12-19): the cache keeps ALL K key bytes of
+// the current page (12 cells x 8 keys = 768 FF, +624 vs the old key1/key2
+// pair) instead of re-fetching a key from the loader byte port on demand.
+// On-demand fetch would need a byte-port arbiter (the validator owns the
+// port while it walks), fetch-wait states in the dispatcher, and
+// stale-identity logic to prove a fetched byte belongs to the focused cell -
+// all to save ~432 FF. The bounded current-page cache reuses the walker
+// (which already streams the K key bytes), has no stale-fetch path, and gives
+// the dispatcher zero-latency access to any key of any cell. Slots >= klen
+// are zeroed per command, so a short key sequence can never expose a stale
+// byte (the key2==0 single-key marker and the display-only cell rely on it).
 module a2o_text_cache (
 	input  wire        clk,
 	input  wire        reset,
@@ -40,12 +54,13 @@ module a2o_text_cache (
 	output reg         cache_valid,
 	output reg  [4:0]  name_len,
 	output wire [127:0] name_b,        // 16 name bytes, byte i at [8i +: 8]
-	output reg  [3:0]  cmd_count,      // commands on the page, 1..9
-	output wire [71:0]  cmd_key_b,     // 9 x 8-bit keys, cmd c at [8c +: 8]
-	output wire [71:0]  cmd_key2_b,   // 2nd keys; 0 when the cmd has one key
-	output wire [35:0]  cmd_klen_b,   // 9 x 4-bit key counts (v3 M3): cell c at [4c +: 4]
-	output wire [44:0]  cmd_len_b,     // 9 x 5-bit label lengths, [5c +: 5]
-	output wire [1151:0] cmd_lbl_b     // 9 cmds x 16 label bytes, [128c + 8j +: 8]
+	output reg  [3:0]  cmd_count,      // commands on the page, 1..12
+	output wire [95:0]  cmd_key_b,     // 12 x 8-bit keys, cmd c at [8c +: 8]
+	output wire [95:0]  cmd_key2_b,   // 2nd keys; 0 when the cmd has one key
+	output wire [47:0]  cmd_klen_b,   // 12 x 4-bit key counts (v3 M3): cell c at [4c +: 4]
+	output wire [767:0] cmd_keyseq_b, // 12 x 8 keys (M4b): cell c key i at [64c + 8i +: 8]
+	output wire [59:0]  cmd_len_b,     // 12 x 5-bit label lengths, [5c +: 5]
+	output wire [1535:0] cmd_lbl_b     // 12 cmds x 16 label bytes, [128c + 8j +: 8]
 );
 // Packed (not unpacked-array) ports: Quartus 17's Verilog parser rejects
 // unpacked array module ports (Error 10773). Verilator accepts both.
@@ -75,6 +90,7 @@ reg [4:0] lj = 5'd0;
 reg [10:0] coff = 11'd0;   // live addresses are guarded < 2048; the
                            // post-last-command advance may wrap to 0 but
                            // is never read before re-init
+integer zc;                // per-command key-slot clear index (S_KEYLEN_Q)
 
 // Per-page data storage: indexed byte arrays. Plain indexed writes synthesize
 // as a register bank / MLAB - no write-steering mux trees (a variable
@@ -82,22 +98,25 @@ reg [10:0] coff = 11'd0;   // live addresses are guarded < 2048; the
 // map 2026-12-01). Repacked to the packed output ports below by static
 // wiring only.
 reg [7:0] name_mem [0:15];   // name byte i
-reg [7:0] key_mem  [0:8];   // cmd c: key1 (index = ci, 0..8)
-reg [7:0] key2_mem [0:8];   // cmd c: key2 (0 when the cmd has one key)
-reg [3:0] klen_mem [0:8];   // cmd c: key count (v3 M3: 0 = display-only)
-reg [4:0] len_mem  [0:8];   // cmd c: label length
-reg [7:0] lbl_mem  [0:143]; // cmd c, label byte j; index = 16c + j = {ci, lj}
+reg [7:0] key_mem  [0:11][0:7]; // cmd c, key i (M4b: ALL K key bytes; slots
+                               // >= klen are zeroed per command)
+reg [3:0] klen_mem [0:11];   // cmd c: key count (v3 M3: 0 = display-only)
+reg [4:0] len_mem  [0:11];   // cmd c: label length
+reg [7:0] lbl_mem  [0:191]; // cmd c, label byte j; index = 16c + j = {ci, lj}
 
 // Static repack: each output bit is driven by one fixed array element -
 // pure routing, no muxes. (Packed ports: Quartus 17 rejects unpacked-array
 // module ports, Error 10773.)
 generate
-genvar rc, rj;
-for (rc = 0; rc < 9; rc = rc + 1) begin : g_cmd   // block name required by Quartus 17 (Error 10644)
-	assign cmd_key_b [8*rc +: 8]   = key_mem[rc];
-	assign cmd_key2_b[8*rc +: 8]   = key2_mem[rc];
+genvar rc, rj, rk;
+for (rc = 0; rc < 12; rc = rc + 1) begin : g_cmd   // block name required by Quartus 17 (Error 10644)
+	assign cmd_key_b [8*rc +: 8]   = key_mem[rc][0];
+	assign cmd_key2_b[8*rc +: 8]   = key_mem[rc][1];
 	assign cmd_klen_b[4*rc +: 4]   = klen_mem[rc];
 	assign cmd_len_b [5*rc +: 5]   = len_mem[rc];
+	for (rk = 0; rk < 8; rk = rk + 1) begin : g_key
+		assign cmd_keyseq_b[64*rc + 8*rk +: 8] = key_mem[rc][rk];
+	end
 	for (rj = 0; rj < 16; rj = rj + 1) begin : g_lbl
 		assign cmd_lbl_b[128*rc + 8*rj +: 8] = lbl_mem[rc*16 + rj];
 	end
@@ -177,8 +196,8 @@ always @(posedge clk) begin
 			// command count
 			S_CNT_A: state <= S_CNT_Q;
 			S_CNT_Q: begin
-				cc <= (byte_q > 8'd9) ? 4'd9 : byte_q[3:0];
-				cmd_count <= (byte_q > 8'd9) ? 4'd9 : byte_q[3:0];
+				cc <= (byte_q > 8'd12) ? 4'd12 : byte_q[3:0];
+				cmd_count <= (byte_q > 8'd12) ? 4'd12 : byte_q[3:0];
 				coff <= base + 11'd2 + {6'd0, nlen};
 				ci <= 4'd0;
 				byte_addr <= base + 11'd2 + {6'd0, nlen};
@@ -192,16 +211,19 @@ always @(posedge clk) begin
 				klen <= (byte_q > 8'd8) ? 4'd8 : byte_q[3:0];
 				klen_mem[ci] <= (byte_q > 8'd8) ? 4'd8 : byte_q[3:0];
 				ki <= 4'd0;
-				key2_mem[ci] <= 8'd0;            // clear per command (klen may be 1)
-				if (byte_q == 8'd0) key_mem[ci] <= 8'd0;   // display-only: no stale key
+				for (zc = 0; zc < 8; zc = zc + 1)
+					key_mem[ci][zc] <= 8'd0;   // clear per command: slots >= klen
+												// read back 0 (single-key key2==0
+												// marker, display-only, no stale)
 				byte_addr <= coff + 11'd1;   // first key byte (or label_len if K=0)
 				state <= (byte_q == 8'd0) ? S_LLEN_A : S_KEY_A;
 			end
-			// command key bytes (first = key1, second = key2)
+			// command key bytes: ALL K are stored (M4b). key1/key2 repack to
+			// cmd_key_b/cmd_key2_b; the full sequence reaches the paced
+			// dispatcher via cmd_keyseq_b.
 			S_KEY_A: state <= S_KEY_Q;
 			S_KEY_Q: begin
-				if (ki == 4'd0) key_mem[ci] <= byte_q[6:0];
-				else if (ki == 4'd1) key2_mem[ci] <= byte_q[6:0];
+				key_mem[ci][ki[2:0]] <= byte_q[6:0];   // ki <= klen-1 <= 7
 				if (ki + 4'd1 >= klen) begin
 					byte_addr <= coff + 11'd1 + {7'd0, klen};   // label_len byte
 					state <= S_LLEN_A;

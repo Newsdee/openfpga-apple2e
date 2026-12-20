@@ -18,7 +18,7 @@
 //
 // Validation (clk_m): a bounded FSM walks the frozen bank byte-exactly
 // per format v2/v3 (tools/A2O_README.md): header "A2",<ver>,pages(1..8);
-// per page name_len(1..16)+name+count(1..9); per command key_len(K)+
+// per page name_len(1..16)+name+count(1..12); per command key_len(K)+
 // K key bytes+label_len(1..16)+label. Printable 0x20..0x7E; keys also
 // accept the 32 control codes 0x00-0x1F (an IIe Ctrl+<key> produces exactly
 // these bytes, e.g. Ctrl+C = 0x03; the key path is a raw 7-bit passthrough
@@ -60,7 +60,7 @@ module a2o_loader (
     input  wire [2:0]  pg_idx,
     output reg  [10:0] pg_start,      // byte offset of the page record
     output reg  [11:0] pg_len,        // page record length in bytes
-    output reg  [3:0]  pg_count,       // commands on the page, 1..9
+    output reg  [3:0]  pg_count,       // commands on the page, 1..12
     // Registered copy of pg_idx: the descriptor outputs above reflect
     // pg_idx_r, i.e. they settle ONE machine cycle after pg_idx changes.
     // A consumer that switched pages must gate its refetch on
@@ -68,7 +68,7 @@ module a2o_loader (
     // otherwise it can latch the PREVIOUS page's start address.
     output reg [2:0]  pg_idx_r,
     // command descriptor read (synchronous, 1-cycle latency)
-    input  wire [6:0]  cmd_idx,        // 0..71 global command index
+    input  wire [6:0]  cmd_idx,        // 0..95 global command index
     output reg  [6:0]  cmd_key,
     output reg  [6:0]  cmd_key2,       // 2nd key; 0 when key_len == 1
     output reg  [11:0] cmd_off,       // byte offset of the label
@@ -286,17 +286,17 @@ assign reject_reason = pub_reason;
 reg [10:0] sh_start [0:7];
 reg [11:0] sh_len   [0:7];
 reg [3:0]  sh_count [0:7];
-reg [6:0]  sh_key [0:71];
-reg [6:0]  sh_key2 [0:71];
-reg [11:0] sh_off [0:71];
-reg [4:0]  sh_llen [0:71];
+reg [6:0]  sh_key [0:95];
+reg [6:0]  sh_key2 [0:95];
+reg [11:0] sh_off [0:95];
+reg [4:0]  sh_llen [0:95];
 reg [10:0] pt_start [0:7];
 reg [11:0] pt_len   [0:7];
 reg [3:0]  pt_count [0:7];
-reg [6:0]  ct_key [0:71];
-reg [6:0]  ct_key2 [0:71];
-reg [11:0] ct_off [0:71];
-reg [4:0]  ct_len [0:71];
+reg [6:0]  ct_key [0:95];
+reg [6:0]  ct_key2 [0:95];
+reg [11:0] ct_off [0:95];
+reg [4:0]  ct_len [0:95];
 
 integer pi_i, ci_i;
 always @(posedge clk_m) begin
@@ -389,8 +389,8 @@ always @(posedge clk_m) begin
                     // version-conditional size rules: v2 keeps its 512 B
                     // packed limit; v3 uses the 2048 B capacity (req_over
                     // already rejected >2048 at service time, and a legal
-                    // K<=2 v3 structure reaches only 1588 B - trailing
-                    // bytes beyond that are RJ_JUNK, not padding).
+                    // K<=2 v3 structure reaches 1588 B at 9 cmds/page; M5
+                    // 12-cmd pages can pass 2048 (gated first); trailing bytes are RJ_JUNK).
                     else if ((val_byte == 8'h02) && (v_len > 12'd512)) v_reject(RJ_SIZE);
                     else begin
                         v_v3 <= (val_byte == 8'h03);
@@ -432,7 +432,7 @@ always @(posedge clk_m) begin
         V_PG_CNT: begin
             if (v_wait) v_wait <= 1'b0;
             else if (!have_byte) v_reject(RJ_TRUNC);
-            else if ((val_byte < 8'd1) || (val_byte > 8'd9)) v_reject(RJ_BOUNDS);
+            else if ((val_byte < 8'd1) || (val_byte > 8'd12)) v_reject(RJ_BOUNDS);
             else begin
                 sh_start[v_pi] <= v_rec_start;
                 sh_count[v_pi] <= val_byte[3:0];
@@ -540,7 +540,7 @@ always @(posedge clk_m) begin
                     pt_len[pi_i]   <= sh_len[pi_i];
                     pt_count[pi_i] <= sh_count[pi_i];
                 end
-                for (ci_i = 0; ci_i < 72; ci_i = ci_i + 1) begin
+                for (ci_i = 0; ci_i < 96; ci_i = ci_i + 1) begin
                     ct_key[ci_i]  <= sh_key[ci_i];
                     ct_key2[ci_i] <= sh_key2[ci_i];
                     ct_off[ci_i]  <= sh_off[ci_i];
