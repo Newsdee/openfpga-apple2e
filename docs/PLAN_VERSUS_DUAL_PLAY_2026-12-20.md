@@ -1,8 +1,9 @@
 # PLAN: Versus Dual-Play — shared-disk versus, score extraction, game-over freeze
 
-**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). All eight open questions resolved
-(§9); four RTL hazards identified and addressed in-design (§3). Architecture + 3-phase sequence
-approved. **Ready for Phase-1 implementation.**
+**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). **Rev 2 (owner-approved):** added
+§4.5 mount-gated boot/release synchronization and §4.6 engines-vs-fetch reconciliation note.
+All nine decisions resolved (§9); four RTL hazards identified and addressed in-design (§3).
+Architecture + 3-phase sequence approved. **Ready for Phase-1 implementation.**
 **Date:** 2026-12-20
 **Branch:** `versus` — HEAD `6b59f2c` (plan checkpoint) on `fca96d7` (WOZ disk-load stack, hardware-verified).
 **Build gate:** all work is `VERSUS_WOZ`/`VERSUS_CORE`-defined (or a new `VERSUS_DUALPLAY`); the
@@ -140,6 +141,31 @@ per-machine is the **drive state** (`disk_ii_woz` track/phase/scan/shift registe
    35 M10K** (32 M10K track BRAM + meta_ram + ROM). Adding B's engine lands around **~11.0–11.5k
    ALM (~60–62%)** and **+35 M10K** — comfortably within Cyclone V 5CEBA4F23C8 (18,480 ALM / 308
    M10K). **Check M10K placement/hold timing in the Quartus fit/STA reports** (owner-run compile).
+5. **Boot / release synchronization — mount-gated dual release.** Tighten the load hold from
+   "data in SDRAM" to **mount-complete**: hold both machines (per-machine STALL, entry gated per
+   §3.1) through the full sequence — firmware stream → `disk_store` write → **CRC32 readback
+   verify** → `woz_mount_ctl` mount — then release **both** in the same cycle (gate: both
+   `woz_mc_*.mounted` high), so the two rasters start the same software at the same moment
+   instead of racing the stream. **The same hold covers hot-reload / disk-swap:** on
+   `stor_new_load_m` re-assert the hold on both machines, re-run stream→store→verify→mount, then
+   dual-release — no machine may run against a half-rewritten image region. This is a *separate*
+   qualifier on the same STALL pin as §6's game-over freeze (which auto-clears on
+   `stor_new_load_m`); during the reload window the load-hold owns STALL and hands it back on
+   dual-release.
+6. **Reconciliation — "full per-machine engines" vs. "shared fetch"; and what per-side images
+   really need.** The two phrases describe different layers and do not conflict. **Fully duplicated
+   per machine:** the entire M1 engine — `disk_ii_woz` drive state (track/phase/scan/shift
+   register) + its own `sdram_woz_transport` + its own `woz_mount_ctl` (§4 items 1, 3). **Shared:**
+   only the static, read-only M0 image in SDRAM and the single-client sector-fetch path. Option A
+   shares the *fetcher*, not the lanes — each machine keeps its own independent lane behind the
+   round-robin arbiter. Hence "shutting off one download lane" (a single-user / dark-B mode) is
+   trivial — the lanes are already independent — but it does **not** yield different images.
+   **Per-side images (Phase 4) need:** (1) two SDRAM image regions; (2) a **per-side base
+   offset** into each machine's fetch path — that base offset is the *only* change to
+   `sdram_sector_fetch`, and only when that mode is added; (3) a two-file host protocol /
+   firmware (two bridge windows or a slot index); (4) per-side mount controllers — already built
+   in Phase 1. The fetcher stays single-client, serving two base-offset clients behind the same
+   arbiter; the Phase-1 structure extends without rework.
 
 ---
 
@@ -220,8 +246,9 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
    (winner marker first, numeric glyphs second via `gf()`).
 3. **Phase 3 — game-over freeze (Feature 3):** RAM-flag detection (3-state latch) → gated STALL
    freeze flow → winner presentation.
-4. **Later — per-side images:** two SDRAM image regions + host protocol/firmware for two files. The
-   Phase-1 per-machine engine structure extends to this without rework.
+4. **Later — per-side images:** two SDRAM image regions + host protocol/firmware for two files;
+   mechanism detailed in §4.6 (the per-side base offset is the only `sdram_sector_fetch` change).
+   The Phase-1 per-machine engine structure extends to this without rework.
 
 ---
 
@@ -237,6 +264,7 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
 | 6 | Display/font | **Reuse in-tree `gf()` 5×7 font** (`woz_status_overlay.v`/`sdram_status_overlay.v`), 0–9 + A/B/W/I/N, ~50–100 ALM, 0 M10K. Winner marker first, numeric second. |
 | 7 | Freeze semantics | Video + scheduler stay alive (run on `machine_ce`); gate STALL entry on `!cpu_we && addr[15:8]!=8'hC0` (§3.1); auto-clear freeze on `stor_new_load_m`. |
 | 8 | Bank/aux qualification | `a_we && !a_we_d && (a_aux==cfg_aux) && (a_addr[15:0]==cfg_addr)`, default `cfg_aux=0` (Main `$0000-$BFFF`); `ram_addr[17:16]` is always 0 here. |
+| 9 | Boot/release sync | **Mount-gated dual release** (§4.5) — hold both machines (gated STALL) through stream→store→CRC-verify→mount; release both in the same cycle; same hold re-arms on `stor_new_load_m` (hot-reload). Separate qualifier from the §6 freeze on the STALL pin. |
 
 ---
 
