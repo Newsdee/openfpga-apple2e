@@ -376,7 +376,15 @@ io_bridge_peripheral ibs (
 ///////////////////////////////////////////////////
 // instantiate the user core top-level
 
-stream_video_core_top #(.OVL_SS_DIAG(OVL_SS_DIAG), .OVL_SS_ONLY(OVL_SS_ONLY),
+// VERSUS_CORE compile-time variant (owner decision 2026-12-15, approach (a)):
+// versus_core_top is a drop-in replacement -- SAME port map, SAME parameters;
+// only the module name switches. The shipping path (else) is unchanged.
+`ifdef VERSUS_CORE
+versus_core_top
+`else
+stream_video_core_top
+`endif
+    #(.OVL_SS_DIAG(OVL_SS_DIAG), .OVL_SS_ONLY(OVL_SS_ONLY),
                        .DEVKEY_DIAG(DEVKEY_DIAG), .WOZ_DBG(WOZ_DBG)) ic (
 
     // physical connections 

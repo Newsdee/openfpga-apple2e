@@ -371,12 +371,59 @@ assign cram1_lb_n = 1;
 
 // dram_* pads: driven by the io_sdram instance (M0 image storage; see below).
 
-assign sram_a = 'h0;
-assign sram_dq = {16{1'bZ}};
-assign sram_oe_n  = 1;
-assign sram_we_n  = 1;
-assign sram_ub_n  = 1;
-assign sram_lb_n  = 1;
+// ---- RAM backend selection (Versus Stage 3, 2026-12-13) ----
+// RAM_BACKEND = 1 (versus-branch default): machine RAM is served from the
+//   board's unused 256 KiB async SRAM (AS6C2016-55BIN) through
+//   apple2_memory_frontend/sram_backend - the hardware-test configuration.
+//   Differential-verified against the shipping M10K bank by
+//   verilog/tb/tb_sram_frontend.sv (2026-12-13: 150,034 compared cycles,
+//   zero mismatches, machine-attached natural traffic included). Player
+//   region A (player_id=0; Stage 4 wires 0/1 per machine). The M10K bank is
+//   NOT instantiated in this mode - the -128 M10K removal is part of the
+//   hardware gate.
+// RAM_BACKEND = 0: shipping M10K bank + SRAM pins tied off - byte-identical
+//   to the pre-versus build. Flip for A/B comparison on hardware.
+// Both branches drive the same machine-side nets (m_ram_*, ram_clear_m,
+// swp_done, ss_ram_*, mgr_ram_rdata); the bank instantiation below is
+// wrapped in the complementary generate branch.
+parameter RAM_BACKEND = 1;
+
+generate
+if (RAM_BACKEND != 0) begin : g_ram_sram
+    apple2_memory_frontend #(
+        .BACKEND_SEL (1)          // 1 = sram_backend (chip pins below)
+    ) u_ram_frontend (
+        .clk          ( clk_core_14318 ),
+        .m_ram_we     ( m_ram_we ),
+        .m_ram_addr   ( m_ram_addr ),
+        .m_ram_di     ( m_ram_di ),
+        .m_ram_aux    ( m_ram_aux ),
+        .m_ram_do     ( m_ram_do ),
+        .sweep_start  ( ram_clear_m ),
+        .sweep_done   ( swp_done ),
+        .ss_ram_bank  ( ss_ram_bank ),
+        .ss_ram_addr  ( ss_ram_addr ),
+        .ss_ram_rd    ( ss_ram_rd ),
+        .ss_ram_wr    ( ss_ram_wr ),
+        .ss_ram_wdata ( ss_ram_wdata ),
+        .mgr_ram_rdata( mgr_ram_rdata ),
+        .player_id    ( 1'b0 ),
+        .sram_a       ( sram_a ),
+        .sram_dq      ( sram_dq ),
+        .sram_oe_n    ( sram_oe_n ),
+        .sram_we_n    ( sram_we_n ),
+        .sram_ub_n    ( sram_ub_n ),
+        .sram_lb_n    ( sram_lb_n )
+    );
+end else begin : g_ram_tied
+    assign sram_a = 'h0;
+    assign sram_dq = {16{1'bZ}};
+    assign sram_oe_n  = 1;
+    assign sram_we_n  = 1;
+    assign sram_ub_n  = 1;
+    assign sram_lb_n  = 1;
+end
+endgenerate
 
 assign dbg_tx = 1'bZ;
 assign user1 = 1'bZ;
@@ -1186,22 +1233,26 @@ wire        swp_done;
 // (verilog/tb/tb_savestate_roundtrip.sv) instantiates the SHIPPING glue,
 // not a copy. The machine bus nets, swp_done (reboot_ctl .clr_done) and
 // m_ram_do (machine .ram_do) are unchanged.
-apple2e_ram_bank u_ram_bank (
-    .clk          ( clk_core_14318 ),
-    .m_ram_we     ( m_ram_we ),
-    .m_ram_addr   ( m_ram_addr ),
-    .m_ram_di     ( m_ram_di ),
-    .m_ram_aux    ( m_ram_aux ),
-    .m_ram_do     ( m_ram_do ),
-    .sweep_start  ( ram_clear_m ),
-    .sweep_done   ( swp_done ),
-    .ss_ram_bank  ( ss_ram_bank ),
-    .ss_ram_addr  ( ss_ram_addr ),
-    .ss_ram_rd    ( ss_ram_rd ),
-    .ss_ram_wr    ( ss_ram_wr ),
-    .ss_ram_wdata ( ss_ram_wdata ),
-    .mgr_ram_rdata( mgr_ram_rdata )
-);
+generate
+if (RAM_BACKEND == 0) begin : g_ram_m10k
+    apple2e_ram_bank u_ram_bank (
+        .clk          ( clk_core_14318 ),
+        .m_ram_we     ( m_ram_we ),
+        .m_ram_addr   ( m_ram_addr ),
+        .m_ram_di     ( m_ram_di ),
+        .m_ram_aux    ( m_ram_aux ),
+        .m_ram_do     ( m_ram_do ),
+        .sweep_start  ( ram_clear_m ),
+        .sweep_done   ( swp_done ),
+        .ss_ram_bank  ( ss_ram_bank ),
+        .ss_ram_addr  ( ss_ram_addr ),
+        .ss_ram_rd    ( ss_ram_rd ),
+        .ss_ram_wr    ( ss_ram_wr ),
+        .ss_ram_wdata ( ss_ram_wdata ),
+        .mgr_ram_rdata( mgr_ram_rdata )
+    );
+end
+endgenerate
 
 // ---- machine core (wiring mirrors the level-1 test harness) ----
 wire        m_clk2m;
