@@ -110,7 +110,8 @@ the on-screen keyboard gains a third panel — the **Game** page: a 3×3 grid (u
 
 Authoring: the offline editor `tools/a2o_editor.html` or `tools/a2o_pack.py`;
 full guide in [`tools/A2O_README.md`](tools/A2O_README.md); shipped spares in
-`sd_root/Assets/apple2e/common/Overlays/`.
+`sd_root/Assets/apple2e/common/Overlays/` - `Numpad.a2o` is the ready-to-use
+default (a 12-key numeric keypad: load it and go, no authoring needed).
 
 ### Joystick / paddles
 

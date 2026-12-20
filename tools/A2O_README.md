@@ -193,12 +193,20 @@ the RTL validator is tested against the same literal bytes.
   now yields 525 bytes — over the v2 limit — under the old and the new
   packer alike. The `.a2o` is the shipped artifact; re-authoring the `.ini`
   against it is an owner decision.
-- `Wizardry1v3.a2o` — 854 bytes, **v3**, 6 pages (Town / Dungeon / Combat /
-  Spells / Casting / Help). The Wizardry-style v3 example: quoted literals
-  type exact spell names (`"DIOS"`, `"DUMAPIC"`), the Casting page pairs
-  each spell with the named RETURN key (`"DUMAPIC" RETURN` is the 8-key
-  case), and the Help page is display-only reference cells. Pack with
-  `--v3` (the `.ini` header says so).
+- `Wizardry1v3.a2o` — 886 bytes, **v3**, 6 pages (Town / Dungeon / Combat /
+  Spells Level 1 / Casting / Help). The Wizardry-style v3 example: quoted
+  literals type exact spell names (`"DIOS"`, `"DUMAPIC"`), the Casting page
+  pairs each spell with the named RETURN key (`"DUMAPIC" RETURN` is the
+  8-key case), and the Help page is display-only reference cells. Pack with
+  `--v3` (the `.ini` header says so). The `.a2o` carries an owner content
+  edit (854 -> 886 bytes) that the `.ini` does NOT reflect - the `.a2o` is
+  the shipped artifact (same drift precedent as Wizardry1 above).
+- `Numpad.a2o` — 62 bytes, **v3**, 1 page, 12 single-tap commands
+  (row-major `7 8 9 / 4 5 6 / 1 2 3 / 0 . ENT`; ENT types RETURN 0x0D).
+  **Recommended default starter**: a ready-to-use numeric keypad for the
+  many games that need number input - load it and go, no authoring needed.
+  `Numpad.ini` + the editor's "Load Numpad sample" button mirror this
+  profile (the embedded sample packs byte-identically to the `.a2o`).
 
 ## Hardware integration
 
