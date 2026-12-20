@@ -1,10 +1,14 @@
 # PLAN: Versus Dual-Play — shared-disk versus, score extraction, game-over freeze
 
-**Status:** DRAFT for expert review (owner + specialist). Not started.
+**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). All eight open questions resolved
+(§9); four RTL hazards identified and addressed in-design (§3). Architecture + 3-phase sequence
+approved. **Ready for Phase-1 implementation.**
 **Date:** 2026-12-20
-**Branch:** `versus` (HEAD `fca96d7` = "versus: dual-machine Apple IIe core + WOZ disk-load stack")
-**Build gate:** all work is `VERSUS_WOZ` / `VERSUS_CORE` define-gated; the shipping single-machine
-build must stay byte-identical (proven by the 18-gate default regression after every change).
+**Branch:** `versus` — HEAD `6b59f2c` (plan checkpoint) on `fca96d7` (WOZ disk-load stack, hardware-verified).
+**Build gate:** all work is `VERSUS_WOZ`/`VERSUS_CORE`-defined (or a new `VERSUS_DUALPLAY`); the
+shipping single-machine build must stay byte-identical (re-run the 18-gate default regression).
+Machine RTL (`machine/`) is **byte-pinned — no edits** (expert confirmed every fix below lands as
+glue in `versus_core_top.v` or in new/duplicated instance wiring, except where noted).
 
 ---
 
@@ -12,231 +16,249 @@ build must stay byte-identical (proven by the 18-gate default regression after e
 
 **Near term (this plan):**
 1. **Same disk on both sides** — both machines boot/run from one mounted WOZ image so two players
-   compete against each other on the same software.
-2. **Score extraction** — snoop each machine's RAM for player-score data and present the leading
-   player on screen.
-3. **Game-over freeze** — detect when a player's game ends and freeze that core (STALL) until the
-   other player finishes, then present the result.
+   compete on the same software.
+2. **Score extraction** — snoop each machine's RAM for player-score data; present the leading player.
+3. **Game-over freeze** — detect when a player's game ends, freeze that core (STALL) until the other
+   finishes, then present the result.
 
-**Later (out of scope here, but the architecture must not block it):**
-- A **different WOZ per side** (machine A and machine B load independent images).
-- Write support (today WP is hardwired ON; the write lane is structurally NO-GO in this core).
+**Later (architecture must not block it):** a **different WOZ per side**; write support (today WP is
+hardwired ON; the write lane is structurally NO-GO in this core).
 
 ---
 
-## 2. Current architecture (grounding — all refs verified in-tree)
+## 2. Current architecture (grounding — refs verified in-tree)
 
 ### 2.1 WOZ storage + engine (`src/fpga/core/apple2e/versus_core_top.v:1300-1496`, `ifdef VERSUS_WOZ`)
-- **M0 image path:** host firmware streams `disk.woz` (Assets/apple2e/common/, bridge window
-  `addr[31:26]==0`) after the `0082` dataslot handshake → `sdram_storage` (`:1321`): slot_fifo →
-  `disk_store` → SDRAM, CRC32 readback verify → `woz_mount_ctl` (`:1482`) mounts.
+- **M0 image path:** firmware streams `disk.woz` (bridge window `addr[31:26]==0`) after the `0082`
+  dataslot handshake → `sdram_storage` (`:1321`): slot_fifo → `disk_store` → SDRAM, CRC32 readback
+  verify → `woz_mount_ctl` (`:1482`) mounts.
 - **M1 engine (machine A only):** `disk_ii_woz` (`:1413`) on **machine A's slot-6 bus**
   (`a_io_sel[6]`, `a_dev_sel[6]`, `a_pz`, `a_cpu_addr`, `a_di`→`a_dout`); `sdram_woz_transport`
-  (`:1455`, "single-block"); `sdram_sector_fetch` is **single-client, one outstanding sector,
+  (`:1455`, single-block); `sdram_sector_fetch` is **single-client, one outstanding sector,
   read-only** (`sdram_sector_fetch.v:24,30`).
-- **Machine B disk pins are OPEN** (`:934-944`): `ADDR`, `PHASE_ZERO`, `IO_SELECT`,
-  `DEVICE_SELECT`, `CPU_WE` all unconnected → B has no disk today.
-- Drive 1 inactive, WP hardwired ON (`:1429` `D1_WP/D2_WP=1'b1`, `:1444` `IMG_READONLY=1'b1`),
-  `eject_req` tied 0 (`:1490`), savestate clients tied off (`:1388-1406`).
+- **Machine B disk pins are OPEN** (`:934-944`): `ADDR`, `PHASE_ZERO`, `IO_SELECT`, `DEVICE_SELECT`,
+  `CPU_WE` unconnected; `.PD(8'd0)` tied off (`:938`). B has no disk today.
+- Drive 1 inactive, WP hardwired ON (`:1429`, `:1444`), `eject_req` tied 0 (`:1490`), savestate
+  clients tied off (`:1388-1406`).
 
-### 2.2 Machine control hooks (`machine/apple2.v`, byte-pinned — DO NOT EDIT without owner sign-off)
-- **`STALL`** input (`:90` "1: hold the CPU in place (OSD pause)") → CPU `.stall()`; both machines
-  tie it to `1'b0` (`versus_core_top.v:907,936`).
-- **`cpu_frozen`** output (`:143`, `assign cpu_frozen = STALL && !CPU_EN_RAW` `:698`) — currently open.
-- **`machine_ce`** clock-enable (`:71`) — `ce_a`/`ce_b` today.
-- **`ss_*` savestate/sideband port** (`:67-70`, `:138-141`). Read mux (`:803-813`):
-  `addr==3` HRAM/soft-switches, `==4` READ_KEY/phase, `==5|6` **timing state** (scheduler predictor),
-  `==7` video, **default = CPU register readout** `{reg_pc, reg_a, reg_x, reg_y, reg_s, flags, ir}`
-  (`machine/cpu/nmos6502/cpu_65c02.sv:1537`). Versus pins `ss_addr=5` (`:920,949`) for the scheduler.
-- **`DBG_T65_REGS`** (`{PC,S,P,Y,X,A}`, `:134`) is **tied to `64'd0`** (`:692`) — "the nmos6502 core
-  exposes a savestate bus, not a direct register-file port." Not a free PC tap.
-- CPU selection: `cpu=1` → `wdc65c02` core (`:768`); `cpu=0` → `nmos6502` (`:721`). Versus uses `cpu=1`.
+### 2.2 Machine control hooks (`machine/apple2.v`, byte-pinned)
+- **`STALL`** (`:90` "hold the CPU in place (OSD pause)") → CPU `.stall()`; `cpu_65c02.sv:740`
+  gates state updates on `ce && !stall && rdy && !in_stp`. Both machines tie STALL=`1'b0`
+  (`versus_core_top.v:907,936`).
+- **`cpu_frozen`** = `STALL && !CPU_EN_RAW` (`:698`); `CPU_EN = machine_ce && CPU_EN_RAW` (`:697`).
+- **`ram_we`** (`:280`): `machine_ce && (PHASE_ZERO == 1'b1) ? ((we & RAM_SELECT) | (we &
+  (HRAM_WRITE_EN | ram_card_write))) : 1'b0` — gated by `machine_ce`/`PHASE_ZERO`, **NOT by STALL**
+  (see Hazard §3.1).
+- **`ram_addr`** (`:278`): `(PHASE_ZERO==1) ? CPU_RAM_ADDR : {2'b00, VIDEO_ADDRESS}`; with
+  `saturn_5_inslot=0`, `ram_card_write=0` (`:296`) so `ram_addr[17:16]` stays `2'b00`. Main-vs-Aux
+  is the separate 1-bit **`aux`** port (`:95`, wired as `a_aux`/`b_aux`); Language Card
+  `$D000-$DFFF` bank1/2 folds into `ram_addr[12]`.
+- **`ss_*` savestate port** read mux (`:803-813`): `addr==3` HRAM/soft-switches, `==4` READ_KEY/
+  phase, `==5|6` **timing state** (scheduler predictor), `==7` video, **default = CPU register
+  readout** `{reg_pc,reg_a,reg_x,reg_y,reg_s,flags,ir}` (`cpu_65c02.sv:1537`). Versus pins
+  `ss_addr=5` (`:920,949`). **`DBG_T65_REGS` is tied to `64'd0`** (`:692`).
 
 ### 2.3 Shared SRAM + scheduler (`src/fpga/core/apple2e/sram_scheduler.v`, Stage 4B experimental)
-- Physical address = `{player, addr[15:0]}` (17-bit); **reads priority, fixed A>B tie-break**;
-  writes commit round-robin in predicted-safe windows; **no CPU wait states ever inserted**.
-- Predictor replicates timing_generator HAL from **ss word5** (`:8-13`). The ss timing word is
-  consumed continuously — this is why `ss_addr` is pinned to 5.
-- Hardware-proven reference contract is `sram_backend.v` (single-machine); the scheduler is the
-  versus addition with a differential TB (`tb_sram_frontend.sv`, 150,034 cycles zero-mismatch).
+- Physical address `{player, addr[15:0]}`; **reads priority, fixed A>B tie-break**; writes commit
+  round-robin in predicted-safe windows; **no CPU wait states ever inserted**.
+- Predictor replicates timing_generator HAL from **ss word5**, consumed **combinationally every
+  14.318 MHz cycle** for a 3-cycle lookahead (`safe3`) — so `ss_addr` cannot leave 5 even for one
+  cycle without breaking the conflict/write-window invariant (see Decision §9.3).
+- Write push is `a_push = a_we & ~a_we_d` (rising-edge qualified).
 
 ### 2.4 Video + overlay (`versus_core_top.v:954-1148`)
-- SBS compositing: per-pane 280-px line buffers `lb_a_*`/`lb_b_*`, `sbs_px` selects A|B (`:1003-1030`).
-- **Diagnostic overlay v2** (`:1035-1132`): monochrome 8-px indicator SQUARES drawn in BOTH panes at
-  pane-local columns, per-event frame counters (`STICK_FRAMES=20`), line anchor at vblank (`dline`,
-  `dpl`). `mono_src = diag_zone ? diag_sq : base_px` (`:1132`) → `mono_rgb` (`:1137`) → `apf_rgb`
-  (`:1141`) → `apf_stream_video` (`:1143`).
-- `disp_mode`: 0=SBS, 1=A, 2=B (`:1130-1131`). This overlay is the natural host for a score/winner
-  display.
+- SBS compositing: per-pane 280-px line buffers, `sbs_px` selects A|B (`:1003-1030`). DELTA=4 clock
+  skew aligns A's raster to B (`:958-974`).
+- **Diagnostic overlay v2** (`:1035-1132`): monochrome 8-px squares in BOTH panes, per-event frame
+  counters (`STICK_FRAMES=20`), vblank-anchored line counter (`dline`/`dpl`);
+  `mono_src = diag_zone ? diag_sq : base_px` (`:1132`) → `mono_rgb` → `apf_rgb` → `apf_stream_video`.
+- **Zero-M10K 5×7 font already in-tree:** `woz_status_overlay.v:107` and `sdram_status_overlay.v:197`
+  each carry an inline combinational `function [34:0] gf` (row0=MSB, bit4=leftmost) with digits 0–9
+  and letters A=11 B=12 … I=20 … N=27, W=29 — reusable for score/winner text at ~50–100 ALM, 0 M10K.
 
 ---
 
-## 3. Feature 1 — same disk on both sides
+## 3. Expert review — four RTL hazards (address before coding)
 
-**Approach: duplicate the M1 engine, share the M0 image.** The image data is read-only and static
-after verify, so two engines can read one SDRAM region concurrently (arbitrated SDRAM reads). What
-must be per-machine is the **drive state** (`disk_ii_woz` track/phase/scan/shift register) — two
-machines cannot share one controller.
+### 3.1 CRITICAL — asserting STALL mid-write hammers `sram_scheduler` at ~1 MHz
+`cpu_65c02` stall holds the CPU's `we` output register at its stalled-cycle value, while `apple2.v`
+gates `ram_we` by `machine_ce && (PHASE_ZERO==1'b1)` — **not** by STALL. PHASE_ZERO keeps running
+during STALL (that is what keeps video alive), so freezing the CPU on a cycle where `we==1` makes
+`ram_we` pulse high every PHASE_ZERO half-cycle forever, continuously pushing writes into the
+scheduler (`a_push = a_we & ~a_we_d`). Stalling while ADDR sits on `$C0xx` likewise holds an I/O
+decode active while PHASE_ZERO ticks.
+**Fix (no pinned-RTL edit):** latch `stall_a <= 1'b1` only when
+`freeze_req_a && !a_cpu_we && (a_cpu_addr[15:8] != 8'hC0)` (same for B once `b_cpu_we`/`b_cpu_addr`
+are wired in Phase 1). The CPU then parks cleanly on a non-I/O read cycle.
 
-Work items:
-1. **Wire machine B's slot-6 bus** to a second `disk_ii_woz` + `sdram_woz_transport`:
-   `b_addr`, `b_pz`, `b_io_sel[6]`, `b_dev_sel[6]`, `b_cpu_we`, `b_di`, and a `b_dout` mux into the
-   B peripheral data path. (These pins exist but are open — `:934-944`.)
-2. **Fetch arbitration** — `sdram_sector_fetch` is single-client. Two options:
-   - **(A) one engine, two clients** (recommended first): extend the fetcher/transport to accept
-     `fetch_req` from either machine's transport and serialize (one outstanding sector). Disk reads
-     are slow (~36 µs/sector at 1 byte/machine-cycle); serialization is acceptable and the logic
-     delta is small.
-   - **(B) two fetch engines** (one per machine), both reading the shared image through
-     `sdram_word_owner` (already a multi-client arbiter — extend it for a 2nd read client). More
-     parallel, more logic.
-3. **Mount / fault isolation.** `woz_mount_ctl` today takes ONE `transport_fault` and unmounts the
-   shared image on it. With two machines, a fault in A's engine must NOT unmount B (and vice versa).
-   Decision needed: per-machine mount/lifecycle controllers sharing the single load result
-   (`stor_res_*`, `mc_img_size`), with mount-level shared but fault/unmount per machine.
-4. **`sdram_word_owner`**: extend for the 2nd fetch client (option B) or keep single fetch (option A).
+### 3.2 Bank/aux qualification (corrects §4.3 of the pre-review draft)
+`ram_addr[17:16]` is always `2'b00` here (`saturn_5_inslot=0`). Main-vs-Aux rides the separate
+`aux` port (`a_aux`/`b_aux`; 0=Main, 1=Aux). `ram_we` stays high for the full `PHASE_ZERO==1`
+window (~7 cycles at 14.318 MHz), so the tap must qualify on its **rising edge** (matching the
+scheduler's `a_we & ~a_we_d`). **Exact Main-RAM tap condition:**
+`a_we && !a_we_d && (a_aux == cfg_aux) && (a_addr[15:0] == cfg_addr)`, default `cfg_aux = 1'b0`
+(Main RAM `$0000-$BFFF`).
 
-**Resources:** duplicating M1 (controller + transport + fetch arbitration) is roughly +1–2k ALM on
-top of the current WOZ build (9,228/18,480 ALM ≈ 50%). SDRAM is a non-issue (one 234 KB image).
-**Must confirm with a Quartus compile** (owner-run) before hardware.
+### 3.3 Game-over false-trigger at boot / title screen
+Most Apple II games store `lives = 0` / `state = 0` on game-over — the same value as after cold
+reset or on the title screen. A stateless `val == go_val` comparator would freeze both machines
+during boot.
+**Fix:** a 3-state per-machine latch **IDLE → ARMED → FROZEN**. Transition IDLE→ARMED only after
+seeing a non-game-over / active-play value (or an explicit match-start arm); clear back to IDLE on
+`machine_reset_*` or `stor_new_load_m`.
 
-**Risk:** the scheduler/predictor and fetch timing are cycle-exact; any change to fetch pacing needs
-differential TB coverage (extend `tb_versus_top_boot` + a dedicated dual-engine fetch TB).
-
----
-
-## 4. Feature 2 — score extraction + on-screen display
-
-**Approach: passive RAM bus tap (recommended) — zero scheduler changes.** The full RAM transaction
-is already visible on `versus_core_top` nets: per machine `ram_addr` (`a_addr`/`b_addr`, 18-bit),
-write-data (`a_di`/`b_di`), write-enable (`a_we`/`b_we`), and read-return (`sched_a_do`/`sched_b_do`).
-
-1. **Tap:** compare the machine's address (low 16 bits, qualified by bank/aux — see caveat) against
-   the configured score address; **latch `a_di`/`b_di` on a write** (`ram_we` high) — the CPU stores
-   the score into RAM on every update, so write-capture tracks the live value. Optionally also latch
-   `sched_*_do` on reads.
-2. **Per-game configuration:** score addresses are game-specific. Need a config channel (open
-   question §8.5): bridge config registers, the core manifest, or OSD status bits. The versus core
-   currently has **no media option** (`eject_req` tied 0, `:1306`), so this is new plumbing.
-3. **Caveat — bank/aux qualification:** Apple II RAM is bank-switched (main/aux, language-card
-   banks). `ram_addr[17:0]` carries region bits; the comparator must match the correct bank, or it
-   will snoop the wrong byte. First pass: match `addr[15:0]` within the machine's main-RAM window.
-4. **Display:** extend diagnostic overlay v2 (`:1035-1132`) to render the score. Two grades:
-   - **Winner indicator** (cheap): reuse the existing square-overlay machinery — light a pane/corner
-     marker for the leading player. No font needed.
-   - **Numeric score** (richer): needs digit glyphs (0–9) — a small bitmap/ROM or hardcoded patterns,
-     drawn in a corner/pane via the same `dline`/`dpl`/`mono_src` path. Confirm a font source
-     (the pocket tree may not carry an Apple font ROM; the MiSTer core has `apple2_font_rom.v`).
-5. **Alternative — active snoop:** an independent periodic read of the score address through
-   `sram_scheduler` in a safe window. More robust (always-current value, not write-capture) but it
-   is **scheduler surgery** on a Stage-4B experimental module with a differential-TB contract —
-   higher risk. Recommend passive tap first; escalate to snoop only if write-capture proves
-   insufficient for a target game.
+### 3.4 Platform note — Pocket config, not MiSTer OSD
+The pre-review draft's "OSD status bits (`tools/osd_alloc.py`)" is **MiSTer** plumbing. On Analogue
+Pocket, Versus uses **`interact.json`** (0x01F000xx write-only bridge regs) and **`data.json`** data
+slots (0x01F10000 `.a2k`, 0x01F20000 `.a2o`). All config below follows the Pocket convention.
 
 ---
 
-## 5. Feature 3 — game-over detection + freeze
+## 4. Feature 1 — same disk on both sides
 
-**Freeze mechanism (clean, verified):** assert **`STALL`** on the machine to end (OSD-pause
-semantics, `apple2.v:90`; CPU holds, `cpu_65c02.sv:740` gates state updates on `!stall`). `cpu_frozen`
-(`:698`) gives status. Wire a per-machine `freeze_a`/`freeze_b` from the detection logic into the
-currently-tied-off `STALL` pins.
+**Approach (approved): duplicate the M1 engine, share the M0 image.** The image is read-only and
+static after verify, so two engines can read one SDRAM region concurrently. What must be
+per-machine is the **drive state** (`disk_ii_woz` track/phase/scan/shift register).
 
-> **Verify (TB + hardware):** STALL holds the CPU but video timing (`timing_generator`, HBL/VBL) and
-> the SRAM scheduler should keep running so the **frozen game screen stays displayed** and the
-> predictor is not starved. Confirm STALL does not gate `machine_ce`/video or disturb SDRAM service.
+1. **Wire machine B's slot-6 bus** to a second `disk_ii_woz` + `sdram_woz_transport`: `b_addr`,
+   `b_pz`, `b_io_sel[6]`, `b_dev_sel[6]`, `b_cpu_we`, `b_di`, and a **`b_pd_mux` matching
+   `a_pd_mux`** into B's peripheral data path (B's `.PD` is tied `8'd0` today — `:938`).
+2. **Fetch arbitration — Decision A (one fetcher, two clients):** keep the single
+   `sdram_sector_fetch.v` and `sdram_word_owner.v` **untouched**, and put **two
+   `sdram_woz_transport.v` instances** (byte-identical to shipping) behind a small 14.318 MHz
+   **round-robin sector arbiter**. A 512-byte sector takes ~39 µs (~3 µs ctrl fetch + ~36 µs byte
+   stream), so serializing adds <0.5 ms per track — invisible to Apple II software. This leaves the
+   STA-tight 133.12 MHz `clk_ctrl` domain and the shipping `sdram_storage`/`sdram_word_owner`/
+   `sdram_woz_transport` untouched.
+   - **TB requirement:** with DELTA=4 clock skew, both machines collide on *every* boot sector —
+     drive simultaneous Δ=0..4-cycle requests from A and B in the dual-engine TB.
+3. **Mount / fault isolation — two `woz_mount_ctl.v` instances** (`woz_mc_a`, `woz_mc_b`) fed by the
+   shared `stor_res_*` / `stor_new_load_m` nets, each taking its own `woz_transport_fault_a/b` (and
+   future `eject_req_a/b`). It is a tiny 5-state FSM (~50 ALM), requires **zero edits** to shipping
+   `woz_mount_ctl.v`, isolates faults cleanly, and naturally scales to per-side images later.
+4. **Resources** (per `RESOURCE_UTILIZATION.md`): one `disk_ii_woz.sv` ≈ **1,779 ALM / 1,416 regs /
+   35 M10K** (32 M10K track BRAM + meta_ram + ROM). Adding B's engine lands around **~11.0–11.5k
+   ALM (~60–62%)** and **+35 M10K** — comfortably within Cyclone V 5CEBA4F23C8 (18,480 ALM / 308
+   M10K). **Check M10K placement/hold timing in the Quartus fit/STA reports** (owner-run compile).
 
-**Detection — inherently game-specific; three candidate mechanisms:**
-- **(a) RAM-flag via the Feature-2 passive tap (recommended):** the game writes a game-over /
-  "player done" value to a known RAM address; the same tap that captures scores detects it. No new
-  observation hardware, no PC risk.
-- **(b) PC-based:** `reg_pc` lives in the CPU savestate readout at the **default `ss_addr`**
-  (`apple2.v:813`, `cpu_65c02.sv:1537`), but versus pins `ss_addr=5` for the scheduler predictor.
-   Options to observe PC:
-   - time-multiplex `ss_addr` (5 ↔ default) and sample PC in a safe window — **delicate**, the
-     scheduler predictor consumes timing continuously;
-   - reconstruct from the **ADDR bus** (`a_cpu_addr`, already wired for A; B's `ADDR` is open) during
-     opcode-fetch cycles — cycle-accurate, needs fetch qualification (`sync` is not exposed);
-   - owner-approved edit of pinned `apple2.v` to expose a PC tap (e.g. wire `DBG_T65_REGS` from the
-     register word) — **requires sign-off**, machine RTL is byte-pinned.
-- **(c) score-threshold / no-change:** derive "game over" from the tapped score (e.g. lives hit 0,
-   or score stops changing) — game-specific heuristics, least reliable.
+---
 
-**Recommendation:** RAM-flag (a) as primary — it reuses the Feature-2 tap and avoids the PC-observation
-complexity entirely. Keep PC-based (b) as the fallback for games that signal game-over only by code
-location. Either way the trigger is **per-game configured** (§8.5).
+## 5. Feature 2 — score extraction + on-screen display
+
+**Approach (approved): passive write-capture tap — zero risk to `sram_scheduler.v`.**
+
+1. **Tap** per machine, qualified on the `ram_we` rising edge (§3.2):
+   `a_we && !a_we_d && (a_aux == cfg_aux) && (a_addr[15:0] == cfg_addr)`.
+2. **Capture width — a 4-byte window (`base + 0..3`) with a 2-bit format selector** (unsigned LE,
+   unsigned BE, packed BCD, ASCII digits) rather than a 1-byte latch: almost no Apple II game stores
+   a score in one byte, and a 4-byte capture costs only ~32 FFs per side.
+3. **Per-game configuration (§7.1):** score address (+ aux, + format) is game-specific — supplied by
+   the Pocket config channel, not hardwired.
+4. **Display — reuse the in-tree zero-M10K 5×7 font** (`gf()` in `woz_status_overlay.v:107` /
+   `sdram_status_overlay.v:197`; digits 0–9 + A/B/W/I/N, ~50–100 ALM, 0 M10K) instead of porting
+   `apple2_font_rom.v`. Phase the **winner marker first** (reuse the existing square overlay),
+   **numeric score second** (draw glyphs through the same `dline`/`dpl`/`mono_src` path).
+5. **Alternative (not chosen): active snoop** through a scheduler safe window — rejected: it is
+   scheduler surgery on a Stage-4B experimental module with a differential-TB contract.
+
+---
+
+## 6. Feature 3 — game-over detection + freeze
+
+**Freeze mechanism:** assert **`STALL`** per machine (OSD-pause semantics). Video + scheduler stay
+alive during STALL (`timing_generator`, `VIDEO_DL_LATCH`, `ss_rdata` word 5 all run on `machine_ce`,
+not STALL), so the frozen screen keeps displaying — **provided** STALL entry is gated per Hazard
+§3.1 (`!cpu_we && addr[15:8] != 8'hC0`). **Auto-clear `freeze_a`/`freeze_b` on `stor_new_load_m`**
+so a frozen screen does not stick across a disk swap.
+
+**Detection — RAM-flag only (Decision §9.3), via the Feature-2 passive tap.** Do **not** time-multiplex
+`ss_addr` to read `reg_pc`: the scheduler consumes `a_ss5`/`b_ss5` combinationally every cycle for its
+3-cycle HAL lookahead; switching `ss_addr` off 5 for even one cycle breaks the invariant. Keep
+`apple2.v` untouched unless a concrete target game proves impossible with RAM flags.
+
+**False-trigger guard (§3.3):** 3-state per-machine latch **IDLE → ARMED → FROZEN** — arm only after
+an active-play (non-game-over) value is seen or an explicit match-start arm; clear to IDLE on
+`machine_reset_*` / `stor_new_load_m`.
 
 **Freeze flow:** detect A game-over → `freeze_a` (STALL A; A's screen holds) → B keeps playing →
-detect B game-over → `freeze_b` / end match → present winner (Feature 2 display). A host/OSD control
-should also allow manual freeze/unfreeze and match reset.
+detect B game-over → `freeze_b` / end match → present winner (Feature 2). A host/OSD control should
+allow manual freeze/unfreeze and match reset (§7.1 Match Reset).
 
 ---
 
-## 6. Cross-cutting
+## 7. Cross-cutting
 
-- **Per-game configuration channel** is the key new plumbing: score address, game-over address/value,
-  and (later) per-side image selection. Candidates: bridge config registers (the `0xF8xxxxxx` window
-  already carries host params), the core manifest (`interact.json`/`data.json`), or OSD status bits
-  (mind the `tools/osd_alloc.py` allocation rules). Decide before implementing Features 2/3.
-- **Resources:** Features 1+2+3 together are modest logic (M1 duplication + tap + overlay glyphs +
-  freeze mux) but Feature 1's fetch/word-owner change and any overlay font could matter. **Compile
-  to confirm** against the 18,480-ALM / 308-RAM-block budget.
-- **Define-gating:** everything lands under `VERSUS_WOZ`/`VERSUS_CORE` (or a new `VERSUS_DUALPLAY`);
-  the default build must stay bit-identical (re-run the 18-gate regression).
-- **TB strategy:** extend `tb_versus_top_boot` (dual-disk mount + engine activity on BOTH machines,
-  freeze/unfreeze, score tap); add a dedicated dual-engine fetch-arbitration TB; reuse
-  `tb_sram_frontend` discipline for any scheduler-adjacent change. Differential vs the single-machine
-  WOZ path where the image service is shared.
-- **Hardware:** owner-run compile + flash; the WOZ disk-load path is already hardware-verified
-  (machine A boots DOS 3.3), so Feature 1 extends a proven baseline.
+### 7.1 Per-game config channel (two-stage, Pocket convention — §3.4)
+1. **Bring-up:** add a **Game Profile** list + **Match Reset** control in `interact.json`
+   (0x01F0002C / 0x01F00030 write-only bridge regs) indexing a small RTL LUT of known games
+   (score addr, aux, format, game-over val).
+2. **Once verified:** add a tiny **32–64 byte data slot** (e.g. `.a2v` at 0x01F30000 in `data.json`,
+   mirroring `.a2k`/`.a2o`) so new games need **no FPGA recompile**.
+
+### 7.2 Define-gating
+Everything lands under `VERSUS_WOZ`/`VERSUS_CORE` (or a new `VERSUS_DUALPLAY`); the default build
+must stay byte-identical (re-run the 18-gate regression).
+
+### 7.3 TB strategy
+Extend `tb_versus_top_boot` (both machines mount + engine reads, freeze/unfreeze, score tap); add a
+dedicated **dual-engine fetch-arbitration TB** (simultaneous Δ=0..4 requests, DELTA=4 skew); reuse
+`tb_sram_frontend` discipline for any scheduler-adjacent change. Differential vs the single-machine
+WOZ path where image service is shared.
+
+### 7.4 Hardware
+Owner-run compile (watch M10K placement/hold per §4.4) + flash. The WOZ disk-load path is already
+hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven baseline.
 
 ---
 
-## 7. Recommended phasing
+## 8. Recommended phasing
 
-1. **Phase 1 — dual-disk (Feature 1):** wire B's engine + fetch arbitration + mount/fault isolation.
-   Gate: both machines mount and the engine reads on BOTH sides (sim), then compile + hardware.
-2. **Phase 2 — score tap + display (Feature 2):** passive tap + config channel + overlay (winner
-   indicator first, numeric glyphs if a font source is confirmed).
-3. **Phase 3 — game-over freeze (Feature 3):** RAM-flag detection (primary) → STALL freeze flow →
-   winner presentation. PC-based detection only if a target game requires it.
+1. **Phase 1 — dual-disk (Feature 1):** wire B's engine + `b_pd_mux`, one-fetcher/two-transport
+   round-robin arbiter, two `woz_mount_ctl`. Gate: both machines mount and the engine reads on BOTH
+   sides (sim), then compile + hardware.
+2. **Phase 2 — score tap + display (Feature 2):** passive 4-byte tap + config channel + overlay
+   (winner marker first, numeric glyphs second via `gf()`).
+3. **Phase 3 — game-over freeze (Feature 3):** RAM-flag detection (3-state latch) → gated STALL
+   freeze flow → winner presentation.
 4. **Later — per-side images:** two SDRAM image regions + host protocol/firmware for two files. The
    Phase-1 per-machine engine structure extends to this without rework.
 
 ---
 
-## 8. Open questions for expert review
+## 9. Resolved design decisions (expert review, 2026-12-20)
 
-1. **Fetch arbitration:** one 2-client engine (serialize) vs two engines (parallel + word-owner
-   extension)? Latency vs logic trade.
-2. **Mount/fault isolation:** shared `woz_mount_ctl` with per-machine fault masking, vs per-machine
-   mount controllers sharing the load result?
-3. **PC observation (if used):** ss time-multiplex vs ADDR-bus reconstruction vs owner-approved
-   pinned-RTL edit vs RAM-flag-only? (Recommendation: RAM-flag-only for now.)
-4. **Score tap:** passive write-capture sufficient for the target game(s), or is an active scheduler
-   snoop needed (and is scheduler surgery acceptable)?
-5. **Per-game config channel:** bridge registers vs manifest vs OSD bits? Who owns the address table?
-6. **Display:** winner indicator vs numeric score; is a font/glyph source available in the pocket tree?
-7. **Freeze semantics:** confirm STALL preserves video + scheduler service (frozen screen displayed).
-8. **Bank/aux qualification** for the RAM tap (which window is "the score").
+| # | Question | Decision & rationale |
+|---|----------|----------------------|
+| 1 | Fetch arbitration | **Option A** — 1 `sdram_sector_fetch`, 2 `sdram_woz_transport` behind a 14.318 MHz round-robin sector arbiter. ~39 µs/sector ⇒ serialization <0.5 ms/track (invisible). Leaves `sdram_storage`/`sdram_word_owner`/133.12 MHz `clk_ctrl` untouched; `sdram_woz_transport` stays byte-identical for shipping. |
+| 2 | Mount/fault isolation | **Two `woz_mount_ctl`** (`woz_mc_a/b`) on shared `stor_res_*`/`stor_new_load_m`, each with its own transport fault. ~50 ALM 5-state FSM, zero shipping edits, clean isolation, scales to per-side images. |
+| 3 | PC observation | **RAM-flag only.** No `ss_addr` time-mux (scheduler consumes `ss5` combinationally every cycle; a 1-cycle switch breaks `safe3`). Keep `apple2.v` untouched unless a game demands PC. |
+| 4 | Score tap | **Passive write-capture**, 4-byte window + 2-bit format selector (LE/BE/BCD/ASCII), ~32 FFs/side. Zero scheduler risk. |
+| 5 | Per-game config | **Two-stage:** `interact.json` Game Profile + Match Reset (0x01F0002C/30) → small RTL LUT; later a 32–64 B `.a2v` data slot (0x01F30000) for no-recompile game adds. |
+| 6 | Display/font | **Reuse in-tree `gf()` 5×7 font** (`woz_status_overlay.v`/`sdram_status_overlay.v`), 0–9 + A/B/W/I/N, ~50–100 ALM, 0 M10K. Winner marker first, numeric second. |
+| 7 | Freeze semantics | Video + scheduler stay alive (run on `machine_ce`); gate STALL entry on `!cpu_we && addr[15:8]!=8'hC0` (§3.1); auto-clear freeze on `stor_new_load_m`. |
+| 8 | Bank/aux qualification | `a_we && !a_we_d && (a_aux==cfg_aux) && (a_addr[15:0]==cfg_addr)`, default `cfg_aux=0` (Main `$0000-$BFFF`); `ram_addr[17:16]` is always 0 here. |
 
 ---
 
-## 9. Key file / signal reference
+## 10. Key file / signal reference
 
 | Concern | Location |
 |---|---|
 | WOZ stack wiring (machine A) | `versus_core_top.v:1300-1496` |
-| Machine B open disk pins | `versus_core_top.v:934-944` |
-| `disk_ii_woz` instance / slot-6 bus | `versus_core_top.v:1413-1449` |
+| Machine B open disk pins + `.PD(8'd0)` | `versus_core_top.v:934-944,938` |
+| `disk_ii_woz` / slot-6 bus | `versus_core_top.v:1413-1449` |
 | sector fetch (single-client, read-only) | `sdram_sector_fetch.v:1-34` |
-| transport (single-block) | `sdram_woz_transport.v:1-37` |
-| mount lifecycle (single fault) | `woz_mount_ctl.v:1-36` |
-| STALL / cpu_frozen / machine_ce | `apple2.v:90,143,698,71` |
+| transport (single-block, host-paced) | `sdram_woz_transport.v:1-37` |
+| mount lifecycle (single fault today) | `woz_mount_ctl.v:1-36` |
+| STALL / cpu_frozen / machine_ce | `apple2.v:90,143,697-698,71` |
+| `ram_we` gating (NOT STALL) — Hazard §3.1 | `apple2.v:280` |
+| `ram_addr` / `aux` port — §3.2 | `apple2.v:278,95,296` |
 | ss read mux (timing vs CPU regs) | `apple2.v:803-813` |
-| CPU register readout {reg_pc,...} | `machine/cpu/nmos6502/cpu_65c02.sv:1537` |
-| DBG_T65_REGS tied off | `apple2.v:690-692` |
-| SRAM scheduler (player regions, A>B) | `sram_scheduler.v:1-84` |
+| CPU register readout `{reg_pc,...}` | `machine/cpu/nmos6502/cpu_65c02.sv:1537`; stall `:740` |
+| `DBG_T65_REGS` tied off | `apple2.v:690-692` |
+| SRAM scheduler (player regions, A>B, `a_push`) | `sram_scheduler.v:1-84` |
 | RAM bus nets per machine | `versus_core_top.v:902-952` |
 | SBS + diagnostic overlay v2 | `versus_core_top.v:1003-1141` |
-| WOZ hardware-verified baseline | commit `fca96d7`; `results_tb_versus_woz_full` (engine sd_rd_reqs=16/8192 B) |
+| 5×7 font `gf()` (reuse for score) | `woz_status_overlay.v:107`; `sdram_status_overlay.v:197` |
+| `disk_ii_woz` resource cost | `RESOURCE_UTILIZATION.md` (~1,779 ALM / 1,416 regs / 35 M10K) |
+| WOZ hardware-verified baseline | commit `fca96d7`; `results_tb_versus_woz_full` (engine sd_rd_reqs=16 / 8192 B) |
