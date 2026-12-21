@@ -14,8 +14,8 @@
 //     lost (transport :173-180). Switching grant while BOTH fetch_reqs are
 //     high would glitch the muxed stor_req 1->1 (no edge) and lose the next
 //     request. The arbiter therefore forces stor_req LOW in IDLE for >=1
-//     cycle between grantees (registered FSM: OWN_x -> IDLE -> OWN_y), so
-//     every grant presents a clean 0->1 edge to the service.
+//     cycle between grantees (registered FSM: OWN_x -> DRAIN -> IDLE ->
+//     OWN_y), so every grant presents a clean 0->1 edge to the service.
 //
 //  2. RETURN PATH ROUTED TO THE GRANTEE ONLY. A transport's stale-window
 //     guard pulses sector_done to release any published window whose
@@ -37,10 +37,23 @@
 //
 // Grant release: primary on the grantee's sector_done; secondary safety on
 // (service idle && no window && grantee not requesting) to un-wedge the
-// arbiter if a grantee abandons before the service publishes. An abandon
-// MID-fetch with the service still busy is a pre-existing transport/storage
-// limitation (the leaked window is cleared by a new generation bumping
-// img_gen, sdram_sector_fetch :214) and is not the arbiter's to solve.
+// arbiter if a grantee abandons before the service publishes. Release goes
+// through a DRAIN state (expert review 2026-12-21 P1): the fetcher clears
+// its window in the ctrl domain, but sector_ready/busy reach the machine
+// domain through 2FFs (sdram_sector_fetch :335-344), so for ~2 machine
+// cycles after sector_done the OLD window is still visible on the service
+// ports - a same-LBA re-request in that gap would let the new client
+// consume the previous client's stale window (its stale-LBA guard cannot
+// distinguish identical sectors). DRAIN waits for !stor_busy &&
+// !stor_ready && !stor_fault before the next grant (~3 machine cycles per
+// handover, ~0.5% of a 39 us sector; stor_req stays low through DRAIN so
+// the next grant still presents a fresh edge). ST_FAULT self-clears in
+// DRAIN because the fetcher drops the fault when the muxed stor_req is low
+// (sdram_sector_fetch :302-310). An abandon MID-fetch with the service
+// still busy drains through the fetch's completion + the ST_HOLD
+// self-release timeout (bounded ~100 us; the leaked window is cleared by
+// a new generation bumping img_gen, sdram_sector_fetch :214, and is not
+// the arbiter's to solve).
 //
 // Round-robin: on a simultaneous request the side that did NOT go last
 // wins, so neither starves. Per-machine fault isolation falls out: each
@@ -94,7 +107,8 @@ module vs_sector_arbiter (
 
     localparam [1:0] IDLE  = 2'd0,
                      OWN_A = 2'd1,
-                     OWN_B = 2'd2;
+                     OWN_B = 2'd2,
+                     DRAIN = 2'd3;
 
     reg  [1:0] grant;
     reg        last;          // 1 = A granted last, 0 = B granted last
@@ -126,16 +140,21 @@ module vs_sector_arbiter (
                     else if (req_b)          grant <= OWN_B;
                     // else: stay IDLE (stor_req held low = edge gap)
                 end
-                OWN_A: if (rel_g) begin grant <= IDLE; last <= 1'b1; end
-                OWN_B: if (rel_g) begin grant <= IDLE; last <= 1'b0; end
+                OWN_A: if (rel_g) begin grant <= DRAIN; last <= 1'b1; end
+                OWN_B: if (rel_g) begin grant <= DRAIN; last <= 1'b0; end
+                // Retire the previous window before the next grant edge:
+                // wait for the fetcher's machine-domain view to clear
+                // (busy/ready 2FF fall + fault, if any).
+                DRAIN: if (!stor_busy && !stor_ready && !stor_fault)
+                           grant <= IDLE;
                 default: grant <= IDLE;
             endcase
         end
     end
 
     // ---- request-path mux (grantee -> service) ----
-    // stor_req is LOW unless a grantee owns the service: in IDLE this forces
-    // the >=1-cycle 0 gap that guarantees a fresh edge for the next grantee.
+    // stor_req is LOW unless a grantee owns the service: DRAIN + IDLE force
+    // the >=2-cycle 0 gap that guarantees a fresh edge for the next grantee.
     assign stor_req   = is_a ? req_a : (is_b ? req_b : 1'b0);
     assign stor_lba   = is_a ? lba_a : lba_b;
     assign stor_saddr = is_a ? sadr_a : sadr_b;

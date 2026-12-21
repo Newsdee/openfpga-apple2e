@@ -49,6 +49,13 @@ DP_EXTRA=""
 if [ "${DP:-0}" = "1" ]; then
     DP_EXTRA="+define+VERSUS_DUALPLAY $S/vs_sector_arbiter.v"
 fi
+# Hard guard (expert review 2026-12-21 Q5): the dual-play glue (B engine,
+# arbiter, hold FSM) lives in the VERSUS_WOZ section of versus_core_top;
+# DP without WOZ is invalid (the RTL ties hold_a/b low as a backstop).
+if [ "${DP:-0}" = "1" ] && [ "${WOZ:-0}" != "1" ]; then
+    echo "ERROR: DP=1 requires WOZ=1 (dual-play glue lives in the VERSUS_WOZ section)" >&2
+    exit 1
+fi
 
 # make.exe shim (verilated.mk's link step calls bare `make`)
 if [ ! -f /c/msys64/tmp/makeshim/make.exe ]; then

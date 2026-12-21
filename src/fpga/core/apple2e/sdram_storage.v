@@ -921,7 +921,44 @@ co_st      <= CO_RES;
     end
 
     // Host -> machine: coordinator result (on-screen overlay inputs)
+`ifdef VERSUS_DUALPLAY
+    // ------------------------------------------------------------------
+    // Per-generation result-clear window (expert review 2026-12-21 P1).
+    //
+    // The immediate-FAIL paths re-set res_valid on the SAME ds0082 edge
+    // that clears it (last NBA wins -> res_valid stays 1 across the
+    // boundary), and a fast NOFILE/overflow publish can clear+re-set
+    // within a few clk_74a cycles. The DUALPLAY boot-hold FSM
+    // (versus_core_top.sv) detects each generation's result on the
+    // res_valid_m RISING edge; with no falling edge the new generation's
+    // FAIL/NOFILE stays invisible and the hold deadlocks with both
+    // machines stalled.
+    //
+    // Gate the machine-domain sync through a window that forces the
+    // synced result low for 10 clk_74a cycles (134 ns > one 14.318 MHz
+    // period = 69.8 ns, so synch_3 always samples the 0) after every
+    // ds0082. Publishes landing inside the window are held and follow
+    // res_valid at expiry, so every generation produces exactly one
+    // clean fall->rise per resolved result. Single-engine builds sync
+    // res_valid directly (shipping netlist unchanged).
+    // ------------------------------------------------------------------
+    reg [3:0] res_clr_cnt;
+    reg       res_valid_g;
+    always @(posedge clk_74a) begin
+        if (ds0082) begin
+            res_clr_cnt <= 4'd9;
+            res_valid_g <= 1'b0;
+        end else if (res_clr_cnt != 4'd0) begin
+            res_clr_cnt <= res_clr_cnt - 4'd1;
+            res_valid_g <= 1'b0;
+        end else begin
+            res_valid_g <= res_valid;
+        end
+    end
+    synch_3 s_rv (.i(res_valid_g), .o(res_valid_m), .clk(clk_mach));
+`else
     synch_3 s_rv (.i(res_valid), .o(res_valid_m), .clk(clk_mach));
+`endif
     synch_3 #(.WIDTH(2)) s_rc (.i(res_code), .o(res_code_m), .clk(clk_mach));
     synch_3 #(.WIDTH(2)) s_rf (.i(res_fail), .o(res_fail_m), .clk(clk_mach));
     synch_3 #(.WIDTH(32)) s_rca (.i(res_crc), .o(res_crc_m), .clk(clk_mach));

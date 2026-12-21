@@ -863,10 +863,21 @@ input   wire    [15:0]  cont4_trig
     assign b_pd_mux = 8'd0;
 `endif
 
-`ifndef VERSUS_DUALPLAY
-    // Section 4.5 boot/release hold is dual-play only; outside it the STALL
-    // pins keep the 1'b0 they were tied to before (Phase 3 adds the game-over
-    // freeze qualifier under VERSUS_DUALPLAY).
+    // Section 4.5 boot/release hold drivers: the hold FSM (end of section)
+    // drives hold_a/hold_b under VERSUS_WOZ && VERSUS_DUALPLAY only. Every
+    // other configuration ties the STALL pins low here - including
+    // DUALPLAY-without-WOZ, which would otherwise leave them undriven
+    // (expert review 2026-12-21 Q5; the sim runner hard-rejects that
+    // combination too). Phase 3 adds the game-over freeze qualifier
+    // under VERSUS_DUALPLAY.
+`ifdef VERSUS_WOZ
+`ifdef VERSUS_DUALPLAY
+    // hold FSM drives hold_a/hold_b (end of section) - no default here
+`else
+    assign hold_a = 1'b0;
+    assign hold_b = 1'b0;
+`endif
+`else
     assign hold_a = 1'b0;
     assign hold_b = 1'b0;
 `endif
@@ -1701,12 +1712,19 @@ input   wire    [15:0]  cont4_trig
     // During the hold window no engine is active (unmounted or ejected),
     // so a transport fault cannot desynchronise the two mount FSMs.
     //
-    // STALL entry is gated per hazard 1 (!cpu_we && addr[15:8] != 8'hC0)
-    // so a mid-write or mid-$C0xx stall can never hammer the SRAM
-    // scheduler; deassertion is same-cycle for both machines. A runtime
-    // transport fault does NOT re-freeze (holding is already 0) -
-    // decision #2 isolation. Phase 3 ORs the game-over freeze qualifier
-    // in here.
+    // STALL entry is phase-qualified per hazard 1 (expert review
+    // 2026-12-21 P0): the a_pz/b_pz (PHI0-high) term guarantees st_a_r
+    // is set in a window where the CPU receives no ce advance (ce =
+    // CPU_EN_RAW is the PHI0 falling-edge pulse, apple2.v:696-697), so
+    // the next ce edge always samples the new STALL - a write can never
+    // launch on the stale-STALL edge and freeze with we=1 (ram_we is not
+    // STALL-gated, apple2.v:280, and would re-fire every PHI0-high
+    // window). !cpu_we additionally excludes an in-flight write window;
+    // the $C000-$CFFF exclusion (addr[15:12] != 4'hC, widened from
+    // $C0xx) keeps soft-switch/slot-ROM sequences contiguous.
+    // Deassertion is same-cycle for both machines. A runtime transport
+    // fault does NOT re-freeze (holding is already 0) - decision #2
+    // isolation. Phase 3 ORs the game-over freeze qualifier in here.
     // ------------------------------------------------------------------
     wire por_n_dp = ~sdram_path_rst;
     reg  mnt_a_d, mnt_b_d, resv_d;
@@ -1718,8 +1736,8 @@ input   wire    [15:0]  cont4_trig
     wire mnt_rise_ok_b = mc_img_mounted_b && !mnt_b_d && (mc_img_size_b != 64'd0);
     wire res_rise = stor_res_valid_m && !resv_d;
     wire esc_evt  = res_rise && (stor_res_code_m != 2'd0);
-    wire safe_a = !a_cpu_we && (a_cpu_addr[15:8] != 8'hC0);
-    wire safe_b = !b_cpu_we && (b_cpu_addr[15:8] != 8'hC0);
+    wire safe_a = a_pz && !a_cpu_we && (a_cpu_addr[15:12] != 4'hC);
+    wire safe_b = b_pz && !b_cpu_we && (b_cpu_addr[15:12] != 4'hC);
 
     always @(posedge clk_core_14318 or negedge por_n_dp) begin
         if (!por_n_dp) begin
@@ -1760,15 +1778,27 @@ input   wire    [15:0]  cont4_trig
     // Single-engine pass-through: the transport's fetch side connects
     // straight to the service ports (netlist-identical to the pre-Phase-1c
     // direct wiring; the wtr_a_* wires are just renamed).
-    assign stor_fetch_req        = wtr_a_req;
-    assign stor_fetch_lba        = wtr_a_lba;
-    assign wtr_a_busy            = stor_fetch_busy;
-    assign stor_sector_ready     = wtr_a_ready;
-    assign stor_sector_lba       = wtr_a_slba;
-    assign stor_sector_byte_addr = wtr_a_saddr;
-    assign stor_sector_byte_data = wtr_a_sdata;
-    assign stor_fetch_fault      = wtr_a_fault;
-    assign wtr_a_done            = stor_sector_done;
+    // Direction audit 2026-12-21 (WOZ-regression root cause): the storage
+    // sector-service ports are fetch_req/fetch_lba/sector_byte_addr/
+    // sector_done INPUTS and fetch_busy/sector_ready/sector_lba/
+    // sector_byte_data/fetch_fault OUTPUTS; the transport ports are the
+    // mirror. The first cut of this bridge inverted the five return-path
+    // assigns, leaving the transport's sector_ready/lba/data/fault inputs
+    // undriven (0): it never saw sector_ready, never ACKed, and the
+    // fetcher looped on its ST_HOLD self-release timeout forever
+    // (WOZACT engine_bytes=0 while wcnt reached 128 and srdy pulsed).
+    // Orientation below re-audited against sdram_storage.v:79-87 and
+    // sdram_woz_transport.v:55-63; the DUALPLAY arbiter instance wiring
+    // was checked in the same pass and is correct.
+    assign stor_fetch_req        = wtr_a_req;         // transport OUT -> storage IN
+    assign stor_fetch_lba        = wtr_a_lba;         // transport OUT -> storage IN
+    assign wtr_a_busy            = stor_fetch_busy;   // storage OUT -> transport IN
+    assign wtr_a_ready           = stor_sector_ready; // storage OUT -> transport IN
+    assign wtr_a_slba            = stor_sector_lba;   // storage OUT -> transport IN
+    assign stor_sector_byte_addr = wtr_a_saddr;       // transport OUT -> storage IN
+    assign wtr_a_sdata           = stor_sector_byte_data; // storage OUT -> transport IN
+    assign wtr_a_fault           = stor_fetch_fault;  // storage OUT -> transport IN
+    assign stor_sector_done      = wtr_a_done;        // transport OUT -> storage IN
 `endif
 `endif
 
