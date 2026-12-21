@@ -42,6 +42,14 @@ if [ "${WOZ:-0}" = "1" ]; then
         tb/tb_dram_model.sv"
 fi
 
+# VERSUS_DUALPLAY variant (DP=1, requires WOZ=1): +define+VERSUS_DUALPLAY plus
+# the fetch arbiter file. The dual-play block inside versus_core_top lives in
+# the VERSUS_WOZ section, so DP without WOZ will not elaborate the B engine.
+DP_EXTRA=""
+if [ "${DP:-0}" = "1" ]; then
+    DP_EXTRA="+define+VERSUS_DUALPLAY $S/vs_sector_arbiter.v"
+fi
+
 # make.exe shim (verilated.mk's link step calls bare `make`)
 if [ ! -f /c/msys64/tmp/makeshim/make.exe ]; then
     mkdir -p /c/msys64/tmp/makeshim
@@ -66,6 +74,7 @@ if ! verilator_bin --binary --timing \
     --top tb_versus_top_boot \
     ${VS_EXTRA:-} \
     ${WOZ_EXTRA} \
+    ${DP_EXTRA} \
     +define+JOY_TO_KEY=1 \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-style -Wno-latch \
     -CFLAGS "-O2" \

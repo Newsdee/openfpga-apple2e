@@ -799,6 +799,16 @@ input   wire    [15:0]  cont4_trig
     wire        a_pz;
     wire [7:0]  a_io_sel, a_dev_sel;
     wire [7:0]  a_pd_mux;
+    // Machine B peripheral bus (Phase 1c dual-play). Same unconditional
+    // connection pattern as machine A above: outside VERSUS_DUALPLAY these
+    // wires are driven by machine_b's outputs and trim away, and b_pd_mux is
+    // the same 8'd0 the PD port had before - the default build is untouched.
+    wire [15:0] b_cpu_addr;
+    wire        b_cpu_we;
+    wire        b_pz;
+    wire [7:0]  b_io_sel, b_dev_sel;
+    wire [7:0]  b_pd_mux;
+    wire        hold_a, hold_b;   // section 4.5 boot/release STALL (0 outside DUALPLAY)
     wire [15:0] dataslot_requestwrite_id;   // 0082 slot id -> sdram_storage
 `ifdef VERSUS_WOZ
     // WOZ floppy stack wires (mirror apf_stream_video_top.v M0/M1 naming).
@@ -828,11 +838,37 @@ input   wire    [15:0]  cont4_trig
     wire [8:0]  stor_sector_byte_addr;
     wire [7:0]  stor_sector_byte_data;
     wire        stor_sector_done, stor_fetch_fault;
+    // Transport A fetch-side interface wires. Under VERSUS_DUALPLAY the
+    // arbiter (end of this section) sits between them and the stor_fetch_*
+    // service ports; otherwise the glue assigns below pass them straight
+    // through (netlist-identical to the pre-Phase-1c direct wiring).
+    wire        wtr_a_req, wtr_a_busy, wtr_a_ready, wtr_a_fault, wtr_a_done;
+    wire [15:0] wtr_a_lba, wtr_a_slba;
+    wire [8:0]  wtr_a_saddr;
+    wire [7:0]  wtr_a_sdata;
     // Slot-6 PD mux: Disk II data/ROM reads only when the slot is selected
     // (mirrors apf_stream_video_top.v:3296-3302, single-priority version).
     assign a_pd_mux = (a_dev_sel[6] | a_io_sel[6]) ? woz_dout : 8'h00;
+`ifdef VERSUS_DUALPLAY
+    // Machine B slot-6 PD mux (mirror of A; VERSUS_DUALPLAY requires
+    // VERSUS_WOZ). woz_dout_b is driven by the B engine in the dual-play
+    // block at the end of this section.
+    wire [7:0] woz_dout_b;
+    assign b_pd_mux = (b_dev_sel[6] | b_io_sel[6]) ? woz_dout_b : 8'h00;
+`else
+    assign b_pd_mux = 8'd0;
+`endif
 `else
     assign a_pd_mux = 8'd0;
+    assign b_pd_mux = 8'd0;
+`endif
+
+`ifndef VERSUS_DUALPLAY
+    // Section 4.5 boot/release hold is dual-play only; outside it the STALL
+    // pins keep the 1'b0 they were tied to before (Phase 3 adds the game-over
+    // freeze qualifier under VERSUS_DUALPLAY).
+    assign hold_a = 1'b0;
+    assign hold_b = 1'b0;
 `endif
 
     versus_startup #(
@@ -904,7 +940,7 @@ input   wire    [15:0]  cont4_trig
         .CPU_WAIT(1'b0),
         .PHASE_ZERO(a_pz), .PHASE_ZERO_R(), .PHASE_ZERO_F(),
         .FLASH_CLK(blink_div[22]),
-        .reset(machine_reset_a), .cpu(1'b1), .STALL(1'b0),
+        .reset(machine_reset_a), .cpu(1'b1), .STALL(hold_a),
         .ADDR(a_cpu_addr), .ram_addr(a_addr), .D(a_di), .ram_do(sched_a_do), .aux(a_aux),
         .PD(a_pd_mux), .CPU_WE(a_cpu_we), .IRQ_n(1'b1), .NMI_n(1'b1), .ram_we(a_we),
         .VIDEO(a_video), .COLOR_LINE(), .RUN_FILL_OK(), .TEXT_MODE(),
@@ -924,6 +960,10 @@ input   wire    [15:0]  cont4_trig
 
     // ==================================================================
     // Machine B (apple2) - identical, ce_b / machine_reset_b / b_* nets.
+    // Phase 1c: the slot-6 disk bus (ADDR/PHASE_ZERO/IO_SELECT/
+    // DEVICE_SELECT/CPU_WE/PD) is now connected like machine A's; the B
+    // engine itself is instantiated under VERSUS_DUALPLAY at the end of the
+    // WOZ section (hold_b drives STALL; 1'b0 outside DUALPLAY).
     // ==================================================================
     wire        b_video, b_hbl, b_vbl;
     wire        b_spk;
@@ -931,17 +971,17 @@ input   wire    [15:0]  cont4_trig
     apple2 machine_b (
         .CLK_14M(clk_core_14318), .CLK_2M(), .PALMODE(1'b0), .ROMSWITCH(1'b1),
         .CPU_WAIT(1'b0),
-        .PHASE_ZERO(), .PHASE_ZERO_R(), .PHASE_ZERO_F(),
+        .PHASE_ZERO(b_pz), .PHASE_ZERO_R(), .PHASE_ZERO_F(),
         .FLASH_CLK(blink_div[22]),
-        .reset(machine_reset_b), .cpu(1'b1), .STALL(1'b0),
-        .ADDR(), .ram_addr(b_addr), .D(b_di), .ram_do(sched_b_do), .aux(b_aux),
-        .PD(8'd0), .CPU_WE(), .IRQ_n(1'b1), .NMI_n(1'b1), .ram_we(b_we),
+        .reset(machine_reset_b), .cpu(1'b1), .STALL(hold_b),
+        .ADDR(b_cpu_addr), .ram_addr(b_addr), .D(b_di), .ram_do(sched_b_do), .aux(b_aux),
+        .PD(b_pd_mux), .CPU_WE(b_cpu_we), .IRQ_n(1'b1), .NMI_n(1'b1), .ram_we(b_we),
         .VIDEO(b_video), .COLOR_LINE(), .RUN_FILL_OK(), .TEXT_MODE(),
         .EARLY_VIDEO(), .HGR_MODE(), .HGR80_MODE(), .GR2(), .COL80(),
         .DHIRES_MODE(), .HBL(b_hbl), .VBL(b_vbl),
         .K(kbus_b), .READ_KEY(reads_b), .AKD(akd_b), .AN(),
         .GAMEPORT(gameport_b), .PDL_STROBE(), .STB(),
-        .IO_SELECT(), .DEVICE_SELECT(), .IO_STROBE(),
+        .IO_SELECT(b_io_sel), .DEVICE_SELECT(b_dev_sel), .IO_STROBE(),
         .ioctl_addr(25'd0), .ioctl_data(8'd0), .ioctl_index(8'd0),
         .ioctl_download(1'b0), .ioctl_wr(1'b0), .saturn_5_inslot(1'b0),
         .speaker(b_spk),
@@ -1463,15 +1503,15 @@ input   wire    [15:0]  cont4_trig
         .sd_buff_din    ( woz_sd_buff_din ),
         .sd_buff_wr     ( woz_sd_buff_wr ),
         .sd_buff_dout   ( woz_sd_buff_dout ),
-        .fetch_req      ( stor_fetch_req ),
-        .fetch_lba      ( stor_fetch_lba ),
-        .fetch_busy     ( stor_fetch_busy ),
-        .sector_ready   ( stor_sector_ready ),
-        .sector_lba     ( stor_sector_lba ),
-        .sector_byte_data( stor_sector_byte_data ),
-        .fetch_fault    ( stor_fetch_fault ),
-        .sector_byte_addr( stor_sector_byte_addr ),
-        .sector_done    ( stor_sector_done ),
+        .fetch_req      ( wtr_a_req ),
+        .fetch_lba      ( wtr_a_lba ),
+        .fetch_busy     ( wtr_a_busy ),
+        .sector_ready   ( wtr_a_ready ),
+        .sector_lba     ( wtr_a_slba ),
+        .sector_byte_data( wtr_a_sdata ),
+        .fetch_fault    ( wtr_a_fault ),
+        .sector_byte_addr( wtr_a_saddr ),
+        .sector_done    ( wtr_a_done ),
         .drive_active   ( mc_img_mounted ),
         .fault_clr      ( mc_mount_rise ),
         .wr_fault       ( ),
@@ -1493,6 +1533,243 @@ input   wire    [15:0]  cont4_trig
         .img_readonly    ( ),
         .mount_state_m   ( mc_state )
     );
+
+`ifdef VERSUS_DUALPLAY
+    // ==================================================================
+    // VERSUS_DUALPLAY (Phase 1c): machine-B WOZ engine + shared-fetch
+    // arbitration + section 4.5 mount-gated boot/release hold. Requires
+    // VERSUS_WOZ (this block lives inside that section). Resource note
+    // (RESOURCE_UTILIZATION.md): a second disk_ii_woz is ~1,779 ALM /
+    // 1,416 regs / 35 M10K -> ~11.0-11.5k ALM (~60-62%) total, +35 M10K;
+    // check M10K placement/hold in the owner-run fit/STA reports.
+    // ==================================================================
+    // B engine-side bus (mirror of A's woz_sd_* wires)
+    wire [31:0] woz_sd_lba_b;
+    wire        woz_sd_rd_b, woz_sd_wr_b, woz_sd_ack_b;
+    wire [7:0]  woz_sd_buff_din_b, woz_sd_buff_dout_b;
+    wire        woz_sd_buff_wr_b;
+    wire [13:0] woz_sd_buff_addr_b;   // [8:0] transport, [13:9] tied 0
+    wire [5:0]  woz_sd_blk_cnt0_b;
+    wire        woz_transport_fault_b;
+    wire        mc_img_mounted_b;
+    wire [63:0] mc_img_size_b;
+    wire [2:0]  mc_state_b;
+    reg         mc_mounted_b_d;
+    wire        mc_mount_rise_b;
+    // Transport B fetch-side interface wires
+    wire        wtr_b_req, wtr_b_busy, wtr_b_ready, wtr_b_fault, wtr_b_done;
+    wire [15:0] wtr_b_lba, wtr_b_slba;
+    wire [8:0]  wtr_b_saddr;
+    wire [7:0]  wtr_b_sdata;
+
+    // transport B fault clear: a fresh mount starts clean (mirror of A)
+    always @(posedge clk_core_14318)
+        mc_mounted_b_d <= mc_img_mounted_b;
+    assign mc_mount_rise_b = mc_img_mounted_b && !mc_mounted_b_d;
+
+    disk_ii_woz woz_b (
+        .CLK_14M         ( clk_core_14318 ),
+        .RESET           ( machine_reset_b ),
+        .DD_RESET        ( machine_reset_b ),
+        .PHASE_ZERO      ( b_pz ),
+        .IO_SELECT       ( b_io_sel[6] ),
+        .DEVICE_SELECT   ( b_dev_sel[6] ),
+        .WE              ( b_cpu_we ),
+        .A               ( b_cpu_addr ),
+        .D_IN            ( b_di ),
+        .D_OUT           ( woz_dout_b ),
+        .D1_ACTIVE       ( ), .D2_ACTIVE ( ),
+        .D1_MOTOR_ON     ( ), .D2_MOTOR_ON ( ),
+        .D1_STEP         ( ), .D2_STEP ( ),
+        .D1_TRACK0       ( ), .D2_TRACK0 ( ),
+        .D1_IO           ( ), .D2_IO ( ),
+        .D1_WP           ( 1'b1 ), .D2_WP ( 1'b1 ),
+        .SD_LBA0         ( woz_sd_lba_b ),
+        .SD_RD0          ( woz_sd_rd_b ),
+        .SD_WR0          ( woz_sd_wr_b ),
+        .SD_ACK0         ( woz_sd_ack_b ),
+        .SD_BUFF_DIN0    ( woz_sd_buff_din_b ),
+        .SD_BLK_CNT0     ( woz_sd_blk_cnt0_b ),
+        .SD_LBA1         ( ), .SD_RD1 ( ), .SD_WR1 ( ),
+        .SD_ACK1         ( 1'b0 ),
+        .SD_BUFF_DIN1    ( ), .SD_BLK_CNT1 ( ),
+        .SD_BUFF_ADDR    ( woz_sd_buff_addr_b ),
+        .SD_BUFF_DOUT    ( woz_sd_buff_dout_b ),
+        .SD_BUFF_WR      ( woz_sd_buff_wr_b ),
+        .IMG_MOUNTED0    ( mc_img_mounted_b ),
+        .IMG_MOUNTED1    ( 1'b0 ),
+        .IMG_READONLY    ( 1'b1 ),
+        .IMG_SIZE        ( mc_img_size_b ),
+        .DBG_TRACK_ID    ( ),
+        .DBG_CACHED_TRACK( ),
+        .DBG_CTRL_STATE  ( )
+    );
+    // Single-block transport: [13:9] is the controller's block index; the
+    // transport consumes [8:0] only (mirror of A).
+    assign woz_sd_buff_addr_b[13:9] = 5'd0;
+
+    sdram_woz_transport woz_tr_b (
+        .clk            ( clk_core_14318 ),
+        .rst_n          ( ~sdram_path_rst ),
+        .sd_rd          ( woz_sd_rd_b ),
+        .sd_lba         ( woz_sd_lba_b ),
+        .sd_ack         ( woz_sd_ack_b ),
+        .sd_wr          ( woz_sd_wr_b ),
+        .sd_buff_addr   ( woz_sd_buff_addr_b[8:0] ),
+        .sd_buff_din    ( woz_sd_buff_din_b ),
+        .sd_buff_wr     ( woz_sd_buff_wr_b ),
+        .sd_buff_dout   ( woz_sd_buff_dout_b ),
+        .fetch_req      ( wtr_b_req ),
+        .fetch_lba      ( wtr_b_lba ),
+        .fetch_busy     ( wtr_b_busy ),
+        .sector_ready   ( wtr_b_ready ),
+        .sector_lba     ( wtr_b_slba ),
+        .sector_byte_data( wtr_b_sdata ),
+        .fetch_fault    ( wtr_b_fault ),
+        .sector_byte_addr( wtr_b_saddr ),
+        .sector_done    ( wtr_b_done ),
+        .drive_active   ( mc_img_mounted_b ),
+        .fault_clr      ( mc_mount_rise_b ),
+        .wr_fault       ( ),
+        .oor_fault      ( ),
+        .transport_fault( woz_transport_fault_b )
+    );
+
+    // Second mount controller: shared M0 result inputs, per-machine
+    // transport fault (decision #2 - a fault unmounts only its own
+    // machine; the shared image stays mounted for the other).
+    woz_mount_ctl woz_mc_b (
+        .clk             ( clk_core_14318 ),
+        .por_n           ( ~sdram_path_rst ),
+        .res_valid_m     ( stor_res_valid_m ),
+        .res_code_m      ( stor_res_code_m ),
+        .res_nbytes_m    ( stor_res_nbytes_m ),
+        .new_load_m      ( stor_new_load_m ),
+        .transport_fault ( woz_transport_fault_b ),
+        .eject_req       ( 1'b0 ),
+        .img_mounted     ( mc_img_mounted_b ),
+        .img_size        ( mc_img_size_b ),
+        .img_readonly    ( ),
+        .mount_state_m   ( mc_state_b )
+    );
+
+    // Fetch arbitration (decision #1, Option A): one service, two
+    // byte-identical transports. The arbiter module's header documents
+    // the three transport-protocol facts it is built on (edge-based
+    // acceptance + IDLE edge gap, grantee-only return routing, waiter
+    // busy=0 level hold).
+    vs_sector_arbiter u_fetch_arb (
+        .clk        ( clk_core_14318 ),
+        .rst_n      ( ~sdram_path_rst ),
+        .req_a      ( wtr_a_req ),    .lba_a ( wtr_a_lba ),
+        .sadr_a     ( wtr_a_saddr ),  .done_a( wtr_a_done ),
+        .busy_a     ( wtr_a_busy ),   .ready_a( wtr_a_ready ),
+        .slba_a     ( wtr_a_slba ),   .sdata_a( wtr_a_sdata ),
+        .fault_a    ( wtr_a_fault ),
+        .req_b      ( wtr_b_req ),    .lba_b ( wtr_b_lba ),
+        .sadr_b     ( wtr_b_saddr ),  .done_b( wtr_b_done ),
+        .busy_b     ( wtr_b_busy ),   .ready_b( wtr_b_ready ),
+        .slba_b     ( wtr_b_slba ),   .sdata_b( wtr_b_sdata ),
+        .fault_b    ( wtr_b_fault ),
+        .stor_req   ( stor_fetch_req ),
+        .stor_lba   ( stor_fetch_lba ),
+        .stor_saddr ( stor_sector_byte_addr ),
+        .stor_done  ( stor_sector_done ),
+        .stor_busy  ( stor_fetch_busy ),
+        .stor_ready ( stor_sector_ready ),
+        .stor_slba  ( stor_sector_lba ),
+        .stor_sdata ( stor_sector_byte_data ),
+        .stor_fault ( stor_fetch_fault )
+    );
+
+    // ------------------------------------------------------------------
+    // Section 4.5 boot/release hold - mount-gated dual release (rev 3).
+    //
+    // The plan doc's level gate has two spurious-release windows, so the
+    // release event here is edge-qualified per machine with skew-tolerant
+    // resolution flags:
+    //   * the hot-reload eject dance briefly raises img_mounted at ZERO
+    //     size (woz_mount_ctl ST_EJ2) on both machines - filtered by the
+    //     size != 0 term;
+    //   * res_valid_m lags the new 0082 by the synch_3 depth - a level
+    //     escape could read the SUPERSEDED result; a rising edge can
+    //     only be this generation's;
+    //   * a strict same-cycle dual mount-rise would deadlock the
+    //     asymmetric case (machine A remounting from ST_UNMOUNTED in one
+    //     cycle vs B's ~4-cycle eject dance) - the per-machine flags
+    //     release when BOTH have resolved, whenever that happens.
+    // During the hold window no engine is active (unmounted or ejected),
+    // so a transport fault cannot desynchronise the two mount FSMs.
+    //
+    // STALL entry is gated per hazard 1 (!cpu_we && addr[15:8] != 8'hC0)
+    // so a mid-write or mid-$C0xx stall can never hammer the SRAM
+    // scheduler; deassertion is same-cycle for both machines. A runtime
+    // transport fault does NOT re-freeze (holding is already 0) -
+    // decision #2 isolation. Phase 3 ORs the game-over freeze qualifier
+    // in here.
+    // ------------------------------------------------------------------
+    wire por_n_dp = ~sdram_path_rst;
+    reg  mnt_a_d, mnt_b_d, resv_d;
+    reg  res_ovr_a, res_ovr_b;
+    reg  holding;
+    reg  st_a_r, st_b_r;
+
+    wire mnt_rise_ok_a = mc_img_mounted   && !mnt_a_d && (mc_img_size   != 64'd0);
+    wire mnt_rise_ok_b = mc_img_mounted_b && !mnt_b_d && (mc_img_size_b != 64'd0);
+    wire res_rise = stor_res_valid_m && !resv_d;
+    wire esc_evt  = res_rise && (stor_res_code_m != 2'd0);
+    wire safe_a = !a_cpu_we && (a_cpu_addr[15:8] != 8'hC0);
+    wire safe_b = !b_cpu_we && (b_cpu_addr[15:8] != 8'hC0);
+
+    always @(posedge clk_core_14318 or negedge por_n_dp) begin
+        if (!por_n_dp) begin
+            holding   <= 1'b1;
+            st_a_r    <= 1'b0;
+            st_b_r    <= 1'b0;
+            res_ovr_a <= 1'b0;
+            res_ovr_b <= 1'b0;
+            mnt_a_d   <= 1'b0;
+            mnt_b_d   <= 1'b0;
+            resv_d    <= 1'b0;
+        end else begin
+            mnt_a_d <= mc_img_mounted;
+            mnt_b_d <= mc_img_mounted_b;
+            resv_d  <= stor_res_valid_m;
+            if (stor_new_load_m) begin
+                // re-arm for the new generation (priority over release)
+                holding   <= 1'b1;
+                res_ovr_a <= 1'b0;
+                res_ovr_b <= 1'b0;
+            end else begin
+                if (!res_ovr_a && (mnt_rise_ok_a || esc_evt)) res_ovr_a <= 1'b1;
+                if (!res_ovr_b && (mnt_rise_ok_b || esc_evt)) res_ovr_b <= 1'b1;
+                if (holding && res_ovr_a && res_ovr_b) holding <= 1'b0;
+            end
+            if (!holding) begin
+                st_a_r <= 1'b0;
+                st_b_r <= 1'b0;
+            end else begin
+                if (safe_a) st_a_r <= 1'b1;
+                if (safe_b) st_b_r <= 1'b1;
+            end
+        end
+    end
+    assign hold_a = st_a_r;
+    assign hold_b = st_b_r;
+`else
+    // Single-engine pass-through: the transport's fetch side connects
+    // straight to the service ports (netlist-identical to the pre-Phase-1c
+    // direct wiring; the wtr_a_* wires are just renamed).
+    assign stor_fetch_req        = wtr_a_req;
+    assign stor_fetch_lba        = wtr_a_lba;
+    assign wtr_a_busy            = stor_fetch_busy;
+    assign stor_sector_ready     = wtr_a_ready;
+    assign stor_sector_lba       = wtr_a_slba;
+    assign stor_sector_byte_addr = wtr_a_saddr;
+    assign stor_sector_byte_data = wtr_a_sdata;
+    assign stor_fetch_fault      = wtr_a_fault;
+    assign wtr_a_done            = stor_sector_done;
+`endif
 `endif
 
 endmodule
