@@ -334,20 +334,20 @@ module tb_a2o_visual;
 		save_frame();
 		dump(5'd5); dump_preview(5'd5);
 		// cell 8 (M5 row2 col2): focused body = SELECT, label + key badge inked
-		//   key body abs x[329,467) y[149,163) -> dump x[328,466) y[149,163)
+		//   key body abs x[329,467) y[152,166) -> dump x[328,466) y[152,166)
 		//   body samples avoid the label (abs [333,445)) and badge (abs [449,457))
-		chk(frame[162][460] == SEL, "game9: cell8 focused body = SELECT");
-		// cell 0 (row0 col0, abs body x[39,177) y[115,129), label abs [43,155),
+		chk(frame[163][460] == SEL, "game9: cell8 focused body = SELECT");
+		// cell 0 (row0 col0, abs body x[39,177) y[118,132), label abs [43,155),
 		// badge abs [159,167)) unfocused = KEY
 		chk(frame[128][170] == KEY, "game9: cell0 unfocused body = KEY");
 		begin
 			int nink = 0, nbadge = 0;
-			// label region: key_left+4 abs 333 -> dump [332,444), glyph rows [153,161)
-			for (y = 153; y < 161; y++)
+			// label region: key_left+4 abs 333 -> dump [332,444), glyph rows [156,164)
+			for (y = 156; y < 164; y++)
 				for (x = 332; x < 444; x++)
 					if (frame[y][x] == TXT) nink++;
-			// badge region: key_left+120 abs 449 -> dump [448,456), rows [153,161)
-			for (y = 153; y < 161; y++)
+			// badge region: key_left+120 abs 449 -> dump [448,456), rows [156,164)
+			for (y = 156; y < 164; y++)
 				for (x = 448; x < 456; x++)
 					if (frame[y][x] == TXT) nbadge++;
 			chk(nink > 20, {"game9: cell8 label 'Zap troll' inked (inkpx=", nink, ")"});
@@ -412,14 +412,14 @@ module tb_a2o_visual;
 		save_frame();
 		dump(5'd13); dump_preview(5'd13);
 		// OVERLAY key (selected): abs x[18,132) y[152,166) -> dump x[17,131)
-		//   label occupies abs x[47,103) x rows [155,163); body-only sample
+		//   label occupies abs x[47,103) x rows [156,164); body-only sample
 		chk(frame[160][119] == SEL, "osy: OVERLAY key body = SELECT");
 		// BACK key above (abs x[18,132) y[118,149)) unfocused = KEY
 		chk(frame[130][119] == KEY, "osy: BACK key unfocused = KEY");
 		begin
 			int nink = 0;
-			// OVERLAY label: 7 glyphs abs[47,103) x rows [155,163) -> dump [46,102)
-			for (y = 155; y < 163; y++)
+			// OVERLAY label: 7 glyphs abs[47,103) x rows [156,164) -> dump [46,102)
+			for (y = 156; y < 164; y++)
 				for (x = 46; x < 102; x++)
 					if (frame[y][x] == TXT) nink++;
 			chk(nink > 25, "osy: OVERLAY label inked");
@@ -441,17 +441,17 @@ module tb_a2o_visual;
 		dump(5'd14); dump_preview(5'd14);
 		chk(frame[142][170] == DISP_BG_SEL, "gamev3: focused display body = inverted bg");
 		chk(frame[142][38] == DISP_BORDER_SEL, "gamev3: focused display left ring");
-		chk(frame[132][100] == DISP_BORDER_SEL, "gamev3: focused display top ring");
-		chk(frame[145][175] == DISP_BORDER_SEL, "gamev3: display corner = ring (no shadow)");
+		chk(frame[135][100] == DISP_BORDER_SEL, "gamev3: focused display top ring");
+		chk(frame[148][175] == DISP_BORDER_SEL, "gamev3: display corner = ring (no shadow)");
 		begin
 			int nink = 0, nbad = 0;
 			// badge region must stay flat bg: no key glyph on a display-only cell
-			for (y = 136; y < 144; y++)
+			for (y = 139; y < 147; y++)
 				for (x = 158; x < 166; x++)
 					if (frame[y][x] != DISP_BG_SEL) nbad++;
 			chk(nbad == 0, {"gamev3: display badge region flat (badpx=", nbad, ")"});
 			// label 'Attack' inked in the inverted focus text color
-			for (y = 136; y < 144; y++)
+			for (y = 139; y < 147; y++)
 				for (x = 42; x < 90; x++)
 					if (frame[y][x] == DISP_TXT_SEL) nink++;
 			chk(nink > 8, {"gamev3: focused display label inked dark (inkpx=", nink, ")"});

@@ -555,22 +555,30 @@ always @(*) begin
 			key_height = 6'd16;
 			// Header + top-band buttons here; command rows 0-3 are derived in the
 			// Y-gated block below (their old chain branches were the fall-through bug).
-			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd19) begin
+			if(video_y >= panel_y + 9'd7 && video_y < panel_y + 9'd21) begin
 				// Top band (M5, 2026-12-20): PREV/BACK/NEXT moved here from the
 				// footer, center-right at the old footer x positions; the page
 				// name + n/N keep the left (header marker 3/3, text below).
-				// Buttons: marker 5/col, key_top = band top, 12 px tall.
+				// Buttons: marker 5/col, key_top = band top, 14 px tall.
+				// 2026-12-22 (owner, post-HW screenshots 20261222_1829*): band
+				// matched to the top key row exactly - 14 px at rel [7,21), the
+				// same rect as the CMD key and keyboard row0; glyphs offset +3
+				// to stay centered. The earlier +2 px shift (12 px at rel
+				// [9,21)) left the band top 2 px below the row and erased the
+				// gap row above the grid. Command gate starts 22: the band owns
+				// y<=20, so there is no band/command y overlap to clear (row0
+				// body starts at 24, one gap row below the separator line at 22).
 				if(video_x >= PANEL_X + 10'd164 && video_x < PANEL_X + 10'd218) begin
 					pixel_row = 3'd5; pixel_col = 4'd0; key_top = panel_y + 9'd7;
-					key_height = 6'd12; key_left = PANEL_X + 10'd164;
+					key_height = 6'd14; key_left = PANEL_X + 10'd164;
 					key_width = 8'd54; key_pixel = 1;
 				end else if(video_x >= PANEL_X + 10'd222 && video_x < PANEL_X + 10'd278) begin
 					pixel_row = 3'd5; pixel_col = 4'd1; key_top = panel_y + 9'd7;
-					key_height = 6'd12; key_left = PANEL_X + 10'd222;
+					key_height = 6'd14; key_left = PANEL_X + 10'd222;
 					key_width = 8'd56; key_pixel = 1;
 				end else if(video_x >= PANEL_X + 10'd282 && video_x < PANEL_X + 10'd336) begin
 					pixel_row = 3'd5; pixel_col = 4'd2; key_top = panel_y + 9'd7;
-					key_height = 6'd12; key_left = PANEL_X + 10'd282;
+					key_height = 6'd14; key_left = PANEL_X + 10'd282;
 					key_width = 8'd54; key_pixel = 1;
 				end else begin
 					pixel_row = 3'd3; pixel_col = 4'd3; key_top = panel_y + 9'd7;
@@ -581,27 +589,27 @@ always @(*) begin
 					 (game_cell == 4'd14 && pixel_col == 4'd2));
 			end
 			// Command rows 0-3. Gated on the Y range (not on pixel_row < 4):
-			// outside [20,88) the defaults (row=0,col=0) would otherwise fall
+			// outside [22,88) the defaults (row=0,col=0) would otherwise fall
 			// through here and draw row-0 cell body + label in the top band of
 			// the panel.
-			// Key-style cells: body inset 1 px inside the 17 px row slot
-			// (1 px above / 2 px below, corner notches + bottom-right shadow
-			// come from the shared cutout/shadow logic below, which sees the
-			// body rect via key_top/key_height/key_left/key_width).
-			if(video_y >= panel_y + 9'd20 && video_y < panel_y + 9'd88) begin
-				// 4 x 3 grid (cells 0..11, row-major): rows [20,37) [37,54)
-				// [54,71) [71,88), 3 cols centered in the well x[35,463) (well
+			// Key-style cells: body inset 2 px above / 1 px below inside the 17 px
+			// row slot (2026-12-22 owner pass 2: +1 px down; pass 1 left the body
+			// flush against the separator line). Corner notches + bottom-right
+			// shadow come from the shared cutout/shadow logic below.
+			if(video_y >= panel_y + 9'd22 && video_y < panel_y + 9'd88) begin
+				// 4 x 3 grid (cells 0..11, row-major): rows [22,39) [39,56)
+				// [56,73) [73,90), 3 cols centered in the well x[35,463) (well
 				// [11,487)) so the right column (running-man x[446,484),
-				// CMD/lozange/logo x[499,539)) stays clear. Body inset 1 px
-				// (138 x 14). Cell index = row*3+col (cache fields per-cell).
-				if(video_y < panel_y + 9'd37) begin
-					pixel_row = 3'd0; key_top = panel_y + 9'd21;
-				end else if(video_y < panel_y + 9'd54) begin
-					pixel_row = 3'd1; key_top = panel_y + 9'd38;
-				end else if(video_y < panel_y + 9'd71) begin
-					pixel_row = 3'd2; key_top = panel_y + 9'd55;
+				// CMD/lozange/logo x[499,539)) stays clear. Body 138 x 14; pass-2 tops
+				// leave a 1 px gap row under each line. Cell index = row*3+col (per-cell).
+				if(video_y < panel_y + 9'd39) begin
+					pixel_row = 3'd0; key_top = panel_y + 9'd24;
+				end else if(video_y < panel_y + 9'd56) begin
+					pixel_row = 3'd1; key_top = panel_y + 9'd41;
+				end else if(video_y < panel_y + 9'd73) begin
+					pixel_row = 3'd2; key_top = panel_y + 9'd58;
 				end else begin
-					pixel_row = 3'd3; key_top = panel_y + 9'd72;
+					pixel_row = 3'd3; key_top = panel_y + 9'd75;
 				end
 				if(video_x >= PANEL_X + 10'd35 && video_x < PANEL_X + 10'd173) begin
 					pixel_col = 4'd0; key_left = PANEL_X + 10'd35; key_width = 8'd138;
@@ -906,7 +914,7 @@ always @(*) begin
 								 (text_slot == 4'd2) ? 8'h43 : 8'h4B) :
 								((text_slot == 4'd0) ? 8'h4E : (text_slot == 4'd1) ? 8'h45 :
 								 (text_slot == 4'd2) ? 8'h58 : 8'h54);
-							glyph_y = 4'(video_y - key_top - 9'd2);
+							glyph_y = 4'(video_y - key_top - 9'd3);
 							glyph_column = 3'((video_x - text_left) & 7);
 							label_pixel = (glyph_y < 4'd8);
 						end

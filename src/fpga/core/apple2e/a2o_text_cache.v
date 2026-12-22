@@ -26,8 +26,16 @@
 // before: label tail bytes beyond the lengths stay stale and consumers gate
 // on the *_len outputs.
 //
+// 7-bit compaction (2026-12-22, ALM optimization R1): name/key/label arrays
+// store 7 bits - the loader validates every byte that reaches a published
+// profile (keys: 0x00-0x1F or printable 0x20-0x7E via key_ok; names/labels:
+// printable via byte_ok; both reject with RJ_PRINT otherwise), so bit 7 is
+// always zero. The static repack zero-extends to the unchanged 8-bit output
+// bundles: consumer widths and values are identical; 304 FF saved
+// (2,540 -> 2,236 storage bits). Key writes already took byte_q[6:0].
+//
 // Key storage choice (M4b, 2026-12-19): the cache keeps ALL K key bytes of
-// the current page (12 cells x 8 keys = 768 FF, +624 vs the old key1/key2
+// the current page (12 cells x 8 keys = 768 FF at 8-bit; 672 after the 7-bit compaction below, +480 vs the old key1/key2
 // pair) instead of re-fetching a key from the loader byte port on demand.
 // On-demand fetch would need a byte-port arbiter (the validator owns the
 // port while it walks), fetch-wait states in the dispatcher, and
@@ -97,12 +105,12 @@ integer zc;                // per-command key-slot clear index (S_KEYLEN_Q)
 // part-select into the equivalent packed vectors cost ~1k ALUTs of muxes,
 // map 2026-12-01). Repacked to the packed output ports below by static
 // wiring only.
-reg [7:0] name_mem [0:15];   // name byte i
-reg [7:0] key_mem  [0:11][0:7]; // cmd c, key i (M4b: ALL K key bytes; slots
+reg [6:0] name_mem [0:15];   // name byte i (7-bit compacted 2026-12-22: loader validates printable 0x20-0x7E)
+reg [6:0] key_mem  [0:11][0:7]; // cmd c, key i (M4b: ALL K key bytes; slots
                                // >= klen are zeroed per command)
 reg [3:0] klen_mem [0:11];   // cmd c: key count (v3 M3: 0 = display-only)
 reg [4:0] len_mem  [0:11];   // cmd c: label length
-reg [7:0] lbl_mem  [0:191]; // cmd c, label byte j; index = 16c + j = {ci, lj}
+reg [6:0] lbl_mem  [0:191]; // cmd c, label byte j; index = 16c + j = {ci, lj} (7-bit: printable-validated)
 
 // Static repack: each output bit is driven by one fixed array element -
 // pure routing, no muxes. (Packed ports: Quartus 17 rejects unpacked-array
@@ -110,15 +118,15 @@ reg [7:0] lbl_mem  [0:191]; // cmd c, label byte j; index = 16c + j = {ci, lj}
 generate
 genvar rc, rj, rk;
 for (rc = 0; rc < 12; rc = rc + 1) begin : g_cmd   // block name required by Quartus 17 (Error 10644)
-	assign cmd_key_b [8*rc +: 8]   = key_mem[rc][0];
-	assign cmd_key2_b[8*rc +: 8]   = key_mem[rc][1];
+	assign cmd_key_b [8*rc +: 8]   = {1'b0, key_mem[rc][0]};
+	assign cmd_key2_b[8*rc +: 8]   = {1'b0, key_mem[rc][1]};
 	assign cmd_klen_b[4*rc +: 4]   = klen_mem[rc];
 	assign cmd_len_b [5*rc +: 5]   = len_mem[rc];
 	for (rk = 0; rk < 8; rk = rk + 1) begin : g_key
-		assign cmd_keyseq_b[64*rc + 8*rk +: 8] = key_mem[rc][rk];
+		assign cmd_keyseq_b[64*rc + 8*rk +: 8] = {1'b0, key_mem[rc][rk]};
 	end
 	for (rj = 0; rj < 16; rj = rj + 1) begin : g_lbl
-		assign cmd_lbl_b[128*rc + 8*rj +: 8] = lbl_mem[rc*16 + rj];
+		assign cmd_lbl_b[128*rc + 8*rj +: 8] = {1'b0, lbl_mem[rc*16 + rj]};
 	end
 end
 endgenerate
@@ -126,7 +134,7 @@ endgenerate
 generate
 genvar rn;
 for (rn = 0; rn < 16; rn = rn + 1) begin : g_name
-	assign name_b[8*rn +: 8] = name_mem[rn];
+	assign name_b[8*rn +: 8] = {1'b0, name_mem[rn]};
 end
 endgenerate
 
@@ -183,7 +191,7 @@ always @(posedge clk) begin
 			// name bytes
 			S_NAME_A: state <= S_NAME_Q;
 			S_NAME_Q: begin
-				if (ni < nlen) name_mem[ni[3:0]] <= byte_q;
+				if (ni < nlen) name_mem[ni[3:0]] <= byte_q[6:0];
 				if (ni + 5'd1 >= nlen) begin
 					byte_addr <= base + 11'd1 + {6'd0, nlen};
 					state <= S_CNT_A;
@@ -212,7 +220,7 @@ always @(posedge clk) begin
 				klen_mem[ci] <= (byte_q > 8'd8) ? 4'd8 : byte_q[3:0];
 				ki <= 4'd0;
 				for (zc = 0; zc < 8; zc = zc + 1)
-					key_mem[ci][zc] <= 8'd0;   // clear per command: slots >= klen
+					key_mem[ci][zc] <= 7'd0;   // clear per command: slots >= klen
 												// read back 0 (single-key key2==0
 												// marker, display-only, no stale)
 				byte_addr <= coff + 11'd1;   // first key byte (or label_len if K=0)
@@ -245,7 +253,7 @@ always @(posedge clk) begin
 			// label bytes
 			S_LBL_A: state <= S_LBL_Q;
 			S_LBL_Q: begin
-				if (lj < llen) lbl_mem[{ci[3:0], lj[3:0]}] <= byte_q;
+				if (lj < llen) lbl_mem[{ci[3:0], lj[3:0]}] <= byte_q[6:0];
 				if (lj + 5'd1 >= llen) begin
 					coff <= coff + 11'd2 + {7'd0, klen} + {6'd0, llen};
 					if (ci + 4'd1 >= cc) begin

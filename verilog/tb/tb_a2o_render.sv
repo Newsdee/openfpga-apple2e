@@ -102,12 +102,13 @@ module tb_a2o_render;
 		game_cell = 15;
 		sample(4+534, 94+14, c); chk(c == SEL, "CMD focused = SELECT");
 		// T9 (M5): top-band labels PREV / BACK / NEXT -> TXT (font is all-ones).
-		// Band glyph rows sit at key_top+2 (rel y[9,17)); each label starts at
-		// key_left+4 with 4 slots of 8 px.
+		// Band glyph rows sit at key_top+3 (rel y[10,18) after the 2026-12-22
+		// match-the-row band change); each label starts at key_left+4 with 4
+		// slots of 8 px.
 		game_cell = 0;
-		sample(4+164+4+2, 94+10, c); chk(c == TXT, "PREV label = TXT");
-		sample(4+222+4+2, 94+10, c); chk(c == TXT, "BACK label = TXT");
-		sample(4+282+4+2, 94+10, c); chk(c == TXT, "NEXT label = TXT");
+		sample(4+164+4+2, 94+12, c); chk(c == TXT, "PREV label = TXT");
+		sample(4+222+4+2, 94+12, c); chk(c == TXT, "BACK label = TXT");
+		sample(4+282+4+2, 94+12, c); chk(c == TXT, "NEXT label = TXT");
 		// T10: focus cell5 (row1 col2) -> SELECT
 		game_cell = 5;
 		sample(4+370, 94+48, c); chk(c == SEL, "cell5 focused = SELECT");
@@ -129,13 +130,13 @@ module tb_a2o_render;
 		game_cmd_klen_b[4*5 +: 4] = 4'd1;
 		// T13: display-only cell (klen=0, v3 M3): flat subdued body + 1 px
 		// border ring; no bevel notches, no shadow, no badge; label intact.
-		// cell2 (row0 col2, M5 grid): body x[329,467) abs, rows y[115,129) abs
-		// (key_top = panel_y+21, 14 px tall; 1 px border ring at the rect edge).
+		// cell2 (row0 col2, M5 grid): body x[329,467) abs, rows y[118,132) abs
+		// (key_top = panel_y+24, 14 px tall; 1 px border ring at the rect edge).
 		game_cmd_klen_b[4*2 +: 4] = 4'd0;
 		sample(4+325+100, 94+27, c); chk(c == DISP_BG, "display cell2 body = DISP_BG (flat)");
 		sample(4+325, 94+27, c); chk(c == DISP_BORDER, "display cell2 left border ring");
-		sample(4+325+100, 94+21, c); chk(c == DISP_BORDER, "display cell2 top border ring");
-		sample(4+325+137, 94+34, c); chk(c == DISP_BORDER, "display cell2 corner = border (no shadow)");
+		sample(4+325+100, 94+24, c); chk(c == DISP_BORDER, "display cell2 top border ring");
+		sample(4+325+137, 94+37, c); chk(c == DISP_BORDER, "display cell2 corner = border (no shadow)");
 		sample(4+325+124, 94+27, c); chk(c == DISP_BG, "display cell2 badge region: no ink");
 		sample(4+325+4+2, 94+22+6, c); chk(c == TXT, "display cell2 label = TXT");
 		// T14: focused display cell INVERTS (light bg / dark text / dark ring)
@@ -161,10 +162,10 @@ module tb_a2o_render;
 		@(posedge clk); #1;
 		game_abort = 0;
 		repeat (4) @(negedge clk);
-		sample(4+89, 94+21, c); chk(c == TXT, "abort blink: focused cell0 border ring = TXT");
+		sample(4+89, 94+24, c); chk(c == TXT, "abort blink: focused cell0 border ring = TXT");
 		sample(4+100, 94+30, c); chk(c == SEL, "abort blink: cell0 body still SELECT");
 		game_cmd_klen_b[4*0 +: 4] = 4'd0;
-		sample(4+89, 94+21, c); chk(c == DISP_BG_SEL, "abort blink: display cell ring hidden (body color)");
+		sample(4+89, 94+24, c); chk(c == DISP_BG_SEL, "abort blink: display cell ring hidden (body color)");
 		sample(4+100, 94+30, c); chk(c == DISP_BG_SEL, "abort blink: display cell body inverted");
 		game_cmd_klen_b[4*0 +: 4] = 4'd1;
 		if (nfail == 0) $display("TB: A2O-RENDER PASS (nfail=%0d checks=%0d)", nfail, ncheck);
