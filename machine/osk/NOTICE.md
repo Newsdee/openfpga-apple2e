@@ -34,6 +34,13 @@ Contract:
   it (gated on `a2o_valid`), so hiding/showing the overlay mid-game returns to
   the Game panel; the footer BACK key remains the explicit return to the
   keyboard.
+- **SELECT quick switch (v3 M1, 2026-12-19):** with `a2o_valid=1` the SELECT
+  button pages `Keyboard <-> Game` directly and `System -> Game` instead of
+  cycling opacity; it is ignored while the new `game_seq_busy` input (from
+  `a2o_game_ctrl.seq_busy`) is high or a virtual key is held, with no replay.
+  `close_overlay` now saves the keyboard cursor only on the keyboard page
+  (`!commands_page && !game_page`), so a System detour cannot clobber it.
+  With `a2o_valid=0` every new branch is dead: donor-identical.
 
 ## Deliberate divergence: `.a2o` Game-panel rendering (2026-11-27, Milestone D)
 
@@ -48,4 +55,56 @@ CMD key is decorative on the Game page. Like the controller hook,
 it is intended to be backported to the donor and re-pinned; until then
 `check_machine_sync.sh` reports this file DIFFERS as well.
 
+**v3 M3 (2026-12-19) display-only cells:** new input `game_cmd_klen_b`
+(9 x 4-bit key counts). A cell with `klen == 0` (a v3 display-only record)
+draws a subdued flat background + thin border ring - no key bevel, no
+corner notches, no shadow, no key badge - and the palette **inverts** when
+focused (light bg / dark text), so the focus cue does not rely on color
+alone. The key-badge rule changes from `key2 == 0` to `klen == 1`: v3 makes
+`key2 == 0` legal inside a two-key command, so klen is the classifier.
+Both changes live in the game branch only; with `game_page=0` the new input
+is dead and donor identity holds.
+
 The `_q17` copies are generated (`tools/python/gen_osk_q17.py`); do not hand-edit.
+**v3 M4c (2026-12-19) eject releases a held dispatch key:** the profile-eject
+branch (`active && !a2o_valid && game_page`) now calls `release_virtual_key()`
+when `virtual_key_down && virtual_key_source == SOURCE_SELECT`. Reason: a paced
+dispatch (or a v2 key2 hold / single-key confirm) can have a key down when the
+profile is ejected; `game_active` falls on the same edge, so the game
+controller's `a2o_release` pulse is ignored by the dispatch gate and the held
+key would stay down (swallowing the next user press until its release). On the
+Game page the only SOURCE_SELECT holder is the a2o dispatch (enter/space/back
+hold their own sources and are untouched). With `game_page=0` (donor and
+no-profile parity) the branch is dead: donor-identical.
+
+**v3 M4d (2026-12-19) abort blink:** new input `game_abort` (one-shot pulse
+from `a2o_game_ctrl` when a paced sequence times out). A new sequential
+counter (`game_abort_cnt`, ~1 s @ 14.318 MHz) gates a ~3.4 Hz blink of the
+focused grid cell's border ring: a normal focused cell gains a light
+`TEXT_COLOR` ring on its dark `SELECT_COLOR` body; a display-only focused cell
+hides its dark border ring by painting it with the light body color. Footer
+cells are excluded (`game_cell < 9`). With `game_abort=0` (every existing TB
+and the donor parity paths) the counter stays 0 and the ring is dead: pixels
+are identical to pre-M4d (`tb_a2o_render.sv` T15 covers the blink; the 28
+visual dumps are unchanged).
+
+**2026-12-20 face-B hold-shift (Pocket):** the controller `joystick` bus
+widens `[10:0]` -> `[11:0]`; bit 11 is the Pocket face-B button, wired as a
+HOLD level in `apple2e_osk.v` (btn_raw[11], debounced + ~30 ms release-
+latched) and OR-ed into `shift_active` beside the physical shift keys of the
+docked keyboard: B acts as Shift while held (letters and shifted
+punctuation; the on-screen SHIFT highlight follows because the overlay is
+fed `shift_active`). Caps defaults on, so hold-B + letter yields lowercase
+(pre-existing case model `shift_active ^ caps_latched`). Donor backport:
+tie bit 11 to 0 and the file is donor-identical again. `tb_osk_ctrl.sv`
+covers the level semantics (held / released / no stuck state).
+
+**v3 M5 (2026-12-20) Game-panel geometry:** the command grid is 4 x 3 (cells
+0..11, row-major; band [20,88) = 4 rows at 17 px pitch, 14 px bodies, 1 px
+top + 2 px bottom gap). PREV/BACK/NEXT moved from the footer into the top
+band [7,19) at the old footer x positions (render markers pixel_row=5,
+cols 0..2; the header keeps marker 3/3 for name + n/N). The right-column CMD
+key is now FOCUSABLE: game_cell 15 draws the SELECT body and Confirm on it
+exits to the keyboard (on_cmd from a2o_game_ctrl). The M4d abort-blink ring
+now excludes game_cell >= 12 (band + CMD; dispatch always lives on a grid
+cell). With game_page=0 every branch stays dead: donor identity holds.

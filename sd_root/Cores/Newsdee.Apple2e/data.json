@@ -45,7 +45,7 @@
                 "required": false,
                 "extensions": [ "a2o" ],
                 "address": "0x01F20000",
-                "size_maximum": 512,
+                "size_maximum": 2048,
                 "parameters": 5
             }
         ]

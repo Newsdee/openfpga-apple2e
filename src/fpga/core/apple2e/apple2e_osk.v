@@ -89,14 +89,14 @@ module apple2e_osk #(
     // .a2o text-cache byte-port interface (loader <-> cache, machine domain)
     input  wire        a2o_byte_busy,
     input  wire        a2o_pub_toggle,
-    input  wire [9:0]  a2o_pg_start,
+    input  wire [10:0] a2o_pg_start,
     // Registered copy of the loader's pg_idx (the descriptors settle one
     // machine cycle after pg_idx changes); the text cache gates its S_WAIT
     // on pg_idx_r == page_idx so a page change cannot walk the previous
     // page's start address. The top wires this from a2o_loader.pg_idx_r.
     input  wire [2:0]  a2o_pg_idx_r,
     input  wire [7:0]  a2o_byte_q,
-    output wire [8:0]  a2o_byte_addr,
+    output wire [10:0] a2o_byte_addr,
     // Selected game page (controller-owned). The top feeds this to
     // a2o_loader.pg_idx so the loader's pg_start descriptor follows the
     // page the text cache requests (page N must not read page 0's start).
@@ -193,7 +193,7 @@ module apple2e_osk #(
     );
 
     // ------------------------------------------------------------------
-    // APF buttons -> controller joystick[10:0]
+    // APF buttons -> controller joystick[11:0]
     //   dpad NOTE: the controller's joystick[3:0] convention is
     //   [0]=right [1]=left [2]=down [3]=up (see its requested_direction),
     //   while APF cont1 bits are [0]=up [1]=down [2]=left [3]=right -
@@ -202,8 +202,10 @@ module apple2e_osk #(
     //   [6] visibility = start [15]       [7] transparency = select [14]
     //   [8] move (top/bottom) = trig-L1 [8]   [9] enter (trig-R1)
     //   [10] space (face-X)                [5] back (face-Y)
+     //   [11] shift hold (face-B) - level OR-ed into shift_active (2026-12-20)
     // ------------------------------------------------------------------
-    wire [10:0] btn_raw = {
+    wire [11:0] btn_raw = {
+        cont1_key_s3[5],   // [11] shift hold     (face-B)
         cont1_key_s3[6],   // [10] space          (face-X)
         cont1_key_s3[9],   // [9]  enter          (trig-R1)
         cont1_key_s3[8],   // [8]  move           (trig-L1)
@@ -235,14 +237,14 @@ module apple2e_osk #(
     //     wobbles in between.
     // ------------------------------------------------------------------
     localparam [15:0] BTN_DEBOUNCE_CNT = 16'h5000;    // ~1.4 ms
-    reg  [10:0] btn_stable = 11'h0;
-    reg  [15:0] btn_cnt [0:10];
+    reg  [11:0] btn_stable = 12'h0;
+    reg  [15:0] btn_cnt [0:11];
     localparam [20:0] BTN_RELEASE_CNT = 21'd430_000;  // ~30 ms
-    reg  [10:0] btn_latched = 11'h0;
-    reg  [20:0] btn_rel [0:10];
+    reg  [11:0] btn_latched = 12'h0;
+    reg  [20:0] btn_rel [0:11];
     integer bi;
     always @(posedge clk) begin
-        for (bi = 0; bi < 11; bi = bi + 1) begin
+        for (bi = 0; bi < 12; bi = bi + 1) begin
             if (btn_raw[bi] !== btn_stable[bi]) begin
                 if (btn_cnt[bi] == BTN_DEBOUNCE_CNT - 16'd1)
                     btn_stable[bi] <= btn_raw[bi];
@@ -254,7 +256,7 @@ module apple2e_osk #(
         end
     end
     always @(posedge clk) begin
-        for (bi = 0; bi < 11; bi = bi + 1) begin
+        for (bi = 0; bi < 12; bi = bi + 1) begin
             if (btn_stable[bi]) begin
                 btn_latched[bi] <= 1'b1;
                 btn_rel[bi] <= 21'd0;
@@ -266,10 +268,11 @@ module apple2e_osk #(
             end
         end
     end
-    wire [10:0] osk_joystick = btn_latched;
+    wire [11:0] osk_joystick = btn_latched;
 
     // OSK enable: toggled by the controller's enabled_toggle pulse
-    // (face-B press), cleared on machine reset.
+    // (START press; the former face-B note was stale - face B is now the
+     // shift-hold button at joystick[11]), cleared on machine reset.
     reg osk_en;
     wire osk_enabled_toggle;
     always @(posedge clk or posedge reset) begin
@@ -302,6 +305,7 @@ module apple2e_osk #(
     wire        game_press, game_release;
     wire [2:0]  game_page_idx;
     wire [3:0]  game_cell;
+    wire        game_seq_busy;  // dispatch in flight -> SELECT gate (v3 M1)
 
     // loader page-descriptor index (see a2o_page_idx port)
     assign a2o_page_idx = game_page_idx;
@@ -337,6 +341,7 @@ module apple2e_osk #(
         .a2o_press(game_press),
         .a2o_release(game_release),
         .game_on_cmd(game_on_cmd),
+        .game_seq_busy(game_seq_busy),
         .game_active(game_active),
         .game_nav_left(game_nav_left),
         .game_nav_right(game_nav_right),
@@ -368,12 +373,23 @@ module apple2e_osk #(
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
         .cmd_key2_b(a2o_cmd_key2_b),
+        .cmd_klen_b(a2o_cmd_klen_b),
+        .cmd_keyseq_b(a2o_cmd_keyseq_b),
+        // M4c paced-dispatch handshake, straight from the keyboard instance:
+        // K[7] = key_ready (the latched virtual key is pending), K[6:0] = its
+        // code, reads = the machine read strobe that consumes it. Both are
+        // machine-domain (this module runs on clk = 14.318 MHz), so no CDC.
+        .kbd_key_ready(K[7]),
+        .kbd_key_code(K[6:0]),
+        .kbd_reads(reads),
         .a2o_key(game_key),
         .a2o_press(game_press),
         .a2o_release(game_release),
+        .game_abort(a2o_game_abort),
         .page_idx(game_page_idx),
         .gcell(game_cell),
-        .on_cmd(game_on_cmd)
+        .on_cmd(game_on_cmd),
+        .seq_busy(game_seq_busy)
     );
 
     // ------------------------------------------------------------------
@@ -480,11 +496,14 @@ module apple2e_osk #(
     wire        a2o_cache_valid;
     wire [4:0]  a2o_name_len;
     wire [127:0] a2o_name_b;      // 16 name bytes, byte i at [8i +: 8]
-    wire [3:0]  a2o_cmd_count;    // commands on the page, 1..9
-    wire [71:0]  a2o_cmd_key_b;    // 9 x 8-bit keys, cmd c at [8c +: 8]
-    wire [71:0]  a2o_cmd_key2_b;   // 2nd keys; 0 when the cmd has one key
-    wire [44:0]  a2o_cmd_len_b;    // 9 x 5-bit lengths, [5c +: 5]
-    wire [1151:0] a2o_cmd_lbl_b;   // 9 cmds x 16 label bytes, [128c + 8j +: 8]
+    wire [3:0]  a2o_cmd_count;    // commands on the page, 1..12
+    wire [95:0]  a2o_cmd_key_b;    // 12 x 8-bit keys, cmd c at [8c +: 8]
+    wire [95:0]  a2o_cmd_key2_b;   // 2nd keys; 0 when the cmd has one key
+    wire [47:0]  a2o_cmd_klen_b;   // 12 x 4-bit key counts (v3 M3): 0 = display-only
+    wire [767:0] a2o_cmd_keyseq_b; // 12 x 8 keys (M4b): full sequences for paced dispatch
+    wire         a2o_game_abort;   // paced-sequence timeout pulse (M4c) -> overlay blink (M4d)
+    wire [59:0]  a2o_cmd_len_b;    // 12 x 5-bit lengths, [5c +: 5]
+    wire [1535:0] a2o_cmd_lbl_b;   // 12 cmds x 16 label bytes, [128c + 8j +: 8]
     a2o_text_cache a2o_text (
         .clk(clk),
         .reset(reset),
@@ -502,6 +521,8 @@ module apple2e_osk #(
         .cmd_count(a2o_cmd_count),
         .cmd_key_b(a2o_cmd_key_b),
         .cmd_key2_b(a2o_cmd_key2_b),
+        .cmd_klen_b(a2o_cmd_klen_b),
+        .cmd_keyseq_b(a2o_cmd_keyseq_b),
         .cmd_len_b(a2o_cmd_len_b),
         .cmd_lbl_b(a2o_cmd_lbl_b)
     );
@@ -541,9 +562,10 @@ module apple2e_osk #(
         .game_name_b(a2o_name_b),
         .game_cmd_count(a2o_cmd_count),
         .game_cmd_key_b(a2o_cmd_key_b),
-        .game_cmd_key2_b(a2o_cmd_key2_b),
+        .game_cmd_klen_b(a2o_cmd_klen_b),
         .game_cmd_len_b(a2o_cmd_len_b),
         .game_cmd_lbl_b(a2o_cmd_lbl_b),
+        .game_abort(a2o_game_abort),
         .rgb_out(osk_rgb)
     );
 

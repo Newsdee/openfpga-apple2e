@@ -36,13 +36,15 @@
 //   game_t2  Game page, 6-cmd fixture, cell 0, transparency 2
 //   game3c   Game page, 6-cmd fixture, cell 8 (absent), transparency 0
 //   game9    Game page, 9-cmd fixture, cell 8 focused, transparency 0
-//   game11   Game page, 9-cmd fixture, cell 11 (NEXT footer key) focused, transparency 0
+//   game11   Game page, 9-cmd fixture, cell 14 (band NEXT key) focused, transparency 0
 //   kbd00    Keyboard page, selection (0,0), transparency 0      (pairs w/ game9)
 //   kbd014   Keyboard page, selection (0,14) = CMD, transparency 0 (keyboard-only ref)
 //   game9_t2   Game page, 9 cmds, cell 8, transparency 2
-//   game11_t2  Game page, 9 cmds, cell 11, transparency 2
+//   game11_t2  Game page, 9 cmds, cell 14, transparency 2
 //   kbd00_t2   Keyboard, selection (0,0), transparency 2       (pairs w/ game9_t2)
 //   kbd014_t2  Keyboard, selection (0,14), transparency 2      (keyboard-only ref)
+//   gamev3   Game page, v3 mixed grid (cells 3+7 display-only, cell 8 K=2), cell 3 focused
+//   gamev3b  Game page, same v3 grid, cell 0 focused (display cells unfocused)
 `timescale 1ns/1ps
 module tb_a2o_visual;
 	reg clk = 0; always #34.922 clk = ~clk;
@@ -60,6 +62,7 @@ module tb_a2o_visual;
 	wire [6:0] font_character; wire [2:0] font_row;
 	wire [23:0] rgb_out;
 	reg game_page = 1;
+	reg game_abort = 0;         // M4d overlay abort-blink input tie-off (.* connection)
 	reg [3:0] game_cell = 0;
 	reg [2:0] game_page_idx = 0;
 	reg [3:0] game_page_count = 1;
@@ -67,16 +70,20 @@ module tb_a2o_visual;
 	reg [4:0] game_name_len = 7;
 	reg [127:0] game_name_b;
 	reg [3:0] game_cmd_count = 6;
-	reg [71:0]  game_cmd_key_b;
-	reg [71:0]  game_cmd_key2_b;
-	reg [44:0]  game_cmd_len_b;
-	reg [1151:0] game_cmd_lbl_b;
+	reg [95:0]  game_cmd_key_b;
+	reg [47:0]  game_cmd_klen_b;
+	reg [59:0]  game_cmd_len_b;
+	reg [1535:0] game_cmd_lbl_b;
 
 	localparam [23:0] WELL = 24'h686A65;
 	localparam [23:0] LINE = 24'h4F504C;
 	localparam [23:0] KEY  = 24'h343633;
 	localparam [23:0] SEL  = 24'h506D61;
 	localparam [23:0] TXT  = 24'hF2EEE2;
+	// v3 M3 display-only (K=0) cell palette - must match the overlay localparams
+	localparam [23:0] DISP_BG = 24'h454744, DISP_BORDER = 24'h8F8C84,
+	                 DISP_BG_SEL = 24'hC9C5B9, DISP_BORDER_SEL = 24'h454744,
+	                 DISP_TXT_SEL = 24'h2A2C29;
 
 	// real font ROM, shipping wiring (ROMSWITCH=0, glyph_data direct)
 	apple2_font_rom u_font (
@@ -140,20 +147,23 @@ module tb_a2o_visual;
 		integer f;
 		begin
 			case (idx)
-				5'd0:  f = $fopen("obj_tb_a2o_visual/out_game0.txt");
-				5'd1:  f = $fopen("obj_tb_a2o_visual/out_game4.txt");
-				5'd2:  f = $fopen("obj_tb_a2o_visual/out_kbd.txt");
-				5'd3:  f = $fopen("obj_tb_a2o_visual/out_game_t2.txt");
-				5'd4:  f = $fopen("obj_tb_a2o_visual/out_game3c.txt");
-				5'd5:  f = $fopen("obj_tb_a2o_visual/out_game9.txt");
-				5'd6:  f = $fopen("obj_tb_a2o_visual/out_game11.txt");
-				5'd7:  f = $fopen("obj_tb_a2o_visual/out_kbd00.txt");
-				5'd8:  f = $fopen("obj_tb_a2o_visual/out_kbd014.txt");
-				5'd9:  f = $fopen("obj_tb_a2o_visual/out_game9_t2.txt");
-				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2.txt");
-				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2.txt");
-				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2.txt");
-				5'd13: f = $fopen("obj_tb_a2o_visual/out_osy.txt");
+				5'd0:  f = $fopen("verilog/obj_tb_a2o_visual/out_game0.txt");
+				5'd1:  f = $fopen("verilog/obj_tb_a2o_visual/out_game4.txt");
+				5'd2:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd.txt");
+				5'd3:  f = $fopen("verilog/obj_tb_a2o_visual/out_game_t2.txt");
+				5'd4:  f = $fopen("verilog/obj_tb_a2o_visual/out_game3c.txt");
+				5'd5:  f = $fopen("verilog/obj_tb_a2o_visual/out_game9.txt");
+				5'd6:  f = $fopen("verilog/obj_tb_a2o_visual/out_game11.txt");
+				5'd7:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd00.txt");
+				5'd8:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd014.txt");
+				5'd9:  f = $fopen("verilog/obj_tb_a2o_visual/out_game9_t2.txt");
+				5'd10: f = $fopen("verilog/obj_tb_a2o_visual/out_game11_t2.txt");
+				5'd11: f = $fopen("verilog/obj_tb_a2o_visual/out_kbd00_t2.txt");
+				5'd12: f = $fopen("verilog/obj_tb_a2o_visual/out_kbd014_t2.txt");
+				5'd13: f = $fopen("verilog/obj_tb_a2o_visual/out_osy.txt");
+				5'd14: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3.txt");
+				5'd15: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3b.txt");
+				5'd16: f = $fopen("verilog/obj_tb_a2o_visual/out_dedup.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open scenario %0d", idx);
 			for (y = 0; y < 192; y++)
@@ -171,20 +181,23 @@ module tb_a2o_visual;
 		integer f, p, sr;
 		begin
 			case (idx)
-				5'd0:  f = $fopen("obj_tb_a2o_visual/out_game0_prev.txt");
-				5'd1:  f = $fopen("obj_tb_a2o_visual/out_game4_prev.txt");
-				5'd2:  f = $fopen("obj_tb_a2o_visual/out_kbd_prev.txt");
-				5'd3:  f = $fopen("obj_tb_a2o_visual/out_game_t2_prev.txt");
-				5'd4:  f = $fopen("obj_tb_a2o_visual/out_game3c_prev.txt");
-				5'd5:  f = $fopen("obj_tb_a2o_visual/out_game9_prev.txt");
-				5'd6:  f = $fopen("obj_tb_a2o_visual/out_game11_prev.txt");
-				5'd7:  f = $fopen("obj_tb_a2o_visual/out_kbd00_prev.txt");
-				5'd8:  f = $fopen("obj_tb_a2o_visual/out_kbd014_prev.txt");
-				5'd9:  f = $fopen("obj_tb_a2o_visual/out_game9_t2_prev.txt");
-				5'd10: f = $fopen("obj_tb_a2o_visual/out_game11_t2_prev.txt");
-				5'd11: f = $fopen("obj_tb_a2o_visual/out_kbd00_t2_prev.txt");
-				5'd12: f = $fopen("obj_tb_a2o_visual/out_kbd014_t2_prev.txt");
-				5'd13: f = $fopen("obj_tb_a2o_visual/out_osy_prev.txt");
+				5'd0:  f = $fopen("verilog/obj_tb_a2o_visual/out_game0_prev.txt");
+				5'd1:  f = $fopen("verilog/obj_tb_a2o_visual/out_game4_prev.txt");
+				5'd2:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd_prev.txt");
+				5'd3:  f = $fopen("verilog/obj_tb_a2o_visual/out_game_t2_prev.txt");
+				5'd4:  f = $fopen("verilog/obj_tb_a2o_visual/out_game3c_prev.txt");
+				5'd5:  f = $fopen("verilog/obj_tb_a2o_visual/out_game9_prev.txt");
+				5'd6:  f = $fopen("verilog/obj_tb_a2o_visual/out_game11_prev.txt");
+				5'd7:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd00_prev.txt");
+				5'd8:  f = $fopen("verilog/obj_tb_a2o_visual/out_kbd014_prev.txt");
+				5'd9:  f = $fopen("verilog/obj_tb_a2o_visual/out_game9_t2_prev.txt");
+				5'd10: f = $fopen("verilog/obj_tb_a2o_visual/out_game11_t2_prev.txt");
+				5'd11: f = $fopen("verilog/obj_tb_a2o_visual/out_kbd00_t2_prev.txt");
+				5'd12: f = $fopen("verilog/obj_tb_a2o_visual/out_kbd014_t2_prev.txt");
+				5'd13: f = $fopen("verilog/obj_tb_a2o_visual/out_osy_prev.txt");
+				5'd14: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3_prev.txt");
+				5'd15: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3b_prev.txt");
+				5'd16: f = $fopen("verilog/obj_tb_a2o_visual/out_dedup_prev.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open preview %0d", idx);
 			for (p = 0; p < 504; p++) begin
@@ -229,7 +242,7 @@ module tb_a2o_visual;
 		game_name_b[0 +: 8]="D"; game_name_b[8 +: 8]="u"; game_name_b[16 +: 8]="n";
 		game_name_b[24 +: 8]="g"; game_name_b[32 +: 8]="e"; game_name_b[40 +: 8]="o"; game_name_b[48 +: 8]="n";
 		game_cmd_key_b = 0;
-		game_cmd_key2_b = 0;   // all fixtures are single-key: K=2 badge gate inert
+		game_cmd_klen_b = 48'h111111111111;   // all fixtures single-key (K=1): badge gate on
 		game_cmd_key_b[0 +: 8]="K"; game_cmd_key_b[8 +: 8]="O"; game_cmd_key_b[16 +: 8]="I";
 		game_cmd_key_b[24 +: 8]="A"; game_cmd_key_b[32 +: 8]="U"; game_cmd_key_b[40 +: 8]="C";
 		game_cmd_len_b = 0;
@@ -320,21 +333,21 @@ module tb_a2o_visual;
 		drive_frame();
 		save_frame();
 		dump(5'd5); dump_preview(5'd5);
-		// cell 8: focused body = SELECT, label + key badge inked
-		//   key body abs x[329,467) y[153,168) -> dump x[328,466) y[153,168)
-		//   body samples avoid the label (abs [333,449)) and badge (abs [449,457))
-		chk(frame[167][460] == SEL, "game9: cell8 focused body = SELECT");
-		// cell 0 (row0 col0, abs body x[39,177) y[117,132), label abs [43,159),
+		// cell 8 (M5 row2 col2): focused body = SELECT, label + key badge inked
+		//   key body abs x[329,467) y[152,166) -> dump x[328,466) y[152,166)
+		//   body samples avoid the label (abs [333,445)) and badge (abs [449,457))
+		chk(frame[163][460] == SEL, "game9: cell8 focused body = SELECT");
+		// cell 0 (row0 col0, abs body x[39,177) y[118,132), label abs [43,155),
 		// badge abs [159,167)) unfocused = KEY
-		chk(frame[130][170] == KEY, "game9: cell0 unfocused body = KEY");
+		chk(frame[128][170] == KEY, "game9: cell0 unfocused body = KEY");
 		begin
 			int nink = 0, nbadge = 0;
-			// label region: key_left+4 abs 333 -> dump [332,448), glyph rows [157,165)
-			for (y = 157; y < 165; y++)
-				for (x = 332; x < 448; x++)
+			// label region: key_left+4 abs 333 -> dump [332,444), glyph rows [156,164)
+			for (y = 156; y < 164; y++)
+				for (x = 332; x < 444; x++)
 					if (frame[y][x] == TXT) nink++;
-			// badge region: key_left+120 abs 449 -> dump [448,456), rows [157,165)
-			for (y = 157; y < 165; y++)
+			// badge region: key_left+120 abs 449 -> dump [448,456), rows [156,164)
+			for (y = 156; y < 164; y++)
 				for (x = 448; x < 456; x++)
 					if (frame[y][x] == TXT) nbadge++;
 			chk(nink > 20, {"game9: cell8 label 'Zap troll' inked (inkpx=", nink, ")"});
@@ -359,18 +372,18 @@ module tb_a2o_visual;
 		dump(5'd7); dump_preview(5'd7);
 		cmp_rcol("game9 vs kbd00 (transp 0, CMD unselected)");
 
-		// ---- game11: NEXT footer key (cell 11) focused, transparency 0 ----
-		game_page = 1; game_cell = 11;
+		// ---- game11 (M5): band NEXT key (cell 14) focused, transparency 0 ----
+		game_page = 1; game_cell = 14;
 		drive_frame();
 		save_frame();
 		dump(5'd6); dump_preview(5'd6);
 
 		// ---- game11 parity: right column is all-unselected on the Game page
-		// (exit is the footer BACK key), so pair against kbd00 ----
+		// (band NEXT focused, CMD unselected; exit is CMD/BACK), so pair against kbd00 ----
 		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();   // saved frame = game11 (above)
 		dump(5'd8); dump_preview(5'd8);
-		cmp_rcol("game11 vs kbd00 (transp 0, footer NEXT selected, rcol unselected)");
+		cmp_rcol("game11 vs kbd00 (transp 0, band NEXT selected, rcol unselected)");
 
 		// ---- transparency 2 pairs (diamond latched on both pages) ----
 		game_page = 1; transparency = 2; game_cell = 8;
@@ -382,7 +395,7 @@ module tb_a2o_visual;
 		dump(5'd11); dump_preview(5'd11);
 		cmp_rcol("game9_t2 vs kbd00_t2 (transp 2, CMD unselected, diamond latched)");
 
-		game_page = 1; game_cell = 11;
+		game_page = 1; game_cell = 14;
 		drive_frame();
 		save_frame();
 		dump(5'd10); dump_preview(5'd10);
@@ -390,7 +403,7 @@ module tb_a2o_visual;
 		game_page = 0; selected_row = 0; selected_col = 0;
 		drive_frame();
 		dump(5'd12); dump_preview(5'd12);
-		cmp_rcol("game11_t2 vs kbd00_t2 (transp 2, footer NEXT selected, diamond latched)");
+		cmp_rcol("game11_t2 vs kbd00_t2 (transp 2, band NEXT selected, diamond latched)");
 
 		// ---- s13: System page, OVERLAY key selected (profile present) ----
 		game_page = 0; commands_page = 1; transparency = 0;
@@ -399,19 +412,111 @@ module tb_a2o_visual;
 		save_frame();
 		dump(5'd13); dump_preview(5'd13);
 		// OVERLAY key (selected): abs x[18,132) y[152,166) -> dump x[17,131)
-		//   label occupies abs x[47,103) x rows [155,163); body-only sample
+		//   label occupies abs x[47,103) x rows [156,164); body-only sample
 		chk(frame[160][119] == SEL, "osy: OVERLAY key body = SELECT");
 		// BACK key above (abs x[18,132) y[118,149)) unfocused = KEY
 		chk(frame[130][119] == KEY, "osy: BACK key unfocused = KEY");
 		begin
 			int nink = 0;
-			// OVERLAY label: 7 glyphs abs[47,103) x rows [155,163) -> dump [46,102)
-			for (y = 155; y < 163; y++)
+			// OVERLAY label: 7 glyphs abs[47,103) x rows [156,164) -> dump [46,102)
+			for (y = 156; y < 164; y++)
 				for (x = 46; x < 102; x++)
 					if (frame[y][x] == TXT) nink++;
 			chk(nink > 25, "osy: OVERLAY label inked");
 		end
 		commands_page = 0;
+
+		// ---- s14/s15: v3 mixed grid (v3 M3): cells 3+7 display-only (klen=0),
+		// cell 8 a two-key command (klen=2), the rest single-key. Pixel
+		// assertions: flat subdued display styling, inverted focused palette,
+		// no badge on K=0/K=2 cells, labels intact. Dump coords (M5 grid): cell3
+		// (row1 col0) body x[38,176) y[132,146), label x[42,90) rows [136,144),
+		// badge x[158,166) same rows; cell7 (row2 col1) body sample (280,160);
+		// cell8 (row2 col2) body x[328,466) y[149,163), badge x[448,456) rows
+		// [153,161), label x[332,444) same rows.
+		game_page = 1; transparency = 0;
+		game_cmd_klen_b = 48'h111201110111;   // cell3=0 cell7=0 cell8=2 rest=1
+		game_cell = 3;                     // focus the display-only cell
+		drive_frame();
+		dump(5'd14); dump_preview(5'd14);
+		chk(frame[142][170] == DISP_BG_SEL, "gamev3: focused display body = inverted bg");
+		chk(frame[142][38] == DISP_BORDER_SEL, "gamev3: focused display left ring");
+		chk(frame[135][100] == DISP_BORDER_SEL, "gamev3: focused display top ring");
+		chk(frame[148][175] == DISP_BORDER_SEL, "gamev3: display corner = ring (no shadow)");
+		begin
+			int nink = 0, nbad = 0;
+			// badge region must stay flat bg: no key glyph on a display-only cell
+			for (y = 139; y < 147; y++)
+				for (x = 158; x < 166; x++)
+					if (frame[y][x] != DISP_BG_SEL) nbad++;
+			chk(nbad == 0, {"gamev3: display badge region flat (badpx=", nbad, ")"});
+			// label 'Attack' inked in the inverted focus text color
+			for (y = 139; y < 147; y++)
+				for (x = 42; x < 90; x++)
+					if (frame[y][x] == DISP_TXT_SEL) nink++;
+			chk(nink > 8, {"gamev3: focused display label inked dark (inkpx=", nink, ")"});
+		end
+		// sanity: an unfocused single-key cell keeps the normal KEY body
+		chk(frame[128][170] == KEY, "gamev3: cell0 unfocused = KEY (mixed grid sane)");
+
+		// s15: same grid, cell 0 focused -> display cells unfocused, the K=2
+		// cell has no badge but keeps its label
+		game_cell = 0;
+		drive_frame();
+		dump(5'd15); dump_preview(5'd15);
+		chk(frame[128][170] == SEL, "gamev3b: cell0 focused = SELECT");
+		chk(frame[142][170] == DISP_BG, "gamev3b: cell3 display body (unfocused)");
+		chk(frame[142][38] == DISP_BORDER, "gamev3b: cell3 display ring (unfocused)");
+		chk(frame[160][280] == DISP_BG, "gamev3b: cell7 display body (unfocused)");
+		chk(frame[160][420] == KEY, "gamev3b: cell8 (klen=2) body = KEY");
+		begin
+			int nink = 0, nbad = 0;
+			// klen=2 has no badge: cell8 badge region is flat KEY body
+			for (y = 153; y < 161; y++)
+				for (x = 448; x < 456; x++)
+					if (frame[y][x] != KEY) nbad++;
+			chk(nbad == 0, {"gamev3b: klen2 badge region flat (badpx=", nbad, ")"});
+			// label 'Zap troll' still inked
+			for (y = 153; y < 161; y++)
+				for (x = 332; x < 444; x++)
+					if (frame[y][x] == TXT) nink++;
+			chk(nink > 15, {"gamev3b: cell8 label inked (inkpx=", nink, ")"});
+		end
+		game_cmd_klen_b = 48'h111111111111;
+
+		// ---- s16: dedupe + center (owner feedback 2026-12-21): every cell's 1-char
+		// label equals its key, so each cell renders ONE centered glyph instead of
+		// label-left + badge-right. Inspect cell0 (row0 col0, unfocused): body dump
+		// x[38,176) y[115,129), glyph rows [119,127); the centered glyph lands at dump
+		// x[103,111) (equal 65px margins); the old label slot x[42,50) and badge
+		// x[158,166) stay blank.
+		game_page = 1; transparency = 0; game_cmd_count = 6;
+		game_cmd_klen_b = 48'h111111111111;   // all single-key (klen==1)
+		game_cmd_key_b = 0;
+		game_cmd_key_b[0 +: 8]="1";  game_cmd_key_b[8 +: 8]="2";
+		game_cmd_key_b[16 +: 8]="3"; game_cmd_key_b[24 +: 8]="4";
+		game_cmd_key_b[32 +: 8]="5"; game_cmd_key_b[40 +: 8]="6";
+		game_cmd_len_b = 0;
+		game_cmd_len_b[0 +: 5]=1;  game_cmd_len_b[5 +: 5]=1;  game_cmd_len_b[10 +: 5]=1;
+		game_cmd_len_b[15 +: 5]=1; game_cmd_len_b[20 +: 5]=1; game_cmd_len_b[25 +: 5]=1;
+		game_cmd_lbl_b = 0;
+		game_cmd_lbl_b[0 +: 8]="1";   game_cmd_lbl_b[128 +: 8]="2";
+		game_cmd_lbl_b[256 +: 8]="3"; game_cmd_lbl_b[384 +: 8]="4";
+		game_cmd_lbl_b[512 +: 8]="5"; game_cmd_lbl_b[640 +: 8]="6";
+		game_cell = 1;                  // focus cell1; inspect cell0 (unfocused)
+		drive_frame();
+		dump(5'd16); dump_preview(5'd16);
+		begin
+			int nc = 0, nl = 0, nb = 0;
+			for (y = 119; y < 127; y++) begin
+				for (x = 103; x < 111; x++) if (frame[y][x] == TXT) nc++;
+				for (x = 42;  x < 50;  x++) if (frame[y][x] == TXT) nl++;
+				for (x = 158; x < 166; x++) if (frame[y][x] == TXT) nb++;
+			end
+			chk(nc > 2, {"dedup: centered glyph inked (ink=", nc, ")"});
+			chk(nl == 0, {"dedup: old label slot blank (ink=", nl, ")"});
+			chk(nb == 0, {"dedup: badge region blank (ink=", nb, ")"});
+		end
 
 		$display("TB: A2O-VISUAL %s (nfail=%0d checks=%0d)",
 		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);
@@ -419,6 +524,6 @@ module tb_a2o_visual;
 		$finish;
 	end
 
-	// clock half-period is 34.922 ns (69.8 ns/cycle): 13 frames ~ 55 ms
+	// clock half-period is 34.922 ns (69.8 ns/cycle): 15 frames ~ 63 ms
 	initial begin #200_000_000; $display("TB: A2O-VISUAL FAIL (watchdog)"); $finish; end
 endmodule

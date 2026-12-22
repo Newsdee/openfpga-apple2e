@@ -25,6 +25,9 @@ An Apple IIe for the [Analogue Pocket](https://www.analogue.com/pocket/), built 
 - **Colour presets** — NTSC //e, Old TV, AppleWin, Muted Sharp, Monochrome, Green, Amber.
 - **Joy2key profiles** — map the d-pad / face buttons to keystrokes for games that
   expect a specific keyboard layout (`.a2k` file).
+- **Command overlays** — a game-specific **CMD page** on the on-screen keyboard
+  (`.a2o` file): named actions that type literal Apple keys — one key, a two-key
+  tap, a paced 3–8-key sequence (v3), or a display-only reference cell.
 
 Video is a native 560×192 stream (no frame buffer), tuned for the Pocket's 10:9 panel.
 
@@ -35,17 +38,17 @@ Video is a native 560×192 stream (no frame buffer), tuned for the Pocket's 10:9
    bitstream (`bitstream.rbf_r`) and the core's JSON manifests — they ship as a pair.
 2. Put your disk images on the card (a `.woz` for the floppy, a `.hdv` for the hard
    disk), then select each one in the Pocket's **Core Settings** — see
-   [Media](#media-floppy--hard-disk--joy2key) below.
+   [Media](#media-floppy--hard-disk--joy2key-overlay) below.
 3. Reboot the Pocket into **Apple2e**.
 
 That's the whole install. (Building the core from source is in
 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).)
 
-## Media (floppy, hard disk, joy2key)
+## Media (floppy, hard disk, joy2key, overlay)
 
-The core has three optional **data slots**. To use one, pick its image in the
+The core has four optional **data slots**. To use one, pick its image in the
 Pocket's **Core Settings** menu — each slot shows a *"Reload …"* action that opens a
-file browser filtered to that slot's file type (`.woz` / `.hdv` / `.a2k`). The image
+file browser filtered to that slot's file type (`.woz` / `.hdv` / `.a2k` / `.a2o`). The image
 you select is what the machine sees in that slot. Nothing is pre-loaded: the floppy
 and the HDV are read live from the card on every disk access, which is what makes the
 HDV writable (0.3.5+).
@@ -55,6 +58,7 @@ HDV writable (0.3.5+).
 | **disk** | **Floppy** (Disk II / WOZ) | `.woz` | Up to 4 MiB. Currently **read-only** (write-back is coming). Boots the machine like a real WOZ disk. |
 | **hard disk** | **Hard disk** (ProDOS HDV) | `.hdv` | Up to 2 GiB (effectively any HDV). Streamed live from the card (not pre-loaded); readable **and writable** (0.3.5+). Shows up as the HD volume (ProDOS volume 2 / DOS "HD" drive). |
 | **joy2key profile** | **Joy2key map** | `.a2k` | 16 bytes. Joystick-to-keyboard map (used by the DPad/Fire Keys options below). |
+| **command overlay** | **Command overlay** | `.a2o` | Up to 2 KiB (v2 files: 512 B). A game-specific CMD page for the on-screen keyboard — direct load, no reboot, no media eject. |
 
 To boot a particular floppy, it's the one you mount in the **disk** slot — or use the
 **Boot Media** option to steer (boot both, floppy only, or hard disk only).
@@ -76,11 +80,38 @@ Press **START** to open or close the panel.
 | Y | Backspace (hold to repeat) |
 | L1 | move the panel top / bottom |
 | R1 | Enter |
-| SELECT | cycle panel transparency |
+| SELECT | cycle panel transparency; with an overlay loaded: quick-switch between Keyboard, System and Game |
 | START | OSK on / off |
 
 The panel's Caps / Ctrl / Shift keys latch like the real machine, and the arrow keys
 and the Apple-logo key behave as on the hardware.
+
+### Command overlays (CMD page)
+
+With a valid `.a2o` overlay loaded (see [Media](#media-floppy--hard-disk--joy2key-overlay)),
+the on-screen keyboard gains a third panel — the **Game** page: a 3×3 grid (up to
+9 actions per profile page, paging across profiles' pages).
+
+| Button | Action (Game page) |
+|---|---|
+| D-pad | move the focus |
+| A | run the focused action |
+| SELECT | quick-switch Keyboard / System / Game |
+| START | hide the panel (the Game page is preserved across close/open) |
+
+- A **one-key** action sends exactly one key press; a **two-key** action types both
+  keys in sequence; a **3–8-key sequence** (format v3) is paced — one proven
+  press/release pair per character, nothing appended, case never converted.
+- A **display-only** cell (v3) is focusable reference text; Confirm does nothing.
+- If the machine doesn't consume a key in time, the sequence aborts: the rest is
+  dropped, any held key is released, and the focused cell's border blinks for about
+  a second (no retry, no faked acknowledgement).
+- Without a valid overlay the keyboard behaves exactly as before.
+
+Authoring: the offline editor `tools/a2o_editor.html` or `tools/a2o_pack.py`;
+full guide in [`tools/A2O_README.md`](tools/A2O_README.md); shipped spares in
+`sd_root/Assets/apple2e/common/Overlays/` - `Numpad.a2o` is the ready-to-use
+default (a 12-key numeric keypad: load it and go, no authoring needed).
 
 ### Joystick / paddles
 
