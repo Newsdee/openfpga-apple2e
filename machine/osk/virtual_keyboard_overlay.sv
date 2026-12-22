@@ -124,6 +124,7 @@ reg on_light_lit_pixel;
 reg [7:0] requested_character;
 reg [7:0] game_key_sel;   // selected game command's key byte (split from the
 reg [3:0] game_klen_sel;  // key count of the cell under the cursor (v3 M3)
+reg       game_dedup;     // single-key cell whose 1-char label == its key glyph (center it; owner 2026-12-21)
 reg       game_disp_cell; // pixel is inside a display-only (K=0) grid cell
 reg       game_disp_border; // pixel is on that cell's 1 px border ring
                           // part-select split: Quartus 17 rejects a range applied
@@ -485,6 +486,7 @@ always @(*) begin
 	requested_character = 0;
 	game_key_sel = 0;
 	game_klen_sel = 0;
+	game_dedup = 0;
 	game_disp_cell = 0;
 	game_disp_border = 0;
 	game_abort_ring = 0;
@@ -849,7 +851,13 @@ always @(*) begin
 					gcell = 3*{1'b0, pixel_row[1:0]} + pixel_col[1:0];
 					label_right = key_left + 10'd116;
 					badge_left = key_left + 10'd120;
-					if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid) begin
+					// dedupe (owner feedback 2026-12-21): a single-key cell (klen==1) whose
+					// 1-char label equals its key glyph renders that char ONCE, centered -
+					// not label-left + badge-right. Compare the rendered glyph bits [6:0].
+					game_dedup = (game_cmd_klen_b[4*gcell +: 4] == 4'd1) &&
+						(game_cmd_len_b[5*gcell +: 5] == 5'd1) &&
+						(game_cmd_lbl_b[128*gcell +: 7] == game_cmd_key_b[8*gcell +: 7]);
+					if(video_x >= key_left + 10'd4 && video_x < label_right && game_cache_valid && !game_dedup) begin
 						text_slot = 4'((video_x - key_left - 10'd4) >> 3);
 						if(text_slot < game_cmd_len_b[5*gcell +: 5]) begin
 							requested_character = game_cmd_lbl_b[128*gcell + 8*text_slot +: 8];
@@ -858,7 +866,7 @@ always @(*) begin
 							label_pixel = (glyph_y < 4'd8);
 						end
 					end else if(video_x >= badge_left && video_x < badge_left + 10'd8 &&
-						game_cache_valid) begin
+						game_cache_valid && !game_dedup) begin
 						// key badge rule (v3 M3, 2026-12-19): shown for single-key
 						// commands ONLY (klen == 1). Display-only cells (klen == 0)
 						// and multi-key commands (klen >= 2) have no badge; the
@@ -873,6 +881,15 @@ always @(*) begin
 							glyph_column = 3'(video_x - badge_left);
 							label_pixel = (glyph_y < 4'd8);
 						end
+					end else if(video_x >= key_left + 10'd65 && video_x < key_left + 10'd73 &&
+						game_cache_valid && game_dedup) begin
+						// centered single glyph: 138 px cell -> center +68.5; the 8 px glyph
+						// sits at +65..+72 (glyph_column 0..7). Vertical stays +4 like text.
+						game_key_sel = game_cmd_key_b[8*gcell +: 8];
+						requested_character = {1'b0, game_key_sel[6:0]};
+						glyph_y = 4'(video_y - key_top - 9'd4);
+						glyph_column = 3'(video_x - key_left - 10'd65);
+						label_pixel = (glyph_y < 4'd8);
 					end
 				end else begin
 					// Top band: PREV (col0), BACK (col1), NEXT (col2).

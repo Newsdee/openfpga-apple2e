@@ -163,6 +163,7 @@ module tb_a2o_visual;
 				5'd13: f = $fopen("verilog/obj_tb_a2o_visual/out_osy.txt");
 				5'd14: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3.txt");
 				5'd15: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3b.txt");
+				5'd16: f = $fopen("verilog/obj_tb_a2o_visual/out_dedup.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open scenario %0d", idx);
 			for (y = 0; y < 192; y++)
@@ -196,6 +197,7 @@ module tb_a2o_visual;
 				5'd13: f = $fopen("verilog/obj_tb_a2o_visual/out_osy_prev.txt");
 				5'd14: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3_prev.txt");
 				5'd15: f = $fopen("verilog/obj_tb_a2o_visual/out_gamev3b_prev.txt");
+				5'd16: f = $fopen("verilog/obj_tb_a2o_visual/out_dedup_prev.txt");
 			endcase
 			if (f == 0) $display("TB: FAIL cannot open preview %0d", idx);
 			for (p = 0; p < 504; p++) begin
@@ -481,6 +483,40 @@ module tb_a2o_visual;
 			chk(nink > 15, {"gamev3b: cell8 label inked (inkpx=", nink, ")"});
 		end
 		game_cmd_klen_b = 48'h111111111111;
+
+		// ---- s16: dedupe + center (owner feedback 2026-12-21): every cell's 1-char
+		// label equals its key, so each cell renders ONE centered glyph instead of
+		// label-left + badge-right. Inspect cell0 (row0 col0, unfocused): body dump
+		// x[38,176) y[115,129), glyph rows [119,127); the centered glyph lands at dump
+		// x[103,111) (equal 65px margins); the old label slot x[42,50) and badge
+		// x[158,166) stay blank.
+		game_page = 1; transparency = 0; game_cmd_count = 6;
+		game_cmd_klen_b = 48'h111111111111;   // all single-key (klen==1)
+		game_cmd_key_b = 0;
+		game_cmd_key_b[0 +: 8]="1";  game_cmd_key_b[8 +: 8]="2";
+		game_cmd_key_b[16 +: 8]="3"; game_cmd_key_b[24 +: 8]="4";
+		game_cmd_key_b[32 +: 8]="5"; game_cmd_key_b[40 +: 8]="6";
+		game_cmd_len_b = 0;
+		game_cmd_len_b[0 +: 5]=1;  game_cmd_len_b[5 +: 5]=1;  game_cmd_len_b[10 +: 5]=1;
+		game_cmd_len_b[15 +: 5]=1; game_cmd_len_b[20 +: 5]=1; game_cmd_len_b[25 +: 5]=1;
+		game_cmd_lbl_b = 0;
+		game_cmd_lbl_b[0 +: 8]="1";   game_cmd_lbl_b[128 +: 8]="2";
+		game_cmd_lbl_b[256 +: 8]="3"; game_cmd_lbl_b[384 +: 8]="4";
+		game_cmd_lbl_b[512 +: 8]="5"; game_cmd_lbl_b[640 +: 8]="6";
+		game_cell = 1;                  // focus cell1; inspect cell0 (unfocused)
+		drive_frame();
+		dump(5'd16); dump_preview(5'd16);
+		begin
+			int nc = 0, nl = 0, nb = 0;
+			for (y = 119; y < 127; y++) begin
+				for (x = 103; x < 111; x++) if (frame[y][x] == TXT) nc++;
+				for (x = 42;  x < 50;  x++) if (frame[y][x] == TXT) nl++;
+				for (x = 158; x < 166; x++) if (frame[y][x] == TXT) nb++;
+			end
+			chk(nc > 2, {"dedup: centered glyph inked (ink=", nc, ")"});
+			chk(nl == 0, {"dedup: old label slot blank (ink=", nl, ")"});
+			chk(nb == 0, {"dedup: badge region blank (ink=", nb, ")"});
+		end
 
 		$display("TB: A2O-VISUAL %s (nfail=%0d checks=%0d)",
 		         nfail == 0 ? "PASS" : "FAIL", nfail, ncheck);

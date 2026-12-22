@@ -146,12 +146,16 @@
                      justify-content:center; font:12px ui-monospace,Consolas,monospace; }
   .pv-cell .pv-combo { min-width:44px; font-size:13px; background:var(--sel);
                        color:#111; font-weight:700; }
+  .pv-cell.dedupe { justify-content:center; }
+  .pv-cell.dedupe .pv-lab { flex:0 0 auto; }
   .pv-hdr-l { display:flex; gap:6px; align-items:baseline; min-width:0; }
   .pv-btns { display:flex; gap:8px; flex:none; }
   .pv-fbtn { min-width:58px; text-align:center; height:22px; border-radius:4px;
              background:var(--key); border:1px solid var(--line); color:var(--dim);
              font:10px ui-monospace,Consolas,monospace; display:flex; align-items:center;
              justify-content:center; letter-spacing:1px; }
+   #pvprev, #pvnext { cursor:pointer; }
+   .pv-fbtn.off { opacity:.35; cursor:default; }
   .pv-rightcol { width:58px; flex:none; display:flex; flex-direction:column;
                  justify-content:space-between; gap:8px; }
   .pv-chrome { border-radius:5px; border:1px solid var(--line); background:var(--panel2);
@@ -232,7 +236,7 @@
     <div class="pv-tabs" id="pvtabs"></div>
     <div class="pv-panel">
       <div class="pv-main">
-        <div class="pv-hdr"><span class="pv-hdr-l"><span class="pv-name" id="pvname"></span><span id="pvcount"></span></span><span class="pv-btns"><span class="pv-fbtn">PREV</span><span class="pv-fbtn">BACK</span><span class="pv-fbtn">NEXT</span></span></div>
+        <div class="pv-hdr"><span class="pv-hdr-l"><span class="pv-name" id="pvname"></span><span id="pvcount"></span></span><span class="pv-btns"><span class="pv-fbtn" id="pvprev" title="Previous page">PREV</span><span class="pv-fbtn" id="pvback" title="Device mirror - on hardware BACK exits to the keyboard">BACK</span><span class="pv-fbtn" id="pvnext" title="Next page">NEXT</span></span></div>
         <div class="pv-grid" id="pvgrid"></div>
       </div>
       <div class="pv-rightcol">
@@ -243,7 +247,7 @@
     </div>
     <p class="hint">The Game page is a <b>4&times;3 grid</b> &mdash; cells are row-major in
        file order (1st command = top-left, 12th = bottom-right) &mdash; with
-       <b>PREV / BACK / NEXT</b> in the top band. Click a tab to preview another page;
+       <b>PREV / BACK / NEXT</b> in the top band. Click a cell to select that command (its row below highlights); PREV / NEXT switch pages; click a tab to preview another page;
        <b>drag a cell</b> (or use &#9664; &#9654; on a command row below) to move a
        command to a different position in the <b>same</b> grid. Empty slots are
        unreachable: commands are always contiguous.</p>
@@ -1196,11 +1200,16 @@ function renderPreview(){
   $('#pvname').textContent = pg.name || 'Page ' + (selP + 1);
   $('#pvcount').textContent = (selP + 1) + '/' + pages.length;
   const grid = $('#pvgrid'); grid.innerHTML = '';
+  // M6b: band-button state - PREV/NEXT are page nav (dimmed at the ends);
+  // BACK stays a decorative device mirror.
+  $('#pvprev').classList.toggle('off', selP === 0);
+  $('#pvnext').classList.toggle('off', selP === pages.length - 1);
   for (let i = 0; i < MAX_CMDS; i++) {
     const cm = pg.cmds[i];
     const cell = document.createElement('div');
     if (cm) {
       const rowMode = cm.mode || 'tap';
+      let dedupeHit = false;
       cell.className = 'pv-cell' + (rowMode === 'display' ? ' display' : '') + (i === selC ? ' sel' : '');
       cell.draggable = true;
       const lab = document.createElement('span');
@@ -1219,10 +1228,17 @@ function renderPreview(){
         kb.title = 'Two-key command: the on-device cell shows the LABEL ONLY (no key badge); keys are typed sequentially';
       } else {
         kb.className = 'pv-key'; kb.textContent = cm.key ? keyChar(cm.key) : '\u2013';
+        if (cm.key >= 0x20 && cm.key <= 0x7E && cm.label === String.fromCharCode(cm.key)) dedupeHit = true;
       }
-      cell.append(lab, kb);
+      if (dedupeHit) { cell.classList.add('dedupe'); cell.append(lab); }
+      else cell.append(lab, kb);
       cell.title = 'Click to select; drag onto another cell to move within this page';
-      cell.addEventListener('click', () => { selC = i; render(); });
+      cell.addEventListener('click', () => {
+        selC = i; selTarget = 1; render();
+        // M6b: bring the selected command's list row into view (its key cells live there).
+        const r = $('#pages .cmd.sel');
+        if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+      });
       cell.addEventListener('dragstart', ev => {
         ev.dataTransfer.setData('text/plain', String(i));
         ev.dataTransfer.effectAllowed = 'move';
@@ -1579,6 +1595,14 @@ document.addEventListener('keydown', e => {
 });
 
 buildKb();
+// M6b: preview-band PREV/NEXT = page navigation (clamped like the page tabs;
+// selC follows the new page). BACK stays a decorative device mirror.
+$('#pvprev').addEventListener('click', () => {
+  if (selP > 0){ selP--; selC = Math.min(selC, Math.max(0, pages[selP].cmds.length - 1)); render(); }
+});
+$('#pvnext').addEventListener('click', () => {
+  if (selP < pages.length - 1){ selP++; selC = Math.min(selC, Math.max(0, pages[selP].cmds.length - 1)); render(); }
+});
 render();
 </script>
 </body>

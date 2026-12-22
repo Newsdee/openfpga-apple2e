@@ -139,7 +139,7 @@ fixtures import and re-export as v3.
   format version and the right `--v3` pack hint; a quote character key
   exports as `\"`.
 - The on-screen preview mirrors the Game page geometry, including the
-  subdued display-only cell and the sequence key-count badge.
+  subdued display-only cell and the sequence key-count badge. It is also a selection surface: clicking a cell selects that command (its row below highlights and scrolls into view), and the band's PREV / NEXT buttons switch pages (BACK is a device mirror only).
 
 ## Packed format (v2 and v3)
 
