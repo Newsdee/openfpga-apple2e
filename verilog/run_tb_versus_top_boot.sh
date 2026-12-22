@@ -136,7 +136,9 @@ tail -30 "$LOG"
 echo "rc=$rc log=$LOG"
 # expert review #2 §7: the runner must PROPAGATE failures - a non-zero exe
 # rc or a missing PASS marker is a hard failure (exit 1), not a printed
-# opinion. kbdtest runs additionally require the KBDTEST PASS marker.
+# opinion. kbdtest runs additionally require the KBDTEST PASS marker, and
+# DP=1 runs additionally require the DUALPLAY GATES RAN marker (expert
+# verdict 2026-12-21: the dual-play gates must fail the runner explicitly).
 KBD=0
 for a in "$@"; do
     case "$a" in *kbdtest*) KBD=1 ;; esac
@@ -151,6 +153,10 @@ if ! grep -q "TB_VERSUS_TOP_BOOT PASS" "$LOG"; then
 fi
 if [ "$KBD" -eq 1 ] && ! grep -q "KBDTEST PASS" "$LOG"; then
     echo "OVERALL FAIL (missing KBDTEST PASS marker)"
+    exit 1
+fi
+if [ "${DP:-0}" = "1" ] && ! grep -q "DUALPLAY GATES RAN" "$LOG"; then
+    echo "OVERALL FAIL (missing DUALPLAY GATES RAN marker)"
     exit 1
 fi
 echo "OVERALL PASS"

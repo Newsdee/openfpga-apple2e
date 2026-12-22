@@ -273,6 +273,155 @@ module tb_versus_top_boot;
     end
 `endif
 
+`ifdef VERSUS_DUALPLAY
+    // ===================================================================
+    // Phase 1c dual-play observation (expert verdict 2026-12-21, brief
+    // BRIEF_EXPERT_REVIEW_VERSUS_PHASE1C_SIMGATES_2026-12-21). All taps are
+    // module-level versus_core_top wires/regs (DUALPLAY block) or transport
+    // engine-side ports; sampled on negedge clk_core_14318 like the existing
+    // counters to avoid the posedge DUT-update race.
+    // ===================================================================
+
+    // ---- B engine activity (mirror of A's woz_sd_rd_n / woz_bytes_n) ----
+    integer woz_sd_rd_b_n = 0, woz_bytes_b_n = 0;
+    reg     woz_sd_rd_b_d = 1'b0;
+    always @(negedge dut.clk_core_14318) begin
+        woz_sd_rd_b_d <= dut.woz_sd_rd_b;
+        if (dut.woz_sd_rd_b && !woz_sd_rd_b_d) woz_sd_rd_b_n = woz_sd_rd_b_n + 1;
+        if (dut.woz_sd_buff_wr_b && dut.woz_sd_ack_b) woz_bytes_b_n = woz_bytes_b_n + 1;
+    end
+
+    // ---- CPU-progress counters (expert G4/G5 "CPU progress" metric). The
+    //      machine can sit in a READ-ONLY wait loop (VBL / keyboard / disk-
+    //      status poll) that never asserts ram_we, so actA/actB (RAM writes)
+    //      read 0 even while the CPU executes - the 2026-12-21 DP run hit
+    //      exactly this (cpu_late TR lines: a_cpu_addr advancing through
+    //      $fcab..$fcae/$60fe with rwe=0 throughout). a_cpu_addr/b_cpu_addr
+    //      are the CPU address outputs ([15:0], versus_core_top.v:797/806):
+    //      they change on every bus cycle while the CPU runs and FREEZE when
+    //      STALL parks the core (the 6502 holds on ce && !stall, wdc65c02:639
+    //      / nmos6502:740), so change-counting them gives a sequence-aware
+    //      forward / parked-flat / resumed proof that is not blind to
+    //      read-only execution. Sampled on negedge clk_core like actA/actB.
+    integer progA = 0, progB = 0;
+    reg [15:0] progA_d = 16'hxxxx, progB_d = 16'hxxxx;
+    reg progA_v = 1'b0, progB_v = 1'b0;
+    always @(negedge dut.clk_core_14318) begin
+        if (progA_v && (dut.a_cpu_addr !== progA_d)) progA = progA + 1;
+        progA_d = dut.a_cpu_addr;
+        progA_v = 1'b1;
+        if (progB_v && (dut.b_cpu_addr !== progB_d)) progB = progB + 1;
+        progB_d = dut.b_cpu_addr;
+        progB_v = 1'b1;
+    end
+
+    // ---- G1: hold-FSM fall-edge sampler. Expert correction: st_a_r/st_b_r
+    //      fall TOGETHER, one clk_core_14318 clock AFTER holding falls (NOT on
+    //      holding's own edge; versus_core_top.v:1764 holding<=0 at edge E,
+    //      :1767-1768 st<=0 at edge E+1). Capture the first (cold-boot) fall.
+    integer dp_edge = 0;
+    integer dp_hfall = -1, dp_safall = -1, dp_sbfall = -1;
+    reg dp_hold_p = 1'b0, dp_star_p = 1'b0, dp_stbr_p = 1'b0;
+    always @(negedge dut.clk_core_14318) begin
+        dp_edge = dp_edge + 1;
+        if (dp_hold_p && !dut.holding && dp_hfall < 0) dp_hfall = dp_edge;
+        if (dp_star_p && !dut.st_a_r  && dp_safall < 0) dp_safall = dp_edge;
+        if (dp_stbr_p && !dut.st_b_r  && dp_sbfall < 0) dp_sbfall = dp_edge;
+        dp_hold_p = dut.holding;
+        dp_star_p = dut.st_a_r;
+        dp_stbr_p = dut.st_b_r;
+    end
+
+    // ---- G1-c1: PHASE_ZERO toggles while reset is asserted (timing gen runs
+    //      on machine_ce, apple2.v:620-654) - confirm in sim per expert.
+    integer dp_pz_a_reset = 0, dp_pz_b_reset = 0;
+    reg dp_pz_a_p = 1'b0, dp_pz_b_p = 1'b0;
+    always @(negedge dut.clk_core_14318) begin
+        if (dp_pz_a_p !== dut.a_pz && dut.machine_reset_a) dp_pz_a_reset = dp_pz_a_reset + 1;
+        if (dp_pz_b_p !== dut.b_pz && dut.machine_reset_b) dp_pz_b_reset = dp_pz_b_reset + 1;
+        dp_pz_a_p = dut.a_pz;
+        dp_pz_b_p = dut.b_pz;
+    end
+
+    // ---- G2 data scoreboard: per-engine byte capture at the transport
+    //      engine-side port (sd_buff_wr = S_DATA strobe, one byte/cycle,
+    //      addr 0..511 monotonic; sdram_woz_transport.v:81-88). Latch the
+    //      request LBA on wtr_*_req rising; mark a sector FULL when the 512-bit
+    //      addr mask is complete; keep the FIRST full block (lba+buf) per
+    //      engine. A full-block mask (not a byte count) is the expert's fix for
+    //      "sector_done can fire on abort" (transport.v:116-121,147-157).
+    //      Cross-engine compare for a common LBA proves B serves the same
+    //      fixture data as hardware-verified A: the fetcher maps LBA linearly
+    //      (lba*512, sdram_sector_fetch.v:104) over the SAME stored image.
+    reg [511:0] dp_a_mask = 512'd0, dp_b_mask = 512'd0;
+    reg [7:0]   dp_a_buf [0:511];
+    reg [7:0]   dp_b_buf [0:511];
+    reg [15:0]  dp_a_lba = 16'd0,  dp_b_lba = 16'd0;
+    reg         dp_a_req_p = 1'b0, dp_b_req_p = 1'b0;
+    reg         dp_a_full = 0,     dp_b_full = 0;
+    reg [15:0]  dp_a_full_lba = 16'hxxxx, dp_b_full_lba = 16'hxxxx;
+    reg [7:0]   dp_a_full_buf [0:511];
+    reg [7:0]   dp_b_full_buf [0:511];
+    reg         dp_overlap = 0;
+    reg [15:0]  dp_overlap_lba = 16'hxxxx;
+    always @(negedge dut.clk_core_14318) begin
+        // request-LBA latch (rising edge of the request level) + overlap detect
+        if (dut.wtr_a_req && !dp_a_req_p) dp_a_lba = dut.wtr_a_lba;
+        if (dut.wtr_b_req && !dp_b_req_p) dp_b_lba = dut.wtr_b_lba;
+        dp_a_req_p = dut.wtr_a_req;
+        dp_b_req_p = dut.wtr_b_req;
+        if (dut.wtr_a_req && dut.wtr_b_req && (dut.wtr_a_lba == dut.wtr_b_lba)) begin
+            dp_overlap = 1; dp_overlap_lba = dut.wtr_a_lba;
+        end
+        // A byte capture
+        if (dut.woz_sd_buff_wr) begin
+            dp_a_buf[dut.woz_sd_buff_addr[8:0]] = dut.woz_sd_buff_dout;
+            dp_a_mask[dut.woz_sd_buff_addr[8:0]] = 1'b1;
+            if (&dp_a_mask && !dp_a_full) begin
+                dp_a_full = 1; dp_a_full_lba = dp_a_lba; dp_a_full_buf = dp_a_buf;
+            end
+        end
+        // B byte capture
+        if (dut.woz_sd_buff_wr_b) begin
+            dp_b_buf[dut.woz_sd_buff_addr_b[8:0]] = dut.woz_sd_buff_dout_b;
+            dp_b_mask[dut.woz_sd_buff_addr_b[8:0]] = 1'b1;
+            if (&dp_b_mask && !dp_b_full) begin
+                dp_b_full = 1; dp_b_full_lba = dp_b_lba; dp_b_full_buf = dp_b_buf;
+            end
+        end
+    end
+
+    // ---- G4/G5 armed park sampler. The TB sets dp_arm=1 just before it
+    //      triggers a reload (0082); this records, per machine: the new-load
+    //      edge time, the FIRST eligible safe edge, and the STALL-rise time
+    //      (park latency + "STALL latches on the first eligible safe edge"),
+    //      and samples we / addr[15:12] / ram_we while parked (G5: the §3.1
+    //      hammering guard - zero ram_we pulses while STALL is high).
+    reg  dp_arm = 0;
+    reg  dp_nl_seen = 0, dp_fsa_done = 0, dp_fsb_done = 0, dp_sra_done = 0, dp_srb_done = 0;
+    time dp_t_newload = 0, dp_t_fsa = 0, dp_t_fsb = 0, dp_t_sra = 0, dp_t_srb = 0;
+    integer dp_park_we_v = 0, dp_park_addr_v = 0, dp_park_ramwe_v = 0;
+    integer dp_park_samples = 0;
+    always @(negedge dut.clk_core_14318) begin
+        if (dp_arm && dp_nl_seen) begin
+            if (!dp_fsa_done && dut.safe_a) begin dp_t_fsa = $time; dp_fsa_done = 1; end
+            if (!dp_fsb_done && dut.safe_b) begin dp_t_fsb = $time; dp_fsb_done = 1; end
+            if (!dp_sra_done && dut.st_a_r)  begin dp_t_sra = $time; dp_sra_done = 1; end
+            if (!dp_srb_done && dut.st_b_r)  begin dp_t_srb = $time; dp_srb_done = 1; end
+            if (dut.st_a_r || dut.st_b_r) begin   // parked window
+                dp_park_samples = dp_park_samples + 1;
+                if (dut.a_cpu_we || dut.b_cpu_we) dp_park_we_v   = dp_park_we_v + 1;
+                if ((dut.a_cpu_addr[15:12] == 4'hC) ||
+                    (dut.b_cpu_addr[15:12] == 4'hC)) dp_park_addr_v = dp_park_addr_v + 1;
+                if (dut.a_we || dut.b_we) dp_park_ramwe_v = dp_park_ramwe_v + 1;
+            end
+        end
+        if (dp_arm && !dp_nl_seen && dut.stor_new_load_m) begin
+            dp_t_newload = $time; dp_nl_seen = 1;
+        end
+    end
+`endif
+
     // ---- side-by-side rate study (2026-12-18): video_de cycles per output
     // line, reported every 10th frame; feeds the half-screen compression
     // design (buffer sizing / clk budget per line).
@@ -486,6 +635,7 @@ module tb_versus_top_boot;
         // bursts would corrupt the config-write timing.
         if (!$test$plusargs("kbdtest")) begin : woz_load_blk
             integer w;
+            integer g1i;
             polls = 0;
             while (!dut.stor_init_done && polls < 3000) begin
                 polls = polls + 1;
@@ -537,6 +687,52 @@ module tb_versus_top_boot;
                         $display("WOZGATE PASS: mounted img_size=%0d state=%0d at t_ms=%0.3f",
                                  dut.mc_img_size, dut.mc_state, $time/1e6);
                     end
+`ifdef VERSUS_DUALPLAY
+                    // ---- G1: mount-gated dual release (expert D1 option a +
+                    //      corrections). Both STALLs must fall TOGETHER, one
+                    //      clk_core_14318 clock AFTER holding falls (holding's
+                    //      own edge is NOT the STALL edge). G1-c1: PHASE_ZERO
+                    //      toggled during the reset-held window (timing gen
+                    //      runs on machine_ce, apple2.v:620-654) - confirm in
+                    //      sim that safe_a/b could therefore assert STALL.
+                    // Observation-window guard: the mount-rise -> holding-fall
+                    // -> st-fall chain spans 3 clk_core_14318 edges (~210 ns) but
+                    // clk_74a is ~5.2x faster (13.468 ns vs ~69.8 ns), so the
+                    // 20-clk_74a mount settle above can end BEFORE the negedge
+                    // sampler records the falls. Poll (bounded) for the first
+                    // cold-boot fall instead of reading once; if it never lands,
+                    // the dp_hfall<0 check below fails with a clear message.
+                    g1i = 0;
+                    while ((dp_hfall < 0 || dp_safall < 0 || dp_sbfall < 0) && g1i < 400) begin
+                        @(posedge clk_74a); g1i = g1i + 1;
+                    end
+                    $display("DPG1: hfall=%0d safall=%0d sbfall=%0d pz_a_reset=%0d pz_b_reset=%0d",
+                             dp_hfall, dp_safall, dp_sbfall, dp_pz_a_reset, dp_pz_b_reset);
+                    if (dp_hfall < 0 || dp_safall < 0 || dp_sbfall < 0) begin
+                        $display("DPG1 FAIL: hold-FSM fall not observed (hfall=%0d safall=%0d sbfall=%0d)",
+                                 dp_hfall, dp_safall, dp_sbfall);
+                        fails = fails + 1;
+                    end else if (dp_safall != dp_sbfall) begin
+                        $display("DPG1 FAIL: STALLs fell apart (safall=%0d sbfall=%0d) - not simultaneous",
+                                 dp_safall, dp_sbfall);
+                        fails = fails + 1;
+                    end else if (dp_safall != dp_hfall + 1) begin
+                        $display("DPG1 FAIL: STALL fell at %0d, holding at %0d (want safall==sbfall==hfall+1)",
+                                 dp_safall, dp_hfall);
+                        fails = fails + 1;
+                    end else begin
+                        $display("DPG1 PASS: dual release simultaneous (safall==sbfall==hfall+1==%0d)",
+                                 dp_safall);
+                    end
+                    if (dp_pz_a_reset < 1 || dp_pz_b_reset < 1) begin
+                        $display("DPG1 FAIL: PHASE_ZERO never toggled during reset (a=%0d b=%0d) - G1-c1 unconfirmed",
+                                 dp_pz_a_reset, dp_pz_b_reset);
+                        fails = fails + 1;
+                    end else begin
+                        $display("DPG1 PASS: PHASE_ZERO toggled during reset-held window (a=%0d b=%0d edges)",
+                                 dp_pz_a_reset, dp_pz_b_reset);
+                    end
+`endif
                 end
             end
             // +wozdiag: WOZ-load root-cause probe (diagnostic only). Reports the
@@ -706,6 +902,52 @@ module tb_versus_top_boot;
                 $display("  peek[%0d]=%04x", pi, sram_model.peek(pi));
         end
 
+`ifdef VERSUS_DUALPLAY
+        // ---- G2: both engines boot + read through the arbiter, with a data
+        //      scoreboard (expert D2 option a). A byte count alone is not
+        //      sufficient (sector_done can fire on abort - transport.v:116-
+        //      121,147-157); require a FULL 512-byte block per engine (addr
+        //      mask 0..511 complete) + an OBSERVED request overlap + a
+        //      cross-engine data match on a common LBA. Global alternation is
+        //      NOT required (the arbiter round-robins only when both request
+        //      at the decision point - vs_sector_arbiter.v:138-140);
+        //      ownership-through-handover is covered by the arbiter unit TB,
+        //      and cross-contamination would surface as a data mismatch here.
+        $display("DPG2: A bytes=%0d reqs=%0d | B bytes=%0d reqs=%0d | overlap=%0d lba=%04x | A_full=%0d lba=%04x | B_full=%0d lba=%04x",
+                 woz_bytes_n, woz_sd_rd_n, woz_bytes_b_n, woz_sd_rd_b_n,
+                 dp_overlap, dp_overlap_lba, dp_a_full, dp_a_full_lba, dp_b_full, dp_b_full_lba);
+        if (woz_bytes_b_n < 512) begin
+            $display("DPG2 FAIL: engine B streamed %0d bytes (want >= 512 = one block)", woz_bytes_b_n);
+            fails = fails + 1;
+        end else begin
+            $display("DPG2 PASS: engine B active (bytes=%0d reqs=%0d)", woz_bytes_b_n, woz_sd_rd_b_n);
+        end
+        if (!dp_a_full || !dp_b_full) begin
+            $display("DPG2 FAIL: full 512-byte block not captured (A_full=%0d B_full=%0d) - aborted sector?",
+                     dp_a_full, dp_b_full);
+            fails = fails + 1;
+        end else if (!dp_overlap) begin
+            $display("DPG2 FAIL: no observed request overlap - DELTA=4 skew alone did not collide; add ONE directed overlap case (not a second sweep)");
+            fails = fails + 1;
+        end else if (dp_a_full_lba != dp_b_full_lba) begin
+            $display("DPG2 FAIL: first full blocks differ (A lba=%04x B lba=%04x; overlap lba=%04x) - need a common COMPLETED LBA for the data compare",
+                     dp_a_full_lba, dp_b_full_lba, dp_overlap_lba);
+            fails = fails + 1;
+        end else begin : dp_cmp_blk
+            integer ci;
+            integer mism;
+            mism = 0;
+            for (ci = 0; ci < 512; ci = ci + 1)
+                if (dp_a_full_buf[ci] !== dp_b_full_buf[ci]) mism = mism + 1;
+            if (mism == 0)
+                $display("DPG2 PASS: cross-engine data match on LBA %04x (512/512 bytes identical)", dp_a_full_lba);
+            else begin
+                $display("DPG2 FAIL: cross-engine mismatch on LBA %04x (%0d/512 bytes differ)", dp_a_full_lba, mism);
+                fails = fails + 1;
+            end
+        end
+`endif
+
         $display("C062MON: reads=%0d d7set=%0d c6xx_visits=%0d",
                  c062_n, c062_d7_n, c6xx_n);
 `ifdef VERSUS_WOZ
@@ -732,6 +974,192 @@ module tb_versus_top_boot;
             end else begin
                 $display("WOZGATE PASS: machine B unaffected (actB=%0d)", actB);
             end
+        end
+`endif
+`ifdef VERSUS_DUALPLAY
+        // ---- G3(NOFILE)/G4/G5: hot-reload re-arm with a NOFILE escape.
+        //      Expert D3(c)+G4/G5: a zero-size 0082 re-arms the hold
+        //      (new_load_m); both CPUs PARK (STALL) with reset INACTIVE; 008F
+        //      publishes NOFILE (code 2) -> esc_evt -> dual release -> the CPUs
+        //      RESUME IN PLACE (no reset, no fresh boot prompt). Proves
+        //      forward-before / flat-while-parked / resumed-after (sequence-
+        //      aware progA/progB a_cpu_addr change-count deltas - RAM-write
+        //      actA/actB are blind to a read-only wait loop), bounded park
+        //      latency latching on the first eligible safe edge, and the §3.1
+        //      park hammering guard (zero ram_we while parked). The zero-size
+        //      path leaves res_valid low until 008F, so the park window is
+        //      TB-controllable (held between 0082 and 008F).
+        begin : dp_nofile_blk
+            integer pre_a, pre_b, fwd_a, fwd_b;
+            integer pk_a, pk_b, pdA, pdB;
+            integer po_a, po_b, rs_a, rs_b;
+            integer i;
+            time park_lat_a, park_lat_b, fselag_a, fselag_b;
+            // 1. forward execution before the load + reset inactive
+            if (dut.machine_reset_a || dut.machine_reset_b) begin
+                $display("DPG4 FAIL: reset active before reload (a=%b b=%b)",
+                         dut.machine_reset_a, dut.machine_reset_b);
+                fails = fails + 1;
+            end
+            pre_a = progA; pre_b = progB;
+            repeat (2000) @(posedge clk_74a);              // ~27 us running
+            fwd_a = progA - pre_a; fwd_b = progB - pre_b;
+            if (fwd_a < 2 || fwd_b < 2) begin
+                $display("DPG4 FAIL: no forward execution before reload (addr-chg dA=%0d dB=%0d, want >=2)", fwd_a, fwd_b);
+                fails = fails + 1;
+            end
+            // 2. arm the park sampler, trigger the NOFILE reload (zero size)
+            dp_arm = 1; dp_nl_seen = 0; dp_fsa_done = 0; dp_fsb_done = 0;
+            dp_sra_done = 0; dp_srb_done = 0; dp_park_we_v = 0;
+            dp_park_addr_v = 0; dp_park_ramwe_v = 0; dp_park_samples = 0;
+            hb_wr(32'hF8000020, 32'd1);                     // slot id 1 (woz)
+            hb_wr(32'hF8000024, 32'd0);                     // size 0 -> NOFILE
+            hb_wr(32'hF8000000, {16'h434D, 16'h0082});      // 0082: re-arm hold
+            // 3. wait for the park (both STALLs asserted)
+            i = 0;
+            while (!(dut.st_a_r && dut.st_b_r) && i < 20000) begin
+                @(posedge clk_74a); i = i + 1;
+            end
+            if (i >= 20000) begin
+                $display("DPG4 FAIL: STALL never asserted after NOFILE 0082 (park timeout)");
+                fails = fails + 1;
+            end
+            // Freeze settle: STALL just asserted; the 6502 cores hold on
+            // ce && !stall (wdc65c02:639 / nmos6502:740) so a_cpu_addr is
+            // already held, but settle 96 clk_74a (~1.3 us > 1 CPU cycle)
+            // so the snapshot is taken on a definitely-frozen bus.
+            repeat (96) @(posedge clk_74a);
+            pk_a = progA; pk_b = progB;                       // park-start snapshot
+            // 4. hold the park window ~5.4 us (no progress), then release (008F)
+            repeat (400) @(posedge clk_74a);
+            pdA = progA - pk_a; pdB = progB - pk_b;
+            if (dut.machine_reset_a || dut.machine_reset_b) begin
+                $display("DPG4 FAIL: reset active during park"); fails = fails + 1;
+            end
+            hb_wr(32'hF8000000, {16'h434D, 16'h008F});      // 008F: publish NOFILE
+            // 5. wait for the dual release (STALLs deassert)
+            i = 0;
+            while ((dut.st_a_r || dut.st_b_r) && i < 20000) begin
+                @(posedge clk_74a); i = i + 1;
+            end
+            if (i >= 20000) begin
+                $display("DPG3 FAIL: NOFILE did not release the hold (STALL stuck) - esc_evt missed?");
+                fails = fails + 1;
+            end
+            // 6. resumed execution after release, reset still inactive
+            po_a = progA; po_b = progB;
+            repeat (2000) @(posedge clk_74a);
+            rs_a = progA - po_a; rs_b = progB - po_b;
+            if (rs_a < 2 || rs_b < 2) begin
+                $display("DPG4 FAIL: no resumed execution after release (addr-chg dA=%0d dB=%0d, want >=2)", rs_a, rs_b);
+                fails = fails + 1;
+            end
+            if (dut.machine_reset_a || dut.machine_reset_b) begin
+                $display("DPG4 FAIL: reset active after release (expected resume-in-place, no reset)");
+                fails = fails + 1;
+            end
+            // 7. G3 NOFILE result code
+            if (dut.stor_res_code_m !== 2'd2) begin
+                $display("DPG3 FAIL: res_code=%0d (want 2=NOFILE for zero-size load)", dut.stor_res_code_m);
+                fails = fails + 1;
+            end else begin
+                $display("DPG3 PASS: zero-size load -> NOFILE (res_code=2), hold released, CPUs resumed in place");
+            end
+            // 8. G4 park latency + first-eligible-safe-edge lag (per machine)
+            park_lat_a = dp_t_sra - dp_t_newload;
+            park_lat_b = dp_t_srb - dp_t_newload;
+            fselag_a   = dp_t_sra - dp_t_fsa;
+            fselag_b   = dp_t_srb - dp_t_fsb;
+            $display("DPG4: park_lat A=%0t B=%0t | first-safe-lag A=%0t B=%0t | newload=%0t park_smp=%0d",
+                     park_lat_a, park_lat_b, fselag_a, fselag_b, dp_t_newload, dp_park_samples);
+            if (dp_t_newload == 0 || dp_t_sra == 0 || dp_t_srb == 0) begin
+                $display("DPG4 FAIL: park not captured (newload=%0t sra=%0t srb=%0t)",
+                         dp_t_newload, dp_t_sra, dp_t_srb);
+                fails = fails + 1;
+            end else if (park_lat_a > 3000 || park_lat_b > 3000) begin
+                $display("DPG4 FAIL: park latency too large (A=%0t B=%0t, want <= 3000)", park_lat_a, park_lat_b);
+                fails = fails + 1;
+            end else if (fselag_a > 300 || fselag_b > 300) begin
+                $display("DPG4 FAIL: STALL not latched on first eligible safe edge (lag A=%0t B=%0t, want <= 300)", fselag_a, fselag_b);
+                fails = fails + 1;
+            end else if (pdA != 0 || pdB != 0) begin
+                $display("DPG4 FAIL: CPU progress while parked (addr-chg dA=%0d dB=%0d, want 0)", pdA, pdB);
+                fails = fails + 1;
+            end else begin
+                $display("DPG4 PASS: fwd(dA=%0d dB=%0d)/parked(pd=%0d/%0d)/resumed(rs dA=%0d dB=%0d) via a_cpu_addr change-count; park lat<=3000ns; STALL on first safe edge",
+                         fwd_a, fwd_b, pdA, pdB, rs_a, rs_b);
+            end
+            // 9. G5 park hammering guard (§3.1)
+            if (dp_park_we_v != 0 || dp_park_addr_v != 0 || dp_park_ramwe_v != 0) begin
+                $display("DPG5 FAIL: park violations (we=%0d addr-$Cxxx=%0d ram_we=%0d over %0d samples)",
+                         dp_park_we_v, dp_park_addr_v, dp_park_ramwe_v, dp_park_samples);
+                fails = fails + 1;
+            end else begin
+                $display("DPG5 PASS: clean park (0 we / 0 addr-$Cxxx / 0 ram_we over %0d samples)", dp_park_samples);
+            end
+            dp_arm = 0;
+        end
+`endif
+`ifdef VERSUS_DUALPLAY
+        // ---- G3(FAIL): immediate-FAIL publish-window regression (expert
+        //      D3(c)). An over-cap declared size (> 64 MiB) with NO streamed
+        //      data must publish an IMMEDIATE FAIL (res_code=1) at 0082. The
+        //      publish window (sdram_storage.v:945-958) exists because the
+        //      immediate-FAIL path re-sets res_valid on the SAME ds0082 edge
+        //      that clears it (:928-929): without the window res_valid_m never
+        //      falls, the hold FSM's res_rise edge detector misses the
+        //      generation, and both CPUs deadlock. Require re-arm -> release
+        //      (the esc_evt-driven release PROVES a fresh res_valid_m
+        //      low-to-high edge) -> res_code=1 -> resume-in-place (no reset).
+        begin : dp_fail_blk
+            integer pre_a, pre_b, fwd_a, fwd_b, po_a, po_b, rs_a, rs_b, i;
+            if (dut.machine_reset_a || dut.machine_reset_b) begin
+                $display("DPG3F FAIL: reset active before FAIL reload"); fails = fails + 1;
+            end
+            pre_a = progA; pre_b = progB;
+            repeat (1000) @(posedge clk_74a);
+            fwd_a = progA - pre_a; fwd_b = progB - pre_b;
+            if (fwd_a < 2 || fwd_b < 2) begin
+                $display("DPG3F FAIL: no forward execution before FAIL reload (addr-chg dA=%0d dB=%0d, want >=2)", fwd_a, fwd_b);
+                fails = fails + 1;
+            end
+            dp_arm = 1; dp_nl_seen = 0; dp_sra_done = 0; dp_srb_done = 0;
+            hb_wr(32'hF8000020, 32'd1);
+            hb_wr(32'hF8000024, 32'h0400_0001);           // 64 MiB + 1 > SDRAM_CAP
+            hb_wr(32'hF8000000, {16'h434D, 16'h0082});     // 0082 -> immediate FAIL
+            // wait for hold re-arm (holding==1), then the esc_evt-driven release
+            i = 0;
+            while (dut.holding !== 1'b1 && i < 4000) begin @(posedge clk_74a); i = i + 1; end
+            if (i >= 4000) begin
+                $display("DPG3F FAIL: hold never re-armed on over-cap 0082 (new_load_m missed?)");
+                fails = fails + 1;
+            end
+            i = 0;
+            while (dut.holding !== 1'b0 && i < 40000) begin @(posedge clk_74a); i = i + 1; end
+            if (i >= 40000) begin
+                $display("DPG3F FAIL: hold never released - NO fresh res_valid_m edge (publish-window regression!)");
+                fails = fails + 1;
+            end
+            if (dut.stor_res_code_m !== 2'd1) begin
+                $display("DPG3F FAIL: res_code=%0d (want 1=FAIL for over-cap size)", dut.stor_res_code_m);
+                fails = fails + 1;
+            end else begin
+                $display("DPG3F PASS: over-cap size -> immediate FAIL (res_code=1); fresh valid edge released the hold");
+            end
+            // resume-in-place (no reset, no fresh boot prompt)
+            po_a = progA; po_b = progB;
+            repeat (1500) @(posedge clk_74a);
+            rs_a = progA - po_a; rs_b = progB - po_b;
+            if (rs_a < 2 || rs_b < 2) begin
+                $display("DPG3F FAIL: no resumed execution after FAIL release (addr-chg dA=%0d dB=%0d, want >=2)", rs_a, rs_b);
+                fails = fails + 1;
+            end
+            if (dut.machine_reset_a || dut.machine_reset_b) begin
+                $display("DPG3F FAIL: reset active after FAIL release (expected resume-in-place)");
+                fails = fails + 1;
+            end
+            dp_arm = 0;
+            $display("DUALPLAY GATES RAN");
         end
 `endif
         // ---- verdict ----

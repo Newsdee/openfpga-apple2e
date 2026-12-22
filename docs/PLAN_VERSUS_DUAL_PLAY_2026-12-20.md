@@ -1,13 +1,16 @@
 # PLAN: Versus Dual-Play — shared-disk versus, score extraction, game-over freeze
 
-**Status:** EXPERT-REVIEWED (owner + specialist, 2026-12-20). **Rev 3 (expert re-review of rev 2):
-§4.5 deadlock fix — NOFILE/FAIL release escape — plus hot-reload resume / cold-boot safety notes
-and the machine-domain implementation note; §4.6/§8 Phase-4 geometry-tuple refinement. Rev 2
-(owner-approved): added §4.5 boot/release sync + §4.6 engines-vs-fetch reconciliation. All eleven
-decisions resolved (§9); four RTL hazards addressed in-design (§3). **Ready for Phase-1
-implementation** (expert verdict 2026-12-20: solid once the release escape is in — it is).
-**Date:** 2026-12-20
-**Branch:** `versus` — HEAD `6b59f2c` (plan checkpoint) on `fca96d7` (WOZ disk-load stack, hardware-verified).
+**Status:** PHASE-1C WIRED + EXPERT-RE-REVIEWED (owner + specialist, 2026-12-21). **Rev 4: §11
+records the Phase-1c wiring (commit `04c4b4e`), the 2026-12-21 expert re-review verdicts + the fixes
+implemented from them, the WOZ-regression root cause that re-review surfaced (reversed passthrough
+assigns) + its fix + the four-experiment verification matrix, and the resolved default-config
+formality anomaly (TB version drift, not RTL).** Rev 3 (expert re-review of rev 2): §4.5 NOFILE/FAIL
+release escape + hot-reload resume / cold-boot safety notes; §4.6/§8 Phase-4 geometry tuple. Rev 2
+(owner-approved): §4.5 boot/release sync + §4.6 engines-vs-fetch reconciliation. All eleven decisions
+resolved (§9); four RTL hazards addressed in-design (§3). Remaining: Phase-1c sim, Phase 2 (score
+tap), Phase 3 (game-over freeze).
+**Date:** 2026-12-20 (rev 3); rev 4 updated 2026-12-21
+**Branch:** `versus` — HEAD `04c4b4e` (Phase-1c wiring) on `fca96d7` (WOZ disk-load stack, hardware-verified); the expert-fix batch + passthrough fix are uncommitted pending the owner commit-scope decision.
 **Build gate:** all work is `VERSUS_WOZ`/`VERSUS_CORE`-defined (or a new `VERSUS_DUALPLAY`); the
 shipping single-machine build must stay byte-identical (re-run the 18-gate default regression).
 Machine RTL (`machine/`) is **byte-pinned — no edits** (expert confirmed every fix below lands as
@@ -321,4 +324,215 @@ hardware-verified (machine A boots DOS 3.3), so Feature 1 extends a proven basel
 | `disk_ii_woz` resource cost | `RESOURCE_UTILIZATION.md` (~1,779 ALM / 1,416 regs / 35 M10K) |
 | WOZ hardware-verified baseline | commit `fca96d7`; `results_tb_versus_woz_full` (engine sd_rd_reqs=16 / 8192 B) |
 | Boot/release hold inputs (machine domain) | `versus_core_top.v:821-825`; `woz_mount_ctl.v:40-74` (`img_mounted` output); `sdram_storage.v:924-926` (synch_3→`clk_mach`) |
-| CPU reset-over-stall priority | `cpu_65c02.sv:687` (`if (reset)` branch), `:711` (`we<=0`), `:740` (stall gate in else) |
+| CPU reset-over-stall priority | `cpu_65c02.sv:687` (`if (reset)` branch), `:711` (`we<=0`), `:740` (stall gate in else) |---
+
+## 11. Rev 4 (2026-12-21): Phase-1c wiring + expert re-review of the fixes + verification
+
+**Scope.** Phase-1c wiring (gated B engine + fetch arbiter + boot/release hold, commit `04c4b4e`) was
+expert-reviewed (owner + specialist, 2026-12-21). Every P0/P1 finding was re-verified against the RTL
+before acting — the review both rejected one claim and exposed a real defect that claim missed
+(§11.2). This section records the verdicts, the implemented fixes, the WOZ-regression root cause, the
+verification matrix, and the default-config formality anomaly (resolved). All fixes are
+`VERSUS_DUALPLAY`-gated or netlist-identical for the single-engine build; the shipping build is
+unaffected (§11.5).
+
+### 11.1 Expert re-review verdicts (each verified against RTL before acting)
+
+| Finding | Verdict | Disposition |
+|---|---|---|
+| P0 #1 — "reversed WOZ-only passthrough" | **INVALID as quoted; a REAL bug existed in the same region** | The quote matched no version of the file: the fetch-side signals are `sdram_storage` INPUTS (`sdram_storage.v:79-86`) and transport OUTPUTS (`sdram_woz_transport.v:55-63`), and the committed fetch-side assigns were correct-direction. But re-verification found 5 of 9 return-path assigns reversed — §11.2. |
+| P0 #2 — STALL-entry race (§3.1) | **REAL — FIXED** | Phase-qualified STALL entry (below). |
+| P1 — immediate-FAIL/NOFILE publish deadlock | **REAL — FIXED** (`sdram_storage.v`, DUALPLAY-gated) | Publish window holds the synced result low long enough for the hold-FSM edge detector to see the generation. |
+| P1 — arbiter handover gap | **REAL — FIXED** (`vs_sector_arbiter.v` DRAIN) | `OWN_x → DRAIN → IDLE`; `stor_req` low through DRAIN. |
+| Q5 — guards | **DONE** | Nested `ifdef` WOZ/DP backstop + runner `DP=1 requires WOZ=1`. |
+
+**P0 #2 fix (STALL-entry race).** Mechanism: a `safe` term sampled at the PHI0-falling edge while the
+CPU (old STALL=0) advances on that edge into a write → `we=1` latched → STALL blocks the next advance
+→ `we` stuck → `ram_we` (NOT STALL-gated, `apple2.v:280`) re-fires every PHI0-high window, hammering
+`sram_scheduler` (§3.1). **Fix** (`versus_core_top.v:1739-1740`, consumed `:1770-1771`):
+`safe_a = a_pz && !a_cpu_we && (a_cpu_addr[15:12] != 4'hC)` (same for B). This refines §3.1: the
+`a_pz`/`b_pz` (PHI0-high) term (`:799/:808`, from machine `.PHASE_ZERO` at `:952/:985`) guarantees
+`st_a_r` is set in a window where the CPU receives no `ce` advance, so the next `ce` edge always
+samples the new STALL; `!cpu_we` excludes an in-flight write; the exclusion widens from `$C0xx`
+(`addr[15:8]==8'hC0`) to the whole `$C000-$CFFF` page (`addr[15:12]!=4'hC`) to keep soft-switch/slot-ROM
+sequences contiguous. Rationale comment at `:1714-1727`.
+
+**P1 publish-deadlock fix.** On `ds0082`, `res_valid<=0` then an immediate-FAIL/NOFILE path re-sets
+`res_valid<=1` on the SAME edge (last NBA wins → 1→1, no falling edge) → the hold-FSM edge detector
+misses the generation → both machines stall forever. **Fix** (`sdram_storage.v:945-958`,
+`VERSUS_DUALPLAY`-gated): `res_clr_cnt`/`res_valid_g` force the synced result low for 10 `clk_74a`
+cycles (134 ns > 69.8 ns machine period) so the edge is visible; single-engine builds sync `res_valid`
+directly (inert for WOZ-only).
+
+**P1 arbiter-handover fix.** The fetcher clears the window in the ctrl domain, but ready/busy cross to
+the machine domain via 2FF (`sdram_sector_fetch.v:335-344`) → ~2 machine cycles of stale visibility
+after `done_g`; a same-LBA re-request in the gap could consume the previous client's window. **Fix**
+(`vs_sector_arbiter.v:111,143-148,156`): `OWN_x → DRAIN (on rel_g) → IDLE`; DRAIN exits on
+`!stor_busy && !stor_ready && !stor_fault`; `stor_req` stays low through DRAIN+IDLE.
+
+**Q5 guards.** `versus_core_top.v:811,877-882`: `hold_a/hold_b` driven by the hold FSM only under
+`VERSUS_WOZ && VERSUS_DUALPLAY`, tied `1'b0` otherwise (including illegal DP-without-WOZ). Runner
+`run_tb_versus_top_boot.sh`: hard `DP=1 requires WOZ=1` guard.
+
+### 11.2 WOZ-regression root cause (surfaced by the re-review; FIXED)
+
+The Phase-1c commit `04c4b4e` introduced a **single-engine WOZ boot regression**: the engine streamed
+0 bytes (`WOZACT: sd_rd_reqs=1 engine_bytes=0`; green 12-20 run: 16/8192 PASS) with CPU-side behavior
+byte-identical to green. Root cause: **5 of 9 WOZ-only passthrough assigns in `versus_core_top.v`
+were direction-reversed** — the first-cut bridge drove `sdram_storage` OUTPUT nets
+(`stor_sector_ready/lba/byte_data/fetch_fault/sector_done`) from undriven transport-INPUT nets, so the
+transport's real inputs floated to 0: it never saw `sector_ready`, never ACKed in `S_REQ`, and
+`sector_done` never reached the fetcher → `ST_HOLD` 8192-cycle timeout self-release → re-request →
+infinite loop (0 bytes forever). Silent because `-Wno-undriven` suppressed the warnings and net
+multi-driver resolution is quiet (identical 193-warning profiles for failing and green builds; the
+4-config lint sweep passed).
+
+**Fix** (`versus_core_top.v:1793-1801`): the 9-assign bridge re-audited against
+`sdram_storage.v:79-87` and `sdram_woz_transport.v:55-63`, each assign commented with its direction
+(`transport OUT -> storage IN` / `storage OUT -> transport IN`). The 5 corrected return-path assigns:
+`wtr_a_ready=stor_sector_ready`, `wtr_a_slba=stor_sector_lba`, `wtr_a_sdata=stor_sector_byte_data`,
+`wtr_a_fault=stor_fetch_fault`, `stor_sector_done=wtr_a_done`; the 4 fetch-side assigns
+(`stor_fetch_req/lba`, `wtr_a_busy`, `stor_sector_byte_addr`) were already correct. The DUALPLAY
+arbiter instance wiring was audited in the same pass — CORRECT (`vs_sector_arbiter.v:70-106`).
+
+**Lesson (load-bearing).** Verify an assign's direction by explicitly enumerating the LHS-net role
+(which module's input/output) and the RHS-net driver/consumer — never by eye, never by matching a
+quoted snippet. The earlier "all 9 directions verified" claim was wrong (an LHS/RHS flip error); the
+grep output was right. This is the same error class the expert's P0 #1 made in reverse: the quote was
+invalid, but the region it pointed at held a real defect.
+
+### 11.3 Verification matrix (all four experiments, 2026-12-21)
+
+| Experiment | Verdict | Proved |
+|---|---|---|
+| Green-exe re-run (12-20 binary, `obj_dir_tb_versus_woz`) | PASS 16/8192 | deterministic; environment/inputs/toolchain unchanged |
+| `fca96d7` bisect (fresh build via `git archive`; logs `results_bisect_fca_log/`) | PASS 16/8192 | pre-passthrough tree healthy |
+| Failing run (`04c4b4e` + inert edits, `results_tb_versus_regress_20261221`) | FAIL 1/0 | my edits prep-inert ⇒ window is exactly `04c4b4e` |
+| Formal WOZ regression on fixed tree (`results_tb_versus_wozfix`) | PASS 16/8192, all gates | full green sequence restored |
+
+Fixed-tree regression: `WOZACT 16/8192`, `actA=67160 actB=579997 c6xx=5533` (exact green numbers),
+`TB_VERSUS_TOP_BOOT PASS`, rc=0. Diag trace (post-fix, `results_tb_versus_diag`) confirmed the full
+engine flow: INFO(60)/TMAP(160)/TRKS(234240) parsed → IDLE → WOZ_SETTLE → Seek 255→0 → Track 0 load
+(13 blocks) → healthy idle.
+
+### 11.4 Default-config formality regression — anomaly resolved (no RTL concern)
+
+The default-config (shipping-build) regression PASSED today (`results_tb_versus_def_20261221`) but
+differs from the 12-19 baseline (`results_tb_versus_top_boot_def`): 492 vs 607 lines, `C062MON
+reads=1` vs `2`, `peek[1040]=00f0` vs `00a0`, `$finish` tb:740 vs tb:722. **Root cause: TB version
+drift, not RTL.** The baseline predates `fca96d7` (12-20 10:14); its `$finish:722` does not exist in
+the committed TB (sites 626/740/767), and the committed `tb_versus_top_boot.sv` plusarg-gates KBDTEST
+(`+kbdtest`: lines 487/618/715/1183-1194) while the baseline-era TB ran keyboard injection
+unconditionally. All boot-critical gates are byte-identical between runs (G1 `t_ms=83.128` polls=831,
+`C062READ t=84132279000 D=00 d7=0`, `C6XX-HIT t=214438134000 A=c605`, G2=862, G3=2); everything
+before the first INJE (t=83.08 ms) is identical. The baseline's 2nd `$C062` read (t=231533710000)
+fires immediately after `KBDTEST PASS` — injection stimulus; without `+kbdtest` the machine reads
+`$C062` once at boot. TR traces: both 300 lines on the SAME time grid
+(t=1368454578000..1368458605000), different CPU-address content (baseline `004e→c281` vs today
+`c27e→c27f`) — state diverged after the kbdtest window. **Verdict:** today's log is the valid
+default-config reference; the 12-19 baseline is stale, do not diff-compare. Lesson: when a formality
+regression diffs vs an old baseline, check whether the TESTBENCH (not just RTL) changed — `$finish`
+line numbers + plusarg gating are quick tells.
+
+### 11.5 Current state + next
+
+**Uncommitted** (awaiting owner commit-scope decision; named files only — the unrelated mouse WIP
+`apple_mouse_in.sv`/`tb_mouse_in.sv`/`video.json`/`build_id.mif` stays out): expert-fix batch
+(`versus_core_top.v` safe_a/b + hold backstop + passthrough fix; `sdram_storage.v` publish window;
+`vs_sector_arbiter.v` DRAIN + reworked TB `tb_vs_sector_arbiter.sv` PASS; runner DP guard) — all
+validated. **Shipping single-machine build unaffected:** all edits DUALPLAY-gated or netlist-identical
+for single engine; default regression PASS today (§11.4). Untracked diag tooling kept for Phase 1c:
+`verilog/tb/tb_versus_diag.sv` + `run_tb_versus_diag.sh`.
+
+**Next:** Phase 1c sim — dual-play gates in `tb_versus_top_boot` (mount-gated dual release, Δ=0..4
+collision, NOFILE escape, hot-reload re-arm, parking-delay watchdog for the widened `safe_a`) +
+`WOZ=1 DP=1` run + default/WOZ regressions. Then Phase 2 (score tap, §5) / Phase 3 (game-over freeze,
+§6).
+
+### 11.6 Rev 5 (2026-12-21): Phase 1c sim gates — expert sim verdict, implementation, DP-run result
+
+*(Supersedes the §11.5 "Next" — Phase 1c dual-play integration is now green.)*
+
+**Expert sim-gate verdicts** (BRIEF_EXPERT_REVIEW_VERSUS_PHASE1C_SIMGATES_2026-12-21; read-only,
+binding; every claim re-verified against RTL before folding in):
+- **D1 = (a)+(c).** Normal cold boot proves the mount/release sequence but NOT that STALL stopped the
+  CPUs → prove that in G4 (both machines running, reset inactive). G1 corrections: (i) the timing gen
+  advances on `machine_ce`, NOT CPU reset — PHASE_ZERO toggles after CE rises even under reset
+  (`apple2.v:620-654`); (ii) the hold FSM latches resolution, clears `holding`, then clears both STALL
+  regs **one clock after** `holding` falls (`versus_core_top.v:1764` holding<=0 @E, `:1767-8` st<=0 @E+1)
+  → assert both STALLs fall **together**, not on holding's/mount's edge.
+- **D2 = (a).** Keep the forced Δ=0..4 sweep in the arbiter UNIT TB; in integration **require an observed
+  overlap** between requests; add at most **ONE directed overlap case**, not a second sweep. **Per-engine
+  data scoreboard**: latch the requested LBA, check ≥1 **complete block's** byte addresses + data against
+  the fixture — a byte count alone is insufficient (the transport **can assert `sector_done` on abort**:
+  `sdram_woz_transport.v:116-121,147-157`). Cross-engine A==B compare is the sound scoreboard (the fetcher
+  maps LBA linearly `lba*512` over the SAME stored image; `sdram_sector_fetch.v:104`).
+- **D3 = (c)** both: NOFILE = zero-size `0082` then `008F` → code 2 (`sdram_storage.v:910-917`). FAIL =
+  after a previous result is visibly valid, `0082` with declared size **above the 64 MiB cap**
+  (`SDRAM_CAP=32'h0400_0000`, `:691`) with **no** streamed data → a fresh valid low-to-high transition,
+  code 1, **dual release** (this is the publish-window regression test). **Do NOT use a byte flip** — the
+  verifier **reports** the computed CRC (`:888 res_crc<=v_crc32_74`) but does not **compare** it; no
+  expected-CRC register exists. A timeout alone is NOT a pass. Hot failure: both **resume** prior
+  execution without reset.
+- **G4/G5 binding:** prove forward execution **before** the load, **no CPU progress or per-machine RAM
+  write requests while parked**, and **resumed execution** from the parked state after release, with reset
+  **inactive throughout**. Measure each park latency from the new-load event; require STALL to latch on the
+  **first eligible safe edge**. A RAM canary helps, but **cumulative write counts cannot establish the
+  sequence**.
+- **Runner ordering:** dual-play FIRST, then WOZ-only, then shipping. The runner must **fail explicitly**
+  (marker check).
+
+**Gate implementation** (`tb_versus_top_boot.sv`, all under `ifdef VERSUS_DUALPLAY`, +428/-0 lines, LF
+0-CR, lint clean on BOTH WOZ+DP and WOZ-only): G1 mount-gated dual release (fall-edge sampler `dp_edge`
+cycle-count), G1-c1 PHASE_ZERO-during-reset counters, G2 per-engine data scoreboard (512-bit addr mask +
+first-full-block capture + overlap detect + cross-engine byte compare), G3 NOFILE (zero-size → code 2),
+G4 forward/parked-flat/resumed + park latency + first-safe-edge lag, G5 park-hammering guard (0 we /
+addr-$Cxxx / ram_we while parked), G3-FAIL (over-cap size → code 1 + fresh-valid-edge release). Runner
+`run_tb_versus_top_boot.sh` requires a `DUALPLAY GATES RAN` marker when DP=1 (mirrors the KBDTEST pattern).
+
+**G1 cross-domain observation race (found by review BEFORE the long run; fixed).** `clk_74a` = 13.468 ns
+(74.25 MHz) is ~5.2× FASTER than `clk_core_14318` (~69.8 ns, 14.318 MHz). The mount settle
+`repeat(20) @(posedge clk_74a)` ≈ 269 ns ≈ only ~3.85 clk_core cycles, but the mount-rise → holding-fall
+→ st-fall chain spans **3 clk_core edges (~210 ns)** AFTER the mount lands inside that window → the G1 gate
+read the negedge-sampled fall regs before the sampler recorded them (false "fall not observed"). Fix: a
+bounded observation wait (poll up to 400 clk_74a ≈ 5.4 µs) before the gate reads; the timing assertion
+(`safall==sbfall==hfall+1`) is unchanged. **General rule:** any TB gate reading a negedge-clk_core-sampled
+register after a clk_74a-domain settle must poll (bounded) for the sample, never read once.
+
+**DP run v1 — 4 gates FAILED (a metric bug, NOT a machine bug).** v1 (`run_boot_v1_actmetric_FAIL.log`)
+passed G2/G3/G5/G3F-res_code/park-latency but failed G4-forward, G4-resume, G3F-forward, G3F-resume, all
+`dA=0 dB=0`. Root cause: `actA`/`actB` count `a_we`/`b_we` = **RAM writes**. The `cpu_late` TR lines prove
+the machines ARE executing — `a_cpu_addr` advances through `$fcab..$fcae/$60fe` — but `rwe=0` in ALL 340
+samples: the CPU sits in a **read-only wait loop**. So the RAM-write delta is 0 even while running, and
+G5's "0 writes while parked" was **vacuous**. The expert had warned "cumulative write counts cannot
+establish the sequence."
+
+**Fix — `progA`/`progB` CPU-progress counters.** Change-counters on `dut.a_cpu_addr`/`dut.b_cpu_addr` (the
+CPU address outputs, `[15:0]`, `versus_core_top.v:797/806`), sampled negedge clk_core with `!==` (X-safe).
+The address bus changes on **every bus cycle while the CPU runs** (read-only loop included) and **FREEZES
+when STALL parks** the core — both 6502 models hold on `ce && !stall && rdy && !in_stp`
+(`wdc65c02/cpu_65c02.sv:639`, `nmos6502/cpu_65c02.sv:740`), and the freeze is **immediate** (the guard
+blocks further ce updates once `st_a_r=1`; no multi-cycle latency). G4/G3F forward + resume require
+`progA/progB ≥ 2`; G4 parked-flat requires `== 0` after a 96 clk_74a (~1.3 µs > 1 CPU cycle) freeze-settle
+before the snapshot. `actA`/`actB` are kept for the informational WOZACT report + the pre-existing
+VERSUS_WOZ "machine B unaffected (actB≥100)" gate (cumulative, passed, out of scope).
+
+**General TB lesson (load-bearing).** A "CPU is executing / made progress" gate must use a signal that
+ticks under ANY execution including read-only wait loops — the CPU **address-bus change-count** does; a
+**RAM-write count does not** (blind to read-only). Corollary: a "no progress while parked" check is only
+non-vacuous if the running metric would be >0 — pair it with a freeze-settle so the snapshot lands on a
+definitely-frozen bus.
+
+**DP run v2 — PASS (all gates).** `results_tb_versus_dp/run_boot.log` (walltime 2869 s, rc=0):
+`DPG2` cross-engine 512/512 match LBA0000 + overlap lba=0002 (both engines 8192 B / 16 reqs); `DPG3`
+NOFILE res_code=2, hold released, CPUs resumed in place; `DPG4` **fwd(dA=28 dB=28)/parked(pd=0/0)/
+resumed(rs dA=27 dB=28)** — the non-vacuous sequence proof (28 running → 0 frozen → 27 resumed), park lat
+140 ns ≤ 3000, first-safe-edge 70 ns ≤ 300; `DPG5` clean park (0 violations / 102 samples); `DPG3F`
+over-cap → res_code=1 + fresh-valid-edge release; `DUALPLAY GATES RAN`; `TB_VERSUS_TOP_BOOT PASS`,
+OVERALL PASS.
+
+**Current state + next:** Phase 1c dual-play integration is **green**. WOZ-only single-engine + default
+shipping regressions are running to confirm the DUALPLAY-gated TB changes do not perturb them (all edits
+gated; lint clean on both configs). When green → **Phase 2** (score RAM tap + display, §5), then
+**Phase 3** (game-over freeze, §6). The `progA/progB` progress metric is reusable for the Phase 3 freeze
+check (prove the CPU is held at game-over the same way it is proven held at a disk park).
