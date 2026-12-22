@@ -101,7 +101,7 @@ reg [RESET_BITS-1:0] reset_counter = 0;
 reg [HOLD_BITS-1:0] hold_counter = 0;
 reg [2:0] command = CMD_NONE;
 reg game_page = 0;
-reg saved_game = 0;
+reg saved_game = 1;   // Pocket 2026-12-22: first open lands on the Game page
 reg [6:0] joystick_buttons_d = 0;
 reg [2:0] virtual_key_source = SOURCE_NONE;
 reg enabled_d = 0;
@@ -474,7 +474,7 @@ always @(posedge clk) begin
 		active <= 0;
 		commands_page <= 0;
 		game_page <= 0;
-		saved_game <= 0;
+		saved_game <= 1;
 		selected_row <= 1;
 		selected_col <= 1;
 		saved_row  <= 1;
@@ -608,26 +608,26 @@ always @(posedge clk) begin
 			open_overlay();
 		end else if(visibility_pressed) begin
 			enabled_toggle <= 1;
+		end else if(!active && transparency_pressed) begin
+			// Pocket (2026-12-22, owner): SELECT opens the overlay on the Game
+			// page (built-in Numpad default when no .a2o is mounted).
+			enabled_toggle <= 1;
+			open_overlay();
+			if(a2o_valid) begin
+				game_page <= 1;
+				commands_page <= 0;
+			end
 		end else if(active && transparency_pressed) begin
-			// .a2o SELECT quick switch (v3 M1): with a profile, SELECT moves
-			// Keyboard <-> Game (System -> Game) instead of cycling opacity;
-			// ignored while a key is held or a sequence runs (no replay).
-			// No profile: donor opacity cycle, unchanged.
+			// Pocket (2026-12-22, owner): SELECT always switches to the Game
+			// page (Numpad by default); opacity stays on the Diamond key.
+			// Ignored while a key is held or a sequence runs (no replay).
 			if(a2o_valid && !game_seq_busy && !virtual_key_down) begin
-				if(game_page) begin
-					game_page <= 0;
-					selected_row <= saved_row;
-					selected_col <= saved_col;
-				end else if(commands_page) begin
-					commands_page <= 0;
-					game_page <= 1;
-				end else begin
+				if(!game_page && !commands_page) begin
 					saved_row <= selected_row;
 					saved_col <= selected_col;
-					game_page <= 1;
 				end
-			end else if(!a2o_valid) begin
-				transparency_cycle <= 1;
+				commands_page <= 0;
+				game_page <= 1;
 			end
 		end else if(active && move_pressed) begin
 			overlay_top <= ~overlay_top;
@@ -710,6 +710,9 @@ always @(posedge clk) begin
 		end else if(active && !commands_page && navigation_right && WRAP) begin
 			selected_col <= 0;
 		end else if(active && !commands_page && navigation_up && selected_row == 2 && selected_col == 13) begin
+			selected_row <= 1;
+			selected_col <= 13;
+		end else if(active && !commands_page && navigation_up && selected_row == 1 && selected_col == 13) begin
 			selected_row <= 0;
 			selected_col <= 14;
 		end else if(active && !commands_page && navigation_up && selected_row == 4 && selected_col == 8) begin
@@ -743,8 +746,8 @@ always @(posedge clk) begin
 			selected_row <= 4;
 			selected_col <= row_snap_down_col(selected_row, selected_col);
 		end else if(active && !commands_page && navigation_down && selected_row == 1 && selected_col == 13) begin
-			selected_row <= 3;
-			selected_col <= 12;
+			selected_row <= 2;
+			selected_col <= 13;
 		end else if(active && !commands_page && navigation_down && selected_row == 3 && selected_col == 12) begin
 			selected_row <= 4;
 			selected_col <= 7;
@@ -753,7 +756,7 @@ always @(posedge clk) begin
 			selected_row <= 4;
 			selected_col <= 2;
 		end else if(active && !commands_page && navigation_down && selected_row == 0 && selected_col == 14) begin
-			selected_row <= 2;
+			selected_row <= 1;
 			selected_col <= 13;
 		end else if(active && !commands_page && navigation_down && selected_row == 2 && selected_col == 13) begin
 			selected_row <= 4;
