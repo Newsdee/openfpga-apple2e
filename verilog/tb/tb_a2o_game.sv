@@ -178,10 +178,11 @@ end endtask
 // enter the Game page from any state and land on cell 0 (np=1: down from
 // the BACK band reaches cell 0 - the band sits above the grid in M5).
 task enter_game_cell0; begin
-	if (game_active) begin select_tap(); settle(5); end   // exit to keyboard
-	select_tap(); settle(5);                              // -> Game, at BACK
+	if (game_active) begin game_goto_cmd(); dpad(0); dpad(0); settle(3); tap_fire(); settle(5); end   // CMD confirm -> keyboard
+	select_tap(); settle(5);                              // -> Game (gcell retained)
 	chk(game_active == 1, "enter: landed on the Game page");
-	dpad(2);; settle(5);                                   // BACK -> cell0
+	game_goto_cmd(); settle(3);                           // -> BACK
+	dpad(2); settle(5);                                   // BACK -> cell0 (np=1 clamps)
 	chk(gcell == 4'd0, "enter: focus on cell 0");
 end endtask
 
@@ -508,36 +509,49 @@ initial begin
 	dpad(0); settle(3);
 	chk(page_idx == 3'd3 && gcell == 4'd0, "T15 EAST at right edge pages 2->3, lands left");
 
-	// ---- T16: SELECT quick switch Game <-> Keyboard (v3 M1) ----
-	// T15 left us in the Game page with the saved keyboard cursor at (0,14)
-	// (written by the T6 close). SELECT exits to the keyboard and restores it.
+	// ---- T16: SELECT always switches to the Game page (owner 2026-12-22) ----
+	// The old v3 M1 quick switch (Game <-> Keyboard, opacity cycle without a
+	// profile) is gone: SELECT opens the overlay on the Game page when
+	// closed and switches to the Game page when open. The keyboard page is
+	// left only via Confirm-on-CMD or Start. T15 left us in the Game page
+	// with the saved keyboard cursor at (0,14).
 	chk(game_active == 1, "T16 in game before SELECT");
+	begin int sr0, sc0;
+		sr0 = selected_row; sc0 = selected_col;
+		select_tap();
+		chk(game_active == 1 && commands_page == 0, "T16 SELECT on Game stays on Game");
+		chk(selected_row == sr0 && selected_col == sc0, "T16 saved cursor untouched by SELECT");
+	end
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(game_active == 0 && commands_page == 0, "T16 Confirm-on-CMD exits to keyboard");
 	select_tap();
-	chk(game_active == 0 && commands_page == 0, "T16 SELECT: Game -> Keyboard");
-	chk(selected_row == 0 && selected_col == 14, "T16 SELECT restored saved cursor");
+	chk(game_active == 1, "T16 SELECT from Keyboard switches to Game");
 	select_tap();
-	chk(game_active == 1, "T16 SELECT: Keyboard -> Game direct");
-	chk(gcell == 4'd13, "T16 game entry lands on BACK");
-	select_tap();
-	chk(game_active == 0, "T16 SELECT: Game -> Keyboard again");
+	chk(game_active == 1, "T16 SELECT on Game is idempotent");
 
-	// ---- T17: a System detour must not clobber the saved cursor ----
+	// ---- T17: page detours keep the keyboard walk and exits intact ----
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
 	dpad(1); dpad(1); dpad(1); settle(3);
 	chk(selected_row == 0 && selected_col == 11, "T17 cursor walked to (0,11)");
 	select_tap();
-	chk(game_active == 1, "T17 into Game (cursor snapshotted)");
-	select_tap();
-	chk(selected_row == 0 && selected_col == 11, "T17 cursor restored (0,11)");
-	dpad(0); dpad(0); dpad(0); settle(3);
+	chk(game_active == 1, "T17 into Game");
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(game_active == 0 && selected_row == 0 && selected_col == 14,
+	    "T17 CMD exit parks the cursor at CMD (donor)");
+	goto_cmd();
 	tap_fire(); settle(5);
 	chk(commands_page == 1, "T17 CMD -> System");
 	select_tap();
 	chk(game_active == 1 && commands_page == 0, "T17 SELECT: System -> Game");
-	select_tap();
-	chk(game_active == 0 && selected_row == 0 && selected_col == 11,
-	    "T17 System detour kept the saved cursor (0,11)");
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(game_active == 0 && selected_row == 0 && selected_col == 14,
+	    "T17 System detour ended back on keyboard at CMD");
 
-	// ---- T18: held SELECT = exactly one transition, no replay ----
+	// ---- T18: held SELECT = one transition, no replay ----
 	@(negedge clk); joystick[7] = 1; settle(100);
 	chk(game_active == 1, "T18 held SELECT switched once");
 	settle(100);
@@ -545,10 +559,13 @@ initial begin
 	@(negedge clk); joystick[7] = 0; settle(10);
 	chk(game_active == 1, "T18 release does not retrigger");
 	select_tap();
-	chk(game_active == 0, "T18 fresh tap exits cleanly");
+	chk(game_active == 1, "T18 fresh tap stays on Game");
 
 	// ---- T19: SELECT ignored while a virtual key is held; no replay ----
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
 	chk(game_active == 0, "T19 on keyboard");
+	dpad(1); settle(3);   // off CMD: Confirm there would enter System
 	fire_press(); settle(5);
 	chk(virtual_pressed == 1, "T19 key held down");
 	select_tap();
@@ -567,6 +584,7 @@ initial begin
 	cmd_klen_b[0 +: 4] = 4'd2;   // v3 M3: klen classifies a two-key command
 	cache_valid = 1; settle(10);
 	chk(game_active == 1, "T20 in game");
+	dpad(1); dpad(1); dpad(1); settle(3);   // CMD -> band PREV
 	dpad(2); settle(5);
 	chk(gcell == 4'd0, "T20 focused on command cell 0");
 	p0 = press_n;
@@ -582,27 +600,32 @@ initial begin
 	    "T20 sequence completed T then B");
 	chk(seq_busy == 0 && virtual_pressed == 0, "T20 sequence done, key released");
 	select_tap();
-	chk(game_active == 0, "T20 SELECT works after the sequence");
+	chk(game_active == 1, "T20 SELECT after sequence stays on Game");
 
-	// ---- T21: no profile -> SELECT stays the opacity cycle (donor) ----
+	// ---- T21: no profile -> SELECT no longer cycles opacity (owner 2026-12-22) ----
+	// Opacity is Diamond-key only now; SELECT without a profile just opens
+	// (or stays on) the keyboard page.
 	profile_valid = 0; settle(10);
 	chk(game_active == 0 && commands_page == 0, "T21 keyboard, no profile");
 	begin int c0; c0 = tr_count;
 		select_tap(); settle(5);
-		chk(tr_count == c0 + 1, "T21 SELECT cycles opacity (no profile)");
+		chk(tr_count == c0, "T21 SELECT no longer cycles opacity (no profile)");
 		chk(game_active == 0, "T21 SELECT did not open Game");
 	end
+	start_toggle(); settle(5);
+	chk(active == 0, "T21 Start closes");
+	select_tap(); settle(5);
+	chk(active == 1 && game_active == 0, "T21 SELECT opens on keyboard without profile");
 	goto_cmd();
 	tap_fire(); settle(5);
 	chk(commands_page == 1, "T21 CMD -> System");
 	begin int c0; c0 = tr_count;
 		select_tap(); settle(5);
-		chk(tr_count == c0 + 1 && commands_page == 1, "T21 SELECT on System: opacity, stays");
+		chk(tr_count == c0 && commands_page == 1, "T21 SELECT on System: stays, no opacity");
 	end
 	tap_fire(); settle(5);
 	chk(commands_page == 0 && selected_row == 0 && selected_col == 14, "T21 System exit (donor)");
 	profile_valid = 1; settle(5);
-
 	// ---- T22: START close/open after SELECT entry keeps Game + cursor ----
 	page_count = 4'd1; cmd_count_r = 4'd1;
 	cmd_key_b = 96'h41; cmd_key2_b = 96'h0;
@@ -616,8 +639,9 @@ initial begin
 	start_toggle(); settle(5);
 	chk(active == 1 && game_active == 1, "T22 reopen stays in Game");
 	chk(selected_row == 0 && selected_col == 12, "T22 cursor memory intact across close");
-	select_tap();
-	chk(game_active == 0 && selected_row == 0 && selected_col == 12, "T22 SELECT exit restores cursor");
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(game_active == 0 && selected_row == 0 && selected_col == 14, "T22 CMD exit parks cursor at CMD");
 	// System detour + Start close: the guard must not save System coords
 	dpad(0); dpad(0); settle(3);            // (0,12) -> (0,14) CMD
 	tap_fire(); settle(5);                  // CMD -> System (selected -> (0,0))
@@ -630,7 +654,10 @@ initial begin
 	chk(selected_row == 0 && selected_col == 12,
 	    "T22 close from Game did not save System coords");
 	select_tap();
-	chk(game_active == 0 && selected_row == 0 && selected_col == 12, "T22 final cursor (0,12)");
+	chk(game_active == 1, "T22 SELECT on Game stays");
+	game_goto_cmd(); dpad(0); dpad(0); settle(3);
+	tap_fire(); settle(5);
+	chk(game_active == 0, "T22 CMD exit to keyboard");
 
 	// ---- T23: v3 display-only cell (klen=0): focusable, Confirm = no-op ----
 	// Two commands: cell0 is display-only (klen=0), cell1 is a real single-key
@@ -647,6 +674,7 @@ initial begin
 	chk(game_active == 0, "T23 on keyboard after T22 exit");
 	select_tap(); settle(5);
 	chk(game_active == 1, "T23 SELECT into Game");
+	game_goto_cmd(); settle(3);   // deterministic entry: BACK
 	dpad(2); settle(5);
 	chk(gcell == 4'd1, "T23 down from BACK -> last present cell (1)");
 	dpad(1); settle(5);

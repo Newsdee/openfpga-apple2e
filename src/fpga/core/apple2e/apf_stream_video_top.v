@@ -1936,12 +1936,63 @@ wire [10:0] a2o_byte_addr;
 // on the loader's registered pg_idx_r (see a2o_text_cache S_WAIT). cmd_idx
 // stays tied to 0: the production path dispatches from the text cache, not
 // the loader's global command read.
-a2o_loader u_a2o_loader (
+    // ------------------------------------------------------------------
+    // Built-in Numpad default profile (owner 2026-12-22): with no .a2o
+    // file loaded the core should open on the numeric keypad. The RTL
+    // cannot read the card file itself, so once after reset the shipped
+    // Numpad.a2o (62 bytes, packed v3) is replayed through the loader's
+    // bridge-capture path as if the host had streamed it. A real mount
+    // before the replay starts cancels it; a real mount after simply
+    // publishes over the built-in profile (other bank).
+    // ------------------------------------------------------------------
+    reg        nrp_run   = 1'b0;
+    reg        nrp_done  = 1'b0;
+    reg  [4:0] nrp_cnt   = 5'd0;
+    reg [31:0] nrp_delay = 32'd0;
+    reg [31:0] nrp_wr_data;
+    wire       nrp_wr    = nrp_run;
+    wire [31:0] nrp_addr = {21'h03E40, 5'b0, nrp_cnt[3:0], 2'b00};
+    wire       nrp_arm   = !nrp_done;
+    always @* begin
+        case (nrp_cnt)
+            5'd0:  nrp_wr_data = 32'h01033241;
+            5'd1:  nrp_wr_data = 32'h6D754E06;
+            5'd2:  nrp_wr_data = 32'h0C646170;
+            5'd3:  nrp_wr_data = 32'h37013701;
+            5'd4:  nrp_wr_data = 32'h38013801;
+            5'd5:  nrp_wr_data = 32'h39013901;
+            5'd6:  nrp_wr_data = 32'h34013401;
+            5'd7:  nrp_wr_data = 32'h35013501;
+            5'd8:  nrp_wr_data = 32'h36013601;
+            5'd9:  nrp_wr_data = 32'h31013101;
+            5'd10: nrp_wr_data = 32'h32013201;
+            5'd11: nrp_wr_data = 32'h33013301;
+            5'd12: nrp_wr_data = 32'h30013001;
+            5'd13: nrp_wr_data = 32'h2E012E01;
+            5'd14: nrp_wr_data = 32'h45030D01;
+            5'd15: nrp_wr_data = 32'h0000544E;
+            default: nrp_wr_data = 32'd0;
+        endcase
+    end
+    always @(posedge clk_74a) begin
+        if (bridge_wr && !nrp_done) nrp_done <= 1'b1;   // real mount wins
+        if (!nrp_run && !nrp_done) begin
+            if (nrp_delay == 32'd1000000) nrp_run <= 1'b1;
+            else nrp_delay <= nrp_delay + 32'd1;
+        end else if (nrp_run) begin
+            if (nrp_cnt == 5'd15) begin
+                nrp_run  <= 1'b0;
+                nrp_done <= 1'b1;
+            end else nrp_cnt <= nrp_cnt + 5'd1;
+        end
+    end
+
+    a2o_loader u_a2o_loader (
     .clk_74a        ( clk_74a ),
-    .bridge_wr      ( bridge_wr ),
-    .bridge_addr    ( bridge_addr ),
-    .bridge_wr_data ( bridge_wr_data ),
-    .slot_size      ( a2o_size_q ),
+    .bridge_wr      ( nrp_run ? nrp_wr : bridge_wr ),
+    .bridge_addr    ( nrp_run ? nrp_addr : bridge_addr ),
+    .bridge_wr_data ( nrp_run ? nrp_wr_data : bridge_wr_data ),
+    .slot_size      ( nrp_arm ? 32'd62 : a2o_size_q ),
     .clk_m          ( clk_core_14318 ),
     .reset_m        ( machine_reset ),
     .profile_valid  ( a2o_valid_m ),

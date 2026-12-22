@@ -108,3 +108,15 @@ key is now FOCUSABLE: game_cell 15 draws the SELECT body and Confirm on it
 exits to the keyboard (on_cmd from a2o_game_ctrl). The M4d abort-blink ring
 now excludes game_cell >= 12 (band + CMD; dispatch always lives on a grid
 cell). With game_page=0 every branch stays dead: donor identity holds.
+
+**2026-12-22 Pocket SELECT + right-column walk (owner):** SELECT no longer
+cycles opacity and no longer quick-switches Keyboard<->Game: closed, it opens
+the overlay on the Game page (built-in Numpad default profile replayed by
+`apf_stream_video_top.v` once after reset through the loader capture path);
+open, it always switches to the Game page. Opacity stays on the Diamond key
+(row4/col8). Keyboard vertical walk through the right column now includes the
+tall Return/running-man key: down (0,14)->(1,13)->(2,13)->(4,8) (was
+(0,14)->(2,13)->(4,8), skipping running-man); up mirrors ((2,13)->(1,13)->
+(0,14)). `saved_game` resets to 1 so the first open lands on the Game page.
+Donor backport: restore the opacity cycle + old quick-switch branches; the nav
+change is Pocket-only ergonomics and the replay is glue-side (loader untouched).
