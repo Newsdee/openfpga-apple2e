@@ -85,8 +85,10 @@
 //       (cap0 = first byte written). ASCII: digit k = cap_k[3:0], upper
 //       nibbles 0. score_val is the binary value for formats 0/1 only (0 for
 //       2/3). Display glyph ordering is a Phase-2b concern.
-//     * Cleared by machine reset (async, active high - machine_reset_a/b),
-//       the match_reset pulse, or new_load (disk swap level).
+//     * Cleared by machine reset (async, active high - machine_reset_a/b);
+//       the match_reset pulse and new_load (disk swap level) are machine-
+//       domain signals and clear SYNCHRONOUSLY (Quartus 10200: non-edge
+//       operands cannot join the async condition of the clk-or-reset block).
 // ==================================================================
 
 module versus_score_cfg (
@@ -236,16 +238,28 @@ module versus_score_tap (
     // NBA-updated cap registers). Single driver block.
     // ------------------------------------------------------------------
     reg  [7:0] cap0, cap1, cap2, cap3;
-    reg  [3:0] cap_mask;
     reg  [15:0] tap_cnt;
     reg         kick_d;
+    // Quartus Error 10200: in an @(posedge clk or posedge reset) block the
+    // outer if may only test signals that appear in the event control.
+    // match_reset (registered machine-domain pulse) and new_load
+    // (stor_new_load_m level) are SAME-domain, so they are SYNCHRONOUS
+    // clears - identical to the sim semantics (they were never in the
+    // sensitivity list) and free of the 10240 latch inference the OR'd
+    // form triggered.
     always @(posedge clk or posedge reset) begin
-        if (reset || match_reset || new_load) begin
+        if (reset) begin
             cap0     <= 8'd0;
             cap1     <= 8'd0;
             cap2     <= 8'd0;
             cap3     <= 8'd0;
-            cap_mask <= 4'b0000;
+            tap_cnt  <= 16'd0;
+            kick_d   <= 1'b0;
+        end else if (match_reset || new_load) begin
+            cap0     <= 8'd0;
+            cap1     <= 8'd0;
+            cap2     <= 8'd0;
+            cap3     <= 8'd0;
             tap_cnt  <= 16'd0;
             kick_d   <= 1'b0;
         end else begin
@@ -254,10 +268,10 @@ module versus_score_tap (
                 if (tap_edge)
                     tap_cnt <= tap_cnt + 16'd1;
                 case (win_off)
-                    2'd0: begin cap0 <= di; cap_mask[0] <= 1'b1; end
-                    2'd1: begin cap1 <= di; cap_mask[1] <= 1'b1; end
-                    2'd2: begin cap2 <= di; cap_mask[2] <= 1'b1; end
-                    2'd3: begin cap3 <= di; cap_mask[3] <= 1'b1; end
+                    2'd0: cap0 <= di;
+                    2'd1: cap1 <= di;
+                    2'd2: cap2 <= di;
+                    2'd3: cap3 <= di;
                 endcase
             end
         end
@@ -303,7 +317,15 @@ module versus_score_tap (
     reg  [31:0] score_val_r;
     reg         score_update_r;
     always @(posedge clk or posedge reset) begin
-        if (reset || match_reset || new_load) begin
+        if (reset) begin
+            dd_run         <= 1'b0;
+            dd_cnt         <= 6'd0;
+            dd_sr          <= 64'd0;
+            score_digits_r <= 32'd0;
+            score_val_r    <= 32'd0;
+            score_update_r <= 1'b0;
+        end else if (match_reset || new_load) begin
+            // synchronous clear - see the capture-block comment (10200)
             dd_run         <= 1'b0;
             dd_cnt         <= 6'd0;
             dd_sr          <= 64'd0;

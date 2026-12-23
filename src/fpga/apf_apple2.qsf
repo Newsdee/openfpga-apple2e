@@ -771,8 +771,8 @@ set_global_assignment -name VERILOG_MACRO "VERSUS_CORE=1"
 set_global_assignment -name VERILOG_MACRO VERSUS_SBS
 # VERSUS_WOZ: WOZ Disk II read stack inside versus_core_top (WP-W1); the woz/sdram_storage sources stay inert without it.
 set_global_assignment -name VERILOG_MACRO VERSUS_WOZ
-# VERSUS_DUALPLAY: Phase 1c dual-play glue in versus_core_top (machine-B WOZ engine, 2-client fetch arbiter, mount-gated boot/release hold). Requires VERSUS_WOZ. Uncomment after the dual-engine TB gates pass (sim-verify before hardware).
-# set_global_assignment -name VERILOG_MACRO VERSUS_DUALPLAY
+# VERSUS_DUALPLAY: Phase 1c dual-play glue in versus_core_top (machine-B WOZ engine, 2-client fetch arbiter, mount-gated boot/release hold). Requires VERSUS_WOZ. Dual-engine TB gates PASSED 2026-12-23 (tb_versus_top_boot WOZ=1 DP=1 SCORE=1: DPG1-5/3F + SCOREG green) - enabled for the hardware B-machine WOZ load.
+set_global_assignment -name VERILOG_MACRO VERSUS_DUALPLAY
 # VERSUS_SCORE: Phase 2a/2b score config channel + passive tap + on-screen score layer
 # (expert APPROVED 2026-12-22). Tap/capture needs no other define; the DISPLAY layer
 # additionally requires VERSUS_SBS (pane-local video coordinates). Macro set 2026-12-22
