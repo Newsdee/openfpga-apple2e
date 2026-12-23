@@ -1019,6 +1019,13 @@ input   wire    [15:0]  cont4_trig
     wire        score_cfg_aux_m;
     wire [1:0]  score_format_m;
     wire        score_mr_m;
+    // Tap outputs (Phase 2b): consumed by the score display layer in the
+    // SBS+SCORE build; named wires keep them peekable and trimmable when
+    // the display is off (2a shipped them open).
+    wire [31:0] score_digits_a_w, score_digits_b_w;
+    wire [31:0] score_val_a_w,    score_val_b_w;
+    wire        score_update_a_w, score_update_b_w;
+    wire [15:0] tap_count_a_w,    tap_count_b_w;
     // Disk-swap clear: stor_new_load_m exists only inside VERSUS_WOZ; tie 0
     // outside it (the tap/capture needs no WOZ - P2-5).
 `ifdef VERSUS_WOZ
@@ -1051,10 +1058,10 @@ input   wire    [15:0]  cont4_trig
         .format       (score_format_m),
         .match_reset  (score_mr_m),
         .new_load     (score_new_load),
-        .score_digits (),
-        .score_val    (),
-        .score_update (),
-        .tap_count    ()
+        .score_digits (score_digits_a_w),
+        .score_val    (score_val_a_w),
+        .score_update (score_update_a_w),
+        .tap_count    (tap_count_a_w)
     );
     versus_score_tap u_score_tap_b (
         .clk          (clk_core_14318),
@@ -1069,10 +1076,10 @@ input   wire    [15:0]  cont4_trig
         .format       (score_format_m),
         .match_reset  (score_mr_m),
         .new_load     (score_new_load),
-        .score_digits (),
-        .score_val    (),
-        .score_update (),
-        .tap_count    ()
+        .score_digits (score_digits_b_w),
+        .score_val    (score_val_b_w),
+        .score_update (score_update_b_w),
+        .tap_count    (tap_count_b_w)
     );
 `endif
 
@@ -1155,6 +1162,77 @@ input   wire    [15:0]  cont4_trig
                                          : sbs_rd_b[sbs_bidx[8:0]];
     // Runtime display mode: SBS composer, or one machine's aligned raster
     // fullscreen (same 560x192 geometry, natural 2-clock pixel doubling).
+    // Hoisted shared geometry (F3 restructure 2026-12-22): dpl + base_px
+    // were defined inside the DIAG_IN branch; the Phase 2b score layer
+    // needs both, and mono_src must have exactly ONE driver across every
+    // define combination.
+    wire [8:0] dpl = (sbs_widx < 10'd280) ? sbs_widx[8:0] : sbs_bidx[8:0];
+    wire       base_px = (disp_mode == 2'd0) ? sbs_px :
+                         (disp_mode == 2'd1) ? a_video_al : b_video;
+`ifdef VERSUS_SCORE
+    // ---- Phase 2b score display layer (P2-4 standalone recipe) ----
+    // Own vbl-anchored line counter (copy of the dline pattern - the diag
+    // machinery is inside VERSUS_DIAG_IN which no build sets). Same domain
+    // as everything downstream (clk_core_14318, F4): no CDC in the layer.
+    reg  [8:0] sline;
+    reg        svde_d, svbl_d;
+    always @(posedge clk_core_14318) begin
+        svde_d <= video_de;
+        svbl_d <= sel_vbl;
+        if (sel_vbl && !svbl_d)       sline <= 9'd0;
+        else if (video_de && !svde_d) sline <= sline + 9'd1;
+    end
+    // Leader comparator: normalized MSB-first 32-bit word (formats 0/1/2
+    // are already MSB-first - nibble 7 = bits[31:28]; format 3 reverses
+    // the low half, display order cap0..cap3 = nibbles 0..3). Unsigned
+    // 32-bit compare = lexicographic nibble compare. INTERIM live-leader
+    // semantics (strictly higher score); Phase 3 supersedes with the
+    // match-end winner latch.
+    wire [31:0] s_norm_a = (score_format_m == 2'd3)
+        ? {score_digits_a_w[3:0],  score_digits_a_w[7:4],
+           score_digits_a_w[11:8], score_digits_a_w[15:12], 16'd0}
+        : score_digits_a_w;
+    wire [31:0] s_norm_b = (score_format_m == 2'd3)
+        ? {score_digits_b_w[3:0],  score_digits_b_w[7:4],
+           score_digits_b_w[11:8], score_digits_b_w[15:12], 16'd0}
+        : score_digits_b_w;
+    // Display gate: profile enabled AND SBS display mode. Fullscreen modes
+    // (disp_mode 1/2) have no pane geometry for the overlay - the score
+    // layer is SBS-only (P2-4); tap/capture stays WOZ-independent (P2-5).
+    wire s_score_en = score_cfg_en_m && (disp_mode == 2'd0);
+    wire s_leader_a = s_score_en && (s_norm_a > s_norm_b);
+    wire s_leader_b = s_score_en && (s_norm_b > s_norm_a);
+    // Pane-scanned enables: the output window scans A (clocks 0-279) then
+    // B (280-559); each overlay draws only in its own pane.
+    wire s_ov_en_a = s_score_en && (sbs_widx < 10'd280);
+    wire s_ov_en_b = s_score_en && (sbs_widx >= 10'd280);
+    wire        s_zone_a, s_px_a, s_zone_b, s_px_b;
+    versus_score_overlay u_score_ov_a (
+        .sline  (sline),
+        .dpl    (dpl),
+        .digits (score_digits_a_w),
+        .format (score_format_m),
+        .en     (s_ov_en_a),
+        .leader (s_leader_a),
+        .zone   (s_zone_a),
+        .px     (s_px_a)
+    );
+    versus_score_overlay u_score_ov_b (
+        .sline  (sline),
+        .dpl    (dpl),
+        .digits (score_digits_b_w),
+        .format (score_format_m),
+        .en     (s_ov_en_b),
+        .leader (s_leader_b),
+        .zone   (s_zone_b),
+        .px     (s_px_b)
+    );
+    wire s_score_zone = s_zone_a | s_zone_b;
+    wire s_score_px   = s_px_a   | s_px_b;
+`else
+    wire s_score_zone = 1'b0;
+    wire s_score_px   = 1'b0;
+`endif
 `ifdef VERSUS_DIAG_IN
     // ==================================================================
     // Diagnostic overlay v2 (expert review 2026-12-19 §5 corrections;
@@ -1224,7 +1302,7 @@ input   wire    [15:0]  cont4_trig
             end
         end
     end
-    wire [8:0] dpl = (sbs_widx < 10'd280) ? sbs_widx[8:0] : (sbs_widx - 10'd280);
+    // dpl is hoisted to the SBS scope above (shared with the score layer)
     wire       drow1 = (dline >= 9'd1) && (dline <= 9'd8);
     wire       drow2 = (dline >= 9'd10) && (dline <= 9'd17);
     wire c0 = (dpl >= 9'd4)  && (dpl < 9'd12);
@@ -1251,15 +1329,18 @@ input   wire    [15:0]  cont4_trig
         (drow2 && c5 && stk_ka) ||
         (drow2 && c6 && stk_kb) ||
         (drow2 && c7 && stk_ab);
-    wire diag_zone = (drow1 || drow2) && (dpl < 9'd84);
-    wire base_px   = (disp_mode == 2'd0) ? sbs_px :
-                     (disp_mode == 2'd1) ? a_video_al : b_video;
-    wire mono_src  = diag_zone ? diag_sq : base_px;
+    wire diag_zone   = (drow1 || drow2) && (dpl < 9'd84);
+    wire diag_zone_w = diag_zone;
+    wire diag_sq_w   = diag_sq;
 `else
-    wire        mono_src = (disp_mode == 2'd0) ? sbs_px :
-                           (disp_mode == 2'd1) ? a_video_al : b_video;
+    wire diag_zone_w = 1'b0;
+    wire diag_sq_w   = 1'b0;
 `endif
-    wire [23:0]  mono_rgb = mono_src ? 24'hFFFFFF : 24'h000000;
+    // F3: ONE mono_src driver for every define combination. Tied-off
+    // layers are constants that fold away in synthesis (shipping
+    // bit-identical); with SCORE+DIAG both off this reduces to base_px.
+    wire mono_src = diag_zone_w ? diag_sq_w : (s_score_zone ? s_score_px : base_px);
+    wire [23:0] mono_rgb = mono_src ? 24'hFFFFFF : 24'h000000;
 `else
     wire [23:0] mono_rgb = sel_video ? 24'hFFFFFF : 24'h000000;
 `endif

@@ -1230,6 +1230,24 @@ module tb_versus_top_boot;
             end else begin
                 $display("SCOREG3 PASS: identical rewrite no-edge, 0-write re-arms, next press pulses");
             end
+`ifdef VERSUS_SBS
+            // IG6: display enable path (SBS build only): s_score_en gates on
+            // the profile AND disp_mode; the leader wires idle on a tie (the
+            // DOS-boot window writes nothing at the fixture address - the
+            // 2a integration run measured tap=0). Pixel-level rendering is
+            // the overlay unit TB's domain (tb_versus_score_ov).
+            if (dut.disp_mode !== 2'd0) begin
+                $display("SCOREG6 SKIP: disp_mode=%0d (expect 0=SBS at gate time)", dut.disp_mode);
+            end else if (dut.s_score_en !== 1'b1) begin
+                $display("SCOREG6 FAIL: s_score_en=0 with profile=1, disp_mode=0");
+                fails = fails + 1;
+            end else if (dut.s_leader_a !== 1'b0 || dut.s_leader_b !== 1'b0) begin
+                $display("SCOREG6 FAIL: leader asserted on a tie (a=%b b=%b)", dut.s_leader_a, dut.s_leader_b);
+                fails = fails + 1;
+            end else begin
+                $display("SCOREG6 PASS: display enable path live (profile=1, disp_mode=0, tie -> no leader)");
+            end
+`endif
             // IG4: profile 0 -> Off (non-vacuous: IG1 proved en=1 before it)
             hb_wr(32'h01F0002C, 32'd0);
             i = 0;

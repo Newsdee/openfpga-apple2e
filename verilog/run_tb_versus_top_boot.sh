@@ -58,13 +58,16 @@ if [ "${DP:-0}" = "1" ] && [ "${WOZ:-0}" != "1" ]; then
 fi
 
 # VERSUS_SCORE variant (SCORE=1, expert P2-5): +define+VERSUS_SCORE plus the
-# score-tap source (unconditional modules; instantiations in versus_core_top
-# are gated). Composes with WOZ/DP/SBS: the Phase-2a integration combo is
-# WOZ=1 DP=1 SCORE=1; the SBS half comes via VS_EXTRA="+define+VERSUS_SBS".
+# score sources (unconditional modules; instantiations in versus_core_top are
+# gated). The overlay file is inert without VERSUS_SBS (the display block is
+# SBS-nested), so SCORE-only builds simply compile it uninstantiated.
+# Composes with WOZ/DP/SBS: the Phase-2b integration combo is
+# WOZ=1 DP=1 SCORE=1 VS_EXTRA="+define+VERSUS_SBS"; the overlay unit TB has
+# its own runner (run_tb_versus_score_ov.sh).
 # TB score gates require the SCORE GATES RAN marker (enforced below).
 SCORE_EXTRA=""
 if [ "${SCORE:-0}" = "1" ]; then
-    SCORE_EXTRA="+define+VERSUS_SCORE $S/versus_score_tap.v"
+    SCORE_EXTRA="+define+VERSUS_SCORE $S/versus_score_tap.v $S/versus_score_overlay.v"
 fi
 
 # make.exe shim (verilated.mk's link step calls bare `make`)

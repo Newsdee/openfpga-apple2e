@@ -773,15 +773,22 @@ set_global_assignment -name VERILOG_MACRO VERSUS_SBS
 set_global_assignment -name VERILOG_MACRO VERSUS_WOZ
 # VERSUS_DUALPLAY: Phase 1c dual-play glue in versus_core_top (machine-B WOZ engine, 2-client fetch arbiter, mount-gated boot/release hold). Requires VERSUS_WOZ. Uncomment after the dual-engine TB gates pass (sim-verify before hardware).
 # set_global_assignment -name VERILOG_MACRO VERSUS_DUALPLAY
+# VERSUS_SCORE: Phase 2a/2b score config channel + passive tap + on-screen score layer
+# (expert APPROVED 2026-12-22). Tap/capture needs no other define; the DISPLAY layer
+# additionally requires VERSUS_SBS (pane-local video coordinates). Macro set 2026-12-22
+# for Phase 2b - the tap outputs are consumed by versus_score_overlay (SBS+SCORE builds).
+set_global_assignment -name VERILOG_MACRO VERSUS_SCORE
 set_global_assignment -name VERILOG_FILE core/apple2e/versus_core_top.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sram_scheduler.v
 set_global_assignment -name VERILOG_FILE core/apple2e/versus_startup.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sram_owner_wrapper.v
 set_global_assignment -name VERILOG_FILE core/apple2e/vs_sector_arbiter.v
-# versus_score_tap.v: Phase 2a score config channel + passive tap (expert APPROVED 2026-12-22).
-# Instantiations are VERSUS_SCORE-gated in versus_core_top; the macro is deliberately NOT set
-# here until Phase 2b consumes the outputs (unconditional module, vs_sector_arbiter pattern).
+# versus_score_tap.v / versus_score_overlay.v: Phase 2a/2b score config channel + passive
+# tap + on-screen score layer (expert APPROVED 2026-12-22). Instantiations are
+# VERSUS_SCORE-gated in versus_core_top (unconditional modules, vs_sector_arbiter pattern);
+# the display layer additionally requires VERSUS_SBS. Macro set in the block above (2b).
 set_global_assignment -name VERILOG_FILE core/apple2e/versus_score_tap.v
+set_global_assignment -name VERILOG_FILE core/apple2e/versus_score_overlay.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_text_cache.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_word_owner.v
 set_global_assignment -name VERILOG_FILE core/apple2e/dsk_track_encode.v

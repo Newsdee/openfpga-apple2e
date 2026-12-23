@@ -636,3 +636,75 @@ that has the tool. Per server rule, no transport probing.
   builder exists in-tree, and per P2-6/F6 a wrong-address fixture fails silently; it lands with the
   first empirically verified title. Residual risk for 2a: tap input net miswiring at top level — the
   connections are three wire taps (`a_we/a_addr[15:0]/a_di/a_aux` + B mirror), inspection-verified.
+
+## 13. Rev 7 (2026-12-22): Phase 2b — on-screen score display (implemented, sim verification in flight)
+
+### 13.1 What was built (per the P2-4 standalone recipe)
+
+- **NEW `src/fpga/core/apple2e/versus_score_overlay.v`** (LF): PURE COMBINATIONAL per-pane
+  layer (no clock/reset ports — the vbl-anchored line counter `sline` (own copy of the dline
+  pattern) and pane-local `dpl` live in versus_core_top; the module is scan position + score
+  data in, zone/px out). Layout inside the P2-4 budget rows 19-26: score band rows 19-25
+  (7-line 5x7 font), 8 glyph cells at 6-px pitch from x=224 (cells 224-271, 1-px gap per
+  cell); leader marker = solid 8x8 at x=8-15 rows 19-26, drawn only while lit (its box does
+  NOT blank the base when off; the band box always blanks when enabled — diag-zone precedent).
+  Font: gf() digits 0-9 copied verbatim from woz_status_overlay.v:111-120 (same 35-bit
+  convention). Display-order contracts: formats 0/1/2 = standard BCD MSB-first with
+  leading-zero suppression (all-zero shows '0' in the last cell); format 3 = cap0..cap3
+  left-to-right as-is (cells 4-7 blank; nibbles >9 fall through the gf default = blank).
+- **versus_core_top.v** (LF, +~90): inside `ifdef VERSUS_SBS —
+  * F3 restructure: `dpl` + `base_px` HOISTED out of the DIAG_IN branch into SBS scope;
+    `mono_src` is now ONE assign for every define combination:
+    `diag_zone_w ? diag_sq_w : (s_score_zone ? s_score_px : base_px)` with the inactive
+    layers tied 1'b0 (constants fold; shipping bit-identical). Non-SBS path untouched
+    (`mono_rgb = sel_video`).
+  * `ifdef VERSUS_SCORE` display block: own `sline` counter (dline pattern, no reset);
+    leader comparator (normalized MSB-first 32-bit word — formats 0/1/2 as-is, format 3
+    reverses the low half; unsigned compare = lexicographic nibble compare); gate
+    `s_score_en = score_cfg_en_m && (disp_mode == 2'd0)` — the score layer is SBS-only
+    (fullscreen modes have no pane geometry; tap/capture stays WOZ-independent per P2-5);
+    pane-scanned enables (`sbs_widx < 280` / `>= 280`); two overlay instances;
+    `s_score_zone/px = a | b`.
+  * 2a block: tap outputs now land on named wires (`score_digits_a_w` etc.) instead of open
+    — consumed by the display in SBS+SCORE builds, trimmed otherwise.
+- **INTERIM leader semantics** (documented in RTL): live leader = strictly higher normalized
+  score; Phase 3 supersedes with the match-end winner latch (freeze flow §6).
+- **qsf** (CRLF region — deliberate): `VERILOG_MACRO VERSUS_SCORE` SET (2b consumes the
+  outputs) + `versus_score_overlay.v` registered + tap comment updated. EOL lesson: the
+  region is CRLF throughout; the earlier "CR=896 unchanged" check was based on a misread
+  `cat -A` — the correct invariant is region consistency (my 2a lines converted LF→CRLF,
+  macro block written CRLF; CR=907 = 896+6+5). Git blobs are LF-normalized (text=auto), so
+  worktree EOL is invisible to diffs either way.
+- **TBs**: NEW `tb_versus_score_ov.sv` + `run_tb_versus_score_ov.sh` — pure-combinational
+  unit TB vs a verbatim font-table copy (geometry wiring, not font content): **2091/2091
+  checks PASS first run** (en=0 passthrough sweep; band zone box + boundaries; all-zero '0'
+  display; leading-zero suppression; ASCII order; marker box on/off/boundaries; all 10 digit
+  bitmaps; format1==format0 rendering; px⇒zone consistency). Boot TB +18: IG6 (SBS-nested —
+  `s_score_en` live with profile=1 & disp_mode=0, leaders idle on a tie; pixel rendering is
+  the unit TB's domain). `cell` is a Verilog reserved word (renamed `cell_sel`); the hoisted
+  `dpl` reuses `sbs_bidx[8:0]` (expression part-selects are unsupported in this Verilator,
+  and the 10-bit-mix avoided a new WIDTHEXPAND warning the hoist would otherwise surface).
+
+### 13.2 Verification
+
+- Lint (top): 8/8 combos clean — default, SBS, SBS+SCORE, WOZ+SCORE, WOZ+DP+SCORE,
+  WOZ+DP+SBS+SCORE, SBS+DIAG_IN, SBS+DIAG_IN+SCORE — zero score/dpl/mono_src warnings
+  (the diag-interaction combos prove the F3 restructure keeps every branch elaborating).
+- Lint (TB): 4/4 — default, SBS+SCORE, WOZ+DP+SCORE, WOZ+DP+SBS+SCORE.
+- Unit: overlay 2091/2091; tap 38/38 (2a, unchanged).
+- Sim: **3/3 green.** (1) WOZ=1 DP=1 SBS+SCORE full integration
+  (results_tb_versus_dp_sbs_score, 3021 s, rc=0): ALL DPG gates (DPG2 cross-engine
+  512/512 + overlap lba=0002, DPG3 NOFILE code 2, DPG4 fwd=28/parked=0/resumed=27,
+  DPG5 clean park, DPG3F over-cap code 1) + ALL score gates (SCOREG1-4 + SCOREG6
+  display-enable path) + `DUALPLAY GATES RAN` + `SCORE GATES RAN` +
+  `TB_VERSUS_TOP_BOOT PASS`; (2) SBS+SCORE (results_tb_versus_sbs_score, 889 s):
+  SCOREG1-4 + SCOREG6 + markers; (3) default shipping re-run (results_tb_versus_default3,
+  918 s, C062MON reads=1 = the valid reference): the F3 mono_src restructure is MEASURED
+  non-perturbing for the define-off build (the pre-restructure 876.5 s default run agrees).
+  SCOREINFO tap=0/digits=0 in all SCORE runs (DOS boot writes nothing at $0300 aux=0 -
+  fixture collision-free). The TB's SBS section (SBSGATE checkpoints) is informational
+  only (prints, never increments fails); score gates run at the end of the main flow after
+  all video metrics.
+- Owner hardware path now armed: qsf compiles SBS+WOZ+SCORE → the 2b build is flashable;
+  bench items ride with it (P2-1b APF action-write behavior; score-band placement/legibility
+  eyeball; marker/score visible with a fixture profile or a real title's LUT entry).
