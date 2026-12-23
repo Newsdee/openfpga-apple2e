@@ -17,7 +17,7 @@ module virtual_keyboard_controller #(
 	input  wire        clk,
 	input  wire        reset,
 	input  wire [10:0] ps2_key,
-	input  wire [10:0] joystick,
+	input  wire [11:0] joystick,
 	input  wire [15:0] joystick_analog,
 	input  wire        enabled,
 	output reg  [10:0] filtered_ps2_key = 0,
@@ -45,6 +45,7 @@ module virtual_keyboard_controller #(
 	input  wire        a2o_press,
 	input  wire        a2o_release,
 	input  wire        game_on_cmd,
+	input  wire        game_seq_busy,
 	output wire        game_active,
 	output wire        game_nav_left,
 	output wire        game_nav_right,
@@ -210,7 +211,11 @@ wire back_repeat_due = millisecond_tick && joystick[5] && back_repeat_active &&
 	next_back_step_elapsed_ms >= back_interval_ms;
 wire back_step = back_pressed || back_first_repeat_due || back_repeat_due;
 
-assign shift_active = shift_latched | physical_left_shift | physical_right_shift;
+// 2026-12-20 (Pocket): joystick[11] = face-B HOLD level (apple2e_osk.v
+// btn_raw[11], debounced + ~30 ms release-latched upstream): B acts as
+// Shift while held - same model as the physical shift keys of the
+// docked USB keyboard. Donor backport: tie bit 11 to 0 for identical logic.
+assign shift_active = shift_latched | physical_left_shift | physical_right_shift | joystick[11];
 assign control_active = control_latched | physical_control;
 
 // .a2o game mode: the Pocket-local a2o_game_ctrl owns the focus graph and
@@ -378,9 +383,10 @@ task automatic close_overlay;
 	begin
 		if(virtual_key_source == SOURCE_SELECT || virtual_key_source == SOURCE_BACK)
 			release_virtual_key();
-		// Remember the cursor position (main page only) so reopening resumes
-		// where the user left off instead of snapping back to the top-left key.
-		if(!commands_page) begin
+		// Remember the cursor position (keyboard page only - not System, not
+		// Game) so reopening resumes where the user left off. The .a2o SELECT
+		// switch keeps this memory independent of the Game/System pages.
+		if(!commands_page && !game_page) begin
 			saved_row <= selected_row;
 			saved_col <= selected_col;
 		end
@@ -603,7 +609,26 @@ always @(posedge clk) begin
 		end else if(visibility_pressed) begin
 			enabled_toggle <= 1;
 		end else if(active && transparency_pressed) begin
-			transparency_cycle <= 1;
+			// .a2o SELECT quick switch (v3 M1): with a profile, SELECT moves
+			// Keyboard <-> Game (System -> Game) instead of cycling opacity;
+			// ignored while a key is held or a sequence runs (no replay).
+			// No profile: donor opacity cycle, unchanged.
+			if(a2o_valid && !game_seq_busy && !virtual_key_down) begin
+				if(game_page) begin
+					game_page <= 0;
+					selected_row <= saved_row;
+					selected_col <= saved_col;
+				end else if(commands_page) begin
+					commands_page <= 0;
+					game_page <= 1;
+				end else begin
+					saved_row <= selected_row;
+					saved_col <= selected_col;
+					game_page <= 1;
+				end
+			end else if(!a2o_valid) begin
+				transparency_cycle <= 1;
+			end
 		end else if(active && move_pressed) begin
 			overlay_top <= ~overlay_top;
 		end else if(enter_pressed && !virtual_key_down) begin
@@ -624,6 +649,15 @@ always @(posedge clk) begin
 			// stranding a dead panel. The Option-A restore is a2o_valid-gated,
 			// so a later reopen lands on the keyboard; loading a new profile
 			// reopens into the Game page as before.
+			// M4c: an in-flight dispatch can hold a key down when the profile
+			// is ejected (paced sequence, v2 key2 hold, single-key confirm).
+			// game_active falls on this same edge, so the game controller's
+			// a2o_release pulse would be ignored by the dispatch gate - the
+			// held key would stay down. Release a held dispatch key here: on
+			// the Game page the only SOURCE_SELECT holder is the a2o dispatch
+			// (enter/space/back hold their own sources; those are untouched).
+			if(virtual_key_down && virtual_key_source == SOURCE_SELECT)
+				release_virtual_key();
 			game_page <= 0;
 			selected_row <= 0;
 			selected_col <= 14;

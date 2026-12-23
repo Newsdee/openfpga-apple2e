@@ -126,7 +126,7 @@
   .pv-hdr { display:flex; justify-content:space-between; align-items:center; gap:10px;
             font:12px/1 ui-monospace,Consolas,monospace; color:var(--dim);
             margin-bottom:8px; }
-  .pv-hdr .pv-name { color:var(--fg); font-weight:700; overflow:hidden;
+  .pv-hdr .pv-name { color:var(--fg); font-weight:700; overflow:hidden; min-width:0;
                      text-overflow:ellipsis; white-space:nowrap; }
   .pv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:0 4%; }
   .pv-cell { position:relative; height:40px; border-radius:6px; background:var(--key);
@@ -146,11 +146,16 @@
                      justify-content:center; font:12px ui-monospace,Consolas,monospace; }
   .pv-cell .pv-combo { min-width:44px; font-size:13px; background:var(--sel);
                        color:#111; font-weight:700; }
-  .pv-footer { display:flex; justify-content:center; gap:16px; margin-top:9px; }
+  .pv-cell.dedupe { justify-content:center; }
+  .pv-cell.dedupe .pv-lab { flex:0 0 auto; }
+  .pv-hdr-l { display:flex; gap:6px; align-items:baseline; min-width:0; }
+  .pv-btns { display:flex; gap:8px; flex:none; }
   .pv-fbtn { min-width:58px; text-align:center; height:22px; border-radius:4px;
              background:var(--key); border:1px solid var(--line); color:var(--dim);
              font:10px ui-monospace,Consolas,monospace; display:flex; align-items:center;
              justify-content:center; letter-spacing:1px; }
+   #pvprev, #pvnext { cursor:pointer; }
+   .pv-fbtn.off { opacity:.35; cursor:default; }
   .pv-rightcol { width:58px; flex:none; display:flex; flex-direction:column;
                  justify-content:space-between; gap:8px; }
   .pv-chrome { border-radius:5px; border:1px solid var(--line); background:var(--panel2);
@@ -167,28 +172,72 @@
         cursor:pointer; padding:0; flex:none; }
   .mv:hover:not(:disabled) { color:var(--fg); border-color:var(--accent); }
   .mv:disabled { opacity:.3; cursor:default; }
+  /* v3 action-type selector + sequence field + display-only styling */
+  .cmd select.mode { background:var(--panel); color:var(--dim); border:1px solid var(--line);
+                     border-radius:5px; font-size:11px; padding:2px; flex:none; }
+  .cmd select.mode:focus { outline:none; border-color:var(--accent); color:var(--fg); }
+  .cmd input.seqfield { flex:1; min-width:150px; background:var(--panel); color:var(--fg);
+                        border:1px solid var(--line); border-radius:7px;
+                        font-family:ui-monospace,Consolas,monospace; font-size:12px;
+                        padding:4px 7px; }
+  .cmd input.seqfield:focus { outline:none; border-color:var(--accent); }
+  .cmd .chip { font-size:10px; color:var(--dim); border:1px solid var(--line);
+               border-radius:8px; padding:1px 7px; flex:none; white-space:nowrap; }
+  .ver-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+             margin-bottom:10px; font-size:12px; color:var(--dim); }
+  .ver-row label { cursor:pointer; }
+  .ver-row input { vertical-align:middle; }
+  .pv-cell.display { border-style:dashed; opacity:.6; }
+  .pv-cell .pv-key.pv-seq { min-width:44px; font-size:11px; color:var(--dim); }
+  .pv-cell .pv-key.pv-disp { min-width:56px; font-size:10px; color:var(--dim); }
+  /* multi-profile tab bar + copy-to selector (M6a) */
+  .proftabs { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .proftab { border:1px solid var(--line); background:var(--panel); color:var(--dim);
+             border-radius:7px; padding:5px 8px 5px 10px; font-size:12px; font-weight:700;
+             cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+             user-select:none; max-width:230px; }
+  .proftab:hover { color:var(--fg); border-color:var(--accent); }
+  .proftab.on { color:var(--fg); border-color:var(--sel); background:var(--panel2);
+                box-shadow:0 0 0 2px rgba(245,197,24,.22); }
+  .proftab-l { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .proftab-x { color:var(--dim); font-weight:700; padding:0 3px; border-radius:4px;
+               line-height:1; }
+  .proftab-x:hover { color:var(--fg); background:var(--keyh); }
+  .proftab-rename { background:var(--bg); color:var(--fg); border:1px solid var(--sel);
+                    border-radius:5px; padding:3px 6px; font-size:12px; font-weight:700;
+                    width:120px; }
+  .proftab-rename:focus { outline:none; }
+  .copyto { background:var(--panel); color:var(--dim); border:1px solid var(--line);
+            border-radius:7px; font-size:11px; padding:5px 2px; flex:none; cursor:pointer; }
+  .copyto:hover { color:var(--fg); border-color:var(--accent); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Apple IIe Pocket &mdash; Command Overlay <span class="badge">.a2o</span> Editor</span></h1>
   <p class="sub">Give the on-screen keyboard a game-specific <b>CMD (Game) page</b>:
-     named actions that each send one literal Apple&nbsp;II key. Save the
-     <b>&le;512-byte</b> <code>.a2o</code>, put it in
+     named actions that type literal Apple&nbsp;II keys &mdash; one key, a two-key tap,
+     a paced 3&ndash;8-key sequence or a display-only reference cell. Save the
+     <code>.a2o</code> (<b>v3: &le;2048 bytes</b>; v2 files load and save as v3), put it in
      <code>Assets/apple2e/common/Overlays/</code> and load it through the core&rsquo;s
      <b>Command Overlay</b> media option (direct load &mdash; no reboot). Independent of
      <code>.a2k</code> joy-maps; both can be active at once.</p>
 
   <div class="card" style="margin-bottom:20px">
+    <h2>Profiles <span class="badge" id="profcount">1 profile</span></h2>
+    <div class="proftabs" id="proftabs"></div>
+    <p class="hint" style="margin:10px 0 0">
+      one tab per .a2o profile &mdash; <b>click</b> a tab to switch, <b>double-click</b>
+      to rename, <b>&times;</b> to close; <b>New Profile</b> (Keys panel) adds a tab.
+      <b>copy page to&hellip;</b> on a page header copies that page into another profile.</p>
+  </div>
+  <div class="card" style="margin-bottom:20px">
     <h2>On-screen preview <span class="badge">where each command sits</span></h2>
     <div class="pv-tabs" id="pvtabs"></div>
     <div class="pv-panel">
       <div class="pv-main">
-        <div class="pv-hdr"><span class="pv-name" id="pvname"></span><span id="pvcount"></span></div>
+        <div class="pv-hdr"><span class="pv-hdr-l"><span class="pv-name" id="pvname"></span><span id="pvcount"></span></span><span class="pv-btns"><span class="pv-fbtn" id="pvprev" title="Previous page">PREV</span><span class="pv-fbtn" id="pvback" title="Device mirror - on hardware BACK exits to the keyboard">BACK</span><span class="pv-fbtn" id="pvnext" title="Next page">NEXT</span></span></div>
         <div class="pv-grid" id="pvgrid"></div>
-        <div class="pv-footer">
-          <span class="pv-fbtn">PREV</span><span class="pv-fbtn">BACK</span><span class="pv-fbtn">NEXT</span>
-        </div>
       </div>
       <div class="pv-rightcol">
         <div class="pv-chrome pv-cmd">CMD</div>
@@ -196,9 +245,9 @@
         <div class="pv-chrome pv-on"><span class="pv-bulb"></span></div>
       </div>
     </div>
-    <p class="hint">The Game page is a <b>3&times;3 grid</b> &mdash; cells are row-major in
-       file order (1st command = top-left, 9th = bottom-right) &mdash; with
-       <b>PREV / BACK / NEXT</b> in the footer. Click a tab to preview another page;
+    <p class="hint">The Game page is a <b>4&times;3 grid</b> &mdash; cells are row-major in
+       file order (1st command = top-left, 12th = bottom-right) &mdash; with
+       <b>PREV / BACK / NEXT</b> in the top band. Click a cell to select that command (its row below highlights); PREV / NEXT switch pages; click a tab to preview another page;
        <b>drag a cell</b> (or use &#9664; &#9654; on a command row below) to move a
        command to a different position in the <b>same</b> grid. Empty slots are
        unreachable: commands are always contiguous.</p>
@@ -207,16 +256,18 @@
 <div class="grid">
     <div class="card">
       <h2>Pages &amp; commands <span class="badge" id="pcount">1 page</span></h2>
+      <p class="hint" style="margin:0 0 10px">Format: <b>v3 output</b>
+        (&le;2048 bytes) &mdash; v2 files load fine and save as v3.</p>
       <div id="pages"></div>
       <div style="margin-top:10px">
         <button class="btn-sm" id="addpage">+ Add page</button>
         <span class="hint" style="display:inline-block;margin:0 0 0 10px">
-          up to 8 pages, 1&hellip;9 commands per page, names/labels 1&hellip;16 printable ASCII</span>
+          up to 8 pages, 1&hellip;12 commands per page, names/labels 1&hellip;16 printable ASCII</span>
       </div>
     </div>
 
     <div class="card">
-      <h2>Key (one per command)</h2>
+      <h2>Keys</h2>
       <div class="fname-row">
         <input type="text" id="fname" value="mygame" spellcheck="false"
                title="Filename for the saved .a2o (.a2o is added automatically)">
@@ -226,6 +277,7 @@
         <button class="act ghost" id="load">Load .a2o&hellip;</button>
         <button class="act ghost" id="saveini">Save .ini</button>
         <button class="act ghost" id="loadini">Load .ini&hellip;</button>
+        <button class="act ghost" id="loadsample">Load Numpad sample</button>
         <button class="act ghost" id="newprofile">New Profile</button>
         <input type="file" id="file" accept=".a2o,application/octet-stream" hidden>
         <input type="file" id="fileini" accept=".ini,.txt,text/plain" hidden>
@@ -237,23 +289,22 @@
                title="One printable character, or ^C for the Ctrl code">
         <span class="hint" style="margin:0">or type a character / ^C (Ctrl code) here</span>
       </div>
-      <p class="hint">Select a command row (highlighted <span style="color:var(--sel)">&#9632;</span>),
-         then pick a key &mdash; click one below, or just <b>type it on your physical
-         keyboard</b> (letters, SPACE, RETURN, ESC; DEL/BACKSPACE clears the targeted
-         key; hold <b>Ctrl</b> and type a letter/number for the IIe Ctrl code &mdash;
-         Ctrl+C &rarr; 0x03, and the numbers row doubles as QWERTYUIOP, like the
-         real IIe). The key grid has three tabs: <b>AA</b> uppercase + symbols,
-         <b>aa</b> lowercase (the IIe's physical keyboard had no Shift - the
-         lowercase bytes are still legal on the K bus; clicking a letter on
-         this tab is the only way to assign lowercase), <b>^</b> Ctrl codes.
-         Typed keys (key cell, custom box, physical keyboard) default to
-         UPPERCASE. <b>SPACE</b>, <b>RETURN</b> and <b>ESC</b> are named keys;
-         every other key is its literal character (case matters: <b>k</b> &ne; <b>K</b>).
-         A command takes <b>one or two keys</b>: tick <b>multi</b> on the row for a
-         two-key command (the second key is typed right after the first with an
-         imperceptible gap, e.g. <b>Transact&nbsp;+&nbsp;B</b>). On the device the cell
-         shows the label only &mdash; no key badge. The format reserves
-         3&hellip;8-key sequences, which the core rejects.</p>
+      <p class="hint">
+         <b>Pick a command row</b> (<span style="color:var(--sel)">&#9632;</span>), then pick its key.<br>
+         <b>Click</b> the grid below, or <b>type</b> on your keyboard.<br>
+         Typed keys default to <b>UPPERCASE</b>.<br>
+         Named keys: <b>SPACE</b>, <b>RETURN</b>, <b>ESC</b>. Others: literal, case-sensitive.<br>
+         <b>DEL/BACKSPACE</b> clears (tap) or pops the last key (sequence).<br>
+         <b>Ctrl</b> + letter/number = the IIe Ctrl code (<b>Ctrl+C</b> = 0x03).<br>
+         Under Ctrl, numbers double as QWERTYUIOP (like the IIe).<br>
+         Grid tabs: <b>AA</b> uppercase+symbols, <b>aa</b> lowercase, <b>^</b> Ctrl codes.<br>
+         The IIe had no Shift; lowercase is legal (<b>aa</b> tab).<br>
+         <b>Action type</b> (row selector): <b>tap</b>, <b>sequence</b>, <b>display-only</b>.<br>
+         <b>Tap</b>: 1&ndash;2 keys; <b>multi</b> adds the second (Transact + B).<br>
+         <b>Sequence</b>: 3&ndash;8 keys; one proven press/release per character.<br>
+         Sequences take tokens or quoted literals (<b>"DIOS" RETURN</b>).<br>
+         <b>Display-only</b>: focusable reference; Confirm does nothing.<br>
+         Device: cells with 2+ keys show the label only.</p>
       <div class="hex" id="hex"></div>
     </div>
   </div>
@@ -262,18 +313,25 @@
 <script>
 'use strict';
 // =====================================================================
-// .a2o format v2 - the JS below is a port of tools/a2o_pack.py
+// .a2o format v2/v3 - the JS below is a port of tools/a2o_pack.py
 // (pack/unpack/author-text rules kept message-for-message so the editor
-// rejects exactly what the RTL loader rejects).
-//   header   4 : 41 32 02 pp   ("A2", version 2, pp = 1..8 pages)
-//   page     1+N+1 : name len N (1..16), N printable, cmd count (1..9)
-//   command  1+K+1+L : key len K (this release: exactly 1), key, label
-//                      len L (1..16), L printable
-//   max 512 bytes, no padding, stream ends exactly at file size
+// rejects exactly what the RTL loader rejects; byte-equality vs the Python
+// packer was verified with a node parity harness on a shared corpus).
+//   header   4 : 41 32 vv pp   ("A2", version 2|3, pp = 1..8 pages)
+//   page     1+N+1 : name len N (1..16), N printable, cmd count (1..12)
+//   command  1+K+1+L : key len K, K key bytes, label len L (1..16),
+//                      L printable
+//   v2: K = 1..2, positional key2-NUL rule, max 512 bytes.
+//   v3: K = 0..8 (0 = display-only cell), NUL legal at any position,
+//       max 2048 bytes (slot capacity).
+//   No padding; the stream ends exactly at the file size.
 // =====================================================================
 const MAGIC = [0x41, 0x32];           // "A2"
 const VERSION = 2;
-const MAX_BYTES = 512, MAX_PAGES = 8, MAX_CMDS = 9, MAX_NAME = 16;
+const VERSION_3 = 3;
+const MAX_BYTES = 512,                // v2 packed limit (a v2 rule)
+      CAPACITY_BYTES = 2048,          // .a2o slot capacity (both versions)
+      MAX_PAGES = 8, MAX_CMDS = 12, MAX_NAME = 16, MAX_KEYSEQ = 8;
 const NAMED_KEYS = { 'SPACE': 0x20, 'RETURN': 0x0D, 'ESC': 0x1B };
 const KEY_NAMES  = { 0x20: 'SPACE', 0x0D: 'RETURN', 0x1B: 'ESC' };
 
@@ -285,8 +343,27 @@ function keyOk(b){ return b <= 0x1F || printable(b); }
 class A2OError extends Error {}
 
 // ---- pack (model -> bytes) -------------------------------------------
-// model: [{name:'..', cmds:[{label:'..', key:0..127}]}]  key 0 = unset
-function pack(pages){
+// model: [{name:'..', cmds:[{label, mode:'tap'|'seq'|'display',
+//          key, key2, multi, keys:[..]}]}]
+//   tap     : key/key2 cells (0 = unset; NUL is not enterable in a cell)
+//   seq     : keys[1..8] bytes - the paced-sequence field / picker output
+//   display : v3-only K=0 cell (Confirm does nothing); keys are ignored
+// version 2 keeps the v2 rules (1..2 keys, positional key2-NUL rejection,
+// 512-byte limit); version 3 allows K=0..8, NUL at any position and the
+// 2048-byte capacity. For the same author text the output bytes are
+// identical to a2o_pack.py pack()/pack(v3=True).
+function effKeys(cm){
+  if (cm.mode === 'display') return [];
+  if (cm.mode === 'seq') return cm.keys.slice();
+  const k = [];
+  if (cm.key) k.push(cm.key);
+  if (cm.multi && cm.key2) k.push(cm.key2);
+  return k;
+}
+function pack(pages, version){
+  version = version || VERSION;
+  const v3 = (version === VERSION_3);
+  const limit = v3 ? CAPACITY_BYTES : MAX_BYTES;
   const out = [];
   if (!pages.length) throw new A2OError('no pages defined');
   if (pages.length > MAX_PAGES) throw new A2OError('more than ' + MAX_PAGES + ' pages');
@@ -299,7 +376,7 @@ function pack(pages){
     if (pg.cmds.length > MAX_CMDS)
       throw new A2OError(`more than ${MAX_CMDS} commands on page '${pg.name}'`);
   }
-  out.push(...MAGIC, VERSION, pages.length);
+  out.push(...MAGIC, version, pages.length);
   for (const pg of pages){
     const nb = utf8(pg.name);
     out.push(nb.length, ...nb, pg.cmds.length);
@@ -307,25 +384,52 @@ function pack(pages){
       const lb = utf8(cm.label);
       if (lb.length < 1 || lb.length > MAX_NAME || !lb.every(printable))
         throw new A2OError(`label must be 1..16 printable ASCII chars ('${cm.label}')`);
-      if (!cm.key || !keyOk(cm.key))
-        throw new A2OError(`command '${cm.label}' has no key (one printable char, SPACE, RETURN or ESC required)`);
-      if (cm.multi){
-        if (!cm.key2 || !keyOk(cm.key2))
-          throw new A2OError(`multi-key command '${cm.label}' has no second key (0x00/NUL marks "no second key")`);
-        out.push(2, cm.key, cm.key2, lb.length, ...lb);
-      } else out.push(1, cm.key, lb.length, ...lb);
+      if (cm.mode === 'display'){
+        if (!v3)
+          throw new A2OError(`display-only cell '${cm.label}' requires format v3 (switch the format selector)`);
+        out.push(0, lb.length, ...lb);
+        continue;
+      }
+      const keys = effKeys(cm);
+      if (cm.mode === 'tap'){
+        if (!keys.length)
+          throw new A2OError(`command '${cm.label}' has no key (one printable char, SPACE, RETURN or ESC required - or switch the row to sequence / display-only)`);
+        if (cm.multi && !cm.key2)
+          throw new A2OError(`multi-key command '${cm.label}' has no second key (0x00/NUL marks "no second key") - or untick multi`);
+      } else if (!keys.length){
+        throw new A2OError(`sequence command '${cm.label}' has no keys (type tokens or a quoted literal in the sequence field, or mark the row display-only)`);
+      }
+      if (keys.length > MAX_KEYSEQ)
+        throw new A2OError(`key sequence longer than ${MAX_KEYSEQ} (${keys.length} decoded keys given)`);
+      for (const k of keys)
+        if (!keyOk(k))
+          throw new A2OError(`command '${cm.label}' has an illegal key 0x${hex(k)}`);
+      if (!v3){
+        if (keys.length > 2)
+          throw new A2OError(`up to two keys per command in v2 (${keys.length} given); format v3 allows 3..8 paced sequences (switch the format selector)`);
+        if (keys.length > 1 && keys[1] === 0)
+          throw new A2OError(`'@' as second key is illegal in v2 - 0x00 (NUL) marks 'no second key'`);
+      }
+      out.push(keys.length, ...keys, lb.length, ...lb);
     }
   }
-  if (out.length > MAX_BYTES)
-    throw new A2OError(`packed size ${out.length} exceeds ${MAX_BYTES} bytes`);
+  if (out.length > limit)
+    throw new A2OError(`packed size ${out.length} exceeds ${limit} bytes` +
+      (v3 ? '' : ` (v2 limit; v3 capacity is ${CAPACITY_BYTES} - switch the format selector if the profile needs it)`));
   return new Uint8Array(out);
 }
 
-// ---- unpack (bytes -> model) : mirror of a2o_pack.py unpack() ---------
+// ---- unpack (bytes -> {version, pages}) : mirror of a2o_pack.py unpack()
+// Accepts v2 AND v3 files. v3 allows K=0..8 (0 = display-only) and the
+// 2048-byte capacity; v2 keeps K=1..2, the positional key2-NUL rule and
+// the 512-byte limit. Each command's editor mode is derived from K:
+// 0 -> display, 1..2 without NUL -> tap, anything else (3..8, or a NUL key
+// the tap cells cannot represent) -> seq (lossless: the seq field shows
+// ^@ for NUL and re-packs to the same bytes).
 function unpack(data){
   const d = new Uint8Array(data);
   const n = d.length;
-  if (n > MAX_BYTES) throw new A2OError(`file size ${n} exceeds ${MAX_BYTES} bytes`);
+  if (n > CAPACITY_BYTES) throw new A2OError(`file size ${n} exceeds ${CAPACITY_BYTES} bytes`);
   let c = 0;
   const need = (k, what) => {
     if (c + k > n)
@@ -335,7 +439,12 @@ function unpack(data){
   const hdr = take(4, 'header');
   if (hdr[0] !== MAGIC[0] || hdr[1] !== MAGIC[1])
     throw new A2OError(`bad magic ${String.fromCharCode(hdr[0])}${String.fromCharCode(hdr[1])} (want 'A2')`);
-  if (hdr[2] !== VERSION) throw new A2OError(`unsupported version ${hdr[2]}`);
+  const version = hdr[2];
+  if (version !== VERSION && version !== VERSION_3)
+    throw new A2OError(`unsupported version ${version}`);
+  const v3 = version === VERSION_3;
+  if (!v3 && n > MAX_BYTES)
+    throw new A2OError(`v2 file size ${n} exceeds the ${MAX_BYTES}-byte packed limit`);
   const np = hdr[3];
   if (np < 1 || np > MAX_PAGES)
     throw new A2OError(`page count ${np} out of range 1..${MAX_PAGES}`);
@@ -349,37 +458,148 @@ function unpack(data){
       throw new A2OError(`non-printable page name at offset ${c - nl}`);
     const nc = take(1, 'command count')[0];
     if (nc < 1 || nc > MAX_CMDS)
-      throw new A2OError(`command count ${nc} out of range 1..9 at offset ${c - 1}`);
+      throw new A2OError(`command count ${nc} out of range 1..${MAX_CMDS} at offset ${c - 1}`);
     const cmds = [];
     for (let j = 0; j < nc; j++){
       const kl = take(1, 'key length')[0];
-      if (kl === 0 || kl > 8)
+      if ((kl === 0 && !v3) || kl > MAX_KEYSEQ)
         throw new A2OError(`malformed key length ${kl} at offset ${c - 1}`);
+      if (kl > 2 && !v3)
+        throw new A2OError(`unsupported key length ${kl} (key_len 3..8 are reserved in v2) at offset ${c - kl}`);
       const keys = take(kl, 'key sequence');
-      if (kl > 2)
-        throw new A2OError(`unsupported key length ${kl} (2..8-key sequences are reserved) at offset ${c - kl}`);
-      for (const k of keys)
+      for (let ki = 0; ki < keys.length; ki++){
+        const k = keys[ki];
         if (!keyOk(k))
           throw new A2OError(`illegal key 0x${hex(k)} at offset ${c - 1}`);
+        if (!v3 && ki === 1 && k === 0)
+          throw new A2OError(`key2 = 0x00 marks 'no second key'; NUL is illegal in the second-key position at offset ${c - 1}`);
+      }
       const ll = take(1, 'label length')[0];
       if (ll < 1 || ll > MAX_NAME)
         throw new A2OError(`label length ${ll} out of range 1..16 at offset ${c - 1}`);
       const lb = take(ll, 'label');
       if (!lb.every(printable))
         throw new A2OError(`non-printable label at offset ${c - ll}`);
-      cmds.push({ label: ascii(lb), key: keys[0],
-                  key2: kl > 1 ? keys[1] : 0, multi: kl > 1 });
+      const mode = kl === 0 ? 'display'
+                 : (kl <= 2 && !keys.includes(0) ? 'tap' : 'seq');
+      cmds.push({ label: ascii(lb), mode,
+                  key: mode === 'tap' ? keys[0] : 0,
+                  key2: mode === 'tap' && kl > 1 ? keys[1] : 0,
+                  multi: mode === 'tap' && kl > 1,
+                  keys: mode === 'seq' ? Array.from(keys) : [] });
     }
     pages.push({ name: ascii(name), cmds });
   }
   if (c !== n) throw new A2OError(`trailing junk: ${n - c} byte(s) after last page`);
-  return pages;
+  return { version, pages };
 }
 
 // ---- author-text parser : mirror of a2o_pack.py pack() ----------------
-// [Page] / Label = key [key2] / # comments / blank lines; one or two keys
-// per command (3..8 tokens rejected as unsupported, same as the packer).
-function parseText(text){
+// [Page] / Label = keys / # comments / blank lines. The right-hand side is
+// whitespace-separated tokens: single printable chars (case preserved),
+// named keys (SPACE/RETURN/ESC), caret codes (^A-^Z, ^@), or QUOTED
+// LITERALS "..." - runs of printable ASCII typed as individual keys with
+// spaces/case/punctuation preserved ("GOTO " keeps its trailing space;
+// "RETURN" types six letters while the bare RETURN token sends 0x0D).
+// \" and \\ are the only escapes, inside or outside quotes (the quote /
+// backslash character keys); any other backslash sequence inside a
+// literal is an unknown-escape error.
+// v2: 1..2 decoded keys per command. v3: 0..8 - an explicitly EMPTY
+// right-hand side is a display-only cell, 3..8 a paced sequence. Limits
+// count DECODED key bytes, not source characters.
+function tokenizeRhs(rhs, lineno){
+  const pre = lineno ? `line ${lineno}: ` : '';
+  const tokens = [];               // {str} plain token | {lit: [bytes]} literal
+  let i = 0;
+  const n = rhs.length;
+  while (i < n){
+    const c = rhs[i];
+    if (/\s/.test(c)){ i++; continue; }
+    if (c === '\\' && i + 1 < n && (rhs[i + 1] === '"' || rhs[i + 1] === '\\')){
+      tokens.push({ str: rhs[i + 1] });   // escape-resolved single char
+      i += 2;
+      continue;
+    }
+    if (c === '"'){
+      let j = i + 1;
+      const content = [];
+      let closed = false;
+      while (j < n){
+        const d = rhs[j];
+        if (d === '\\' && j + 1 < n){
+          if (rhs[j + 1] === '"' || rhs[j + 1] === '\\'){
+            content.push(rhs[j + 1]); j += 2; continue;
+          }
+          throw new A2OError(`${pre}unknown escape \\${rhs[j + 1]} inside a quoted literal - only \\" and \\\\ are defined`);
+        }
+        if (d === '"'){ closed = true; j++; break; }
+        content.push(d); j++;
+      }
+      if (!closed)
+        throw new A2OError(`${pre}unterminated quoted literal - close it with a " (write \\" for the quote character key)`);
+      const lb = content.map(ch => ch.charCodeAt(0));
+      for (const b of lb)
+        if (!printable(b))
+          throw new A2OError(`${pre}quoted literal must be printable ASCII (0x20-0x7E), got 0x${hex(b)}`);
+      tokens.push({ lit: lb });
+      i = j;
+      continue;
+    }
+    let j = i;
+    while (j < n && !/\s/.test(rhs[j]) && rhs[j] !== '"') j++;
+    tokens.push({ str: rhs.slice(i, j) });
+    i = j;
+  }
+  return tokens;
+}
+
+// parseKeyseq: tokens -> decoded key bytes (v3 rules when v3). lineno may
+// be null (the sequence field) for messages without a line prefix.
+function parseKeyseq(rhs, lineno, v3){
+  const pre = lineno ? `line ${lineno}: ` : '';
+  const tokens = tokenizeRhs(rhs, lineno);
+  const keys = [];
+  for (const tok of tokens){
+    if (tok.lit){ keys.push(...tok.lit); continue; }
+    const s = tok.str;
+    const up = s.toUpperCase();
+    let k;
+    if (up in NAMED_KEYS) k = NAMED_KEYS[up];
+    else if (s.length === 2 && s[0] === '^'){
+      const c = up[1];
+      if (c === '@') k = 0;
+      else if (c >= 'A' && c <= 'Z') k = c.charCodeAt(0) & 0x1F;
+      else throw new A2OError(`${pre}key token '${s}' must be ^A-^Z or ^@`);
+    }
+    else if (s.length === 1){
+      const b = utf8(s)[0];
+      if (b < 0x20)
+        throw new A2OError(`${pre}key is a raw control byte 0x${hex(b)} - use caret notation (e.g. ^C for Ctrl+C)`);
+      if (!keyOk(b))
+        throw new A2OError(`${pre}key '${s}' is not a printable ASCII char or SPACE/RETURN/ESC`);
+      k = b;
+    }
+    else throw new A2OError(`${pre}key token '${s}' must be one printable char or SPACE/RETURN/ESC`);
+    keys.push(k);
+  }
+  if (keys.length > MAX_KEYSEQ)
+    throw new A2OError(`${pre}key sequence longer than ${MAX_KEYSEQ} (${keys.length} decoded keys given)`);
+  if (!keys.length){
+    if (v3) return [];             // explicit empty RHS = display-only (v3)
+    throw new A2OError(`${pre}no key after '=' - format v2 requires 1..2 keys; an explicitly empty RHS is a v3 display-only cell (switch the format selector)`);
+  }
+  if (!v3){
+    if (keys.length > 2)
+      throw new A2OError(`${pre}up to two keys per command in v2 (${keys.length} given); format v3 allows 3..8 paced sequences (switch the format selector)`);
+    if (keys.length > 1 && keys[1] === 0)
+      throw new A2OError(`${pre}'@' as second key is illegal in v2 - 0x00 (NUL) marks 'no second key'`);
+  }
+  return keys;
+}
+
+function parseText(text, version){
+  version = version || VERSION;
+  const v3 = version === VERSION_3;
   const pages = []; let cur = null;
   const lines = text.split(/\r?\n/);
   lines.forEach((raw, i) => {
@@ -407,37 +627,16 @@ function parseText(text){
       throw new A2OError(`line ${lineno}: label must be 1..16 printable ASCII chars`);
     if (cur.cmds.length >= MAX_CMDS)
       throw new A2OError(`line ${lineno}: more than ${MAX_CMDS} commands on page '${cur.name}'`);
-    const toks = rhs.split(/\s+/);
-    if (!toks.length) throw new A2OError(`line ${lineno}: no key after '='`);
-    if (toks.length > 8)
-      throw new A2OError(`line ${lineno}: key sequence longer than 8 (${toks.length} given)`);
-    if (toks.length > 2)
-      throw new A2OError(`line ${lineno}: up to two keys per command in this release (${toks.length} given)`);
-    const keys = [];
-    for (const tok of toks){
-      const up = tok.toUpperCase();
-      let k;
-      if (up in NAMED_KEYS) k = NAMED_KEYS[up];
-      else if (tok.length === 2 && tok[0] === '^'){
-        const c = up[1];
-        if (c === '@') k = 0;
-        else if (c >= 'A' && c <= 'Z') k = c.charCodeAt(0) & 0x1F;
-        else throw new A2OError(`line ${lineno}: key token '${tok}' must be ^A-^Z or ^@`);
-        if (k === 0)
-          throw new A2OError(`line ${lineno}: 0x00 (NUL) can't be typed in this editor (0 = empty key); hand-write the .a2o`);
-      }
-      else if (tok.length === 1){
-        const b = utf8(tok)[0];
-        if (b < 0x20)
-          throw new A2OError(`line ${lineno}: control key must use caret notation (e.g. ^C), got raw byte 0x${hex(b)}`);
-        if (!keyOk(b))
-          throw new A2OError(`line ${lineno}: key '${tok}' is not a printable ASCII char or SPACE/RETURN/ESC`);
-        k = b;
-      } else throw new A2OError(`line ${lineno}: key token '${tok}' must be one printable char or SPACE/RETURN/ESC`);
-      keys.push(k);
-    }
-    cur.cmds.push({ label, key: keys[0],
-                    key2: keys.length > 1 ? keys[1] : 0, multi: keys.length > 1 });
+    const keys = parseKeyseq(rhs, lineno, v3);
+    // mode derivation: empty RHS = display-only (v3); a NUL inside a 1..2
+    // key command routes to seq (the tap cells use 0 as "empty"); 3..8 = seq
+    const mode = !keys.length ? 'display'
+               : (keys.length <= 2 && !keys.includes(0) ? 'tap' : 'seq');
+    cur.cmds.push({ label, mode,
+                    key: mode === 'tap' ? keys[0] : 0,
+                    key2: mode === 'tap' && keys.length > 1 ? keys[1] : 0,
+                    multi: mode === 'tap' && keys.length > 1,
+                    keys: mode === 'seq' ? keys : [] });
   });
   if (!pages.length) throw new A2OError('no pages defined');
   for (const pg of pages)
@@ -464,22 +663,214 @@ function keyChar(k){
   return '0x' + hex(k);
 }
 
-// .ini token for a key byte (mirror of a2o_pack.py: caret notation for the
-// control codes; RETURN/ESC keep their historic names)
+// .ini token for a key byte (mirror of a2o_pack.py _keytok: caret notation
+// for the control codes; RETURN/ESC keep their historic names; a bare "
+// would start a quoted literal, so the quote key exports as \")
 function keyTok(b){
   if (KEY_NAMES[b]) return KEY_NAMES[b];
+  if (b === 0x22) return '\\"';
   if (b <= 0x1F) return '^' + (b === 0 ? '@' : String.fromCharCode(b | 0x40));
   return String.fromCharCode(b);
 }
 
 // ---- model + UI --------------------------------------------------------
-let pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B, key2: 0, multi: false }] }];
+// command model: {label, mode:'tap'|'seq'|'display', key, key2, multi, keys}
+//   tap     - key/key2 cells (0 = unset); the legacy 1..2-key commands
+//   seq     - keys[0..7]: a paced 3..8-key sequence (v3), edited as .ini
+//             tokens / quoted literals in the row's sequence field
+//   display - v3 K=0 cell: focusable reference text, Confirm does nothing
+// key/key2/keys survive mode switches so a round trip never loses data.
+let profileVersion = VERSION_3;          // always v3 output; v2 files load and convert
+const v3Now = () => profileVersion === VERSION_3;
+// ---- multi-profile (M6a): profiles[] = [{name, version, pages}]; activeProf
+// indexes the edited profile. `pages` below stays the LIVE view of
+// profiles[activeProf].pages (same array reference) so the existing pages
+// references keep working; switch/add/close/load re-link it.
+let profiles = [{ name: 'mygame', version: profileVersion,
+                  pages: [{ name: 'My Game', cmds: [{ label: 'Climb ladder', mode: 'tap',
+                           key: 0x4B, key2: 0, multi: false, keys: [] }] }] }];
+let activeProf = 0;
+let pages = profiles[0].pages;           // live view of the active profile
 let selP = 0, selC = 0, selTarget = 1;
+
+// "Load Numpad sample" data (M6c): a 4x3 numeric-keypad demo - 12 single-tap
+// v3 commands (7 8 9 / 4 5 6 / 1 2 3 / 0 . ENT). Mirrors the shipped
+// sd_root/Assets/apple2e/common/Overlays/Numpad.ini (comment lines omitted;
+// parseText skips '#' lines anyway).
+const NUMPAD_INI = `[Numpad]
+7 = 7
+8 = 8
+9 = 9
+4 = 4
+5 = 5
+6 = 6
+1 = 1
+2 = 2
+3 = 3
+0 = 0
+. = .
+ENT = RETURN
+`;
+
+// assignKey: route a key byte to the selected command per its mode.
+// tap -> the targeted cell; seq -> append; display/None -> actionable hint.
+// Renders on success; returns {ok, msg} for the caller's status line.
+function assignKey(code){
+  const cm = pages[selP] && pages[selP].cmds[selC];
+  if (!cm) return { ok: false, msg: 'Select a command row first.' };
+  const mode = cm.mode || 'tap';
+  if (mode === 'display')
+    return { ok: false, msg: 'Display-only cells have no keys (switch the row to tap or sequence).' };
+  if (mode === 'seq'){
+    if (code === 0)
+      return { ok: false, msg: 'None clears the tap key; NUL in a sequence is typed as ^@ in the row field (v3).' };
+    if (cm.keys.length >= MAX_KEYSEQ)
+      return { ok: false, msg: 'sequence already has ' + MAX_KEYSEQ + ' keys (the format limit).' };
+    cm.keys.push(code);
+    render();
+    return { ok: true, msg: 'Appended ' + keyChar(code) + ' to the sequence for ' +
+      (cm.label || '(untitled)') + ' (' + cm.keys.length + ' keys).' };
+  }
+  const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
+  if (slot === 2) cm.key2 = code; else cm.key = code;
+  render();
+  return { ok: true, msg: code === 0
+      ? 'Cleared the ' + (slot === 2 ? 'second ' : '') + 'key for ' + (cm.label || '(untitled)') + '.'
+      : 'Assigned ' + (cm.label || '(untitled)') + ' = ' +
+        (slot === 2 ? keyChar(cm.key) + '+' : '') + keyChar(code) + ' (0x' + hex(code) + ').' };
+}
 
 const $ = s => document.querySelector(s);
 const statusEl = $('#status');
 function setStatus(msg, isErr){ statusEl.textContent = msg; statusEl.classList.toggle('err', !!isErr); }
 function clearStatus(){ statusEl.textContent = ''; statusEl.classList.remove('err'); }
+
+// ---- multi-profile (M6a) ------------------------------------------------
+// profiles[] = [{name, version, pages}]; activeProf indexes the profile being
+// edited. The globals `pages` / `profileVersion` above stay the LIVE view of
+// the active profile (same array reference), so every existing pages reference
+// keeps working; switch / add / close / load re-link them.
+function syncActive(){
+  profiles[activeProf].pages = pages;
+  profiles[activeProf].version = profileVersion;
+}
+function deepCopyPage(pg){
+  return { name: pg.name,
+           cmds: pg.cmds.map(cm => Object.assign({}, cm, { keys: cm.keys.slice() })) };
+}
+function fnameFromPath(n){
+  n = (n || '').replace(/\.(a2o|ini|txt)$/i, '');
+  return n || 'profile';
+}
+function renderTabs(){
+  const bar = $('#proftabs'); if (!bar) return;
+  bar.innerHTML = '';
+  profiles.forEach((prof, i) => {
+    const t = document.createElement('div');
+    t.className = 'proftab' + (i === activeProf ? ' on' : '');
+    const lab = document.createElement('span');
+    lab.className = 'proftab-l';
+    lab.textContent = prof.name || ('Profile ' + (i + 1));
+    t.appendChild(lab);
+    t.title = 'Edit "' + (prof.name || ('Profile ' + (i + 1))) + '" (v' + prof.version +
+      ', ' + prof.pages.length + ' page' + (prof.pages.length === 1 ? '' : 's') + ')';
+    t.addEventListener('click', () => switchProfile(i));
+    t.addEventListener('dblclick', () => startRename(i, t));
+    if (profiles.length > 1){
+      const x = document.createElement('span');
+      x.className = 'proftab-x'; x.textContent = '\u00d7'; x.title = 'Close this profile';
+      x.addEventListener('click', e => { e.stopPropagation(); closeProfile(i); });
+      t.appendChild(x);
+    }
+    bar.appendChild(t);
+  });
+  const pc = $('#profcount');
+  if (pc) pc.textContent = profiles.length + ' profile' + (profiles.length === 1 ? '' : 's');
+}
+function startRename(i, tabEl){
+  const prof = profiles[i];
+  const lab = tabEl.querySelector('.proftab-l'); if (!lab) return;
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'proftab-rename'; inp.maxLength = 32;
+  inp.value = prof.name || '';
+  lab.replaceWith(inp);
+  inp.focus(); inp.select();
+  let done = false;
+  const commit = () => {
+    if (done) return; done = true;
+    const v = inp.value.trim();
+    if (v){ prof.name = v; if (i === activeProf) $('#fname').value = v; }
+    renderTabs();
+  };
+  inp.addEventListener('blur', commit);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    else if (e.key === 'Escape'){ inp.value = prof.name; inp.blur(); }
+  });
+}
+function switchProfile(i){
+  if (i === activeProf || i < 0 || i >= profiles.length) return;
+  syncActive();
+  activeProf = i;
+  pages = profiles[i].pages;
+  profileVersion = profiles[i].version;
+  selP = Math.min(selP, Math.max(0, pages.length - 1));
+  selC = 0; selTarget = 1;
+  $('#fname').value = profiles[i].name;
+  render();
+}
+function addProfile(name, version, newPages){
+  syncActive();
+  const prof = {
+    name: name || ('Profile ' + (profiles.length + 1)),
+    version: version || profileVersion,
+    pages: newPages || [{ name: 'Page 1',
+      cmds: [{ label: '', mode: 'tap', key: 0, key2: 0, multi: false, keys: [] }] }]
+  };
+  profiles.push(prof);
+  activeProf = profiles.length - 1;
+  pages = prof.pages;
+  profileVersion = prof.version;
+  selP = 0; selC = 0; selTarget = 1;
+  $('#fname').value = prof.name;
+  render();
+}
+function closeProfile(i){
+  if (profiles.length <= 1 || i < 0 || i >= profiles.length) return;
+  const nm = profiles[i].name || ('Profile ' + (i + 1));
+  if (!confirm('Close profile "' + nm + '"? Unsaved changes to it are lost.')) return;
+  profiles.splice(i, 1);
+  if (i < activeProf) activeProf--;
+  if (activeProf >= profiles.length) activeProf = profiles.length - 1;
+  pages = profiles[activeProf].pages;
+  profileVersion = profiles[activeProf].version;
+  selP = Math.min(selP, Math.max(0, pages.length - 1));
+  selC = 0; selTarget = 1;
+  $('#fname').value = profiles[activeProf].name;
+  render();
+}
+function copyPageTo(destIdx){
+  const src = profiles[activeProf].pages[selP];
+  const dst = profiles[destIdx];
+  if (!src || !dst || destIdx === activeProf) return;
+  if (dst.pages.length >= MAX_PAGES){
+    setStatus("'" + dst.name + "' already has " + MAX_PAGES + " pages - cannot copy there.", true);
+    return;
+  }
+  const copy = deepCopyPage(src);
+  const base = (copy.name || 'Page').slice(0, MAX_NAME - 4);
+  let name = base, n = 2;
+  while (dst.pages.some(p => p.name === name) && name.length < MAX_NAME){
+    const suf = ' ' + n;
+    name = base.slice(0, MAX_NAME - suf.length) + suf;
+    n++;
+  }
+  copy.name = name;
+  dst.pages.push(copy);
+  setStatus("Copied page '" + (src.name || ('Page ' + (selP + 1))) + "' into '" + dst.name +
+    "' as '" + name + "' (" + dst.pages.length + ' page' + (dst.pages.length === 1 ? '' : 's') + ' there).');
+  renderTabs();
+}
 
 // Key cells in the command list are EDITABLE: click one to target the slot
 // (selP/selC/selTarget), then type directly - a printable char, SPACE, or
@@ -586,6 +977,29 @@ function render(){
     ni.type = 'text'; ni.maxLength = 16; ni.spellcheck = false; ni.value = pg.name;
     ni.placeholder = 'Page name';
     ni.addEventListener('input', () => { pg.name = ni.value; updateLive(); });
+    // copy-this-page-to-another-profile selector (M6a); only with 2+ profiles
+    let copyEl = null;
+    if (profiles.length >= 2){
+      copyEl = document.createElement('select');
+      copyEl.className = 'copyto';
+      copyEl.title = 'Copy this page into another open profile (appends a deep copy)';
+      const opt0 = document.createElement('option');
+      opt0.value = ''; opt0.textContent = 'copy page to...';
+      copyEl.appendChild(opt0);
+      profiles.forEach((prof, di) => {
+        if (di === activeProf) return;
+        const o = document.createElement('option');
+        o.value = String(di);
+        o.textContent = prof.name || ('Profile ' + (di + 1));
+        copyEl.appendChild(o);
+      });
+      copyEl.addEventListener('click', e => e.stopPropagation());
+      copyEl.addEventListener('change', () => {
+        const di = parseInt(copyEl.value, 10);
+        copyEl.value = '';
+        if (!Number.isNaN(di) && di !== activeProf) copyPageTo(di);
+      });
+    }
     const del = document.createElement('button');
     del.className = 'btn-sm'; del.textContent = 'remove';
     del.disabled = pages.length <= 1;
@@ -596,7 +1010,9 @@ function render(){
       if (selC >= pages[selP].cmds.length) selC = Math.max(0, pages[selP].cmds.length - 1);
       render();
     });
-    hdr.append(num, ni, del);
+    hdr.append(num, ni);
+    if (copyEl) hdr.append(copyEl);
+    hdr.append(del);
 
     const cmdList = document.createElement('div');
     pg.cmds.forEach((cm, ci) => {
@@ -620,22 +1036,106 @@ function render(){
       mvR.title = 'Move later in the grid (same page)';
       mvR.disabled = ci === pg.cmds.length - 1;
       mvR.addEventListener('click', e => { e.stopPropagation(); moveCmd(pi, ci, ci + 1); });
-      const kc = makeKeycell(pi, ci, 1);
-      const mlabel = document.createElement('span');
-      mlabel.className = 'multi-lbl'; mlabel.textContent = 'multi';
-      mlabel.title = 'Multi-key: a second key is typed right after the first (imperceptible gap)';
-      const multi = document.createElement('input');
-      multi.type = 'checkbox'; multi.className = 'multi';
-      multi.checked = !!cm.multi; multi.title = 'Multi-key command (two sequential taps)';
-      multi.addEventListener('click', e => e.stopPropagation());
-      multi.addEventListener('change', () => {
-        if (multi.checked){ cm.multi = true; selP = pi; selC = ci; selTarget = 2; }
-        else { cm.multi = false; cm.key2 = 0; selTarget = 1; }
+      // action-type selector: tap (1..2 keys) / sequence (3..8, v3) /
+      // display-only (K=0, v3). seq+display are refused under v2.
+      const modeSel = document.createElement('select');
+      modeSel.className = 'mode';
+      modeSel.title = 'Action type - tap: one or two sequential keys; sequence: 3..8 paced keys typed one proven press/release pair at a time (v3); display-only: focusable reference cell, Confirm does nothing (v3)';
+      [['tap', 'tap'], ['seq', 'sequence'], ['display', 'display-only']].forEach(([val, lab]) => {
+        const o = document.createElement('option');
+        o.value = val; o.textContent = lab;
+        modeSel.appendChild(o);
+      });
+      modeSel.value = cm.mode || 'tap';
+      modeSel.addEventListener('click', e => e.stopPropagation());
+      modeSel.addEventListener('change', () => {
+        const m = modeSel.value;
+        if (m !== 'tap' && !v3Now()){
+          setStatus('sequence and display-only cells require format v3 - switch the format selector above the pages', true);
+          modeSel.value = cm.mode || 'tap';
+          return;
+        }
+        if (m === 'seq' && cm.mode !== 'seq'){
+          if (cm.mode !== 'display') cm.keys = effKeys(cm);  // seed from the tap cells; display keeps its stored keys
+          cm.mode = 'seq';
+        } else if (m === 'tap'){
+          let ks;
+          if (cm.mode === 'seq') ks = cm.keys;
+          else { ks = []; if (cm.key) ks.push(cm.key); if (cm.multi && cm.key2) ks.push(cm.key2); }
+          if (ks.length > 2 || ks.includes(0)){
+            setStatus('tap rows hold at most two non-NUL keys - this command has ' + ks.length +
+              (ks.includes(0) ? ' key(s) incl. NUL' : ' keys') + '; keep it as a sequence', true);
+            modeSel.value = cm.mode || 'tap';
+            return;
+          }
+          cm.mode = 'tap';
+          cm.key = ks.length ? ks[0] : 0;
+          cm.key2 = ks.length > 1 ? ks[1] : 0;
+          cm.multi = ks.length > 1;
+          cm.keys = [];
+        } else if (m === 'display'){
+          cm.mode = 'display';            // key/key2/keys kept for a round trip back
+        }
+        selP = pi; selC = ci; selTarget = 1;
         render();
       });
-      const rowParts = [mvL, cn, mvR, li, mlabel, multi, kc];
-      if (cm.multi){
-        rowParts.push(makeKeycell(pi, ci, 2));
+
+      const rowParts = [mvL, cn, mvR, li, modeSel];
+      const rowMode = cm.mode || 'tap';
+      if (rowMode === 'tap'){
+        const kc = makeKeycell(pi, ci, 1);
+        const mlabel = document.createElement('span');
+        mlabel.className = 'multi-lbl'; mlabel.textContent = 'multi';
+        mlabel.title = 'Multi-key: a second key is typed right after the first (imperceptible gap)';
+        const multi = document.createElement('input');
+        multi.type = 'checkbox'; multi.className = 'multi';
+        multi.checked = !!cm.multi; multi.title = 'Multi-key command (two sequential taps)';
+        multi.addEventListener('click', e => e.stopPropagation());
+        multi.addEventListener('change', () => {
+          if (multi.checked){ cm.multi = true; selP = pi; selC = ci; selTarget = 2; }
+          else { cm.multi = false; cm.key2 = 0; selTarget = 1; }
+          render();
+        });
+        rowParts.push(mlabel, multi, kc);
+        if (cm.multi){
+          rowParts.push(makeKeycell(pi, ci, 2));
+        }
+      } else if (rowMode === 'seq'){
+        // sequence field: .ini tokens / quoted literals, live-parsed; the
+        // key-count chip is the per-command length feedback
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        const chipTxt = () => chip.textContent =
+          cm.keys.length + ' key' + (cm.keys.length === 1 ? '' : 's');
+        chipTxt();
+        const seqIn = document.createElement('input');
+        seqIn.type = 'text'; seqIn.className = 'seqfield'; seqIn.spellcheck = false;
+        seqIn.value = cm.keys.map(keyTok).join(' ');
+        seqIn.placeholder = 'tokens / "quoted literals"  e.g.  "DIOS" RETURN';
+        seqIn.title = 'Space-separated key tokens (single chars, SPACE/RETURN/ESC, ^C, ^@) or quoted literals ("DIOS" - exact case, spaces, punctuation; \\" and \\\\ escape). The 8-key limit counts decoded keys.';
+        seqIn.addEventListener('click', e => e.stopPropagation());
+        seqIn.addEventListener('input', () => {
+          try {
+            const ks = parseKeyseq(seqIn.value, null, v3Now());
+            cm.keys = ks;
+            chipTxt();
+            updateLive();
+          } catch (e2){ setStatus(e2.message, true); }
+        });
+        seqIn.addEventListener('change', () => {
+          try {
+            parseKeyseq(seqIn.value, null, v3Now());
+          } catch (e2){
+            seqIn.value = cm.keys.map(keyTok).join(' ');   // never leave garbage in the field
+            setStatus(e2.message, true);
+          }
+        });
+        rowParts.push(seqIn, chip);
+      } else {
+        const badge = document.createElement('span');
+        badge.className = 'chip';
+        badge.textContent = 'display-only - focusable, Confirm does nothing';
+        rowParts.push(badge);
       }
       const rm = document.createElement('button');
       rm.className = 'mv'; rm.textContent = '\u00d7'; rm.title = 'Remove this command (frees the cell)';
@@ -656,7 +1156,7 @@ function render(){
     bc.className = 'btn-sm'; bc.textContent = '+ Add command';
     bc.disabled = pg.cmds.length >= MAX_CMDS;
     bc.addEventListener('click', () => {
-      pg.cmds.push({ label: '', key: 0, key2: 0, multi: false });
+      pg.cmds.push({ label: '', mode: 'tap', key: 0, key2: 0, multi: false, keys: [] });
       selP = pi; selC = pg.cmds.length - 1;
       render();
     });
@@ -667,6 +1167,7 @@ function render(){
   });
   $('#addpage').disabled = pages.length >= MAX_PAGES;
   $('#pcount').textContent = pages.length + ' page' + (pages.length === 1 ? '' : 's');
+  renderTabs();
   renderPreview();
   updateLive();
 }
@@ -699,25 +1200,45 @@ function renderPreview(){
   $('#pvname').textContent = pg.name || 'Page ' + (selP + 1);
   $('#pvcount').textContent = (selP + 1) + '/' + pages.length;
   const grid = $('#pvgrid'); grid.innerHTML = '';
+  // M6b: band-button state - PREV/NEXT are page nav (dimmed at the ends);
+  // BACK stays a decorative device mirror.
+  $('#pvprev').classList.toggle('off', selP === 0);
+  $('#pvnext').classList.toggle('off', selP === pages.length - 1);
   for (let i = 0; i < MAX_CMDS; i++) {
     const cm = pg.cmds[i];
     const cell = document.createElement('div');
     if (cm) {
-      cell.className = 'pv-cell' + (i === selC ? ' sel' : '');
+      const rowMode = cm.mode || 'tap';
+      let dedupeHit = false;
+      cell.className = 'pv-cell' + (rowMode === 'display' ? ' display' : '') + (i === selC ? ' sel' : '');
       cell.draggable = true;
       const lab = document.createElement('span');
       lab.className = 'pv-lab'; lab.textContent = cm.label || '(no label)';
       const kb = document.createElement('span');
-      if (cm.multi && cm.key2){
+      if (rowMode === 'display'){
+        kb.className = 'pv-key pv-disp'; kb.textContent = 'display';
+        kb.title = 'Display-only cell (v3 K=0): focusable reference text - the device cell is subdued and Confirm does nothing';
+      } else if (rowMode === 'seq' || effKeys(cm).length > 2){
+        const ks = effKeys(cm);
+        kb.className = 'pv-key pv-seq'; kb.textContent = ks.length + ' keys';
+        kb.title = 'Paced sequence (v3): the device types the keys one proven press/release pair at a time; the on-device cell shows the LABEL ONLY';
+      } else if (cm.multi && cm.key2){
         kb.className = 'pv-key pv-combo';
         kb.textContent = keyChar(cm.key) + '+' + keyChar(cm.key2);
         kb.title = 'Two-key command: the on-device cell shows the LABEL ONLY (no key badge); keys are typed sequentially';
       } else {
         kb.className = 'pv-key'; kb.textContent = cm.key ? keyChar(cm.key) : '\u2013';
+        if (cm.key >= 0x20 && cm.key <= 0x7E && cm.label === String.fromCharCode(cm.key)) dedupeHit = true;
       }
-      cell.append(lab, kb);
+      if (dedupeHit) { cell.classList.add('dedupe'); cell.append(lab); }
+      else cell.append(lab, kb);
       cell.title = 'Click to select; drag onto another cell to move within this page';
-      cell.addEventListener('click', () => { selC = i; render(); });
+      cell.addEventListener('click', () => {
+        selC = i; selTarget = 1; render();
+        // M6b: bring the selected command's list row into view (its key cells live there).
+        const r = $('#pages .cmd.sel');
+        if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+      });
       cell.addEventListener('dragstart', ev => {
         ev.dataTransfer.setData('text/plain', String(i));
         ev.dataTransfer.effectAllowed = 'move';
@@ -747,16 +1268,22 @@ function updateLive(){
   renderPreview();
   // hex + size, live; red status when the profile is invalid/oversized
   let bytes, err;
-  try { bytes = pack(pages); } catch (e){ err = e; }
+  try { bytes = pack(pages, profileVersion); } catch (e){ err = e; }
+  const lim = v3Now() ? CAPACITY_BYTES : MAX_BYTES;
   const hexEl = $('#hex');
   if (bytes){
     hexEl.innerHTML =
-      `<b>.a2o (${bytes.length} / ${MAX_BYTES} bytes)</b><br>` +
-      '<span class="dim">A2 ver pages</span> &nbsp; name-len name cmd-cnt &nbsp; [key-len key label-len label]*<br>' +
+      `<b>.a2o (v${profileVersion}, ${bytes.length} / ${lim} bytes)</b><br>` +
+      '<span class="dim">A2 ver pages</span> &nbsp; name-len name cmd-cnt &nbsp; [key-len key... label-len label]*<br>' +
       [...bytes].map(b => hex(b)).join(' ');
-    setStatus(`Valid profile: ${pages.length} page(s), ` +
+    let msg = `Valid profile: v${profileVersion}, ${pages.length} page(s), ` +
       pages.reduce((a, p) => a + p.cmds.length, 0) + ' command(s), ' +
-      `${bytes.length} bytes packed.`);
+      `${bytes.length} bytes packed.`;
+    // v3 hint: say so when the profile would also fit the v2 limit
+    if (v3Now()){
+      try { pack(pages, VERSION); msg += ' (also fits v2.)'; } catch (e2){ /* needs v3 */ }
+    }
+    setStatus(msg);
   } else {
     hexEl.innerHTML = '<b>.a2o (not packable)</b><br><span class="dim">' +
       err.message.replace(/</g, '&lt;') + '</span>';
@@ -837,14 +1364,8 @@ function buildKb(){
       k.textContent = lab;
       k.title = code ? ('sends 0x' + hex(code)) : 'unsets the key';
       k.addEventListener('click', () => {
-        const cm = pages[selP] && pages[selP].cmds[selC];
-        if (!cm){ setStatus('Select a command row first.', true); return; }
-        const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
-        if (slot === 2) cm.key2 = code; else cm.key = code;
-        setStatus('Assigned ' + cm.label + ' = ' + (slot === 2 ? keyChar(cm.key) + '+' : '') +
-          (code ? keyChar(code) : 'None') +
-          (code ? ' (0x' + hex(code) + ')' : ''));
-        render();
+        const r = assignKey(code);
+        setStatus(r.msg, !r.ok);
       });
       r.appendChild(k);
     });
@@ -886,18 +1407,25 @@ function buildKb(){
     }
     else return;
     if (b === 0){
-      setStatus('0x00 (NUL) can\'t be set in this editor - the key field uses 0 as "empty" (the core format accepts NUL as a first key; hand-write the .a2o).', true);
+      // NUL: legal in a v3 sequence (the tap cells use 0 as "empty")
+      if ((cm.mode || 'tap') === 'seq' && v3Now() && cm.keys.length < MAX_KEYSEQ){
+        cm.keys.push(0);
+        render();
+        setStatus('Appended NUL (^@) to the sequence for ' + (cm.label || '(untitled)') +
+          ' (' + cm.keys.length + ' keys).');
+      } else {
+        setStatus('0x00 (NUL) needs a v3 sequence row - type ^@ in its sequence field (the tap cells use 0 as "empty").', true);
+      }
+      e.target.value = '';
       return;
     }
     if (!keyOk(b)){
       setStatus(`key '${s}' is not a legal key`, true);
       return;
     }
-    const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
-    if (slot === 2) cm.key2 = b; else cm.key = b;
-    setStatus('Assigned ' + cm.label + ' = ' + keyChar(b) + ' (0x' + hex(b) + ')');
+    const r = assignKey(b);
+    setStatus(r.msg, !r.ok);
     e.target.value = '';
-    render();
   });
 }
 
@@ -919,25 +1447,34 @@ function download(bytes, name){
 }
 $('#save').addEventListener('click', () => {
   let bytes;
-  try { bytes = pack(pages); } catch (e){ setStatus(e.message, true); return; }
+  try { bytes = pack(pages, profileVersion); } catch (e){ setStatus(e.message, true); return; }
   const name = fnameBase() + '.a2o';
   download(bytes, name);
-  setStatus('Saved ' + name + ' (' + bytes.length + ' bytes). Copy it to Assets/apple2e/common/Overlays/ and load via the Command Overlay media option.');
+  setStatus('Saved ' + name + ' (v' + profileVersion + ', ' + bytes.length + ' bytes). Copy it to Assets/apple2e/common/Overlays/ and load via the Command Overlay media option.');
 });
 $('#saveini').addEventListener('click', () => {
   let bytes;
-  try { bytes = pack(pages); } catch (e){ setStatus(e.message, true); return; }
-  const L = ['# Command overlay: ' + fnameBase() + ' (packed format v2)',
-             '# Pack with:  python tools/a2o_pack.py ' + fnameBase() + '.ini', ''];
+  try { bytes = pack(pages, profileVersion); } catch (e){ setStatus(e.message, true); return; }
+  const v3 = v3Now();
+  const L = ['# Command overlay: ' + fnameBase() + ' (packed format v' + profileVersion + ')',
+             '# Pack with:  python tools/a2o_pack.py' + (v3 ? ' --v3' : '') + ' ' + fnameBase() + '.ini', ''];
   for (const pg of pages){
     L.push('[' + pg.name + ']');
-    for (const cm of pg.cmds)
-      L.push(cm.label + ' = ' + keyTok(cm.key) +
-           (cm.multi ? ' ' + keyTok(cm.key2) : ''));
+    for (const cm of pg.cmds){
+      const ks = effKeys(cm);
+      // display-only exports as an explicitly empty RHS ("Label =")
+      L.push(cm.label + (ks.length ? ' = ' + ks.map(keyTok).join(' ') : ' ='));
+    }
     L.push('');
   }
   download(new TextEncoder().encode(L.join('\n')), fnameBase() + '.ini');
-  setStatus('Saved ' + fnameBase() + '.ini (author text; pack with tools/a2o_pack.py).');
+  setStatus('Saved ' + fnameBase() + '.ini (author text; pack with tools/a2o_pack.py' + (v3 ? ' --v3' : '') + ').');
+});
+// profile name <-> fname box (M6a): the fname input edits the ACTIVE profile's
+// name (tab label + save base); keep the tab label live in sync.
+$('#fname').addEventListener('input', () => {
+  profiles[activeProf].name = $('#fname').value;
+  renderTabs();
 });
 $('#load').addEventListener('click', () => $('#file').click());
 $('#file').addEventListener('change', e => {
@@ -945,10 +1482,9 @@ $('#file').addEventListener('change', e => {
   const rd = new FileReader();
   rd.onload = ev => {
     try {
-      pages = unpack(new Uint8Array(ev.target.result));
-      selP = 0; selC = 0; selTarget = 1;
-      render();
-      setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
+      const res = unpack(new Uint8Array(ev.target.result));
+      addProfile(fnameFromPath(f.name), VERSION_3, res.pages);
+      setStatus('Loaded ' + f.name + ' into a new profile (' + res.pages.length + ' page(s); v' + res.version + ' input saves as v3).');
     } catch (err){
       setStatus('Cannot load ' + f.name + ': ' + err.message, true);
     }
@@ -962,10 +1498,9 @@ $('#fileini').addEventListener('change', e => {
   const rd = new FileReader();
   rd.onload = ev => {
     try {
-      pages = parseText(ev.target.result);
-      selP = 0; selC = 0; selTarget = 1;
-      render();
-      setStatus('Loaded ' + f.name + ' (' + pages.length + ' page(s)).');
+      const newPages = parseText(ev.target.result, profileVersion);
+      addProfile(fnameFromPath(f.name), profileVersion, newPages);
+      setStatus('Loaded ' + f.name + ' into a new profile (' + newPages.length + ' page(s), format v' + profileVersion + ').');
     } catch (err){
       setStatus('Cannot load ' + f.name + ': ' + err.message, true);
     }
@@ -975,68 +1510,99 @@ $('#fileini').addEventListener('change', e => {
 });
 $('#addpage').addEventListener('click', () => {
   if (pages.length >= MAX_PAGES) return;
-  pages.push({ name: 'Page ' + (pages.length + 1), cmds: [{ label: '', key: 0 }] });
+  pages.push({ name: 'Page ' + (pages.length + 1),
+               cmds: [{ label: '', mode: 'tap', key: 0, key2: 0, multi: false, keys: [] }] });
   selP = pages.length - 1; selC = 0;
   render();
 });
+$('#loadsample').addEventListener('click', () => {
+  addProfile('Numpad', VERSION_3, parseText(NUMPAD_INI, VERSION_3));
+  setStatus('Loaded the Numpad sample into a new profile tab (12 commands, v3).');
+});
 $('#newprofile').addEventListener('click', () => {
-  pages = [{ name: 'My Game', cmds: [{ label: 'Climb ladder', key: 0x4B, key2: 0, multi: false }] }];
-  selP = 0; selC = 0; selTarget = 1;
-  clearStatus();
-  render();
+  addProfile();
+  setStatus('New profile tab added (' + profiles.length + ' profiles).');
 });
 
 // ---- direct typing: with a command cell selected (and no text field
-// focused), physical-keyboard input assigns the key to the targeted slot.
-// Printable char / SPACE / RETURN / ESC assign; DEL/BACKSPACE clears.
-// (Ctrl/Shift-codes are NOT in the current .a2o key space - see below.)
+// focused), physical-keyboard input assigns the key per the row's action
+// type: printable char / SPACE / RETURN / ESC assign (tap cell or sequence
+// append); Ctrl+<letter/number> = the IIe Ctrl code (byte = key & 0x1F,
+// the numbers row doubles as QWERTYUIOP under Ctrl, exactly like the IIe);
+// Ctrl+@ appends NUL to a v3 sequence; DEL/BACKSPACE clears (tap) or pops
+// the last key (sequence).
 document.addEventListener('keydown', e => {
   const ae = document.activeElement;
   if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
   const cm = pages[selP] && pages[selP].cmds[selC];
   if (!cm) return;
+  const mode = cm.mode || 'tap';
   if (e.ctrlKey && !e.metaKey && !e.altKey){
-    // Ctrl + <letter/number> = the IIe Ctrl code: byte = key & 0x1F (the
-    // numbers row doubles as QWERTYUIOP under Ctrl, exactly like the IIe).
     let code = 0;
     if (e.key.length === 1) code = e.key.charCodeAt(0) & 0x1F;
     else if (e.key === 'Enter') code = 0x0D;
     else return; // let other Ctrl combos behave normally
     e.preventDefault();
-    const slot = (selTarget === 2 && cm.multi) ? 2 : 1;
     if (code === 0){
-      setStatus('0x00 (NUL) can\'t be set in this editor - the key field uses 0 as "empty" (the core format accepts NUL as a first key; hand-write the .a2o).', true);
+      // Ctrl+@ = NUL: only meaningful in a v3 sequence row
+      if (mode === 'seq' && v3Now() && cm.keys.length < MAX_KEYSEQ){
+        cm.keys.push(0);
+        render();
+        setStatus('Appended NUL (^@) to the sequence for ' + (cm.label || '(untitled)') +
+          ' (' + cm.keys.length + ' keys).');
+      } else {
+        setStatus('0x00 (NUL) needs a v3 sequence row - Ctrl+@ appends it there (the tap cells use 0 as "empty").', true);
+      }
       return;
     }
-    if (slot === 2) { cm.multi = true; cm.key2 = code; }
-    else cm.key = code;
-    render();
-    setStatus('Assigned ' + (cm.label || '(untitled)') + ' = Ctrl+' + String.fromCharCode(code | 0x40) + ' (0x' + hex(code) + ')');
+    const r = assignKey(code);
+    setStatus(r.msg, !r.ok);
     return;
   }
   if (e.key === 'Backspace' || e.key === 'Delete'){
-    if (selTarget === 2 && cm.multi) { cm.multi = false; cm.key2 = 0; selTarget = 1; }
-    else cm.key = 0;
-    e.preventDefault(); render();
-    setStatus('Cleared the key for ' + (cm.label || '(untitled)') + '.');
+    e.preventDefault();
+    if (mode === 'seq'){
+      if (cm.keys.length){
+        cm.keys.pop();
+        render();
+        setStatus('Removed the last key from ' + (cm.label || '(untitled)') +
+          ' (' + cm.keys.length + ' left).');
+      } else {
+        setStatus('The sequence is already empty - type tokens in its field.', true);
+      }
+    } else if (mode === 'tap'){
+      if (selTarget === 2 && cm.multi) { cm.multi = false; cm.key2 = 0; selTarget = 1; }
+      else cm.key = 0;
+      render();
+      setStatus('Cleared the key for ' + (cm.label || '(untitled)') + '.');
+    } else {
+      setStatus('Display-only cells have no keys.', true);
+    }
     return;
   }
-  let code = 0, name = '';
-  if (e.key === 'Enter'){ code = 0x0D; name = 'RETURN'; }
-  else if (e.key === 'Escape'){ code = 0x1B; name = 'ESC'; }
+  let code = 0;
+  if (e.key === 'Enter'){ code = 0x0D; }
+  else if (e.key === 'Escape'){ code = 0x1B; }
   else if (e.key.length === 1){
     let b = utf8(e.key)[0];
     if (b >= 0x61 && b <= 0x7a) b -= 0x20; // manual entry defaults to UPPERCASE
-    if (keyOk(b)){ code = b; name = (b >= 0x20 && b <= 0x7e) ? String.fromCharCode(b) : 'SPACE'; }
+    if (keyOk(b)) code = b;
     else return;
   } else return;
   e.preventDefault();
-  if (selTarget === 2 && cm.multi) cm.key2 = code; else cm.key = code;
-  render();
-  setStatus('Assigned ' + (cm.label || '(untitled)') + ' = ' + name + ' (0x' + hex(code) + ')');
+  const r = assignKey(code);
+  setStatus(r.msg, !r.ok);
 });
 
 buildKb();
+// M6b: preview-band PREV/NEXT = page navigation (clamped like the page tabs;
+// selC follows the new page). BACK stays a decorative device mirror.
+$('#pvprev').addEventListener('click', () => {
+  if (selP > 0){ selP--; selC = Math.min(selC, Math.max(0, pages[selP].cmds.length - 1)); render(); }
+});
+$('#pvnext').addEventListener('click', () => {
+  if (selP < pages.length - 1){ selP++; selC = Math.min(selC, Math.max(0, pages[selP].cmds.length - 1)); render(); }
+});
 render();
 </script>
 </body>

@@ -1969,17 +1969,18 @@ wire a2k_present_m  = a2k_d1[128];
 wire        a2o_valid_m;
 wire [3:0]  a2o_pages_m;
 wire [2:0]  a2o_reject_m;
-wire [9:0]  a2o_pg_start, a2o_pg_len;
+wire [10:0] a2o_pg_start;
+wire [11:0] a2o_pg_len;
 wire [2:0]  a2o_pg_count;
 wire [2:0]  a2o_page_idx;   // selected game page (from the OSK controller)
 wire [2:0]  a2o_pg_idx_r;   // loader's registered copy (one cycle behind)
 wire [6:0]  a2o_cmd_key;
-wire [9:0]  a2o_cmd_off;
+wire [11:0] a2o_cmd_off;
 wire [4:0]  a2o_cmd_len;
 wire [7:0]  a2o_byte_q;
 wire        a2o_byte_busy;
 wire        a2o_pub_toggle;
-wire [8:0]  a2o_byte_addr;
+wire [10:0] a2o_byte_addr;
 // pg_idx follows the controller's selected game page (from apple2e_osk):
 // the text cache refetches on page change and consumes pg_start, so the
 // descriptor index must track the selected page - the cache gates its walk
