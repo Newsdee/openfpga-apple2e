@@ -1,0 +1,109 @@
+{
+  "interact": {
+    "magic": "APF_VER_1",
+    "variables": [
+      {
+        "name": "Keyboard",
+        "id": 20,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F00020",
+        "options": [
+          {
+            "value": 0,
+            "name": "Both machines"
+          },
+          {
+            "value": 1,
+            "name": "Machine A only"
+          },
+          {
+            "value": 2,
+            "name": "Machine B only"
+          }
+        ]
+      },
+      {
+        "name": "D-pad",
+        "id": 22,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F00028",
+        "options": [
+          {
+            "value": 0,
+            "name": "Follows displayed"
+          },
+          {
+            "value": 1,
+            "name": "Both machines"
+          },
+          {
+            "value": 2,
+            "name": "Off"
+          }
+        ]
+      },
+      {
+        "name": "Joy2Key",
+        "id": 21,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 1,
+        "address": "0x01F00024",
+        "value": 1,
+        "value_off": 0
+      },
+      {
+        "name": "Game Profile",
+        "id": 23,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "defaultval": 0,
+        "address": "0x01F0002C",
+        "options": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "Fixture LE"
+          },
+          {
+            "value": 2,
+            "name": "Fixture BE"
+          },
+          {
+            "value": 3,
+            "name": "Fixture BCD"
+          },
+          {
+            "value": 4,
+            "name": "Fixture ASCII"
+          }
+        ]
+      },
+      {
+        "name": "Match Reset",
+        "id": 24,
+        "type": "action",
+        "enabled": true,
+        "writeonly": true,
+        "address": "0x01F00030",
+        "value": 1
+      }
+    ],
+    "messages": []
+  }
+}

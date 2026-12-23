@@ -1,0 +1,34 @@
+{
+    "core": {
+        "magic": "APF_VER_1",
+        "metadata": {
+            "platform_ids": ["apple2e"],
+            "shortname": "Apple2eVersus",
+            "description": "Apple IIe VERSUS dual-machine diagnostic build (Stage 4C): two Apple IIe machines share the board's single 256 KiB AS6C2016 async SRAM through an arbitration scheduler, with a fail-closed SRAM startup self-test; native mono 560x192 streaming raster; Controller-1 L/R shoulder buttons switch the displayed machine; WOZ/HDV/OSK/Mockingboard/mouse peripherals are off in this diagnostic. Internal hardware-test core - do not use for daily play.",
+            "author": "Newsdee",
+            "url": "https://github.com/Newsdee",
+            "version": "0.5.2-versus-dev",
+            "date_release": "2026-12-15"
+        },
+        "framework": {
+            "target_product": "Analogue Pocket",
+            "version_required": "2.0",
+            "sleep_supported": true,
+            "dock": {
+                "supported": true,
+                "analog_output": false
+            },
+            "hardware": {
+                "link_port": false,
+                "cartridge_adapter": -1
+            }
+        },
+        "cores": [
+            {
+                "name": "default",
+                "id": 0,
+                "filename": "bitstream.rbf_r"
+            }
+        ]
+    }
+}
