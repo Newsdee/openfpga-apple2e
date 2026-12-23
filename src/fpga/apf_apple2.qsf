@@ -778,6 +778,10 @@ set_global_assignment -name VERILOG_FILE core/apple2e/sram_scheduler.v
 set_global_assignment -name VERILOG_FILE core/apple2e/versus_startup.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sram_owner_wrapper.v
 set_global_assignment -name VERILOG_FILE core/apple2e/vs_sector_arbiter.v
+# versus_score_tap.v: Phase 2a score config channel + passive tap (expert APPROVED 2026-12-22).
+# Instantiations are VERSUS_SCORE-gated in versus_core_top; the macro is deliberately NOT set
+# here until Phase 2b consumes the outputs (unconditional module, vs_sector_arbiter pattern).
+set_global_assignment -name VERILOG_FILE core/apple2e/versus_score_tap.v
 set_global_assignment -name VERILOG_FILE core/apple2e/a2o_text_cache.v
 set_global_assignment -name VERILOG_FILE core/apple2e/sdram_word_owner.v
 set_global_assignment -name VERILOG_FILE core/apple2e/dsk_track_encode.v

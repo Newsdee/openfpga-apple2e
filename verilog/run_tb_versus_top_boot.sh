@@ -57,6 +57,16 @@ if [ "${DP:-0}" = "1" ] && [ "${WOZ:-0}" != "1" ]; then
     exit 1
 fi
 
+# VERSUS_SCORE variant (SCORE=1, expert P2-5): +define+VERSUS_SCORE plus the
+# score-tap source (unconditional modules; instantiations in versus_core_top
+# are gated). Composes with WOZ/DP/SBS: the Phase-2a integration combo is
+# WOZ=1 DP=1 SCORE=1; the SBS half comes via VS_EXTRA="+define+VERSUS_SBS".
+# TB score gates require the SCORE GATES RAN marker (enforced below).
+SCORE_EXTRA=""
+if [ "${SCORE:-0}" = "1" ]; then
+    SCORE_EXTRA="+define+VERSUS_SCORE $S/versus_score_tap.v"
+fi
+
 # make.exe shim (verilated.mk's link step calls bare `make`)
 if [ ! -f /c/msys64/tmp/makeshim/make.exe ]; then
     mkdir -p /c/msys64/tmp/makeshim
@@ -82,6 +92,7 @@ if ! verilator_bin --binary --timing \
     ${VS_EXTRA:-} \
     ${WOZ_EXTRA} \
     ${DP_EXTRA} \
+    ${SCORE_EXTRA} \
     +define+JOY_TO_KEY=1 \
     -Wno-fatal -Wno-undriven -Wno-unused -Wno-style -Wno-latch \
     -CFLAGS "-O2" \
@@ -157,6 +168,10 @@ if [ "$KBD" -eq 1 ] && ! grep -q "KBDTEST PASS" "$LOG"; then
 fi
 if [ "${DP:-0}" = "1" ] && ! grep -q "DUALPLAY GATES RAN" "$LOG"; then
     echo "OVERALL FAIL (missing DUALPLAY GATES RAN marker)"
+    exit 1
+fi
+if [ "${SCORE:-0}" = "1" ] && ! grep -q "SCORE GATES RAN" "$LOG"; then
+    echo "OVERALL FAIL (missing SCORE GATES RAN marker)"
     exit 1
 fi
 echo "OVERALL PASS"

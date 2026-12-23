@@ -422,6 +422,15 @@ module tb_versus_top_boot;
     end
 `endif
 
+`ifdef VERSUS_SCORE
+    // ---- Phase 2a integration sampler: count Match Reset pulses in the
+    // machine domain (negedge dut.clk_core_14318 settled-value pattern,
+    // same as the DP samplers above).
+    integer sc_mr_cnt = 0;
+    always @(negedge dut.clk_core_14318)
+        if (dut.u_score_cfg.match_reset_m === 1'b1) sc_mr_cnt = sc_mr_cnt + 1;
+`endif
+
     // ---- side-by-side rate study (2026-12-18): video_de cycles per output
     // line, reported every 10th frame; feeds the half-screen compression
     // design (buffer sizing / clk budget per line).
@@ -1160,6 +1169,87 @@ module tb_versus_top_boot;
             end
             dp_arm = 0;
             $display("DUALPLAY GATES RAN");
+        end
+`endif
+`ifdef VERSUS_SCORE
+        // ---- Phase 2a integration gates: score config channel end-to-end
+        //      through the real top (expert P2-7 hybrid). The tap capture/
+        //      decode logic itself is unit-verified in tb_versus_score_tap.sv
+        //      (formats, window edges, aux qualification, multi-cycle and
+        //      adjacent-cycle we windows, clears, toggle CDC, mr_last
+        //      semantics); these gates prove the IN-TOP wiring: bridge write
+        //      -> 74a latch -> toggle-strobe CDC -> machine-domain LUT
+        //      sample -> tap instances fed from the real machine ram_we nets.
+        //      The real-CPU tap-firing gate (purpose-built WOZ image) is
+        //      deferred: no WOZ image builder exists in-tree and a wrong-
+        //      bank guess fails silently (P2-6/F6) - it lands with the first
+        //      empirically verified title.
+        begin : score_gate_blk
+            integer i, mr0;
+            // IG1: Game Profile write -> machine-domain LUT sample
+            hb_wr(32'h01F0002C, 32'd1);
+            i = 0;
+            while (dut.u_score_cfg.profile_m !== 4'd1 && i < 2000) begin
+                @(posedge clk_74a); i = i + 1;
+            end
+            if (i >= 2000 || dut.u_score_cfg.cfg_en_m !== 1'b1 ||
+                dut.u_score_cfg.cfg_addr_m !== 16'h0300 ||
+                dut.u_score_cfg.cfg_aux_m !== 1'b0 ||
+                dut.u_score_cfg.format_m !== 2'd0) begin
+                $display("SCOREG1 FAIL: 0x2C=1 not sampled (profile_m=%0d en=%b addr=%04x aux=%b fmt=%0d, %0d polls)",
+                         dut.u_score_cfg.profile_m, dut.u_score_cfg.cfg_en_m,
+                         dut.u_score_cfg.cfg_addr_m, dut.u_score_cfg.cfg_aux_m,
+                         dut.u_score_cfg.format_m, i);
+                fails = fails + 1;
+            end else begin
+                $display("SCOREG1 PASS: bridge 0x2C=1 -> LE fixture $0300 aux=0 in machine domain (%0d polls)", i);
+            end
+            // IG2/IG3: Match Reset edge semantics through the bridge path
+            // (first pulse; identical RMW rewrite = no edge; 0-write re-arms)
+            mr0 = sc_mr_cnt;
+            hb_wr(32'h01F00030, 32'd1);
+            repeat (300) @(posedge clk_74a);
+            if (sc_mr_cnt != mr0 + 1) begin
+                $display("SCOREG2 FAIL: first 0x30=1 -> %0d pulses (want 1)", sc_mr_cnt - mr0);
+                fails = fails + 1;
+            end else begin
+                $display("SCOREG2 PASS: match reset pulse observed through CDC (%0d)", sc_mr_cnt - mr0);
+            end
+            hb_wr(32'h01F00030, 32'd1);      // RMW rewrite: no edge
+            hb_wr(32'h01F00030, 32'd0);      // re-arm
+            repeat (100) @(posedge clk_74a);
+            if (sc_mr_cnt != mr0 + 1) begin
+                $display("SCOREG3 FAIL: rewrite/re-arm produced an edge (%0d)", sc_mr_cnt - mr0);
+                fails = fails + 1;
+            end
+            hb_wr(32'h01F00030, 32'd1);      // re-armed press: pulse
+            repeat (300) @(posedge clk_74a);
+            if (sc_mr_cnt != mr0 + 2) begin
+                $display("SCOREG3 FAIL: re-armed press -> %0d pulses (want 2)", sc_mr_cnt - mr0);
+                fails = fails + 1;
+            end else begin
+                $display("SCOREG3 PASS: identical rewrite no-edge, 0-write re-arms, next press pulses");
+            end
+            // IG4: profile 0 -> Off (non-vacuous: IG1 proved en=1 before it)
+            hb_wr(32'h01F0002C, 32'd0);
+            i = 0;
+            while (dut.u_score_cfg.profile_m !== 4'd0 && i < 2000) begin
+                @(posedge clk_74a); i = i + 1;
+            end
+            if (i >= 2000 || dut.u_score_cfg.cfg_en_m !== 1'b0) begin
+                $display("SCOREG4 FAIL: 0x2C=0 not sampled (profile_m=%0d en=%b, %0d polls)",
+                         dut.u_score_cfg.profile_m, dut.u_score_cfg.cfg_en_m, i);
+                fails = fails + 1;
+            end else begin
+                $display("SCOREG4 PASS: profile=0 -> Off (%0d polls)", i);
+            end
+            // IG5 (informational, not gated): tap observation counts on the
+            // real machine ram_we nets. The $0300 fixture window may or may
+            // not see DOS-boot writes; printed for the bench record.
+            $display("SCOREINFO: tap_a=%0d digits_a=%08x | tap_b=%0d digits_b=%08x",
+                     dut.u_score_tap_a.tap_count, dut.u_score_tap_a.score_digits,
+                     dut.u_score_tap_b.tap_count, dut.u_score_tap_b.score_digits);
+            $display("SCORE GATES RAN");
         end
 `endif
         // ---- verdict ----

@@ -1003,6 +1003,80 @@ input   wire    [15:0]  cont4_trig
     );
 
     // ==================================================================
+    // Phase 2a score channel (VERSUS_SCORE; expert review
+    // review_OWNO66L2ZEA7Z6PF2MB5LVTYBP APPROVED 2026-12-22, decisions
+    // P2-1/P2-2/P2-3/P2-5/P2-7): config channel (74a -> machine domain,
+    // toggle-strobe CDC) + one passive RAM-write tap per machine (plan §5).
+    // Modules are unconditional in versus_score_tap.v (vs_sector_arbiter
+    // pattern); only these instantiations are gated, so shipping builds
+    // (define off) are untouched. Display consumption lands in 2b - the 2a
+    // outputs stay open (trimmed). Bridge readback needs no change: the
+    // default-0 casex arm covers 0x01F0002C/30 (finding F8).
+    // ==================================================================
+`ifdef VERSUS_SCORE
+    wire        score_cfg_en_m;
+    wire [15:0] score_cfg_addr_m;
+    wire        score_cfg_aux_m;
+    wire [1:0]  score_format_m;
+    wire        score_mr_m;
+    // Disk-swap clear: stor_new_load_m exists only inside VERSUS_WOZ; tie 0
+    // outside it (the tap/capture needs no WOZ - P2-5).
+`ifdef VERSUS_WOZ
+    wire        score_new_load = stor_new_load_m;
+`else
+    wire        score_new_load = 1'b0;
+`endif
+    versus_score_cfg u_score_cfg (
+        .clk_74a        (clk_74a),
+        .clk_machine    (clk_core_14318),
+        .bridge_wr      (bridge_wr),
+        .bridge_addr    (bridge_addr),
+        .bridge_wr_data (bridge_wr_data),
+        .cfg_en_m       (score_cfg_en_m),
+        .cfg_addr_m     (score_cfg_addr_m),
+        .cfg_aux_m      (score_cfg_aux_m),
+        .format_m       (score_format_m),
+        .match_reset_m  (score_mr_m)
+    );
+    versus_score_tap u_score_tap_a (
+        .clk          (clk_core_14318),
+        .reset        (machine_reset_a),
+        .we           (a_we),
+        .addr         (a_addr[15:0]),
+        .di           (a_di),
+        .aux          (a_aux),
+        .cfg_en       (score_cfg_en_m),
+        .cfg_addr     (score_cfg_addr_m),
+        .cfg_aux      (score_cfg_aux_m),
+        .format       (score_format_m),
+        .match_reset  (score_mr_m),
+        .new_load     (score_new_load),
+        .score_digits (),
+        .score_val    (),
+        .score_update (),
+        .tap_count    ()
+    );
+    versus_score_tap u_score_tap_b (
+        .clk          (clk_core_14318),
+        .reset        (machine_reset_b),
+        .we           (b_we),
+        .addr         (b_addr[15:0]),
+        .di           (b_di),
+        .aux          (b_aux),
+        .cfg_en       (score_cfg_en_m),
+        .cfg_addr     (score_cfg_addr_m),
+        .cfg_aux      (score_cfg_aux_m),
+        .format       (score_format_m),
+        .match_reset  (score_mr_m),
+        .new_load     (score_new_load),
+        .score_digits (),
+        .score_val    (),
+        .score_update (),
+        .tap_count    ()
+    );
+`endif
+
+    // ==================================================================
     // Video (Q5: NTSC REMOVED; Q1: delay A's bundle by DELTA=4; Q2: A/B mux
     // in shared native blanking). mono_rgb -> apf_stream_video DEC2X=0.
     // ==================================================================

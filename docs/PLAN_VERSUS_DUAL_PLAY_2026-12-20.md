@@ -536,3 +536,103 @@ shipping regressions are running to confirm the DUALPLAY-gated TB changes do not
 gated; lint clean on both configs). When green → **Phase 2** (score RAM tap + display, §5), then
 **Phase 3** (game-over freeze, §6). The `progA/progB` progress metric is reusable for the Phase 3 freeze
 check (prove the CPU is held at game-over the same way it is proven held at a disk park).
+
+## 12. Rev 6 (2026-12-22): Phase 2a — score tap + config channel (implemented)
+
+### 12.1 Expert verdict
+
+`review_OWNO66L2ZEA7Z6PF2MB5LVTYBP` (DESIGN via MyAgentHQ, item
+`work_P32GVFIXA6YG2XOZ6JDGFDWIV5`, brief = `attachment_5543JEQFWEYD4DWJDZAIRVFC7L@1`):
+**APPROVED**, `findings[]` empty, every decision re-verified in-tree @ `0db491d`. Two MANDATORY
+premise corrections:
+
+- **P2-1b**: Match Reset interact type must be `"action"`, NOT `"check"` — a persisted check re-fires
+  at EVERY boot (host writes persisted values before Reset Exit) and the per-frame RMW write stream
+  would make "pulse on ANY write" a permanent reset. RTL safety recipe adopted: track `mr_last` on
+  74a; pulse iff `data[0] && !mr_last`; then `mr_last <= data[0]` — safe under BOTH the press-only
+  and the per-frame host models. Bench item: confirm APF's actual action-write behavior on the next
+  owner hardware pass (confirmation, not a blocker).
+- **P2-4**: the score display must be a STANDALONE layer, not a diag-overlay-v2 extension — the entire
+  diag machinery is inside `` `ifdef VERSUS_DIAG_IN `` (`versus_core_top.v:1084-1187`) which NO build
+  sets (qsf = SBS+WOZ only; runner sets neither). Applies to 2b, not 2a.
+
+Other confirmations: P2-2 toggle-strobe CDC (synch_3 is per-bit `common.v:70-72` → sample the index
+only on toggle transition; ≥1 machine clock of settling proven by the shared synch path); P2-3
+decode-at-capture with a small sequential double-dabble (~32-40 cycles), NOT a combinational divider;
+P2-5 new `VERSUS_SCORE` define; P2-6 synthetic fixture first (F6: aux at $2000-3FFF depends on
+STORE80/HIRES_MODE/RAMWRT — a wrong-bank guess fails silently); P2-7 modularization + unit TB on
+synthetic vectors (SRAM-model pokes CONFIRMED unable to fire the tap); P2-8 scope split 2a→2b→3 with
+Phase-1c artifacts committed first (done: `ec7cb5e`).
+
+**Ack blocker**: `acknowledge_review` is not in the coder session's tool catalog (only
+`respond_to_finding`, and findings are empty). Review stands at `status=answered`; ack from a session
+that has the tool. Per server rule, no transport probing.
+
+### 12.2 What was implemented (2a = config + tap + capture + TBs, no display)
+
+- **NEW `src/fpga/core/apple2e/versus_score_tap.v`** (LF): two UNCONDITIONAL modules (the
+  vs_sector_arbiter pattern — registered source + gated instantiation):
+  - `versus_score_cfg` — 74a latches for Game Profile @0x01F0002C (interact id 23) and Match Reset
+    @0x01F00030 (id 24) with NO reset interaction (host writes land before Reset Exit — the
+    2026-12-19 lesson); profile toggle is VALUE-CHANGE qualified (RMW rewrites don't re-toggle);
+    `mr_last` edge recipe; toggle-strobe CDC (synch_3 WIDTH(1) toggles + WIDTH(4) index; machine
+    domain samples `profile_m` on `rise|fall` of the synced cfg toggle); bring-up LUT: 0=Off,
+    1..4 = synthetic fixtures @$0300 (LE/BE/packed-BCD/ASCII, aux=0). `gameover_val` deferred to
+    Phase 3 (nothing consumes it in 2a).
+  - `versus_score_tap` — per-machine passive tap. **DEVIATION from the brief's §5.1 edge expression**
+    (documented in the module header): capture + decode-kick are LEVEL-qualified; `tap_count` keeps
+    edge semantics as a debug aid. Reason (verified in RTL): PHI0/PHASE_ZERO is a timing-generator
+    state window (`timing_generator.v:94-114`), so one write's `we` can span several clk_core cycles
+    and two back-to-back stores can hold `we` high across CONSECUTIVE cycles — edge-only qualification
+    would miss writes 2..4 of a 4-byte consecutive burst. Level capture is idempotent (`di` is stable
+    across a write window) and takes adjacent-cycle bursts on their own cycles. Sequential
+    double-dabble (32 iterations, ~2.3 µs) for LE/BE; direct nibble gather for BCD/ASCII; kick-
+    restart per tap (final decode after the last byte wins; ≤1-frame transient accepted per P2-3).
+    Clears: machine reset (async high, `machine_reset_a/b`) / `match_reset` pulse / `new_load` level
+    (`stor_new_load_m` under WOZ, tied 0 outside).
+- **`versus_core_top.v`** (LF, +74): `` `ifdef VERSUS_SCORE `` block after `machine_b` — `u_score_cfg`
+  + `u_score_tap_a/b`; tap outputs OPEN in 2a (2b consumes them for the score layer). Bridge
+  readback untouched (default-0 casex covers the new addresses — F8).
+- **`src/fpga/apf_apple2.qsf`** (mixed EOL — insert written LF to match neighbors, CR count unchanged
+  at 896, numstat +4/−0): `versus_score_tap.v` registered; the `VERSUS_SCORE` macro is deliberately
+  NOT set until 2b consumes the outputs.
+- **interact.json** (canonical `sd_root_versus/...`, LF enforced by the deploy script; `sd_root/`
+  mirror synced byte-identical): id 23 "Game Profile" list/persist/writeonly/defaultval 0
+  @0x01F0002C (Off + 4 fixture options); id 24 "Match Reset" **action**/writeonly @0x01F00030
+  value 1 (no persist/defaultval — momentary). 5 of 16 budget (F7). New manifest against an old
+  bitstream = inert entries (safe direction; deploy stages manifest+bitstream as a contract pair).
+  Schema caveat: no in-repo `action` example exists — fields follow the official spec quote in the
+  review ("action writes `value` when pressed"); the bench pass confirms.
+- **TBs/runners**: NEW `verilog/tb/tb_versus_score_tap.sv` + `verilog/run_tb_versus_score_tap.sh`
+  (unit, 38 checks, explicit PASS marker + watchdog); `tb_versus_top_boot.sv` +90 (`sc_mr_cnt`
+  negedge sampler + `score_gate_blk`: IG1 profile sample, IG2/IG3 mr edge semantics through the real
+  bridge path, IG4 Off, IG5 informational tap peek, `SCORE GATES RAN` marker);
+  `run_tb_versus_top_boot.sh` +15/−0 (`SCORE_EXTRA` + marker enforcement; SBS half via existing
+  `VS_EXTRA` passthrough).
+
+### 12.3 Verification
+
+- **Unit TB: 38/38 PASS** (first run, walltime 0.014 s): C1-C5 (LUT sweep, Off/defaults, mr_last
+  edge semantics incl. RMW storm + re-arm, value-change toggle); T1-T10 (LE/BE/BCD/ASCII goldens,
+  window edges $02FC/$02FF/$0304 rejects, aux qualification both directions, multi-cycle we window,
+  ADJACENT-cycle burst (the level-qualification case), en gate, match_reset/new_load/reset clears,
+  kick-restart convergence at 2-cycle spacing).
+- **Lint**: `versus_core_top` 5/5 combos (default, WOZ+SCORE, WOZ+DP+SCORE, WOZ+DP regression,
+  SBS+SCORE) and TB 2/2 combos (WOZ+DP+SCORE, SBS+SCORE), 0 errors, zero score-related warnings.
+- **Sim: all green.** Integration `WOZ=1 DP=1 SCORE=1` (results_tb_versus_dp_score, walltime 2837 s,
+  rc=0): every DPG gate PASS (DPG2 cross-engine 512/512 + overlap lba=0002, both engines 8192 B/16
+  reqs; DPG3 NOFILE code 2; DPG4 fwd=28/parked=0/resumed=27; DPG5 clean park; DPG3F over-cap code 1
+  + fresh-valid-edge release) AND every score gate PASS — SCOREG1 bridge 0x2C=1 → LE fixture sampled
+  in the machine domain (18 polls), SCOREG2/3 mr_last edge semantics through the real bridge path
+  (pulse / identical-rewrite no-edge / 0-write re-arm / next press pulses), SCOREG4 profile=0 → Off;
+  `DUALPLAY GATES RAN` + `SCORE GATES RAN` + `TB_VERSUS_TOP_BOOT PASS`. SCOREINFO (informational):
+  tap_a=0 tap_b=0 digits=0 — the DOS-boot window writes nothing at $0300 aux=0 (fixture address is
+  collision-free; also confirms the real-CPU tap-firing gate needs the purpose-built image / first
+  verified title). Default shipping re-run (results_tb_versus_default2, 876.5 s): PASS, C062MON
+  reads=1 d7set=0 c6xx_visits=1 = the valid non-kbdtest reference — define-off build unperturbed.
+  WOZ-only re-run skipped: the score block is preprocessor-excluded and the WOZ+DP regression lint
+  is clean.
+- **Deferred**: real-CPU tap-firing integration gate with a purpose-built WOZ image — no WOZ image
+  builder exists in-tree, and per P2-6/F6 a wrong-address fixture fails silently; it lands with the
+  first empirically verified title. Residual risk for 2a: tap input net miswiring at top level — the
+  connections are three wire taps (`a_we/a_addr[15:0]/a_di/a_aux` + B mirror), inspection-verified.
