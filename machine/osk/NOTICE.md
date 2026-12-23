@@ -39,7 +39,7 @@ Contract:
   cycling opacity; it is ignored while the new `game_seq_busy` input (from
   `a2o_game_ctrl.seq_busy`) is high or a virtual key is held, with no replay.
   `close_overlay` now saves the keyboard cursor only on the keyboard page
-  (`!commands_page && !game_page`), so a System detour cannot clobber it.
+  (`!commands_page && !game_page`), so a System detour cannot clobber it. **(2026-12-23: this two-way contract is authoritative again - the 2026-12-22 one-way interim below is superseded; the BACK direction needs no profile.)**
   With `a2o_valid=0` every new branch is dead: donor-identical.
 
 ## Deliberate divergence: `.a2o` Game-panel rendering (2026-11-27, Milestone D)
@@ -120,3 +120,21 @@ tall Return/running-man key: down (0,14)->(1,13)->(2,13)->(4,8) (was
 (0,14)). `saved_game` resets to 1 so the first open lands on the Game page.
 Donor backport: restore the opacity cycle + old quick-switch branches; the nav
 change is Pocket-only ergonomics and the replay is glue-side (loader untouched).
+
+**2026-12-23 Pocket SELECT toggle restoration + walk v2 + Numpad default
+(owner HW; review_LY76UAMKT3T2FSBGWIYYTR6TTL APPROVED):** the 2026-12-22
+one-way SELECT regressed the v3-M1 contract (owner hardware: SELECT on the
+Game page did not go back). Restored two-way: the BACK arm (Game -> Keyboard,
+restores the saved keyboard cursor) needs NO profile; the ENTRY arms
+(Keyboard/Commands -> Game, snapshot the cursor) keep `a2o_valid=1` +
+`!game_seq_busy` + `!virtual_key_down`; closed-open still lands on Game with
+a profile. Opacity stays Diamond-only (`transparency_cycle` not re-added to
+SELECT). Right-column walk v2 (supersedes the 2026-12-22 description above):
+down (0,14)->(2,13)->(4,8); up mirrors; RETURN (1,13) keeps its own chain
+down (1,13)->(3,12)->(4,7), reachable via right (2,12)->(1,13) and generic
+up (1,13)->(0,13). data.json slot 4 gains default `filename: "Numpad"`
+(host-side auto-mount; the RTL built-in Numpad replay in
+`apf_stream_video_top.v` stays the primary no-card mechanism - a real mount
+publishes over the built-in profile and cancels the replay). TB: tb_a2o_game
+T16 (toggle rounds), T29 (walk v2 chains), T30 (snapshot-restore proof,
+opacity isolation with profile, Diamond cycle, closed-open with profile).

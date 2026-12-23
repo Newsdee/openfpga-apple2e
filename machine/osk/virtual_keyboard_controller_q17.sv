@@ -618,15 +618,24 @@ always @(posedge clk) begin
 				commands_page <= 0;
 			end
 		end else if(active && transparency_pressed) begin
-			// Pocket (2026-12-22, owner): SELECT always switches to the Game
-			// page (Numpad by default); opacity stays on the Diamond key.
-			// Ignored while a key is held or a sequence runs (no replay).
-			if(a2o_valid && !game_seq_busy && !virtual_key_down) begin
-				if(!game_page && !commands_page) begin
-					saved_row <= selected_row;
-					saved_col <= selected_col;
-				end
+			// Pocket 2026-12-23 (owner HW): SELECT toggles Game <-> Keyboard.
+			// Leaving the Game page restores the saved keyboard cursor and
+			// needs no profile; entering it from the keyboard snapshots the
+			// cursor and needs one. The overlay-closed open stays on the Game
+			// page. Opacity stays on the Diamond key. Ignored while a key is
+			// held or a sequence runs (no replay).
+			if(game_page && !game_seq_busy && !virtual_key_down) begin
+				game_page <= 0;
+				selected_row <= saved_row;
+				selected_col <= saved_col;
+			end else if(commands_page && a2o_valid &&
+			          !game_seq_busy && !virtual_key_down) begin
 				commands_page <= 0;
+				game_page <= 1;
+			end else if(!game_page && !commands_page && a2o_valid &&
+			          !game_seq_busy && !virtual_key_down) begin
+				saved_row <= selected_row;
+				saved_col <= selected_col;
 				game_page <= 1;
 			end
 		end else if(active && move_pressed) begin
@@ -710,9 +719,10 @@ always @(posedge clk) begin
 		end else if(active && !commands_page && navigation_right && WRAP) begin
 			selected_col <= 0;
 		end else if(active && !commands_page && navigation_up && selected_row == 2 && selected_col == 13) begin
-			selected_row <= 1;
-			selected_col <= 13;
-		end else if(active && !commands_page && navigation_up && selected_row == 1 && selected_col == 13) begin
+			// Pocket 2026-12-23 (owner HW): right-column vertical walk is
+			// CMD(0,14) <-> running-man(2,13) <-> diamond(4,8); RETURN(1,13)
+			// keeps its own chain via (3,12)/(4,7). c9d9dad had inserted
+			// RETURN between CMD and running-man both ways.
 			selected_row <= 0;
 			selected_col <= 14;
 		end else if(active && !commands_page && navigation_up && selected_row == 4 && selected_col == 8) begin
@@ -746,8 +756,8 @@ always @(posedge clk) begin
 			selected_row <= 4;
 			selected_col <= row_snap_down_col(selected_row, selected_col);
 		end else if(active && !commands_page && navigation_down && selected_row == 1 && selected_col == 13) begin
-			selected_row <= 2;
-			selected_col <= 13;
+			selected_row <= 3;
+			selected_col <= 12;
 		end else if(active && !commands_page && navigation_down && selected_row == 3 && selected_col == 12) begin
 			selected_row <= 4;
 			selected_col <= 7;
@@ -756,7 +766,7 @@ always @(posedge clk) begin
 			selected_row <= 4;
 			selected_col <= 2;
 		end else if(active && !commands_page && navigation_down && selected_row == 0 && selected_col == 14) begin
-			selected_row <= 1;
+			selected_row <= 2;
 			selected_col <= 13;
 		end else if(active && !commands_page && navigation_down && selected_row == 2 && selected_col == 13) begin
 			selected_row <= 4;

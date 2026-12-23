@@ -43,6 +43,7 @@
                 "name": "overlay profile",
                 "id": 4,
                 "required": false,
+                "filename": "Numpad",
                 "extensions": [ "a2o" ],
                 "address": "0x01F20000",
                 "size_maximum": 2048,

@@ -40,6 +40,7 @@ wire virtual_event, virtual_pressed; wire [6:0] virtual_code;
 wire enabled_toggle;
 wire seq_busy;   // game_ctrl dispatch in flight (SELECT gate, v3 M1)
 wire tr_c;       // controller transparency_cycle pulse (M1 parity)
+wire ov_top_w;   // overlay_top output - Diamond opacity cycle (T30)
 wire game_abort; // paced-sequence timeout abort pulse (M4c)
 
 virtual_keyboard_controller dut (
@@ -49,6 +50,7 @@ virtual_keyboard_controller dut (
 	.selected_row(selected_row), .selected_col(selected_col),
 	.virtual_event(virtual_event), .virtual_pressed(virtual_pressed),
 	.virtual_code(virtual_code), .enabled_toggle(enabled_toggle),
+	.overlay_top(ov_top_w),
 	.a2o_valid(profile_valid), .a2o_key(a2o_key), .a2o_press(a2o_press),
 	.a2o_release(a2o_release), .game_on_cmd(on_cmd), .game_active(game_active),
 	.game_seq_busy(seq_busy), .transparency_cycle(tr_c),
@@ -509,26 +511,26 @@ initial begin
 	dpad(0); settle(3);
 	chk(page_idx == 3'd3 && gcell == 4'd0, "T15 EAST at right edge pages 2->3, lands left");
 
-	// ---- T16: SELECT always switches to the Game page (owner 2026-12-22) ----
-	// The old v3 M1 quick switch (Game <-> Keyboard, opacity cycle without a
-	// profile) is gone: SELECT opens the overlay on the Game page when
-	// closed and switches to the Game page when open. The keyboard page is
-	// left only via Confirm-on-CMD or Start. T15 left us in the Game page
-	// with the saved keyboard cursor at (0,14).
+	// ---- T16: SELECT toggles Game <-> Keyboard (owner 2026-12-23) ----
+	// SELECT on the Game page returns to the keyboard and restores the saved
+	// cursor; SELECT from the keyboard snapshots it and enters Game. The
+	// overlay-closed open stays on the Game page. T15 left us in the Game
+	// page with the saved keyboard cursor at (0,14).
 	chk(game_active == 1, "T16 in game before SELECT");
-	begin int sr0, sc0;
-		sr0 = selected_row; sc0 = selected_col;
-		select_tap();
-		chk(game_active == 1 && commands_page == 0, "T16 SELECT on Game stays on Game");
-		chk(selected_row == sr0 && selected_col == sc0, "T16 saved cursor untouched by SELECT");
-	end
+	select_tap();
+	chk(game_active == 0 && commands_page == 0, "T16 SELECT on Game returns to keyboard");
+	chk(selected_row == 0 && selected_col == 14, "T16 return restores saved keyboard cursor");
+	select_tap();
+	chk(game_active == 1, "T16 SELECT from Keyboard switches to Game");
+	select_tap();
+	chk(game_active == 0, "T16 second return keeps the toggle");
+	select_tap();
+	chk(game_active == 1, "T16 keyboard -> Game again");
 	game_goto_cmd(); dpad(0); dpad(0); settle(3);
 	tap_fire(); settle(5);
 	chk(game_active == 0 && commands_page == 0, "T16 Confirm-on-CMD exits to keyboard");
 	select_tap();
-	chk(game_active == 1, "T16 SELECT from Keyboard switches to Game");
-	select_tap();
-	chk(game_active == 1, "T16 SELECT on Game is idempotent");
+	chk(game_active == 1, "T16 re-enter Game for T17");
 
 	// ---- T17: page detours keep the keyboard walk and exits intact ----
 	game_goto_cmd(); dpad(0); dpad(0); settle(3);
@@ -559,7 +561,9 @@ initial begin
 	@(negedge clk); joystick[7] = 0; settle(10);
 	chk(game_active == 1, "T18 release does not retrigger");
 	select_tap();
-	chk(game_active == 1, "T18 fresh tap stays on Game");
+	chk(game_active == 0, "T18 fresh tap on Game returns to keyboard");
+	select_tap();
+	chk(game_active == 1, "T18 re-enter keeps the toggle");
 
 	// ---- T19: SELECT ignored while a virtual key is held; no replay ----
 	game_goto_cmd(); dpad(0); dpad(0); settle(3);
@@ -600,7 +604,7 @@ initial begin
 	    "T20 sequence completed T then B");
 	chk(seq_busy == 0 && virtual_pressed == 0, "T20 sequence done, key released");
 	select_tap();
-	chk(game_active == 1, "T20 SELECT after sequence stays on Game");
+	chk(game_active == 0, "T20 SELECT after sequence returns to keyboard");
 
 	// ---- T21: no profile -> SELECT no longer cycles opacity (owner 2026-12-22) ----
 	// Opacity is Diamond-key only now; SELECT without a profile just opens
@@ -654,7 +658,9 @@ initial begin
 	chk(selected_row == 0 && selected_col == 12,
 	    "T22 close from Game did not save System coords");
 	select_tap();
-	chk(game_active == 1, "T22 SELECT on Game stays");
+	chk(game_active == 0, "T22 SELECT on Game returns to keyboard");
+	select_tap();
+	chk(game_active == 1, "T22 SELECT re-enters Game");
 	game_goto_cmd(); dpad(0); dpad(0); settle(3);
 	tap_fire(); settle(5);
 	chk(game_active == 0, "T22 CMD exit to keyboard");
@@ -840,6 +846,65 @@ initial begin
 	cmd_klen_b = 48'h111111111111;
 	cmd_keyseq_b = 768'h0;
 	cmd_count_r = 4'd1; cmd_key_b = 96'h41; cmd_key2_b = 96'h0;
+
+	// ---- T29: right-column walk v2 chains (owner HW 2026-12-23; expert T9) ----
+	// down (0,14)->(2,13)->(4,8); up mirrors; RETURN (1,13) keeps its own
+	// chain: right (2,12)->(1,13), generic up (1,13)->(0,13), down
+	// (1,13)->(3,12)->(4,7).
+	if (game_active) begin select_tap(); settle(5); end
+	chk(active == 1 && game_active == 0 && commands_page == 0, "T29 keyboard start");
+	profile_valid = 1; settle(5);
+	goto_cmd(); settle(3);
+	chk(selected_row == 0 && selected_col == 14, "T29 parked at CMD (0,14)");
+	dpad(2); settle(5);
+	chk(selected_row == 2 && selected_col == 13, "T29 down (0,14)->(2,13)");
+	dpad(2); settle(5);
+	chk(selected_row == 4 && selected_col == 8, "T29 down (2,13)->(4,8)");
+	dpad(3); settle(5);
+	chk(selected_row == 2 && selected_col == 13, "T29 up (4,8)->(2,13)");
+	dpad(3); settle(5);
+	chk(selected_row == 0 && selected_col == 14, "T29 up (2,13)->(0,14)");
+	dpad(2); settle(5);
+	chk(selected_row == 2 && selected_col == 13, "T29 re-down to (2,13)");
+	dpad(1); settle(5);
+	chk(selected_row == 2 && selected_col == 12, "T29 left to (2,12)");
+	dpad(0); settle(5);
+	chk(selected_row == 1 && selected_col == 13, "T29 right (2,12)->(1,13) RETURN");
+	dpad(3); settle(5);
+	chk(selected_row == 0 && selected_col == 13, "T29 generic up (1,13)->(0,13)");
+	dpad(2); settle(5);
+	chk(selected_row == 1 && selected_col == 13, "T29 generic down (0,13)->(1,13)");
+	dpad(2); settle(5);
+	chk(selected_row == 3 && selected_col == 12, "T29 down (1,13)->(3,12)");
+	dpad(2); settle(5);
+	chk(selected_row == 4 && selected_col == 7, "T29 down (3,12)->(4,7)");
+
+	// ---- T30: SELECT toggle completion (expert T1/T3/T5 remnants) ----
+	// (a) snapshot-restore proof across a Game-page detour; (b) opacity
+	// isolation WITH a profile + Diamond still cycles it; (c) closed+SELECT
+	// with a profile opens ON the Game page.
+	goto_cmd(); dpad(1); dpad(1); dpad(1); settle(5);
+	chk(selected_row == 0 && selected_col == 11, "T30 cursor at (0,11)");
+	begin int t0; t0 = tr_count;
+	select_tap(); settle(5);
+	chk(game_active == 1, "T30 into Game (keyboard cursor snapshotted)");
+	dpad(0); dpad(0); dpad(2); settle(5);
+	select_tap(); settle(5);
+	chk(game_active == 0 && selected_row == 0 && selected_col == 11,
+	    "T30 SELECT back restores the snapshot, not the game focus");
+	chk(tr_count == t0, "T30 SELECT toggle never cycles opacity (profile mounted)");
+	end
+	begin int t1; t1 = ov_top_w;
+	@(negedge clk); joystick[8] = 1; settle(4);
+	@(negedge clk); joystick[8] = 0; settle(6);
+	chk(ov_top_w != t1, "T30 Diamond still cycles overlay opacity");
+	end
+	start_toggle(); settle(5);
+	chk(active == 0, "T30 overlay closed");
+	select_tap(); settle(6);
+	chk(active == 1 && game_active == 1, "T30 closed+SELECT opens on Game (profile)");
+	select_tap(); settle(5);
+	chk(game_active == 0 && active == 1, "T30 SELECT back to keyboard, overlay stays open");
 
 	settle(20);
 	if (nfail == 0) $display("TB: A2O-GAME PASS (nfail=%0d checks=%0d)", nfail, ncheck);
